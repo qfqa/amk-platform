@@ -177,6 +177,10 @@ class AMK_Folders {
 		if ( AMK_Access::is_parent( $uid ) ) {
 			$ajax ? wp_send_json_error( array( 'message' => __( 'Parent accounts can view folders but not upload.', 'amk-platform' ) ), 403 ) : wp_die( esc_html__( 'Parent accounts can view folders but not upload.', 'amk-platform' ), 403 );
 		}
+		if ( ! AMK_Access::is_student( $uid ) && ! user_can( $uid, 'manage_options' ) ) {
+			$msg = __( 'Your private folder opens when you are enrolled as a student.', 'amk-platform' );
+			$ajax ? wp_send_json_error( array( 'message' => $msg ), 403 ) : wp_die( esc_html( $msg ), 403 );
+		}
 		if ( ! AMK_Security::rate_ok( 'upload', 30, HOUR_IN_SECONDS, (string) $uid ) ) {
 			$msg = __( 'Too many uploads in a short time. Please try again later.', 'amk-platform' );
 			$ajax ? wp_send_json_error( array( 'message' => $msg ) ) : wp_die( esc_html( $msg ) );
