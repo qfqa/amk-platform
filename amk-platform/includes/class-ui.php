@@ -32,7 +32,7 @@ class AMK_UI {
 	 * @return string
 	 */
 	public static function text( $text, $tag = 'p', $class = '', $accent = false ) {
-		$text = (string) $text;
+		$text = self::tokens( (string) $text );
 		if ( '' === trim( $text ) ) {
 			return '';
 		}
@@ -50,12 +50,45 @@ class AMK_UI {
 	}
 
 	/**
+	 * Replace {tokens} with values from Settings.
+	 *
+	 * {tutor} {session} {term} {term_dates} {price} {reply} {phone} {email} {business}
+	 *
+	 * @param string $text Text.
+	 * @return string
+	 */
+	public static function tokens( $text ) {
+		$text = (string) $text;
+		if ( false === strpos( $text, '{' ) ) {
+			return $text;
+		}
+		static $map = null;
+		if ( null === $map ) {
+			$start = amk_setting( 'term_start' ) ? wp_date( 'j M', strtotime( amk_setting( 'term_start' ) . ' 12:00' ) ) : '';
+			$end   = amk_setting( 'term_end' ) ? wp_date( 'j M Y', strtotime( amk_setting( 'term_end' ) . ' 12:00' ) ) : '';
+			$map   = array(
+				'{tutor}'      => amk_setting( 'tutor_name' ),
+				'{session}'    => amk_setting( 'session_length' ),
+				'{term}'       => amk_setting( 'term_name' ),
+				'{term_dates}' => $start && $end ? $start . ' – ' . $end : '',
+				'{price}'      => class_exists( 'AMK_Subscriptions' ) ? AMK_Subscriptions::price_text() : '',
+				'{reply}'      => amk_setting( 'reply_time' ),
+				'{phone}'      => amk_setting( 'phone' ),
+				'{email}'      => amk_setting( 'email' ),
+				'{business}'   => amk_setting( 'business_name' ),
+			);
+		}
+		return strtr( $text, $map );
+	}
+
+	/**
 	 * Is this text visible to visitors (no placeholders, not empty)?
 	 *
 	 * @param string $text Text.
 	 * @return bool
 	 */
 	public static function visible( $text ) {
+		$text = self::tokens( $text );
 		return '' !== trim( (string) $text ) && ( ! amk_has_placeholder( $text ) || self::can_see_notes() );
 	}
 
@@ -84,6 +117,7 @@ class AMK_UI {
 		if ( ! $url || '' === trim( (string) $label ) ) {
 			return '';
 		}
+		$label = self::tokens( $label );
 		$cls  = 0 === strpos( $variant, 'link' ) ? 'amk-link' . ( 'link-gold' === $variant ? ' amk-link--gold' : '' ) : 'amk-btn amk-btn--' . $variant;
 		$cls .= ! empty( $args['size'] ) ? ' amk-btn--' . $args['size'] : '';
 		$cls .= ! empty( $args['class'] ) ? ' ' . $args['class'] : '';
@@ -132,7 +166,7 @@ class AMK_UI {
 	public static function ticks( $items, $class = '' ) {
 		$li = '';
 		foreach ( (array) $items as $t ) {
-			$t = is_array( $t ) ? ( isset( $t['text'] ) ? $t['text'] : '' ) : $t;
+			$t = self::tokens( is_array( $t ) ? ( isset( $t['text'] ) ? $t['text'] : '' ) : $t );
 			if ( self::visible( $t ) ) {
 				$li .= '<li' . ( amk_has_placeholder( $t ) ? ' class="amk-placeholder"' : '' ) . '>' . AMK_Icons::get( 'check', 20 ) . '<span>' . esc_html( $t ) . '</span></li>';
 			}
@@ -150,7 +184,7 @@ class AMK_UI {
 	public static function chips( $items, $class = '' ) {
 		$out = '';
 		foreach ( (array) $items as $t ) {
-			$t = is_array( $t ) ? ( isset( $t['text'] ) ? $t['text'] : '' ) : $t;
+			$t = self::tokens( is_array( $t ) ? ( isset( $t['text'] ) ? $t['text'] : '' ) : $t );
 			if ( self::visible( $t ) ) {
 				$out .= '<span class="amk-chip' . ( amk_has_placeholder( $t ) ? ' amk-placeholder' : '' ) . '">' . esc_html( $t ) . '</span>';
 			}
@@ -440,7 +474,7 @@ class AMK_UI {
 	 * @return string
 	 */
 	public static function accordion( $items, $o = array() ) {
-		$o    = wp_parse_args( $o, array( 'open_first' => true, 'id' => 'amk-acc-' . wp_rand( 100, 99999 ) ) );
+		$o    = wp_parse_args( $o, array( 'open_first' => true, 'id' => 'amk-acc-' . wp_rand( 100, 99999 ), 'legal' => false ) );
 		$html = '<div class="amk-acc" data-amk-accordion>';
 		$i    = 0;
 		foreach ( $items as $it ) {
@@ -449,7 +483,7 @@ class AMK_UI {
 			if ( ! self::visible( $q ) ) {
 				continue;
 			}
-			$a_ph = amk_has_placeholder( $a );
+			$a_ph = ! $o['legal'] && amk_has_placeholder( $a );
 			if ( $a_ph && ! self::can_see_notes() ) {
 				continue; // Unanswered placeholder questions stay hidden from visitors.
 			}
@@ -457,7 +491,7 @@ class AMK_UI {
 			$pid   = $o['id'] . '-' . $i;
 			$html .= '<div class="amk-acc__item' . ( $open ? ' is-open' : '' ) . ( $a_ph ? ' amk-placeholder' : '' ) . '">';
 			$html .= '<h3 class="amk-acc__h"><button type="button" class="amk-acc__btn" aria-expanded="' . ( $open ? 'true' : 'false' ) . '" aria-controls="' . esc_attr( $pid ) . '" id="' . esc_attr( $pid ) . '-b"><span>' . esc_html( $q ) . '</span><span class="amk-acc__icon" aria-hidden="true">+</span></button></h3>';
-			$html .= '<div class="amk-acc__panel" id="' . esc_attr( $pid ) . '" role="region" aria-labelledby="' . esc_attr( $pid ) . '-b"' . ( $open ? '' : ' hidden' ) . '>' . wpautop( esc_html( $a ) ) . '</div></div>';
+			$html .= '<div class="amk-acc__panel" id="' . esc_attr( $pid ) . '" role="region" aria-labelledby="' . esc_attr( $pid ) . '-b"' . ( $open ? '' : ' hidden' ) . '>' . ( $o['legal'] ? AMK_Legal::body( $a ) : wpautop( esc_html( self::tokens( $a ) ) ) ) . '</div></div>';
 			++$i;
 		}
 		return $i ? $html . '</div>' : '';

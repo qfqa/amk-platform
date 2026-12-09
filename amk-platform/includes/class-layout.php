@@ -342,6 +342,7 @@ class AMK_Layout {
 				'show_reply'     => '',
 				'copyright'      => amk_setting( 'footer_copyright' ),
 				'show_credit'    => amk_setting_on( 'orogo_credit' ) ? 'yes' : '',
+				'col3_html'      => '',
 			)
 		);
 		$col1     = $o['col1_links'] ? self::links( '', $o['col1_links'] ) : self::links( 'amk_footer_1', $defaults['explore'] );
@@ -393,7 +394,9 @@ class AMK_Layout {
 		if ( $col2 ) {
 			$html .= '<div class="amk-footer__col"><strong class="amk-footer__title">' . esc_html( $o['col2_title'] ) . '</strong><ul>' . $list( $col2 ) . '</ul></div>';
 		}
-		if ( $contact ) {
+		if ( $o['col3_html'] ) {
+			$html .= $o['col3_html']; // Built from escaped parts by the Footer widget.
+		} elseif ( $contact ) {
 			$html .= '<div class="amk-footer__col"><strong class="amk-footer__title">' . esc_html( $o['col3_title'] ) . '</strong><ul>' . $contact . '</ul></div>';
 		}
 		$html .= '</div><div class="amk-footer__bottom"><span>© ' . esc_html( wp_date( 'Y' ) . ' ' . $o['copyright'] );
