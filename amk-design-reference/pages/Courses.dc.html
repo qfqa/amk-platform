@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Courses – AMK English Tutoring</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#12233F}a:hover{color:#B7791F}
+.serif{font-family:'Fraunces',Georgia,serif}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#B7791F}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.32s}
+.lift{transition:transform .3s,box-shadow .3s}.lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(18,35,63,.14)}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(18,35,63,.18)}
+@supports (animation-timeline:view()){.reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
+@media (max-width:760px){.pad{padding-left:20px !important;padding-right:20px !important}.h1{font-size:40px !important}.h2{font-size:30px !important}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;width:100%;background:#FFFFFF">
+<dc-import name="Header" active="courses" hint-size="100%,130px"></dc-import>
+
+<section class="pad" style="padding:72px 64px 64px;background:#12233F;color:#FFFFFF">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between;align-items:flex-end">
+<div style="display:flex;flex-direction:column;gap:18px;max-width:720px">
+<span class="rise" style="font-size:14px;color:#C9D3E6"><a href="Home.dc.html" style="color:#C9D3E6">Home</a> / Courses</span>
+<span class="eyebrow rise" style="color:#F2B035">Online courses</span>
+<h1 class="serif h1 rise d1" style="margin:0;font-size:58px;line-height:1.05;font-weight:600">Learn at your own pace</h1>
+<p class="rise d2" style="margin:0;font-size:18px;line-height:1.65;color:#C9D3E6">Video lessons you can watch any time. Free courses are open to every account; enrolled students unlock the full library.</p>
+</div>
+<div class="rise d3" style="background:#1B2F52;border-radius:18px;padding:20px 22px;display:flex;gap:16px;align-items:center;max-width:420px">
+<div style="flex:none;width:44px;height:44px;border-radius:12px;background:#F2B035;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+<div style="display:flex;flex-direction:column;gap:4px;font-size:14px"><strong style="font-size:15px">You're on the Free plan</strong><span style="color:#C9D3E6">Paid courses unlock when you join a class.</span></div>
+</div>
+</div>
+</section>
+
+<section class="pad" style="padding:56px 64px 104px">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
+<div style="display:flex;gap:6px;background:#F5F6FA;padding:6px;border-radius:12px" role="group" aria-label="Filter courses">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+<span style="font-size:14px;color:#5A6478">{{countLabel}}</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px">
+<sc-for list="{{courses}}" as="c" hint-placeholder-count="6">
+<article class="lift zoom" style="border:1px solid #E6E9F0;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;background:#FFFFFF">
+<div style="position:relative;overflow:hidden">
+<img src="{{c.img}}" alt="{{c.title}}" style="display:block;width:100%;aspect-ratio:16 / 9;object-fit:cover">
+<span style="{{c.tagStyle}}">{{c.tag}}</span>
+<span style="position:absolute;right:14px;bottom:14px;background:rgba(11,24,48,.85);color:#FFFFFF;font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px">{{c.lessons}}</span>
+</div>
+<div style="padding:24px;display:flex;flex-direction:column;gap:10px;flex:1">
+<span style="font-size:13px;color:#5A6478">{{c.meta}}</span>
+<strong class="serif" style="font-size:21px;font-weight:600;line-height:1.3">{{c.title}}</strong>
+<span style="font-size:14px;line-height:1.6;color:#3F4A5E">{{c.desc}}</span>
+<a href="{{c.href}}" style="{{c.ctaStyle}}">{{c.cta}}</a>
+</div>
+</article>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section class="pad" style="padding:0 64px 104px">
+<div class="reveal" style="max-width:1312px;margin:0 auto;background:#F5F6FA;border-radius:28px;padding:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px">
+<div style="display:flex;flex-direction:column;gap:8px"><strong class="serif" style="font-size:22px;font-weight:600">Watch anywhere</strong><span style="font-size:15px;line-height:1.6;color:#3F4A5E">Lessons stream on any phone, tablet or laptop.</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><strong class="serif" style="font-size:22px;font-weight:600">Track progress</strong><span style="font-size:15px;line-height:1.6;color:#3F4A5E">Pick up where you left off from your dashboard.</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><strong class="serif" style="font-size:22px;font-weight:600">Unlock everything</strong><span style="font-size:15px;line-height:1.6;color:#3F4A5E">Join a class to get every paid course included.</span></div>
+<a href="Classes.dc.html" class="btn" style="align-self:center;justify-self:start;text-decoration:none;background:#12233F;color:#FFFFFF;font-weight:600;font-size:16px;padding:16px 24px;border-radius:12px">See classes</a>
+</div>
+</section>
+
+<dc-import name="Footer" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2550}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { filter: 'all' }; }
+  renderVals() {
+    const f = this.state.filter;
+    const tabs = [['all','All courses'],['free','Free'],['paid','Paid']].map(([id,label]) => ({ label,
+      pick: () => this.setState({ filter: id }),
+      style: 'border:0;cursor:pointer;font:600 14px Inter,sans-serif;padding:10px 18px;border-radius:8px;min-height:44px;' + (f === id ? 'background:#12233F;color:#FFFFFF' : 'background:transparent;color:#12233F') }));
+    const all = [
+      { kind:'free', img:'../images/desk-flatlay.jpg', title:'Language Paper 1: Getting Started', meta:'English Language', lessons:'[6] lessons', desc:'How Paper 1 works and how to approach each question.' },
+      { kind:'free', img:'../images/book-tabs.jpg', title:'Poetry Anthology Overview', meta:'English Literature', lessons:'[5] lessons', desc:'Key themes and comparison skills across the anthology.' },
+      { kind:'paid', img:'../images/student-writing.jpg', title:'Creative Writing Masterclass', meta:'English Language', lessons:'[8] lessons', desc:'Plan and write descriptive and narrative pieces that score.' },
+      { kind:'paid', img:'../images/books-stack.jpg', title:'Set Text Essay Mastery', meta:'English Literature', lessons:'[10] lessons', desc:'Structure, evidence and analysis for top-band essays.' },
+      { kind:'paid', img:'../images/teacher-video-call.jpg', title:'Paper 2: Viewpoints & Perspectives', meta:'English Language', lessons:'[7] lessons', desc:'Comparing sources and writing persuasive pieces.' },
+      { kind:'free', img:'../images/kid-video-class.jpg', title:'Exam Technique Essentials', meta:'Language & Literature', lessons:'[4] lessons', desc:'Timing, planning and checking under exam conditions.' }
+    ];
+    const courses = all.filter(c => f === 'all' || c.kind === f).map(c => {
+      const paid = c.kind === 'paid';
+      return { ...c,
+        tag: paid ? 'PAID' : 'FREE',
+        tagStyle: 'position:absolute;left:14px;top:14px;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;' + (paid ? 'background:#F2B035;color:#12233F' : 'background:#FFFFFF;color:#0B5B55'),
+        cta: paid ? 'Unlock with enrolment' : 'Start course',
+        href: paid ? 'Classes.dc.html' : 'Lesson.dc.html',
+        ctaStyle: 'margin-top:auto;text-align:center;text-decoration:none;font-weight:700;font-size:15px;padding:13px 16px;border-radius:12px;' + (paid ? 'border:1.5px solid #12233F;color:#12233F' : 'background:#12233F;color:#FFFFFF') };
+    });
+    return { tabs, courses, countLabel: courses.length + ' courses' };
+  }
+}
+</script>
+</body>
+</html>

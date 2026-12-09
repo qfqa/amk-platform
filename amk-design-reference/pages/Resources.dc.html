@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Resources – AMK English Tutoring</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#12233F}a:hover{color:#B7791F}
+.serif{font-family:'Fraunces',Georgia,serif}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#B7791F}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.32s}
+.lift{transition:transform .3s,box-shadow .3s}.lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(18,35,63,.14)}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(18,35,63,.18)}
+@supports (animation-timeline:view()){.reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
+@media (max-width:760px){.pad{padding-left:20px !important;padding-right:20px !important}.h1{font-size:40px !important}.h2{font-size:30px !important}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;width:100%;background:#FFFFFF">
+<dc-import name="Header" active="resources" hint-size="100%,130px"></dc-import>
+
+<section class="pad" style="padding:72px 64px 64px;background:#F5F6FA">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-wrap:wrap;gap:40px;align-items:center;justify-content:space-between">
+<div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px;max-width:720px">
+<span class="rise" style="font-size:14px;color:#5A6478"><a href="Home.dc.html" style="color:#5A6478">Home</a> / Resources</span>
+<span class="eyebrow rise">Resources shop</span>
+<h1 class="serif h1 rise d1" style="margin:0;font-size:58px;line-height:1.05;font-weight:600">Downloadable learning materials</h1>
+<p class="rise d2" style="margin:0;font-size:18px;line-height:1.65;color:#3F4A5E">Free resources for everyone. Premium resources can be bought by anyone, so you don't need to be one of my students.</p>
+</div>
+<div class="rise d3" style="flex:0 1 380px;min-width:0;display:flex;flex-direction:column;gap:10px">
+<label for="res-search" style="font-size:14px;font-weight:600">Search resources</label>
+<input id="res-search" type="search" placeholder="e.g. Macbeth, Paper 1, poetry" style="font:400 15px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:14px 16px;background:#FFFFFF">
+</div>
+</div>
+</section>
+
+<section class="pad" style="padding:48px 64px 96px">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+<div style="display:flex;gap:6px;background:#F5F6FA;padding:6px;border-radius:12px" role="group" aria-label="Price">
+<sc-for list="{{kindTabs}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+<div style="display:flex;gap:8px" role="group" aria-label="Subject">
+<sc-for list="{{subjTabs}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+</div>
+<span style="font-size:14px;color:#5A6478">{{countLabel}}</span>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px">
+<sc-for list="{{items}}" as="r" hint-placeholder-count="8">
+<article class="lift zoom" style="border:1px solid #E6E9F0;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;background:#FFFFFF">
+<div style="position:relative;overflow:hidden"><img src="{{r.img}}" alt="{{r.title}}" style="display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover"><span style="{{r.tagStyle}}">{{r.tag}}</span></div>
+<div style="padding:22px;display:flex;flex-direction:column;gap:8px;flex:1">
+<span style="font-size:13px;color:#5A6478">{{r.meta}}</span>
+<strong style="font-size:17px;line-height:1.35">{{r.title}}</strong>
+<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F0F2F6">
+<strong class="serif" style="font-size:22px">{{r.price}}</strong>
+<a href="#" style="{{r.ctaStyle}}">{{r.cta}}</a>
+</div>
+</div>
+</article>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section class="pad" style="padding:0 64px 104px">
+<div class="reveal" style="max-width:1312px;margin:0 auto;background:#12233F;color:#FFFFFF;border-radius:28px;padding:44px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:32px">
+<div style="display:flex;flex-direction:column;gap:8px"><strong style="font-size:18px;color:#F2B035">Instant download</strong><span style="font-size:15px;line-height:1.6;color:#C9D3E6">Get your files straight after checkout, and by email.</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><strong style="font-size:18px;color:#F2B035">Secure checkout</strong><span style="font-size:15px;line-height:1.6;color:#C9D3E6">Card, Apple Pay, Google Pay, PayPal or Klarna.</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><strong style="font-size:18px;color:#F2B035">Examiner-written</strong><span style="font-size:15px;line-height:1.6;color:#C9D3E6">Every resource is made by an AQA examiner.</span></div>
+</div>
+</section>
+
+<dc-import name="Footer" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2400}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kind: 'all', subj: 'all' }; }
+  renderVals() {
+    const { kind, subj } = this.state;
+    const tabStyle = (on) => 'border:0;cursor:pointer;font:600 14px Inter,sans-serif;padding:10px 18px;border-radius:8px;min-height:44px;' + (on ? 'background:#12233F;color:#FFFFFF' : 'background:transparent;color:#12233F');
+    const chipStyle = (on) => 'cursor:pointer;font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:999px;min-height:44px;' + (on ? 'background:#FDF1D8;color:#7A4A00;border:1.5px solid #F2B035' : 'background:#FFFFFF;color:#12233F;border:1.5px solid #E6E9F0');
+    const kindTabs = [['all','All'],['free','Free'],['paid','Premium']].map(([id,label]) => ({ label, pick: () => this.setState({ kind: id }), style: tabStyle(kind === id) }));
+    const subjTabs = [['all','All subjects'],['lang','Language'],['lit','Literature']].map(([id,label]) => ({ label, pick: () => this.setState({ subj: id }), style: chipStyle(subj === id) }));
+    const B = '../images/';
+    const all = [
+      ['free','lang','desk-flatlay.jpg','Reading Question Starter Pack','PDF · Paper 1'],
+      ['paid','lang','student-writing.jpg','Grade 9 Creative Writing Pack','PDF · Paper 1 Q5'],
+      ['free','lit','book-tabs.jpg','Poetry Comparison Planner','PDF · Anthology'],
+      ['paid','lit','books-stack.jpg','Complete Set Text Revision Guide','PDF · [Set text]'],
+      ['paid','lang','teacher-video-call.jpg','Paper 2 Model Answer Bundle','PDF · Paper 2'],
+      ['free','lit','books-stack.jpg','Key Quotations Cards','PDF · [Set text]'],
+      ['paid','lit','book-tabs.jpg','Unseen Poetry Workbook','PDF · Unseen poetry'],
+      ['free','lang','kid-video-class.jpg','Exam Timing Checklist','PDF · Both papers']
+    ];
+    const items = all.filter(([k,s]) => (kind === 'all' || k === kind) && (subj === 'all' || s === subj)).map(([k,s,id,title,meta]) => {
+      const paid = k === 'paid';
+      return { img: B + id, title, meta,
+        tag: paid ? 'PREMIUM' : 'FREE',
+        price: paid ? '[£ Price]' : 'Free',
+        cta: paid ? 'Add to basket' : 'Download',
+        tagStyle: 'position:absolute;top:14px;left:14px;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;' + (paid ? 'background:#F2B035;color:#12233F' : 'background:#FFFFFF;color:#0B5B55'),
+        ctaStyle: 'text-decoration:none;font-weight:700;font-size:14px;padding:11px 14px;border-radius:10px;' + (paid ? 'background:#12233F;color:#FFFFFF' : 'background:#E2F3F1;color:#0B5B55') };
+    });
+    return { kindTabs, subjTabs, items, countLabel: items.length + ' resources' };
+  }
+}
+</script>
+</body>
+</html>

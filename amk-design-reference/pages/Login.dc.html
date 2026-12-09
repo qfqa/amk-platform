@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in or sign up – AMK English Tutoring</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#12233F}a:hover{color:#B7791F}
+.serif{font-family:'Fraunces',Georgia,serif}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#B7791F}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.32s}
+.lift{transition:transform .3s,box-shadow .3s}.lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(18,35,63,.14)}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(18,35,63,.18)}
+@supports (animation-timeline:view()){.reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
+@media (max-width:760px){.pad{padding-left:20px !important;padding-right:20px !important}.h1{font-size:40px !important}.h2{font-size:30px !important}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;width:100%;min-height:960px;display:flex;flex-wrap:wrap;background:#FFFFFF">
+<div style="flex:1 1 520px;min-width:0;position:relative;min-height:420px;display:flex;flex-direction:column;justify-content:space-between;padding:48px;box-sizing:border-box;color:#FFFFFF">
+<img src="../images/student-writing.jpg" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:45% center">
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(11,24,48,.72)"></div>
+<a href="Home.dc.html" style="position:relative;display:flex;align-items:center;gap:12px;text-decoration:none;color:#FFFFFF">
+<div class="serif" style="width:48px;height:48px;border-radius:14px;background:#F2B035;color:#12233F;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700">A</div>
+<span class="serif" style="font-size:21px;font-weight:700">AMK English Tutoring</span>
+</a>
+<div class="rise d2" style="position:relative;display:flex;flex-direction:column;gap:18px;max-width:520px">
+<h2 class="serif" style="margin:0;font-size:40px;line-height:1.15;font-weight:600">Your lessons, resources and private folder, all in one place.</h2>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:15px;color:#DCE2EE">
+<span>✓ Free courses and resources with a free account</span>
+<span>✓ Paid courses unlocked for enrolled students</span>
+<span>✓ A private folder only you and Andrea can see</span>
+</div>
+</div>
+</div>
+
+<div style="flex:1 1 480px;min-width:0;display:flex;align-items:center;justify-content:center;padding:56px 24px;box-sizing:border-box">
+<div class="rise" style="width:100%;max-width:440px;display:flex;flex-direction:column;gap:26px">
+<a href="Home.dc.html" style="font-size:14px;color:#5A6478">← Back to website</a>
+<div style="display:flex;flex-direction:column;gap:8px"><h1 class="serif" style="margin:0;font-size:38px;font-weight:600">{{heading}}</h1><p style="margin:0;font-size:16px;color:#5A6478">{{sub}}</p></div>
+<div style="display:flex;gap:6px;background:#F5F6FA;padding:6px;border-radius:12px" role="tablist">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+<form style="display:flex;flex-direction:column;gap:16px">
+<sc-if value="{{isSignup}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><label for="l-name" style="font-size:14px;font-weight:600">Full name</label><input id="l-name" type="text" style="font:400 15px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:14px"></div></sc-if>
+<div style="display:flex;flex-direction:column;gap:8px"><label for="l-email" style="font-size:14px;font-weight:600">Email or username</label><input id="l-email" type="text" style="font:400 15px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:14px"></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between"><label for="l-pass" style="font-size:14px;font-weight:600">Password</label><sc-if value="{{isLogin}}" hint-placeholder-val="{{true}}"><a href="#" style="font-size:14px">Forgot password?</a></sc-if></div><input id="l-pass" type="password" style="font:400 15px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:14px"></div>
+<sc-if value="{{isSignup}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><label for="l-role" style="font-size:14px;font-weight:600">I am a…</label><select id="l-role" style="font:400 15px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:14px;background:#FFFFFF"><option>Student</option><option>Parent</option></select></div></sc-if>
+<a href="Dashboard.dc.html" class="btn" style="text-align:center;text-decoration:none;background:#12233F;color:#FFFFFF;font-weight:700;font-size:16px;padding:16px;border-radius:12px">{{cta}}</a>
+</form>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#5A6478">By continuing you agree to our <a href="Contact.dc.html">terms &amp; conditions</a> and privacy policy.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mode: 'login' }; }
+  renderVals() {
+    const m = this.state.mode, login = m === 'login';
+    const tabs = [['login','Log in'],['signup','Create free account']].map(([id,label]) => ({ label,
+      pick: () => this.setState({ mode: id }),
+      style: 'flex:1;border:0;cursor:pointer;font:600 14px Inter,sans-serif;padding:11px 14px;border-radius:8px;min-height:44px;' + (m === id ? 'background:#FFFFFF;color:#12233F;box-shadow:0 2px 8px rgba(18,35,63,.08)' : 'background:transparent;color:#5A6478') }));
+    return { tabs, isLogin: login, isSignup: !login,
+      heading: login ? 'Welcome back' : 'Create your free account',
+      sub: login ? 'Log in to your student hub.' : 'Get instant access to free courses and resources.',
+      cta: login ? 'Log in' : 'Create free account' };
+  }
+}
+</script>
+</body>
+</html>

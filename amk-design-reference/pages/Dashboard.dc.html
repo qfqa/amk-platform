@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student dashboard – AMK English Tutoring</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#12233F}a:hover{color:#B7791F}
+.serif{font-family:'Fraunces',Georgia,serif}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#B7791F}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.32s}
+.lift{transition:transform .3s,box-shadow .3s}.lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(18,35,63,.14)}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(18,35,63,.18)}
+@supports (animation-timeline:view()){.reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
+@media (max-width:760px){.pad{padding-left:20px !important;padding-right:20px !important}.h1{font-size:40px !important}.h2{font-size:30px !important}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;width:100%;min-height:1100px;background:#F5F6FA;display:flex;flex-wrap:wrap">
+<aside style="flex:1 1 240px;max-width:280px;min-width:0;background:#12233F;color:#FFFFFF;padding:28px 18px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px">
+<a href="Home.dc.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;color:#FFFFFF;padding:0 8px 26px">
+<div class="serif" style="width:42px;height:42px;border-radius:12px;background:#F2B035;color:#12233F;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700">A</div>
+<span class="serif" style="font-size:18px;font-weight:700">AMK Hub</span>
+</a>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{n.pick}}" style="{{n.style}}">{{n.label}}</button></sc-for>
+<a href="Courses.dc.html" style="color:#C9D3E6;text-decoration:none;padding:12px 14px;font-size:15px">Course library</a>
+<a href="Resources.dc.html" style="color:#C9D3E6;text-decoration:none;padding:12px 14px;font-size:15px">Resources shop</a>
+<a href="Login.dc.html" style="margin-top:auto;color:#C9D3E6;text-decoration:none;padding:12px 14px;font-size:15px">Log out</a>
+</aside>
+
+<main style="flex:999 1 640px;min-width:0;padding:36px clamp(20px,3.4vw,48px);box-sizing:border-box;display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:#5A6478">{{kicker}}</span><h1 class="serif" style="margin:0;font-size:34px;font-weight:600">{{title}}</h1></div>
+<div style="display:flex;gap:12px;align-items:center"><span style="font-size:12px;font-weight:700;background:#FDF1D8;color:#7A4A00;padding:7px 12px;border-radius:999px">Enrolled · English Literature</span><div style="width:44px;height:44px;border-radius:50%;background:#12233F;color:#F2B035;display:flex;align-items:center;justify-content:center;font-weight:700">[S]</div></div>
+</div>
+
+<sc-if value="{{isOverview}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:24px">
+<div class="rise" style="background:#12233F;color:#FFFFFF;border-radius:22px;padding:26px 28px;display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:center">
+<div style="display:flex;gap:16px;align-items:center"><span class="serif" style="width:58px;height:58px;border-radius:16px;background:#F2B035;color:#12233F;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:13px;line-height:1.1">[DAY]<br>[DD]</span><div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#C9D3E6">Next live class</span><strong style="font-size:19px">GCSE English Literature · [Time]</strong></div></div>
+<a href="#" class="btn" style="text-decoration:none;background:#F2B035;color:#12233F;font-weight:700;font-size:15px;padding:14px 22px;border-radius:12px">Join class</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px">
+<a href="Lesson.dc.html" class="lift rise d1" style="text-decoration:none;color:#12233F;background:#FFFFFF;border-radius:20px;overflow:hidden;display:flex;flex-direction:column"><img src="../images/desk-flatlay.jpg" alt="" style="width:100%;aspect-ratio:16 / 8;object-fit:cover"><div style="padding:18px;display:flex;flex-direction:column;gap:10px"><strong style="font-size:16px">Language Paper 1: Getting Started</strong><div style="height:6px;border-radius:9px;background:#E6E9F0"><div style="width:72%;height:6px;border-radius:9px;background:#0F766E"></div></div><span style="font-size:13px;color:#5A6478">72% · Continue lesson 5</span></div></a>
+<a href="Lesson.dc.html" class="lift rise d2" style="text-decoration:none;color:#12233F;background:#FFFFFF;border-radius:20px;overflow:hidden;display:flex;flex-direction:column"><img src="../images/books-stack.jpg" alt="" style="width:100%;aspect-ratio:16 / 8;object-fit:cover"><div style="padding:18px;display:flex;flex-direction:column;gap:10px"><strong style="font-size:16px">Set Text Essay Mastery</strong><div style="height:6px;border-radius:9px;background:#E6E9F0"><div style="width:30%;height:6px;border-radius:9px;background:#0F766E"></div></div><span style="font-size:13px;color:#5A6478">30% · Continue lesson 3</span></div></a>
+<a href="Lesson.dc.html" class="lift rise d3" style="text-decoration:none;color:#12233F;background:#FFFFFF;border-radius:20px;overflow:hidden;display:flex;flex-direction:column"><img src="../images/book-tabs.jpg" alt="" style="width:100%;aspect-ratio:16 / 8;object-fit:cover"><div style="padding:18px;display:flex;flex-direction:column;gap:10px"><strong style="font-size:16px">Poetry Anthology Overview</strong><div style="height:6px;border-radius:9px;background:#E6E9F0"><div style="width:10%;height:6px;border-radius:9px;background:#0F766E"></div></div><span style="font-size:13px;color:#5A6478">10% · Start lesson 1</span></div></a>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 340px;min-width:0;background:#FFFFFF;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px">
+<strong style="font-size:17px">Latest feedback from Andrea</strong>
+<div style="border-left:3px solid #F2B035;padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#5A6478">Macbeth essay – draft 2 · [date]</span><span style="font-size:15px;line-height:1.6">[Short feedback comment left on the student's work.]</span></div>
+<button type="button" onClick="{{goFolder}}" style="align-self:flex-start;border:0;background:none;cursor:pointer;font:600 14px Inter,sans-serif;color:#12233F;text-decoration:underline;padding:0;min-height:44px">Open my folder →</button>
+</div>
+<div style="flex:1 1 340px;min-width:0;background:#FFFFFF;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+<strong style="font-size:17px">My purchased resources</strong>
+<div style="display:flex;justify-content:space-between;font-size:14px;border-top:1px solid #F0F2F6;padding-top:12px"><span>Grade 9 Creative Writing Pack</span><a href="#" style="font-weight:600">Download</a></div>
+<div style="display:flex;justify-content:space-between;font-size:14px;border-top:1px solid #F0F2F6;padding-top:12px"><span>Complete Set Text Revision Guide</span><a href="#" style="font-weight:600">Download</a></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isFolder}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div style="background:#FFFFFF;border-radius:20px;padding:18px 22px;display:flex;gap:12px;align-items:center;font-size:14px;color:#3F4A5E"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>This folder is private. Only you and Andrea can see these files.</div>
+<div style="border:2px dashed #CBD2E0;border-radius:20px;background:#FFFFFF;padding:36px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center">
+<svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="1.8"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></svg>
+<strong style="font-size:17px">Drop files here to upload</strong><span style="font-size:14px;color:#5A6478">Word, PDF or images · or</span>
+<button type="button" class="btn" style="border:0;cursor:pointer;background:#12233F;color:#FFFFFF;font:600 14px Inter,sans-serif;padding:12px 18px;border-radius:10px;min-height:44px">Choose files</button>
+</div>
+<div style="background:#FFFFFF;border-radius:20px;overflow-x:auto">
+<table style="width:100%;min-width:600px;border-collapse:collapse;font-size:14px">
+<thead><tr style="text-align:left;color:#5A6478;font-size:12px;text-transform:uppercase;letter-spacing:1px"><th style="padding:16px 22px;font-weight:600">File</th><th style="padding:16px 22px;font-weight:600">Added by</th><th style="padding:16px 22px;font-weight:600">Date</th><th style="padding:16px 22px;font-weight:600">Status</th></tr></thead>
+<tbody>
+<tr style="border-top:1px solid #F0F2F6"><td style="padding:16px 22px;font-weight:600">Macbeth essay – draft 2.docx</td><td style="padding:16px 22px">You</td><td style="padding:16px 22px">[Date]</td><td style="padding:16px 22px"><span style="background:#E2F3F1;color:#0B5B55;font-weight:600;font-size:12px;padding:5px 10px;border-radius:999px">Feedback added</span></td></tr>
+<tr style="border-top:1px solid #F0F2F6"><td style="padding:16px 22px;font-weight:600">Paper 1 Q4 practice.docx</td><td style="padding:16px 22px">You</td><td style="padding:16px 22px">[Date]</td><td style="padding:16px 22px"><span style="background:#FDF1D8;color:#7A4A00;font-weight:600;font-size:12px;padding:5px 10px;border-radius:999px">Awaiting review</span></td></tr>
+<tr style="border-top:1px solid #F0F2F6"><td style="padding:16px 22px;font-weight:600">Week 6 class notes.pdf</td><td style="padding:16px 22px">Andrea</td><td style="padding:16px 22px">[Date]</td><td style="padding:16px 22px"><span style="background:#EAF0FB;color:#12233F;font-weight:600;font-size:12px;padding:5px 10px;border-radius:999px">New</span></td></tr>
+<tr style="border-top:1px solid #F0F2F6"><td style="padding:16px 22px;font-weight:600">Live document – Lesson 7</td><td style="padding:16px 22px">Andrea</td><td style="padding:16px 22px">[Date]</td><td style="padding:16px 22px"><a href="#" style="font-weight:600">Open live doc</a></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { view: 'overview' }; }
+  renderVals() {
+    const v = this.state.view;
+    const nav = [['overview','Dashboard'],['folder','My private folder']].map(([id,label]) => ({ label,
+      pick: () => this.setState({ view: id }),
+      style: 'text-align:left;border:0;cursor:pointer;font:600 15px Inter,sans-serif;padding:12px 14px;border-radius:10px;min-height:44px;' + (v === id ? 'background:#F2B035;color:#12233F' : 'background:transparent;color:#FFFFFF') }));
+    return { nav, isOverview: v === 'overview', isFolder: v === 'folder',
+      kicker: v === 'overview' ? 'Welcome back' : 'Only you & Andrea',
+      title: v === 'overview' ? 'Hi, [Student name]' : 'My private folder',
+      goFolder: () => this.setState({ view: 'folder' }) };
+  }
+}
+</script>
+</body>
+</html>

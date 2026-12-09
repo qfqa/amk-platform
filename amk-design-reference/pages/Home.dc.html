@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept A2 – Navy &amp; Gold Advanced</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#12233F}a:hover{color:#B7791F}
+.serif{font-family:'Fraunces',Georgia,serif}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#B7791F}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,45,32,.55)}100%{box-shadow:0 0 0 10px rgba(217,45,32,0)}}
+.rise{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.32s}.d4{animation-delay:.45s}
+.bob{animation:bob 6s ease-in-out infinite}.bob2{animation:bob 7s ease-in-out 1.2s infinite}.pulse{animation:pulse 1.6s ease-out infinite}
+.lift{transition:transform .3s,box-shadow .3s}.lift:hover{transform:translateY(-6px);box-shadow:0 24px 48px rgba(18,35,63,.14)}
+.zoom img{transition:transform .7s}.zoom:hover img{transform:scale(1.05)}
+.btn{transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(18,35,63,.18)}
+@keyframes reveal{from{opacity:0;translate:0 28px}to{opacity:1;translate:0 0}}
+@supports (animation-timeline:view()){.reveal{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+@media (max-width:760px){.hide-sm{display:none !important}.pad{padding-left:20px !important;padding-right:20px !important}.h1{font-size:42px !important}.h2{font-size:32px !important}.float{position:static !important;margin-top:16px}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;width:100%;background:#FFFFFF">
+
+<!-- Top bar -->
+<div class="pad" style="background:#0B1830;color:#C9D3E6;font-size:13px;padding:10px 64px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center">
+<div style="display:flex;flex-wrap:wrap;gap:8px 28px">
+<span style="display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F2B035" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>07515 533822</span>
+<span style="display:flex;gap:8px;align-items:center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#F2B035" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>amkenglishtutoring@gmail.co.uk</span>
+</div>
+<span><strong style="color:#F2B035">New:</strong> [Upcoming masterclass] — places now open</span>
+</div>
+
+<!-- Nav -->
+<header class="pad" style="padding:18px 64px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;background:#FFFFFF;border-bottom:1px solid #E6E9F0">
+<a href="#" style="display:flex;align-items:center;gap:12px;text-decoration:none">
+<div class="serif" style="width:48px;height:48px;border-radius:14px;background:#12233F;color:#F2B035;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700">A</div>
+<div style="display:flex;flex-direction:column;line-height:1.1"><span class="serif" style="font-size:21px;font-weight:700;color:#12233F">AMK English</span><span style="font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#5A6478">Tutoring</span></div>
+</a>
+<nav class="hide-sm" style="display:flex;gap:30px;font-size:15px;font-weight:500">
+<a href="Home.dc.html" style="text-decoration:none;border-bottom:2px solid #F2B035;padding-bottom:4px">Home</a><a href="About.dc.html" style="text-decoration:none">About</a><a href="Classes.dc.html" style="text-decoration:none">Classes</a><a href="Courses.dc.html" style="text-decoration:none">Courses</a><a href="Resources.dc.html" style="text-decoration:none">Resources</a><a href="Testimonials.dc.html" style="text-decoration:none">Testimonials</a><a href="Contact.dc.html" style="text-decoration:none">Contact</a>
+</nav>
+<div style="display:flex;gap:10px;align-items:center">
+<a href="Login.dc.html" style="text-decoration:none;display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;padding:12px 16px;border-radius:10px;color:#12233F"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Student log in</a>
+<a href="Login.dc.html" class="btn" style="text-decoration:none;font-weight:600;font-size:15px;padding:13px 20px;border-radius:10px;background:#12233F;color:#FFFFFF">Sign up free</a>
+</div>
+</header>
+
+<!-- Hero -->
+<section class="pad" style="padding:80px 64px 120px;background:#F5F6FA;position:relative;overflow:hidden">
+<div aria-hidden="true" style="position:absolute;right:-140px;top:-140px;width:520px;height:520px;border-radius:50%;border:1px solid #DCE2EE"></div>
+<div aria-hidden="true" style="position:absolute;right:-60px;top:-60px;width:360px;height:360px;border-radius:50%;border:1px solid #DCE2EE"></div>
+<div style="position:relative;max-width:1312px;margin:0 auto;display:flex;flex-wrap:wrap;gap:64px;align-items:center">
+<div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:26px">
+<span class="rise" style="align-self:flex-start;display:flex;gap:10px;align-items:center;background:#FFFFFF;border:1px solid #E6E9F0;font-weight:600;font-size:13px;padding:8px 14px 8px 8px;border-radius:999px"><span style="background:#12233F;color:#F2B035;font-weight:700;font-size:11px;padding:4px 9px;border-radius:999px">AQA</span>Taught by an experienced AQA examiner</span>
+<h1 class="serif h1 rise d1" style="margin:0;font-size:68px;line-height:1.03;font-weight:600;letter-spacing:-1.5px">GCSE English, taught by someone who <span style="font-style:italic;background:linear-gradient(transparent 64%,#F2B035 64%)">marks the exam.</span></h1>
+<p class="rise d2" style="margin:0;font-size:19px;line-height:1.65;color:#3F4A5E;max-width:560px">Live online small-group classes for GCSE English Language and Literature. Capped at 8–10 students, with regular parent updates and a private study space for every student.</p>
+<div class="rise d3" style="display:flex;flex-wrap:wrap;gap:12px">
+<a href="Contact.dc.html" class="btn" style="text-decoration:none;display:flex;gap:10px;align-items:center;background:#F2B035;color:#12233F;font-weight:700;font-size:16px;padding:18px 26px;border-radius:12px">Book a free 15-min discovery call<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<a href="Classes.dc.html" class="btn" style="text-decoration:none;background:#FFFFFF;color:#12233F;font-weight:600;font-size:16px;padding:17px 24px;border-radius:12px;border:1.5px solid #CBD2E0">View classes &amp; timetable</a>
+</div>
+<div class="rise d4" style="display:flex;flex-wrap:wrap;gap:28px;padding-top:22px;border-top:1px solid #DCE2EE;margin-top:6px">
+<div style="display:flex;flex-direction:column"><strong class="serif" style="font-size:30px">8–10</strong><span style="font-size:13px;color:#5A6478">students per group</span></div>
+<div style="display:flex;flex-direction:column"><strong class="serif" style="font-size:30px">AQA</strong><span style="font-size:13px;color:#5A6478">examiner experience</span></div>
+<div style="display:flex;flex-direction:column"><strong class="serif" style="font-size:30px">Live</strong><span style="font-size:13px;color:#5A6478">online lessons</span></div>
+<div style="display:flex;flex-direction:column"><strong class="serif" style="font-size:30px">Free</strong><span style="font-size:13px;color:#5A6478">resources for all</span></div>
+</div>
+</div>
+<div style="flex:1 1 460px;min-width:0;position:relative;display:flex;justify-content:center">
+<div class="rise d2" style="position:relative;width:100%;max-width:520px">
+<img src="../images/student-writing.jpg" alt="GCSE student writing at her desk" style="display:block;width:100%;aspect-ratio:4 / 4.8;border-radius:32px;object-fit:cover;object-position:45% center;background:#DCE2EE">
+<div class="float bob" style="position:absolute;left:-48px;top:44px;width:230px;background:#FFFFFF;border-radius:18px;padding:10px;box-shadow:0 22px 48px rgba(18,35,63,.18);display:flex;flex-direction:column;gap:10px">
+<img src="../images/teacher-video-call.jpg" alt="Live online lesson on a laptop" style="display:block;width:100%;aspect-ratio:16 / 10;border-radius:12px;object-fit:cover;object-position:70% center">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 4px 4px"><strong style="font-size:13px">Live class in session</strong><span style="display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:#B42318"><span class="pulse" style="width:8px;height:8px;border-radius:50%;background:#D92D20"></span>LIVE</span></div>
+</div>
+<div class="float bob2" style="position:absolute;right:-32px;bottom:56px;background:#12233F;color:#FFFFFF;border-radius:18px;padding:18px 20px;box-shadow:0 22px 48px rgba(18,35,63,.22);display:flex;gap:14px;align-items:center">
+<div style="width:46px;height:46px;border-radius:12px;background:#F2B035;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg></div>
+<div style="display:flex;flex-direction:column"><strong style="font-size:15px">AQA Examiner</strong><span style="font-size:13px;color:#C9D3E6">Knows what earns marks</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Feature strip -->
+<section class="pad" style="padding:0 64px;margin-top:-56px;position:relative">
+<div class="rise d4" style="max-width:1312px;margin:0 auto;background:#FFFFFF;border-radius:22px;box-shadow:0 24px 60px rgba(18,35,63,.12);padding:30px 32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:28px">
+<div style="display:flex;gap:14px"><div style="flex:none;width:46px;height:46px;border-radius:12px;background:#EAF0FB;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Examiner insight</strong><span style="font-size:14px;color:#5A6478;line-height:1.5">Teaching shaped by real AQA marking.</span></div></div>
+<div style="display:flex;gap:14px"><div style="flex:none;width:46px;height:46px;border-radius:12px;background:#EAF0FB;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></svg></div><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Small groups</strong><span style="font-size:14px;color:#5A6478;line-height:1.5">Capped at 8–10, so no one gets lost.</span></div></div>
+<div style="display:flex;gap:14px"><div style="flex:none;width:46px;height:46px;border-radius:12px;background:#EAF0FB;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="2"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Live online</strong><span style="font-size:14px;color:#5A6478;line-height:1.5">Interactive lessons with live documents.</span></div></div>
+<div style="display:flex;gap:14px"><div style="flex:none;width:46px;height:46px;border-radius:12px;background:#EAF0FB;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg></div><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:16px">Parent updates</strong><span style="font-size:14px;color:#5A6478;line-height:1.5">Regular progress reports, no surprises.</span></div></div>
+</div>
+</section>
+
+<!-- Classes -->
+<section class="pad" style="padding:112px 64px 104px">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-direction:column;gap:48px">
+<div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:640px"><span class="eyebrow">Classes</span><h2 class="serif h2" style="margin:0;font-size:48px;line-height:1.08;font-weight:600">Small groups. Big progress.</h2><p style="margin:0;font-size:17px;line-height:1.6;color:#3F4A5E">Near one-to-one attention at a group price, from the comfort of home.</p></div>
+<a href="Classes.dc.html" style="font-weight:600;font-size:15px">See all classes &amp; what to expect →</a>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px">
+<article class="lift zoom reveal" style="border:1px solid #E6E9F0;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:#FFFFFF">
+<div style="position:relative"><img src="../images/desk-flatlay.jpg" alt="Student writing in a notebook" style="display:block;width:100%;aspect-ratio:16 / 10;object-fit:cover"><span style="position:absolute;left:16px;top:16px;background:#FFFFFF;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px">Group class</span></div>
+<div style="padding:28px;display:flex;flex-direction:column;gap:14px;flex:1">
+<h3 class="serif" style="margin:0;font-size:26px;font-weight:600">GCSE English Language</h3>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#3F4A5E">Reading analysis, creative and persuasive writing, and exam technique for both papers.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:500"><span style="background:#F5F6FA;padding:7px 12px;border-radius:8px">[Session length]</span><span style="background:#F5F6FA;padding:7px 12px;border-radius:8px">8–10 students</span><span style="background:#F5F6FA;padding:7px 12px;border-radius:8px">Live online</span></div>
+<a href="#" style="margin-top:auto;padding-top:6px;font-weight:600;font-size:15px">Enquire about a place →</a>
+</div>
+</article>
+<article class="lift zoom reveal" style="border:1px solid #E6E9F0;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:#FFFFFF">
+<div style="position:relative"><img src="../images/book-tabs.jpg" alt="Open book with page markers" style="display:block;width:100%;aspect-ratio:16 / 10;object-fit:cover;object-position:center 60%"><span style="position:absolute;left:16px;top:16px;background:#FFFFFF;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px">Group class</span></div>
+<div style="padding:28px;display:flex;flex-direction:column;gap:14px;flex:1">
+<h3 class="serif" style="margin:0;font-size:26px;font-weight:600">GCSE English Literature</h3>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#3F4A5E">Set texts, poetry and Shakespeare, and how to build confident, well-evidenced essays.</p>
+<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:13px;font-weight:500"><span style="background:#F5F6FA;padding:7px 12px;border-radius:8px">[Session length]</span><span style="background:#F5F6FA;padding:7px 12px;border-radius:8px">8–10 students</span><span style="background:#F5F6FA;padding:7px 12px;border-radius:8px">Live online</span></div>
+<a href="#" style="margin-top:auto;padding-top:6px;font-weight:600;font-size:15px">Enquire about a place →</a>
+</div>
+</article>
+<article class="lift zoom reveal" style="border-radius:24px;overflow:hidden;display:flex;flex-direction:column;background:#12233F;color:#FFFFFF">
+<div style="position:relative"><img src="../images/books-stack.jpg" alt="Stacks of novels" style="display:block;width:100%;aspect-ratio:16 / 10;object-fit:cover;object-position:center 55%"><span style="position:absolute;left:16px;top:16px;background:#F2B035;color:#12233F;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px">Coming up</span></div>
+<div style="padding:28px;display:flex;flex-direction:column;gap:14px;flex:1">
+<h3 class="serif" style="margin:0;font-size:26px;font-weight:600">Masterclasses</h3>
+<p style="margin:0;font-size:15px;line-height:1.6;color:#C9D3E6">Focused one-off sessions on a single paper, text or skill, ideal before mocks and exams.</p>
+<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #2A3B5C;padding-top:12px;font-size:14px"><span>[Masterclass title]</span><span style="color:#F2B035">[Date]</span></div>
+<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid #2A3B5C;padding-top:12px;font-size:14px"><span>[Masterclass title]</span><span style="color:#F2B035">[Date]</span></div>
+<a href="#" style="margin-top:auto;padding-top:6px;font-weight:600;font-size:15px;color:#F2B035">Reserve a masterclass spot →</a>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<!-- Student hub -->
+<section class="pad" style="padding:104px 64px;background:#12233F;color:#FFFFFF">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-wrap:wrap;gap:64px;align-items:center">
+<div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow" style="color:#F2B035">The Student Hub</span><h2 class="serif h2" style="margin:0;font-size:46px;line-height:1.1;font-weight:600">One login for lessons, resources and your own private folder.</h2></div>
+<div style="display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;gap:18px"><span class="serif" style="flex:none;width:44px;height:44px;border-radius:50%;background:#F2B035;color:#12233F;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">1</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:17px">Create a free account</strong><span style="font-size:15px;line-height:1.55;color:#C9D3E6">Instant access to all free courses and resources.</span></div></div>
+<div style="display:flex;gap:18px"><span class="serif" style="flex:none;width:44px;height:44px;border-radius:50%;background:#F2B035;color:#12233F;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">2</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:17px">Join a class to unlock more</strong><span style="font-size:15px;line-height:1.55;color:#C9D3E6">Enrolled students get the paid courses. Pay by card, Apple Pay, Google Pay, PayPal or Klarna.</span></div></div>
+<div style="display:flex;gap:18px"><span class="serif" style="flex:none;width:44px;height:44px;border-radius:50%;background:#F2B035;color:#12233F;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">3</span><div style="display:flex;flex-direction:column;gap:4px"><strong style="font-size:17px">Your private folder</strong><span style="font-size:15px;line-height:1.55;color:#C9D3E6">Save your work in a folder only you and Andrea can see.</span></div></div>
+</div>
+<a href="Login.dc.html" class="btn" style="align-self:flex-start;text-decoration:none;background:#F2B035;color:#12233F;font-weight:700;font-size:16px;padding:17px 26px;border-radius:12px">Create my free account</a>
+</div>
+<div class="reveal" role="img" aria-label="Preview of the student dashboard" style="flex:1 1 560px;min-width:0;background:#FFFFFF;color:#12233F;border-radius:24px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.35);display:flex">
+<div class="hide-sm" style="width:170px;flex:none;background:#F5F6FA;padding:22px 16px;display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">
+<span class="serif" style="font-size:17px;font-weight:700;margin-bottom:14px">AMK Hub</span>
+<span style="background:#12233F;color:#FFFFFF;padding:10px 12px;border-radius:10px">Dashboard</span>
+<span style="padding:10px 12px;color:#3F4A5E">My courses</span>
+<span style="padding:10px 12px;color:#3F4A5E">Resources</span>
+<span style="padding:10px 12px;color:#3F4A5E">My folder</span>
+<span style="padding:10px 12px;color:#3F4A5E">Timetable</span>
+</div>
+<div style="flex:1;min-width:0;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;flex-direction:column"><span style="font-size:13px;color:#5A6478">Welcome back</span><strong class="serif" style="font-size:22px">Hi, [Student]</strong></div><span style="font-size:12px;font-weight:700;background:#FDF1D8;color:#7A4A00;padding:6px 12px;border-radius:999px">Enrolled</span></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<div style="border:1px solid #E6E9F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;color:#5A6478">Language Paper 1</span><div style="height:6px;border-radius:9px;background:#E6E9F0"><div style="width:72%;height:6px;border-radius:9px;background:#0F766E"></div></div><strong style="font-size:13px">72% complete</strong></div>
+<div style="border:1px solid #E6E9F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px"><span style="font-size:12px;color:#5A6478">Poetry Anthology</span><div style="height:6px;border-radius:9px;background:#E6E9F0"><div style="width:40%;height:6px;border-radius:9px;background:#0F766E"></div></div><strong style="font-size:13px">40% complete</strong></div>
+</div>
+<div style="background:#12233F;color:#FFFFFF;border-radius:14px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#C9D3E6">Next live class</span><strong style="font-size:14px">English Literature · [Day, time]</strong></div><span style="background:#F2B035;color:#12233F;font-weight:700;font-size:13px;padding:8px 14px;border-radius:8px">Join</span></div>
+<div style="border:1px solid #E6E9F0;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:14px">My Private Folder</strong><span style="font-size:12px;color:#5A6478;display:flex;gap:6px;align-items:center"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5A6478" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only you &amp; Andrea</span></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px solid #F0F2F6;padding-top:10px"><span>Macbeth essay – draft 2.docx</span><span style="color:#5A6478">Reviewed</span></div>
+<div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px solid #F0F2F6;padding-top:10px"><span>Paper 1 Q4 practice.docx</span><span style="color:#5A6478">New</span></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- Resources -->
+<section class="pad" style="padding:112px 64px 104px">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-direction:column;gap:40px">
+<div style="display:flex;flex-wrap:wrap;gap:24px;justify-content:space-between;align-items:flex-end">
+<div style="display:flex;flex-direction:column;gap:12px;max-width:660px"><span class="eyebrow">Resources</span><h2 class="serif h2" style="margin:0;font-size:48px;line-height:1.08;font-weight:600">Downloadable learning materials</h2><p style="margin:0;font-size:17px;line-height:1.6;color:#3F4A5E">Free resources for everyone. Premium resources can be bought by anyone, so you don't need to be one of my students.</p></div>
+<div style="display:flex;gap:6px;background:#F5F6FA;padding:6px;border-radius:12px" role="group" aria-label="Filter resources">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px">
+<sc-for list="{{resources}}" as="r" hint-placeholder-count="4">
+<article class="lift zoom" style="border:1px solid #E6E9F0;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;background:#FFFFFF">
+<div style="position:relative"><img src="{{r.img}}" alt="{{r.title}}" style="display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover"><span style="{{r.tagStyle}}">{{r.tag}}</span></div>
+<div style="padding:22px;display:flex;flex-direction:column;gap:8px;flex:1">
+<span style="font-size:13px;color:#5A6478">{{r.meta}}</span>
+<strong style="font-size:17px;line-height:1.35">{{r.title}}</strong>
+<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #F0F2F6">
+<strong class="serif" style="font-size:22px">{{r.price}}</strong>
+<a href="#" style="{{r.ctaStyle}}">{{r.cta}}</a>
+</div>
+</div>
+</article>
+</sc-for>
+</div>
+<a href="Resources.dc.html" class="btn" style="align-self:center;text-decoration:none;border:1.5px solid #12233F;color:#12233F;font-weight:600;font-size:16px;padding:15px 26px;border-radius:12px">Browse all resources</a>
+</div>
+</section>
+
+<!-- About -->
+<section class="pad" style="padding:0 64px 112px">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-wrap:wrap;gap:64px;align-items:center">
+<div class="reveal" style="flex:1 1 440px;min-width:0;position:relative;max-width:560px">
+<img src="../images/teacher-video-call.jpg" alt="Tutor teaching a live online lesson" style="display:block;width:100%;aspect-ratio:1 / 1.05;border-radius:28px;object-fit:cover;object-position:68% center;background:#DCE2EE">
+<div class="float" style="position:absolute;right:-24px;bottom:-24px;background:#F2B035;border-radius:20px;padding:22px 24px;display:flex;flex-direction:column;max-width:220px;box-shadow:0 20px 40px rgba(18,35,63,.18)">
+<strong class="serif" style="font-size:20px;line-height:1.25">"Every lesson is built around what examiners reward."</strong>
+</div>
+</div>
+<div style="flex:1 1 480px;min-width:0;display:flex;flex-direction:column;gap:22px">
+<span class="eyebrow">Meet your tutor</span>
+<h2 class="serif h2" style="margin:0;font-size:46px;line-height:1.1;font-weight:600">Hi, I'm Andrea. I help students understand exactly what examiners are looking for.</h2>
+<p style="margin:0;font-size:17px;line-height:1.65;color:#3F4A5E">[A short introduction: teaching background, experience as an AQA examiner, and why you started AMK English Tutoring.]</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
+<span style="display:flex;gap:10px;align-items:center;font-size:15px;font-weight:500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Experienced AQA examiner</span>
+<span style="display:flex;gap:10px;align-items:center;font-size:15px;font-weight:500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>GCSE Language &amp; Literature</span>
+<span style="display:flex;gap:10px;align-items:center;font-size:15px;font-weight:500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>Regular parent updates</span>
+<span style="display:flex;gap:10px;align-items:center;font-size:15px;font-weight:500"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg>[Years] years teaching</span>
+</div>
+<a href="About.dc.html" class="btn" style="align-self:flex-start;text-decoration:none;background:#12233F;color:#FFFFFF;font-weight:600;font-size:16px;padding:16px 24px;border-radius:12px">Read more about me</a>
+</div>
+</div>
+</section>
+
+<!-- Timetable -->
+<section class="pad" style="padding:104px 64px;background:#F5F6FA">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:flex-end">
+<div style="display:flex;flex-direction:column;gap:12px"><span class="eyebrow">Timetable</span><h2 class="serif h2" style="margin:0;font-size:48px;line-height:1.08;font-weight:600">This term's classes</h2></div>
+<a href="Classes.dc.html" style="font-weight:600">Full timetable &amp; term dates →</a>
+</div>
+<div style="overflow-x:auto;background:#FFFFFF;border:1px solid #E6E9F0;border-radius:22px">
+<table style="width:100%;min-width:680px;border-collapse:collapse;font-size:15px">
+<thead><tr style="text-align:left;color:#5A6478;font-size:13px;text-transform:uppercase;letter-spacing:1px"><th style="padding:18px 28px;font-weight:600">Class</th><th style="padding:18px 28px;font-weight:600">Day</th><th style="padding:18px 28px;font-weight:600">Time</th><th style="padding:18px 28px;font-weight:600">Availability</th><th style="padding:18px 28px"></th></tr></thead>
+<tbody>
+<tr style="border-top:1px solid #E6E9F0"><td style="padding:20px 28px;font-weight:600">GCSE English Language</td><td style="padding:20px 28px">[Day]</td><td style="padding:20px 28px">[Time]</td><td style="padding:20px 28px"><span style="background:#E2F3F1;color:#0B5B55;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px">[x] places left</span></td><td style="padding:20px 28px;text-align:right"><a href="#" style="text-decoration:none;background:#12233F;color:#FFFFFF;font-weight:600;font-size:14px;padding:11px 16px;border-radius:10px">Request a place</a></td></tr>
+<tr style="border-top:1px solid #E6E9F0"><td style="padding:20px 28px;font-weight:600">GCSE English Literature</td><td style="padding:20px 28px">[Day]</td><td style="padding:20px 28px">[Time]</td><td style="padding:20px 28px"><span style="background:#E2F3F1;color:#0B5B55;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px">[x] places left</span></td><td style="padding:20px 28px;text-align:right"><a href="#" style="text-decoration:none;background:#12233F;color:#FFFFFF;font-weight:600;font-size:14px;padding:11px 16px;border-radius:10px">Request a place</a></td></tr>
+<tr style="border-top:1px solid #E6E9F0"><td style="padding:20px 28px;font-weight:600">Masterclass: [Title]</td><td style="padding:20px 28px">[Date]</td><td style="padding:20px 28px">[Time]</td><td style="padding:20px 28px"><span style="background:#FDF1D8;color:#7A4A00;font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px">Filling fast</span></td><td style="padding:20px 28px;text-align:right"><a href="#" style="text-decoration:none;background:#F2B035;color:#12233F;font-weight:700;font-size:14px;padding:11px 16px;border-radius:10px">Reserve</a></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- Testimonials -->
+<section class="pad" style="padding:112px 64px">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-direction:column;gap:44px">
+<div style="display:flex;flex-direction:column;gap:12px;align-items:center;text-align:center"><span class="eyebrow">Testimonials</span><h2 class="serif h2" style="margin:0;font-size:48px;line-height:1.08;font-weight:600">What parents &amp; students say</h2></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px">
+<figure class="reveal" style="margin:0;grid-column:span 1;background:#12233F;color:#FFFFFF;border-radius:26px;padding:40px;display:flex;flex-direction:column;gap:24px">
+<span style="color:#F2B035;letter-spacing:4px;font-size:18px" aria-label="5 stars">★★★★★</span>
+<blockquote class="serif" style="margin:0;font-size:24px;line-height:1.45">"[Featured parent testimonial: the difference the classes made to their child.]"</blockquote>
+<figcaption style="margin-top:auto;font-size:14px;color:#C9D3E6"><strong style="color:#FFFFFF">[Name]</strong> · Parent of a Year 11 student</figcaption>
+</figure>
+<div style="display:flex;flex-direction:column;gap:24px">
+<figure class="lift reveal" style="margin:0;background:#F5F6FA;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:14px"><span style="color:#B7791F;letter-spacing:3px" aria-label="5 stars">★★★★★</span><blockquote style="margin:0;font-size:16px;line-height:1.6">"[Student testimonial goes here.]"</blockquote><figcaption style="font-size:14px;color:#5A6478"><strong style="color:#12233F">[Name]</strong> · GCSE student</figcaption></figure>
+<figure class="lift reveal" style="margin:0;background:#F5F6FA;border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:14px"><span style="color:#B7791F;letter-spacing:3px" aria-label="5 stars">★★★★★</span><blockquote style="margin:0;font-size:16px;line-height:1.6">"[Parent testimonial goes here.]"</blockquote><figcaption style="font-size:14px;color:#5A6478"><strong style="color:#12233F">[Name]</strong> · Parent</figcaption></figure>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FAQ + contact -->
+<section class="pad" style="padding:0 64px 112px">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start">
+<div style="flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:18px">
+<span class="eyebrow">FAQs</span>
+<h2 class="serif h2" style="margin:0;font-size:44px;line-height:1.1;font-weight:600">Questions parents ask</h2>
+<p style="margin:0;font-size:16px;line-height:1.6;color:#3F4A5E">Can't find your answer? Get in touch and I'll reply personally.</p>
+<div style="background:#F5F6FA;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:10px;font-size:15px">
+<strong>Contact Andrea</strong><span>07515 533822</span><span>amkenglishtutoring@gmail.co.uk</span>
+<a href="Contact.dc.html" style="font-weight:600">Send an enquiry →</a>
+</div>
+</div>
+<div style="flex:2 1 560px;min-width:0;display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{faqs}}" as="f" hint-placeholder-count="5">
+<div style="border:1px solid #E6E9F0;border-radius:16px;background:#FFFFFF">
+<button type="button" onClick="{{f.toggle}}" aria-expanded="{{f.open}}" style="width:100%;min-height:44px;background:none;border:0;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;gap:16px;font:600 17px 'Inter',sans-serif;color:#12233F;text-align:left;cursor:pointer">{{f.q}}<span style="{{f.iconStyle}}">+</span></button>
+<sc-if value="{{f.open}}" hint-placeholder-val="{{false}}"><p style="margin:0;padding:0 26px 22px;font-size:15px;line-height:1.65;color:#3F4A5E">{{f.a}}</p></sc-if>
+</div>
+</sc-for>
+<a href="#" style="font-weight:600;font-size:15px;padding-top:6px">All FAQs, terms &amp; conditions →</a>
+</div>
+</div>
+</section>
+
+<!-- CTA with photo -->
+<section class="pad" style="padding:0 64px 112px">
+<div style="max-width:1312px;margin:0 auto;position:relative;border-radius:32px;overflow:hidden;min-height:380px;display:flex;align-items:center">
+<img src="../images/student-writing.jpg" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%">
+<div aria-hidden="true" style="position:absolute;inset:0;background:rgba(11,24,48,.82)"></div>
+<div style="position:relative;padding:64px;display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;align-items:center;width:100%;box-sizing:border-box">
+<div style="display:flex;flex-direction:column;gap:14px;max-width:640px;color:#FFFFFF"><h2 class="serif h2" style="margin:0;font-size:46px;line-height:1.08;font-weight:600">Not sure where to start?</h2><p style="margin:0;font-size:18px;line-height:1.6;color:#DCE2EE">Book a free 15-minute discovery call. We'll talk through your child's goals and find the right class for them.</p></div>
+<a href="Contact.dc.html" class="btn" style="text-decoration:none;background:#F2B035;color:#12233F;font-weight:700;font-size:17px;padding:19px 30px;border-radius:12px">Book my free call</a>
+</div>
+</div>
+</section>
+
+<!-- Footer -->
+<footer class="pad" style="background:#0B1830;color:#C9D3E6;padding:80px 64px 32px">
+<div style="max-width:1312px;margin:0 auto;display:flex;flex-direction:column;gap:52px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:40px">
+<div style="display:flex;flex-direction:column;gap:16px;grid-column:span 1">
+<span class="serif" style="font-size:24px;font-weight:700;color:#FFFFFF">AMK English Tutoring</span>
+<span style="font-size:14px;line-height:1.6">Live online GCSE English Language &amp; Literature classes, taught by an AQA examiner.</span>
+<div style="display:flex;gap:10px">
+<a href="#" aria-label="Instagram" style="width:44px;height:44px;border-radius:10px;background:#1B2F52;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg></a>
+<a href="#" aria-label="Facebook" style="width:44px;height:44px;border-radius:10px;background:#1B2F52;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><path d="M15 3h-2a4 4 0 0 0-4 4v3H7v4h2v7h4v-7h2.5l.5-4h-3V7a1 1 0 0 1 1-1h2Z"/></svg></a>
+<a href="#" aria-label="LinkedIn" style="width:44px;height:44px;border-radius:10px;background:#1B2F52;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2"><rect x="3" y="9" width="4" height="12"/><circle cx="5" cy="4" r="2"/><path d="M11 21V9h4v2a4 4 0 0 1 6 3v7h-4v-6a2 2 0 0 0-4 0v6"/></svg></a>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:14px"><strong style="color:#FFFFFF;font-size:15px">Explore</strong><a href="#" style="color:#C9D3E6;text-decoration:none">About</a><a href="#" style="color:#C9D3E6;text-decoration:none">Classes &amp; timetable</a><a href="#" style="color:#C9D3E6;text-decoration:none">Resources</a><a href="#" style="color:#C9D3E6;text-decoration:none">Testimonials</a></div>
+<div style="display:flex;flex-direction:column;gap:10px;font-size:14px"><strong style="color:#FFFFFF;font-size:15px">Students</strong><a href="#" style="color:#C9D3E6;text-decoration:none">Log in</a><a href="#" style="color:#C9D3E6;text-decoration:none">Create free account</a><a href="#" style="color:#C9D3E6;text-decoration:none">FAQs &amp; Terms</a><a href="#" style="color:#C9D3E6;text-decoration:none">Privacy policy</a></div>
+<div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
+<strong style="color:#FFFFFF;font-size:15px">Get new resources first</strong>
+<span style="line-height:1.5">Occasional emails when new resources and masterclasses go live.</span>
+<label for="a2-email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Email address</label>
+<div style="display:flex;gap:8px"><input id="a2-email" type="email" placeholder="Your email" style="flex:1;min-width:0;background:#1B2F52;border:1px solid #2A3B5C;border-radius:10px;padding:12px 14px;color:#FFFFFF;font:400 14px Inter,sans-serif"><button type="button" style="background:#F2B035;color:#12233F;border:0;border-radius:10px;padding:0 16px;font:700 14px Inter,sans-serif;min-height:44px;cursor:pointer">Join</button></div>
+</div>
+</div>
+<div style="border-top:1px solid #1B2F52;padding-top:24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:13px">
+<span>© 2026 AMK English Tutoring. All rights reserved.</span>
+<span>Designed &amp; developed by OROGO ADVERTISING</span>
+</div>
+</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { filter: 'all', open: 0 }; }
+  renderVals() {
+    const f = this.state.filter;
+    const tabs = [['all','All'],['free','Free'],['paid','Premium']].map(([id,label]) => ({
+      label,
+      pick: () => this.setState({ filter: id }),
+      style: 'border:0;cursor:pointer;font:600 14px Inter,sans-serif;padding:10px 18px;border-radius:8px;min-height:44px;' + (f === id ? 'background:#12233F;color:#FFFFFF' : 'background:transparent;color:#12233F')
+    }));
+    const all = [
+      { kind:'free', img:'../images/desk-flatlay.jpg', title:'Reading Question Starter Pack', meta:'PDF · Language · Paper 1' },
+      { kind:'paid', img:'../images/books-stack.jpg', title:'Grade 9 Model Answer Bundle', meta:'PDF · Language & Literature' },
+      { kind:'free', img:'../images/book-tabs.jpg', title:'Poetry Comparison Planner', meta:'PDF · Literature · Anthology' },
+      { kind:'paid', img:'../images/student-writing.jpg', title:'Complete Set Text Revision Guide', meta:'PDF · Literature' }
+    ];
+    const resources = all.filter(r => f === 'all' || r.kind === f).map(r => {
+      const paid = r.kind === 'paid';
+      return { ...r,
+        tag: paid ? 'PREMIUM' : 'FREE',
+        price: paid ? '[£ Price]' : 'Free',
+        cta: paid ? 'Buy now' : 'Download',
+        tagStyle: 'position:absolute;top:14px;left:14px;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;' + (paid ? 'background:#F2B035;color:#12233F' : 'background:#FFFFFF;color:#0B5B55'),
+        ctaStyle: 'text-decoration:none;font-weight:700;font-size:14px;padding:11px 16px;border-radius:10px;' + (paid ? 'background:#12233F;color:#FFFFFF' : 'background:#E2F3F1;color:#0B5B55')
+      };
+    });
+    const qs = [
+      ['How big are the groups?', 'Groups are capped at 8–10 students, so everyone gets individual attention and the chance to ask questions.'],
+      ['Where do classes take place?', 'All classes are live and online, so your child can join from home. Materials are shared through their student account.'],
+      ['What is free and what needs paying for?', 'Free resources are open to everyone. Premium resources can be bought by anyone, and enrolled students get access to the paid courses.'],
+      ['Who can see my child’s private folder?', 'Only your child and Andrea can see the documents saved in their private folder.'],
+      ['Can we talk before booking?', 'Yes. Book a free 15-minute discovery call to discuss your child’s needs and which class suits them.']
+    ];
+    const faqs = qs.map(([q,a], i) => {
+      const open = this.state.open === i;
+      return { q, a, open,
+        iconStyle: 'flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;transition:transform .2s;' + (open ? 'background:#12233F;color:#F2B035;transform:rotate(45deg)' : 'background:#F5F6FA;color:#12233F'),
+        toggle: () => this.setState({ open: open ? -1 : i }) };
+    });
+    return { tabs, resources, faqs };
+  }
+}
+</script>
+</body>
+</html>
