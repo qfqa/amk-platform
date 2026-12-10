@@ -27,6 +27,7 @@ class AMK_Submissions {
 		add_action( 'admin_post_amk_export_subscribers', array( __CLASS__, 'export_subscribers' ) );
 		add_action( 'admin_post_amk_test_email', array( __CLASS__, 'send_test_email' ) );
 		add_action( 'admin_post_amk_save_email_delivery', array( __CLASS__, 'save_email_delivery' ) );
+		add_action( 'admin_post_amk_enquiry_status', array( __CLASS__, 'set_status' ) );
 		add_action( 'amk_daily', array( __CLASS__, 'retention_cleanup' ) );
 		add_action( 'manage_posts_extra_tablenav', array( __CLASS__, 'export_button' ) );
 	}
@@ -102,6 +103,7 @@ class AMK_Submissions {
 				update_post_meta( $id, '_amk_' . $k, $v );
 			}
 			update_post_meta( $id, '_amk_email_status', 'pending' );
+			update_post_meta( $id, '_amk_status', 'new' );
 			return (int) $id;
 		}
 		return 0;
@@ -175,6 +177,57 @@ class AMK_Submissions {
 	}
 
 	/**
+	 * Enquiry workflow statuses.
+	 *
+	 * @return array
+	 */
+	public static function statuses() {
+		return array(
+			'new'     => __( 'New', 'amk-platform' ),
+			'replied' => __( 'Replied', 'amk-platform' ),
+			'closed'  => __( 'Closed', 'amk-platform' ),
+		);
+	}
+
+	/**
+	 * Status of an enquiry.
+	 *
+	 * @param int $id Enquiry.
+	 * @return string
+	 */
+	public static function status_of( $id ) {
+		$s = (string) get_post_meta( $id, '_amk_status', true );
+		return isset( self::statuses()[ $s ] ) ? $s : 'new';
+	}
+
+	/**
+	 * Link that changes an enquiry status.
+	 *
+	 * @param int    $id     Enquiry.
+	 * @param string $status Status.
+	 * @return string
+	 */
+	public static function status_url( $id, $status ) {
+		return wp_nonce_url( admin_url( 'admin-post.php?action=amk_enquiry_status&id=' . (int) $id . '&status=' . rawurlencode( $status ) ), 'amk_enquiry_status_' . (int) $id );
+	}
+
+	/**
+	 * Change an enquiry status.
+	 */
+	public static function set_status() {
+		$id     = isset( $_GET['id'] ) ? absint( $_GET['id'] ) : 0;
+		$status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
+		check_admin_referer( 'amk_enquiry_status_' . $id );
+		if ( ! $id || 'amk_enquiry' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) || ! isset( self::statuses()[ $status ] ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
+		}
+		update_post_meta( $id, '_amk_status', $status );
+		$back = wp_get_referer();
+		wp_safe_redirect( $back ? $back : admin_url( 'edit.php?post_type=amk_enquiry' ) );
+		exit;
+	}
+
+	/**
 	 * Read-only meta boxes.
 	 */
 	public static function meta_boxes() {
@@ -196,6 +249,15 @@ class AMK_Submissions {
 		$email  = get_post_meta( $post->ID, '_amk_email', true );
 		echo '<table class="widefat striped"><tbody>';
 		echo '<tr><th style="width:220px">' . esc_html__( 'Received', 'amk-platform' ) . '</th><td>' . esc_html( get_the_date( 'j F Y, H:i', $post ) ) . '</td></tr>';
+		$cur = self::status_of( $post->ID );
+		echo '<tr><th>' . esc_html__( 'Status', 'amk-platform' ) . '</th><td><strong class="amk-status amk-status--' . esc_attr( $cur ) . '">' . esc_html( self::statuses()[ $cur ] ) . '</strong>';
+		foreach ( self::statuses() as $k => $l ) {
+			if ( $k !== $cur ) {
+				/* translators: %s status */
+				echo ' &nbsp;<a class="button button-small" href="' . esc_url( self::status_url( $post->ID, $k ) ) . '">' . esc_html( sprintf( __( 'Mark as %s', 'amk-platform' ), strtolower( $l ) ) ) . '</a>';
+			}
+		}
+		echo '</td></tr>';
 		foreach ( $fields as $label => $value ) {
 			echo '<tr><th>' . esc_html( $label ) . '</th><td>' . nl2br( esc_html( $value ) ) . '</td></tr>';
 		}
@@ -237,6 +299,7 @@ class AMK_Submissions {
 			'cb'         => $c['cb'],
 			'title'      => __( 'Enquiry', 'amk-platform' ),
 			'amk_email'  => __( 'Email', 'amk-platform' ),
+			'amk_flow'   => __( 'Status', 'amk-platform' ),
 			'amk_status' => __( 'Email to you', 'amk-platform' ),
 			'date'       => __( 'Date', 'amk-platform' ),
 		);
@@ -251,6 +314,10 @@ class AMK_Submissions {
 	public static function enquiry_column( $col, $id ) {
 		if ( 'amk_email' === $col ) {
 			echo esc_html( get_post_meta( $id, '_amk_email', true ) );
+		}
+		if ( 'amk_flow' === $col ) {
+			$cur = self::status_of( $id );
+			echo '<span class="amk-status amk-status--' . esc_attr( $cur ) . '">' . esc_html( self::statuses()[ $cur ] ) . '</span>';
 		}
 		if ( 'amk_status' === $col ) {
 			$s = get_post_meta( $id, '_amk_email_status', true );
@@ -471,6 +538,9 @@ class AMK_Submissions {
 		}
 		$to     = isset( $_POST['to'] ) ? array_filter( array_map( 'sanitize_email', explode( ',', sanitize_text_field( wp_unslash( $_POST['to'] ) ) ) ) ) : array();
 		$result = AMK_Emails::send( $to, __( 'Test email from your website', 'amk-platform' ), '<p>' . esc_html__( 'Good news: your website can send email. Enquiries, feedback notifications and newsletter alerts will arrive like this one.', 'amk-platform' ) . '</p>' );
+		if ( $result['ok'] ) {
+			update_option( 'amk_test_email_ok', time(), false );
+		}
 		wp_safe_redirect( admin_url( 'admin.php?page=amk-email&amk_msg=' . ( $result['ok'] ? 'test_ok' : 'test_fail' ) ) );
 		exit;
 	}

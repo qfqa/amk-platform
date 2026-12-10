@@ -11,9 +11,10 @@
 - Layout (site-wide header/footer), content-update system, shared UI helpers, student hub markup
 - Elementor widget base + 33 widgets, legal starter texts
 - Plugin bootstrap (class-plugin.php)
+- Admin menu + screens (Overview, Video links + CSV, How to use), enquiry status, one-click setup + checklist
 
 ## In progress
-- Admin menu + screens (class-admin.php), one-click setup (class-setup.php)
+- CSS/JS assets
 
 ## Next
 - CSS/JS assets, Elementor template JSON exports, readme, docs/SETUP-PAYMENTS.md

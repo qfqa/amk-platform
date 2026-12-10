@@ -213,6 +213,14 @@ class AMK_UI {
 		} elseif ( is_string( $img ) && '' !== $img ) {
 			$url = preg_match( '/^[a-z0-9-]+\.(jpg|png|webp)$/', $img ) ? AMK_URL . 'assets/images/' . $img : $img;
 		}
+		// Bundled photo? Use the copy the setup imported into the Media Library (gives srcset).
+		if ( ! $id && $url && 0 === strpos( $url, AMK_URL . 'assets/images/' ) ) {
+			$map  = (array) get_option( 'amk_media', array() );
+			$file = basename( $url );
+			if ( ! empty( $map[ $file ] ) && wp_attachment_is_image( (int) $map[ $file ] ) ) {
+				$id = (int) $map[ $file ];
+			}
+		}
 		$attrs = array_merge( array( 'class' => $class, 'loading' => 'lazy', 'decoding' => 'async' ), $attrs );
 		if ( $id && wp_attachment_is_image( $id ) ) {
 			$attrs['alt'] = '' !== $alt ? $alt : (string) get_post_meta( $id, '_wp_attachment_image_alt', true );

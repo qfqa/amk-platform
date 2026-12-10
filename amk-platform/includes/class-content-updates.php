@@ -59,6 +59,13 @@ class AMK_Content_Updates {
 	}
 
 	/**
+	 * A fresh setup already has the newest wording: mark every version as applied.
+	 */
+	public static function mark_current() {
+		update_option( self::OPTION, AMK_VERSION );
+	}
+
+	/**
 	 * Auto-run once per version.
 	 */
 	public static function maybe_auto() {
