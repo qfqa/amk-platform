@@ -1,0 +1,183 @@
+{
+    "version": "0.4",
+    "title": "AMK — Courses",
+    "type": "page",
+    "content": [
+        {
+            "id": "0f6524b",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "9f38b26",
+                    "elType": "widget",
+                    "widgetType": "amk-header",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "560b409",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "96ae2e3",
+                    "elType": "widget",
+                    "widgetType": "amk-page-hero",
+                    "settings": {
+                        "crumb": "Courses",
+                        "eyebrow": "Online courses",
+                        "title": "Learn at your *own pace*",
+                        "text": "Video lessons you can watch any time. Free courses are open to every account; enrolled students unlock the full library.",
+                        "style": "navy",
+                        "side": "plan"
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "bf6768c",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "06db311",
+                    "elType": "widget",
+                    "widgetType": "amk-course-library",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "a783677",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "403965b",
+                    "elType": "widget",
+                    "widgetType": "amk-feature-band",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "8c3fa49",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "1910f9d",
+                    "elType": "widget",
+                    "widgetType": "amk-footer",
+                    "settings": {
+                        "col3_mode": "newsletter"
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": {
+        "template": "elementor_canvas"
+    },
+    "metadata": {
+        "amk_page": "courses",
+        "note": "AMK English Tutoring Platform. Needs the AMK plugin active. Designed & developed by OROGO ADVERTISING."
+    }
+}

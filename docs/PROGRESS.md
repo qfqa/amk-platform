@@ -12,10 +12,13 @@
 - Elementor widget base + 33 widgets, legal starter texts
 - Plugin bootstrap (class-plugin.php)
 - Admin menu + screens (Overview, Video links + CSV, How to use), enquiry status, one-click setup + checklist
+- Front-end design system (assets/css/amk.css), front JS (amk.js), admin CSS/JS, wp-login styling
+- Visual review at 390/768/1440 + fixes
+- Tests: tests/lint.sh, tests/server/run.php (99 checks pass), tests/browser/run.js (47 checks pass)
+- Elementor template exports (elementor-templates/, 12 pages), readme.txt, docs/SETUP-PAYMENTS.md, languages/amk-platform.pot
 
 ## In progress
-- CSS/JS assets
+- Clean WordPress install + one-click setup test, ZIP, final report
 
-## Next
-- CSS/JS assets, Elementor template JSON exports, readme, docs/SETUP-PAYMENTS.md
-- Tests (WP-CLI server tests + Playwright), clean-install test, ZIP, report
+## Notes
+- git push to GitHub fails with 403 (Claude GitHub App not installed on qfqa/amk-platform); commits are local on branch claude/sweet-cray-wh3d7b.

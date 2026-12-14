@@ -1,0 +1,247 @@
+{
+    "version": "0.4",
+    "title": "AMK — About",
+    "type": "page",
+    "content": [
+        {
+            "id": "2406142",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "2df7ad1",
+                    "elType": "widget",
+                    "widgetType": "amk-header",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "4c6ddfb",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "a019b62",
+                    "elType": "widget",
+                    "widgetType": "amk-page-hero",
+                    "settings": {
+                        "crumb": "About",
+                        "btn1": "Book a free discovery call",
+                        "btn1_link": "amk:cta",
+                        "btn2": "See my classes",
+                        "btn2_link": "amk:page:classes",
+                        "side": "image"
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "30f995d",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "57939e5",
+                    "elType": "widget",
+                    "widgetType": "amk-story",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "9741140",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "3626102",
+                    "elType": "widget",
+                    "widgetType": "amk-stat-cards",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "55e95cf",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "24362be",
+                    "elType": "widget",
+                    "widgetType": "amk-numbered-cards",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "20d479f",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "341a0e4",
+                    "elType": "widget",
+                    "widgetType": "amk-image-text",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "442fd1a",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "d1848ee",
+                    "elType": "widget",
+                    "widgetType": "amk-footer",
+                    "settings": {
+                        "col3_mode": "newsletter"
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": {
+        "template": "elementor_canvas"
+    },
+    "metadata": {
+        "amk_page": "about",
+        "note": "AMK English Tutoring Platform. Needs the AMK plugin active. Designed & developed by OROGO ADVERTISING."
+    }
+}
