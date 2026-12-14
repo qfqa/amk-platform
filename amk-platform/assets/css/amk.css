@@ -273,7 +273,7 @@ html:not(.amk-js) .amk .amk-tabs__panel[hidden] { display: block !important; }
 .amk .amk-empty { color: var(--amk-muted); padding: 24px; text-align: center; background: var(--amk-light); border-radius: var(--amk-r-md); grid-column: 1 / -1; }
 .amk .amk-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--amk-muted); margin-bottom: 20px; }
 .amk .amk-crumbs a { color: var(--amk-muted); }
-.amk .amk-crumbs a::after { content: "/"; margin-left: 8px; color: var(--amk-input); }
+.amk .amk-crumbs span[aria-hidden] { color: var(--amk-input); }
 .amk .amk-sec--navy .amk-crumbs, .amk .amk-sec--navy .amk-crumbs a { color: var(--amk-on-navy); }
 .amk .amk-price { font-family: var(--amk-serif); font-weight: 600; font-size: 22px; color: var(--amk-navy); }
 .amk .amk-price span { font-family: var(--amk-sans); font-size: 15px; font-weight: 500; color: var(--amk-muted); }
@@ -283,9 +283,9 @@ html:not(.amk-js) .amk .amk-tabs__panel[hidden] { display: block !important; }
 /* ------------------------------------------------------------------
  * 6. Header + top bar
  * ---------------------------------------------------------------- */
-.amk .amk-header-wrap { position: relative; z-index: 50; background: #fff; }
-.amk .amk-header-wrap--sticky { position: sticky; top: 0; }
-.admin-bar .amk .amk-header-wrap--sticky { top: 32px; }
+.amk.amk-header-wrap { position: relative; z-index: 50; background: #fff; }
+.amk.amk-header-wrap--sticky { position: sticky; top: 0; }
+.admin-bar .amk.amk-header-wrap--sticky { top: 32px; }
 .amk .amk-topbar {
 	display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 24px;
 	background: var(--amk-navy); color: var(--amk-on-navy); font-size: 13px; padding: 8px var(--amk-pad);
@@ -301,7 +301,7 @@ html:not(.amk-js) .amk .amk-tabs__panel[hidden] { display: block !important; }
 	display: flex; align-items: center; justify-content: space-between; gap: 16px;
 	max-width: calc(1312px + 2 * var(--amk-pad)); margin: 0 auto; padding: 14px var(--amk-pad); min-height: 76px;
 }
-.amk .amk-header-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--amk-border); }
+.amk.amk-header-wrap::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--amk-border); }
 .amk .amk-brand { display: inline-flex; align-items: center; gap: 12px; color: var(--amk-navy); min-height: 44px; }
 .amk .amk-brand:hover { color: var(--amk-navy); }
 .amk .amk-brand__mark {
@@ -326,7 +326,7 @@ html:not(.amk-js) .amk .amk-tabs__panel[hidden] { display: block !important; }
 .amk .amk-header__toggle-open, .amk .amk-header__toggle-close { align-items: center; }
 
 .amk .amk-header__panel { display: none; }
-.amk .amk-header-wrap.is-open .amk-header__panel {
+.amk.amk-header-wrap.is-open .amk-header__panel {
 	display: flex; flex-direction: column; gap: 16px; position: absolute; left: 0; right: 0; top: 100%;
 	background: #fff; padding: 16px var(--amk-pad) 24px; border-top: 1px solid var(--amk-border); box-shadow: var(--amk-shadow-lg);
 	max-height: calc(100vh - 120px); overflow-y: auto;
@@ -340,8 +340,8 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
 .amk .amk-header__actions { display: flex; flex-direction: column; gap: 10px; }
 
 @media (min-width: 1025px) {
-	.amk .amk-header__toggle { display: none; }
-	.amk .amk-header__panel, .amk .amk-header-wrap.is-open .amk-header__panel {
+	.amk .amk-header__toggle, .amk button.amk-header__toggle { display: none; }
+	.amk .amk-header__panel, .amk.amk-header-wrap.is-open .amk-header__panel {
 		display: flex; flex-direction: row; align-items: center; gap: 28px; position: static; padding: 0; border: 0; box-shadow: none; background: none; max-height: none; overflow: visible;
 	}
 	.amk .amk-nav { flex-direction: row; gap: 4px; }
@@ -358,7 +358,7 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
 /* ------------------------------------------------------------------
  * 7. Footer
  * ---------------------------------------------------------------- */
-.amk.amk-footer, .amk .amk-footer { background: var(--amk-deep); color: var(--amk-on-navy); }
+.amk.amk-footer { background: var(--amk-deep); color: var(--amk-on-navy); }
 .amk .amk-footer__inner { max-width: calc(1312px + 2 * var(--amk-pad)); margin: 0 auto; padding: 64px var(--amk-pad) 28px; }
 .amk .amk-footer__grid { display: grid; gap: 36px; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .amk .amk-footer__grid { grid-template-columns: 1fr 1fr; } }
@@ -366,9 +366,9 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
 .amk .amk-footer__name { display: block; font-family: var(--amk-serif); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 12px; }
 .amk .amk-footer__about p { color: var(--amk-on-navy); max-width: 360px; }
 .amk .amk-footer__title { display: block; color: #fff; font-weight: 700; margin-bottom: 14px; font-size: 15px; }
-.amk .amk-footer ul { list-style: none; display: grid; gap: 2px; }
-.amk .amk-footer a { color: var(--amk-on-navy); display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
-.amk .amk-footer a:hover, .amk .amk-footer a:focus { color: var(--amk-gold); }
+.amk.amk-footer ul { list-style: none; display: grid; gap: 2px; }
+.amk.amk-footer a { color: var(--amk-on-navy); display: inline-flex; align-items: center; gap: 8px; min-height: 40px; }
+.amk.amk-footer a:hover, .amk.amk-footer a:focus { color: var(--amk-gold); }
 .amk .amk-footer__note { font-size: 14px; color: var(--amk-on-navy); margin-top: 8px; }
 .amk .amk-footer__cta { color: var(--amk-gold) !important; font-weight: 600; }
 .amk .amk-footer__bottom {
@@ -447,7 +447,8 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
 .amk .amk-card__meta { font-size: 13px; font-weight: 600; color: var(--amk-muted); text-transform: uppercase; letter-spacing: .06em; }
 .amk .amk-card__end, .amk .amk-card__foot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .amk .amk-card__count { position: absolute; right: 14px; bottom: 14px; background: rgba(11, 24, 48, .8); color: #fff; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.amk .amk-card__lock { position: absolute; right: 14px; top: 14px; width: 36px; height: 36px; border-radius: 50%; background: rgba(11, 24, 48, .8); color: var(--amk-gold); display: inline-flex; align-items: center; justify-content: center; }
+.amk .amk-card__lock { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--amk-gold-text); }
+.amk .amk-card__lock .amk-icon { width: 16px; height: 16px; }
 .amk .amk-card--navy { background: var(--amk-navy); border-color: var(--amk-navy); color: var(--amk-on-navy); }
 .amk .amk-card--navy .amk-card__title { color: #fff; }
 .amk .amk-card--navy .amk-card__text { color: var(--amk-on-navy); }
@@ -528,6 +529,8 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
  * ---------------------------------------------------------------- */
 .amk .amk-sec--phero { padding-top: 48px; padding-bottom: 64px; }
 @media (min-width: 1024px) { .amk .amk-sec--phero { padding-top: 72px; padding-bottom: 88px; } }
+.amk .amk-sec--phero.amk-sec--overlap-below { padding-bottom: 150px; }
+@media (min-width: 1024px) { .amk .amk-sec--phero.amk-sec--overlap-below { padding-bottom: 180px; } }
 .amk .amk-phero { display: grid; gap: 40px; align-items: center; }
 .amk .amk-phero__text { max-width: 760px; }
 .amk .amk-sec--center .amk-phero__text { margin: 0 auto; }
@@ -551,6 +554,7 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
  * 13. Class details, masterclasses, timetable
  * ---------------------------------------------------------------- */
 .amk .amk-cd { gap: 32px; }
+.amk .amk-cd__text .amk-lead { margin-top: 14px; }
 .amk .amk-cd__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--amk-border); }
 .amk .amk-cd__foot .amk-btn-row { margin-top: 0; }
 
@@ -565,14 +569,16 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
 .amk .amk-table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0; }
 .amk .amk-table th, .amk .amk-table td { padding: 16px 20px; text-align: left; border: 0; border-bottom: 1px solid var(--amk-border); vertical-align: middle; background: transparent; }
 .amk .amk-table thead th { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--amk-muted); font-weight: 700; background: var(--amk-light); }
-.amk .amk-table tbody tr:last-child td { border-bottom: 0; }
-.amk .amk-table td:first-child { font-weight: 600; color: var(--amk-navy); }
+.amk .amk-table-wrap .amk-table thead th, .amk .amk-table-wrap .amk-table thead tr:first-child th { border-top: 0; border-left: 0; border-right: 0; }
+.amk .amk-table tbody tr:last-child td, .amk .amk-table tbody tr:last-child th { border-bottom: 0; }
+.amk .amk-table tbody th, .amk .amk-table td:first-child { font-weight: 600; color: var(--amk-navy); text-transform: none; letter-spacing: 0; font-size: 15px; }
 .amk .amk-table__action { text-align: right !important; white-space: nowrap; }
 /* Mobile: tables become stacked cards (labels from data-label). */
 @media (max-width: 767px) {
 	.amk .amk-table-wrap { background: transparent; border: 0; border-radius: 0; overflow: visible; }
 	.amk .amk-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-	.amk .amk-table, .amk .amk-table tbody, .amk .amk-table tr, .amk .amk-table td { display: block; width: 100%; }
+	.amk .amk-table, .amk .amk-table tbody, .amk .amk-table tr, .amk .amk-table td, .amk .amk-table tbody th { display: block; width: 100%; }
+	.amk .amk-table tbody th { padding: 10px 0; font-size: 17px; border-bottom: 1px solid var(--amk-border); }
 	.amk .amk-table tr { background: #fff; border: 1px solid var(--amk-border); border-radius: var(--amk-r-md); padding: 8px 16px; margin-bottom: 12px; }
 	.amk .amk-table td { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--amk-border); text-align: right; }
 	.amk .amk-table td::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--amk-muted); text-align: left; }
@@ -631,7 +637,7 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
 	font-family: var(--amk-sans); font-size: 17px; font-weight: 600; text-align: left; line-height: 1.4; cursor: pointer; text-transform: none; letter-spacing: 0;
 }
 .amk .amk-acc__btn:hover, .amk .amk-acc__btn:focus { background: var(--amk-light); color: var(--amk-navy); }
-.amk .amk-acc__icon { position: relative; flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%; background: var(--amk-light); transition: transform .3s var(--amk-ease), background-color .3s; }
+.amk .amk-acc__icon { position: relative; flex: 0 0 auto; font-size: 0; line-height: 0; color: transparent; width: 32px; height: 32px; border-radius: 50%; background: var(--amk-light); transition: transform .3s var(--amk-ease), background-color .3s; }
 .amk .amk-acc__icon::before, .amk .amk-acc__icon::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 2px; margin: -1px 0 0 -6px; background: var(--amk-navy); border-radius: 2px; }
 .amk .amk-acc__icon::after { transform: rotate(90deg); }
 .amk .amk-acc__item.is-open { background: var(--amk-navy); border-color: var(--amk-navy); }
@@ -689,6 +695,7 @@ html:not(.amk-js) .amk .amk-header { flex-wrap: wrap; }
 .amk .amk-photo-cta__in { position: relative; z-index: 1; padding: 40px 24px; max-width: 640px; color: var(--amk-on-navy); }
 @media (min-width: 768px) { .amk .amk-photo-cta__in { padding: 64px; } }
 .amk .amk-photo-cta__in .amk-h { color: #fff; }
+.amk .amk-photo-cta__in p, .amk .amk-photo-cta__in .amk-lead { color: var(--amk-on-navy); }
 .amk .amk-photo-cta__in .amk-btn { margin-top: 28px; }
 
 .amk .amk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 36px 28px; border-radius: var(--amk-r-xl); }
@@ -1006,6 +1013,6 @@ body.amk-global-layout .page-header .entry-title { font-family: "Fraunces", Geor
 
 /* Print: hide navigation and decoration. */
 @media print {
-	.amk .amk-header-wrap, .amk .amk-footer, .amk .amk-btn, .amk .amk-rings { display: none !important; }
+	.amk.amk-header-wrap, .amk.amk-footer, .amk .amk-btn, .amk .amk-rings { display: none !important; }
 	.amk .amk-sec { padding: 16px 0; }
 }

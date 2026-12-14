@@ -151,7 +151,7 @@ class AMK_Widget_Newsletter extends AMK_Widget_Base {
 				array(
 					'title'   => array( 'type' => 'textarea', 'label' => __( 'Heading', 'amk-platform' ), 'default' => __( 'Get new resources first', 'amk-platform' ) ),
 					'text'    => array( 'type' => 'textarea', 'label' => __( 'Text', 'amk-platform' ), 'default' => __( 'Occasional emails when new resources and masterclasses go live.', 'amk-platform' ) ),
-					'consent' => array( 'type' => 'textarea', 'label' => __( 'Consent wording (saved with each sign-up)', 'amk-platform' ), 'default' => __( 'Occasional emails when new resources and masterclasses go live. Unsubscribe any time.', 'amk-platform' ) ),
+					'consent' => array( 'type' => 'textarea', 'label' => __( 'Consent wording (saved with each sign-up)', 'amk-platform' ), 'default' => __( 'By joining you agree to receive these emails. Unsubscribe any time.', 'amk-platform' ) ),
 					'button'  => array( 'type' => 'text', 'label' => __( 'Button', 'amk-platform' ), 'default' => __( 'Join', 'amk-platform' ) ),
 					'colour'  => array( 'type' => 'select', 'label' => __( 'Colour', 'amk-platform' ), 'options' => array( 'navy' => __( 'Navy', 'amk-platform' ), 'light' => __( 'Light', 'amk-platform' ) ), 'default' => 'navy' ),
 				),

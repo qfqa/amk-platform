@@ -425,7 +425,7 @@ class AMK_UI {
 				'label'   => __( 'Email address', 'amk-platform' ),
 				'placeholder' => __( 'Your email', 'amk-platform' ),
 				'button'  => __( 'Join', 'amk-platform' ),
-				'consent' => __( 'Occasional emails when new resources and masterclasses go live. Unsubscribe any time.', 'amk-platform' ),
+				'consent' => __( 'By joining you agree to receive these emails. Unsubscribe any time.', 'amk-platform' ),
 				'dark'    => true,
 			)
 		);

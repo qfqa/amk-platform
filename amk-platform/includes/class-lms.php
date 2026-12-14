@@ -317,7 +317,8 @@ class AMK_LMS {
 	 */
 	public static function save_note( $user_id, $lesson_id, $note ) {
 		global $wpdb;
-		$t = $wpdb->prefix . 'amk_notes';
+		$t    = $wpdb->prefix . 'amk_notes';
+		$note = mb_substr( sanitize_textarea_field( (string) $note ), 0, 20000 );
 		if ( '' === trim( $note ) ) {
 			$wpdb->delete( $t, array( 'user_id' => $user_id, 'lesson_id' => $lesson_id ) ); // phpcs:ignore WordPress.DB
 			return;

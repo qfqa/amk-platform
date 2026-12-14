@@ -38,6 +38,8 @@ class AMK_Woo {
 		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'cart_validation' ), 10, 2 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_filter( 'woocommerce_order_button_text', array( __CLASS__, 'order_button_text' ) );
+		add_filter( 'woocommerce_return_to_shop_redirect', array( __CLASS__, 'shop_url' ) );
+		add_filter( 'woocommerce_return_to_shop_text', array( __CLASS__, 'shop_text' ) );
 	}
 
 	/* ---------------------------------------------------------------------
@@ -556,5 +558,23 @@ class AMK_Woo {
 	public static function masterclass_price( $id ) {
 		$price = (float) str_replace( array( '£', ',' ), '', (string) get_post_meta( $id, '_amk_price', true ) );
 		return amk_money( $price );
+	}
+
+	/**
+	 * There is no shop page: "Return to shop" goes to the resources page.
+	 *
+	 * @return string
+	 */
+	public static function shop_url() {
+		return amk_page_url( 'resources' );
+	}
+
+	/**
+	 * Button label for the empty basket.
+	 *
+	 * @return string
+	 */
+	public static function shop_text() {
+		return __( 'Browse resources', 'amk-platform' );
 	}
 }
