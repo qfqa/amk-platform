@@ -78,3 +78,5 @@
 .amk-help__sec { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 6px 20px 16px; margin-bottom: 16px; }
 @media (max-width: 960px) { .amk-help { grid-template-columns: 1fr; } .amk-help__toc { position: static; } }
 .amk-credit { margin-top: 32px; color: #646970; font-size: 12px; }
+.amk-admin .amk-card > strong { display: block; color: #1d2327; }
+.amk-admin .amk-card > span:not(.amk-card__num) { display: block; color: #646970; font-size: 13px; margin-top: 2px; }
