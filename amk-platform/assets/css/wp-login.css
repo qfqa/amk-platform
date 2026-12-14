@@ -1,0 +1,26 @@
+/*!
+ * AMK English Tutoring Platform — wp-login.php (password reset) styling.
+ * Designed & developed by OROGO ADVERTISING.
+ */
+body.login { background: #F5F6FA; font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #3F4A5E; }
+.login h1 a {
+	background-image: none !important; width: auto !important; height: auto !important; text-indent: 0 !important;
+	font-family: "Fraunces", Georgia, serif; font-size: 26px; font-weight: 700; color: #12233F; line-height: 1.2;
+	overflow: visible !important; margin-bottom: 16px;
+}
+.login form { border: 1px solid #E6E9F0; border-radius: 20px; box-shadow: 0 10px 30px rgba(18, 35, 63, .08); padding: 28px; }
+.login label { color: #12233F; font-weight: 600; }
+.login form .input, .login input[type="text"], .login input[type="password"], .login input[type="email"] {
+	border: 1px solid #CBD2E0; border-radius: 12px; min-height: 48px; font-size: 16px; padding: 8px 12px; box-shadow: none;
+}
+.login form .input:focus, .login input:focus { border-color: #12233F; box-shadow: 0 0 0 3px rgba(242, 176, 53, .45); outline: none; }
+.wp-core-ui.login .button-primary, .login .button.button-primary {
+	background: #12233F; border-color: #12233F; color: #fff; border-radius: 12px; min-height: 44px; padding: 0 20px;
+	font-weight: 600; text-shadow: none; box-shadow: none; float: none; width: 100%; margin-top: 12px;
+}
+.wp-core-ui.login .button-primary:hover, .wp-core-ui.login .button-primary:focus { background: #1B2F52; border-color: #1B2F52; color: #fff; }
+.wp-core-ui.login .button-primary:focus { box-shadow: 0 0 0 3px #F2B035; }
+.login .message, .login .notice, .login .success { border-left-color: #F2B035; border-radius: 12px; }
+.login #nav a, .login #backtoblog a { color: #12233F; }
+.login #nav a:hover, .login #backtoblog a:hover { color: #B7791F; }
+.login .language-switcher { display: none; }

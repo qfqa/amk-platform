@@ -1,0 +1,80 @@
+/*!
+ * AMK English Tutoring Platform — admin screens.
+ * Designed & developed by OROGO ADVERTISING.
+ */
+.amk-admin { max-width: 1200px; }
+.amk-admin h1 { display: flex; align-items: center; gap: 10px; }
+.amk-callout { background: #fff; border: 1px solid #dcdcde; border-left: 4px solid #12233F; border-radius: 6px; padding: 14px 18px; margin: 16px 0; }
+.amk-callout--gold { border-left-color: #F2B035; background: #FFFBF1; }
+.amk-callout summary { cursor: pointer; }
+.amk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin: 16px 0 24px; }
+.amk-admin .amk-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 16px 18px; text-decoration: none; color: #1d2327; display: block; }
+.amk-admin a.amk-card:hover, .amk-admin a.amk-card:focus { border-color: #12233F; box-shadow: 0 2px 8px rgba(18, 35, 63, .1); }
+.amk-card__num { display: block; font-size: 30px; line-height: 1.1; font-weight: 700; color: #12233F; margin-bottom: 4px; }
+.amk-links { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.amk-links li { margin: 0; }
+.amk-list { list-style: disc; padding-left: 20px; }
+.amk-ok { color: #0B5B55; font-weight: 600; }
+.amk-no { color: #B32D2E; font-weight: 600; }
+.amk-warn { color: #8A5A00; background: #FFF6DE; padding: 2px 6px; border-radius: 4px; }
+.amk-strong { font-weight: 700; }
+.amk-meta { color: #646970; font-size: 12px; }
+.amk-count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 9px; background: #d63638; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.amk-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; background: #EAF0FB; color: #12233F; }
+.amk-badge--warn { background: #FDF1D8; color: #7A4A00; }
+.amk-admin .amk-pill { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #EAF0FB; color: #12233F; }
+.amk-admin .amk-pill--awaiting { background: #FDF1D8; color: #7A4A00; }
+.amk-admin .amk-pill--feedback { background: #E2F3F1; color: #0B5B55; }
+.amk-feedback { background: #FDF1D8; padding: 10px 12px; border-radius: 6px; }
+.amk-empty { color: #646970; font-style: italic; }
+.amk-hp { position: absolute !important; left: -9999px; }
+.amk-file-card { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; }
+
+/* Video links */
+.amk-course-title { margin: 28px 0 8px; font-size: 16px; }
+.amk-video-table input[type="text"], .amk-video-table input[type="url"] { width: 100%; }
+.amk-video-table .amk-col-lesson { width: 32%; }
+.amk-video-table .amk-col-provider { width: 150px; }
+.amk-video-table .amk-col-status { width: 130px; }
+.amk-video-table tr:target td { background: #FFFBF1; }
+.amk-field-error { display: block; color: #B32D2E; font-weight: 600; margin-top: 4px; }
+.amk-table-wrap { overflow-x: auto; }
+
+/* Setup checklist and log */
+.amk-checklist { list-style: none; margin: 12px 0; padding: 0; background: #fff; border: 1px solid #dcdcde; border-radius: 8px; }
+.amk-checklist li { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; padding: 12px 16px; border-top: 1px solid #f0f0f1; margin: 0; }
+.amk-checklist li:first-child { border-top: 0; }
+.amk-check { flex: 0 0 auto; display: inline-flex; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c3c4c7; align-items: center; justify-content: center; font-size: 13px; line-height: 1; }
+.amk-checklist li.is-done .amk-check { background: #0F766E; border-color: #0F766E; color: #fff; }
+.amk-checklist li.is-done > div > strong { text-decoration: line-through; color: #646970; }
+.amk-checklist li > div { flex: 1; min-width: 220px; }
+.amk-tick-form { margin: 0; }
+.amk-log { margin: 8px 0 0; padding-left: 18px; list-style: disc; }
+.amk-log--ok { color: #0B5B55; }
+.amk-log--warn { color: #8A5A00; }
+.amk-log--error { color: #B32D2E; }
+
+/* Enquiry status */
+.amk-status { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+.amk-status--new { background: #FDE8E7; color: #912018; }
+.amk-status--replied { background: #EAF0FB; color: #12233F; }
+.amk-status--closed { background: #E2F3F1; color: #0B5B55; }
+
+/* Lesson order */
+.amk-sortable { margin: 8px 0 12px; padding: 0; list-style: none; counter-reset: amk; }
+.amk-sortable li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; margin: 0 0 4px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 4px; cursor: grab; }
+.amk-sortable li::before { counter-increment: amk; content: counter(amk) "."; color: #646970; min-width: 20px; }
+.amk-sortable li.is-dragging { opacity: .5; }
+.amk-sortable li.is-over { border-color: #12233F; }
+.amk-sortable li a { flex: 1; min-width: 120px; }
+.amk-drag { color: #8c8f94; letter-spacing: -2px; }
+.amk-up, .amk-down { min-width: 28px; min-height: 28px; font-size: 16px; }
+.amk-saved-flag { color: #0B5B55; font-weight: 600; margin-left: 6px; }
+
+/* How to use */
+.amk-help { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+.amk-help__toc { position: sticky; top: 40px; background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 12px 16px; }
+.amk-help__toc ol { margin: 0 0 0 18px; }
+.amk-help__sec { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 6px 20px 16px; margin-bottom: 16px; }
+@media (max-width: 960px) { .amk-help { grid-template-columns: 1fr; } .amk-help__toc { position: static; } }
+.amk-credit { margin-top: 32px; color: #646970; font-size: 12px; }

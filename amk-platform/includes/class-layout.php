@@ -299,6 +299,10 @@ class AMK_Layout {
 		$html .= '<nav class="amk-nav" aria-label="' . esc_attr__( 'Main', 'amk-platform' ) . '">' . $nav . '</nav>';
 		$html .= '<div class="amk-header__actions">' . $actions . '</div>';
 		$html .= '</div></header></div>';
+		if ( '#amk-content' === $o['skip_target'] ) {
+			// Landing point for the skip link on Elementor Canvas pages (right after the header).
+			$html .= '<span id="amk-content" class="amk-skip-target" tabindex="-1"></span>';
+		}
 		return $html;
 	}
 

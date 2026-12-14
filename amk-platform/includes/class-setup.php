@@ -184,6 +184,7 @@ class AMK_Setup {
 		}
 		wp_raise_memory_limit( 'admin' );
 		self::step_settings();
+		self::step_theme();
 		self::step_media();
 		self::step_class_groups();
 		self::step_faqs();
@@ -345,6 +346,25 @@ class AMK_Setup {
 		update_option( 'default_comment_status', 'closed' );
 		update_option( 'default_ping_status', 'closed' );
 		self::log( __( 'Settings saved (business details, UK time zone, date format).', 'amk-platform' ) );
+	}
+
+	/**
+	 * Switch to the free Hello Elementor theme when it is installed.
+	 */
+	private static function step_theme() {
+		$theme = wp_get_theme();
+		if ( 'hello-elementor' === $theme->get_template() ) {
+			return;
+		}
+		$hello = wp_get_theme( 'hello-elementor' );
+		if ( $hello->exists() && ! get_option( 'amk_setup_theme_done' ) ) {
+			switch_theme( 'hello-elementor' );
+			update_option( 'amk_setup_theme_done', 1 );
+			/* translators: %s previous theme */
+			self::log( sprintf( __( 'Theme switched from "%s" to Hello Elementor (you can switch back in Appearance → Themes).', 'amk-platform' ), $theme->get( 'Name' ) ) );
+		} elseif ( ! $hello->exists() ) {
+			self::log( __( 'Tip: install the free "Hello Elementor" theme (Appearance → Themes → Add New). The website also works with other themes.', 'amk-platform' ), 'warn' );
+		}
 	}
 
 	/**

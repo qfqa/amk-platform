@@ -80,7 +80,7 @@ final class AMK_Plugin {
 		AMK_Setup::init();
 		AMK_Admin::init();
 
-		add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 5 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 20 );
 		add_action( 'elementor/elements/categories_registered', array( $this, 'category' ) );
 		add_action( 'elementor/widgets/register', array( $this, 'widgets' ) );
 		add_action( 'elementor/editor/after_enqueue_styles', array( $this, 'editor_styles' ) );
