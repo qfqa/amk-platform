@@ -36,6 +36,7 @@ class AMK_Woo {
 		add_action( 'woocommerce_product_options_general_product_data', array( __CLASS__, 'product_fields' ), 5 );
 		add_action( 'woocommerce_process_product_meta', array( __CLASS__, 'save_product_fields' ) );
 		add_filter( 'woocommerce_add_to_cart_validation', array( __CLASS__, 'cart_validation' ), 10, 2 );
+		add_filter( 'woocommerce_is_purchasable', array( __CLASS__, 'masterclass_purchasable' ), 20, 2 );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_filter( 'woocommerce_order_button_text', array( __CLASS__, 'order_button_text' ) );
 		add_filter( 'woocommerce_return_to_shop_redirect', array( __CLASS__, 'shop_url' ) );
@@ -477,8 +478,10 @@ class AMK_Woo {
 			$product = new WC_Product_Simple();
 			$product->set_virtual( true );
 			$product->set_sold_individually( true );
-			$product->set_manage_stock( true );
-			$product->set_stock_quantity( $capacity );
+			$product->set_manage_stock( $capacity > 0 );
+			if ( $capacity > 0 ) {
+				$product->set_stock_quantity( $capacity );
+			}
 			$product->set_catalog_visibility( 'hidden' );
 			$cat = get_term_by( 'slug', 'masterclasses', 'product_cat' );
 			if ( ! $cat ) {
@@ -490,7 +493,15 @@ class AMK_Woo {
 			}
 		} else {
 			$old_cap = (int) $product->get_meta( '_amk_capacity' );
-			if ( $old_cap !== $capacity ) {
+			if ( $capacity <= 0 ) {
+				// No capacity set: unlimited places.
+				$product->set_manage_stock( false );
+				$product->set_stock_status( 'instock' );
+			} elseif ( $old_cap <= 0 ) {
+				// A capacity is set for the first time: count the places already booked.
+				$product->set_manage_stock( true );
+				$product->set_stock_quantity( max( 0, $capacity - (int) $product->get_total_sales() ) );
+			} elseif ( $old_cap !== $capacity ) {
 				$product->set_stock_quantity( max( 0, (int) $product->get_stock_quantity() + ( $capacity - $old_cap ) ) );
 			}
 		}
@@ -504,6 +515,24 @@ class AMK_Woo {
 		$pid = $product->save();
 		update_post_meta( $post_id, '_amk_product_id', $pid );
 		return (int) $pid;
+	}
+
+	/**
+	 * A masterclass can only be booked before it starts.
+	 *
+	 * @param bool       $purchasable Purchasable.
+	 * @param WC_Product $product     Product.
+	 * @return bool
+	 */
+	public static function masterclass_purchasable( $purchasable, $product ) {
+		if ( ! $purchasable || ! $product ) {
+			return $purchasable;
+		}
+		$mc = (int) $product->get_meta( '_amk_masterclass_id' );
+		if ( $mc && ! AMK_LMS::masterclass_bookable( $mc ) ) {
+			return false;
+		}
+		return $purchasable;
 	}
 
 	/**

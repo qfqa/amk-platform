@@ -403,6 +403,363 @@ AMK_Storage::student_dir( $u_free );
 AMK_Test::ok( false === strpos( $base, ABSPATH ) || ( file_exists( $base . '.htaccess' ) && file_exists( $base . 'index.php' ) ), 'Private files are outside the web root or behind deny rules' );
 
 /* ------------------------------------------------------------------ */
+// Helpers for code that ends with wp_die() or a redirect.
+final class AMK_Test_Stop extends Exception {}
+function amk_test_run( $fn ) {
+	$die   = function () {
+		return function ( $msg ) {
+			throw new AMK_Test_Stop( 'die:' . ( is_wp_error( $msg ) ? $msg->get_error_message() : (string) $msg ) );
+		};
+	};
+	$redir = function ( $loc ) {
+		throw new AMK_Test_Stop( 'redirect:' . $loc );
+	};
+	add_filter( 'wp_die_handler', $die, PHP_INT_MAX );
+	add_filter( 'wp_redirect', $redir, 0 );
+	try {
+		$fn();
+		$r = 'returned';
+	} catch ( AMK_Test_Stop $e ) {
+		$r = $e->getMessage();
+	}
+	remove_filter( 'wp_die_handler', $die, PHP_INT_MAX );
+	remove_filter( 'wp_redirect', $redir, 0 );
+	return $r;
+}
+function amk_test_as( $uid ) {
+	wp_set_current_user( $uid );
+}
+function amk_test_dashboard( $get = array() ) {
+	$saved = $_GET;
+	$_GET  = $get;
+	$GLOBALS['post'] = get_post( amk_page_id( 'dashboard' ) );
+	$html  = AMK_Hub::dashboard();
+	$_GET  = $saved;
+	return $html;
+}
+function amk_test_pdf( $label ) {
+	$tmp = wp_tempnam( 'amk' );
+	file_put_contents( $tmp, "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n1 0 obj\n<< /Type /Catalog >>\nendobj\n% {$label}\ntrailer\n<< /Root 1 0 R >>\n%%EOF\n" ); // phpcs:ignore
+	return $tmp;
+}
+function amk_test_mail_to( $email, $subject_part ) {
+	foreach ( AMK_Test::$mail as $m ) {
+		$to = is_array( $m['to'] ) ? $m['to'] : array_map( 'trim', explode( ',', (string) $m['to'] ) );
+		if ( in_array( $email, $to, true ) && false !== stripos( (string) $m['subject'], $subject_part ) ) {
+			return true;
+		}
+	}
+	return false;
+}
+$admin_id = get_current_user_id();
+AMK_Test::settings(
+	array(
+		'notify_admin_upload'     => '1',
+		'notify_student_feedback' => '1',
+		'notify_parent_feedback'  => '1',
+		'notify_student_upload'   => '1',
+		'notify_parent_consent'   => '1',
+		'email'                   => 'tutor@example.test',
+		'enquiry_recipients'      => '',
+	)
+);
+// A fresh enrolled student with a linked parent, used below.
+$st = AMK_Test::user( 'amk_free', array( 'first_name' => 'Sam', 'display_name' => 'Sam Student' ) );
+update_user_meta( $st, 'amk_manual_enrolled', '1' );
+update_user_meta( $st, 'amk_manual_end', wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ) );
+AMK_Access::sync_user( $st );
+$pa = AMK_Test::user( 'amk_parent', array( 'display_name' => 'Pat Parent' ) );
+AMK_Access::link_parent( $pa, $st );
+$other = AMK_Test::user( 'amk_free' );
+update_user_meta( $other, 'amk_manual_enrolled', '1' );
+update_user_meta( $other, 'amk_manual_end', wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ) );
+AMK_Access::sync_user( $other );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Under-18 sign-up: parent email, consent and confirmation email' );
+AMK_Security::rate_clear( 'register' );
+AMK_Test::$mail = array();
+$kid_mail = 'kid-' . wp_generate_password( 6, false, false ) . '@example.test';
+$par_mail = 'mum-' . wp_generate_password( 6, false, false ) . '@example.test';
+$rk       = AMK_Auth::register( array( 'name' => 'Kid Two', 'email' => $kid_mail, 'password' => 'longpassword', 'account_type' => 'student', 'year' => 'Year 10', 'parent_email' => $par_mail, 'parent_consent' => '1', 'terms' => '1' ) );
+AMK_Test::ok( $rk['ok'], 'Student signs up with a parent email and consent' );
+if ( $rk['ok'] ) {
+	AMK_Test::$users[] = $rk['user_id'];
+	AMK_Test::ok( amk_test_mail_to( $par_mail, 'created an account' ), 'Parent gets a confirmation email' );
+	AMK_Test::ok( 1 === preg_match( '/^\d{4}-\d\d-\d\dT/', (string) get_user_meta( $rk['user_id'], 'amk_parent_notified', true ) ), 'Time the parent was emailed is recorded' );
+	AMK_Test::eq( get_user_meta( $rk['user_id'], 'amk_parent_email', true ), strtolower( $par_mail ), 'Parent email is stored on the student' );
+}
+AMK_Security::rate_clear( 'register' );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Parent link: progress and folder, read only' );
+AMK_LMS::set_complete( $st, $l_stu, true );
+$ftmp = amk_test_pdf( 'parent' );
+$fid1 = AMK_Folders::add_file( $st, $st, $ftmp, 'sam-essay.pdf', filesize( $ftmp ) );
+AMK_Test::ok( is_int( $fid1 ) && $fid1 > 0, 'Student file saved for the parent checks' );
+$otmp  = amk_test_pdf( 'other' );
+$ofid  = AMK_Folders::add_file( $other, $other, $otmp, 'other-private.pdf', filesize( $otmp ) );
+amk_test_as( $pa );
+$dash = amk_test_dashboard();
+AMK_Test::ok( false !== strpos( $dash, 'Parent account' ), 'Parent dashboard says "Parent account"' );
+AMK_Test::ok( false !== strpos( $dash, esc_html( get_the_title( $c_stu ) ) ) && false !== strpos( $dash, '% complete' ), 'Parent sees the child\'s course progress' );
+AMK_Test::ok( false !== strpos( $dash, 'Open folder (read only)' ), 'Parent gets a read-only folder link' );
+$fold = amk_test_dashboard( array( 'view' => 'folder', 'student' => (string) $st ) );
+AMK_Test::ok( false !== strpos( $fold, 'sam-essay.pdf' ), 'Parent sees the child\'s files' );
+AMK_Test::ok( false !== strpos( $fold, 'Read only' ) && false === strpos( $fold, 'amk_folder_upload' ), 'Child\'s folder has no upload form for the parent' );
+$fold2 = amk_test_dashboard( array( 'view' => 'folder', 'student' => (string) $other ) );
+AMK_Test::ok( false === strpos( $fold2, 'other-private.pdf' ), 'Parent cannot open a folder of a student who is not theirs' );
+$_POST = $_REQUEST = array( 'nonce' => wp_create_nonce( 'amk_folder' ) );
+$_FILES = array( 'files' => array( 'name' => array( 'x.pdf' ), 'type' => array( 'application/pdf' ), 'tmp_name' => array( $ftmp ), 'error' => array( 0 ), 'size' => array( 10 ) ) );
+$r = amk_test_run( array( 'AMK_Folders', 'handle_upload' ) );
+AMK_Test::ok( false !== strpos( $r, 'Parent accounts can view folders but not upload' ), 'Parent upload is refused by the server' );
+$_POST = $_REQUEST = $_FILES = array();
+amk_test_as( $other );
+$_GET = array( 'amk_file' => (string) $fid1, '_wpnonce' => wp_create_nonce( 'amk_file_' . $fid1 ) );
+$r    = amk_test_run( array( 'AMK_Folders', 'serve' ) );
+$_GET = array();
+AMK_Test::ok( 0 === strpos( $r, 'die:' ), 'Another student cannot download the file (403)' );
+amk_test_as( $admin_id );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'AMK → Student folders: upload, feedback, status, emails' );
+AMK_Test::$mail = array();
+$ftmp2 = amk_test_pdf( 'upload' );
+$fid2  = AMK_Folders::add_file( $st, $st, $ftmp2, 'homework.pdf', filesize( $ftmp2 ) );
+$row   = AMK_Folders::get( $fid2 );
+AMK_Test::eq( $row ? $row->status : '', 'awaiting', 'Student upload starts as "Awaiting review"' );
+AMK_Test::ok( amk_test_mail_to( 'tutor@example.test', 'New upload from' ), 'Tutor is emailed about the upload' );
+AMK_Test::ok( AMK_Folders::count_awaiting() >= 1, 'Overview counts uploads awaiting review' );
+$_GET = array( 'page' => 'amk-folders', 'student' => (string) $st );
+ob_start();
+AMK_Folders::render_admin();
+$screen = ob_get_clean();
+$_GET   = array();
+AMK_Test::ok( false !== strpos( $screen, 'homework.pdf' ) && false !== strpos( $screen, 'name="status"' ) && false !== strpos( $screen, 'name="feedback"' ), 'Admin screen lists the file with feedback and status fields' );
+AMK_Test::ok( false !== strpos( $screen, 'name="op" value="upload"' ), 'Admin screen has an upload form' );
+AMK_Test::$mail = array();
+AMK_Folders::save_feedback( $fid2, 'Strong opening. Add one more quotation.', 'awaiting' );
+$row = AMK_Folders::get( $fid2 );
+AMK_Test::eq( $row->status, 'feedback', 'Saving feedback sets "Feedback added"' );
+AMK_Test::ok( amk_test_mail_to( get_userdata( $st )->user_email, 'New feedback' ), 'Student is emailed about feedback' );
+AMK_Test::ok( amk_test_mail_to( get_userdata( $pa )->user_email, 'New feedback' ), 'Linked parent is emailed about feedback' );
+AMK_Test::$mail = array();
+AMK_Folders::save_feedback( $fid2, 'Strong opening. Add one more quotation.', 'awaiting' );
+AMK_Test::eq( AMK_Folders::get( $fid2 )->status, 'awaiting', 'Status can be changed on its own' );
+AMK_Test::eq( count( AMK_Test::$mail ), 0, 'Changing only the status sends no email' );
+$ftmp3 = amk_test_pdf( 'tutor' );
+$fid3  = AMK_Folders::add_file( $st, $admin_id, $ftmp3, 'worksheet.pdf', filesize( $ftmp3 ), true );
+AMK_Test::eq( AMK_Folders::get( $fid3 )->status, 'new', 'Tutor upload is marked "New"' );
+AMK_Test::ok( amk_test_mail_to( get_userdata( $st )->user_email, 'added a file to your folder' ), 'Student is emailed when the tutor adds a file' );
+amk_test_as( $st );
+$sd = amk_test_dashboard();
+AMK_Test::ok( false !== strpos( $sd, 'Strong opening' ), 'Student dashboard shows the latest feedback' );
+$_POST = $_REQUEST = array( 'action' => 'amk_admin_folder', 'op' => 'delete', 'student' => (string) $st, 'file' => (string) $fid3 );
+$r     = amk_test_run( array( 'AMK_Folders', 'handle_admin' ) );
+AMK_Test::ok( 0 === strpos( $r, 'die:' ) && AMK_Folders::get( $fid3 ), 'Student cannot use the admin folder action' );
+amk_test_as( $admin_id );
+$r = amk_test_run( array( 'AMK_Folders', 'handle_admin' ) );
+AMK_Test::ok( 0 === strpos( $r, 'die:' ) && AMK_Folders::get( $fid3 ), 'Admin action without a nonce is refused' );
+$_POST = $_REQUEST = array();
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Lesson player' );
+$vid = '1ZyXwVuTsRqPoNmLkJiHgFeDcBa98765';
+AMK_Test::eq( AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view?usp=sharing' ), '', 'Drive share link is accepted' );
+AMK_Test::eq( AMK_Video::embed_url( $l_stu ), 'https://drive.google.com/file/d/' . $vid . '/preview', 'Drive link becomes /preview by itself' );
+$player = function ( $uid ) use ( $l_stu ) {
+	amk_test_as( $uid );
+	$GLOBALS['post'] = get_post( $l_stu );
+	return AMK_Hub::lesson_player( $l_stu );
+};
+$h = $player( $st );
+AMK_Test::ok( false !== strpos( $h, '<iframe' ) && false !== strpos( $h, $vid . '/preview' ), 'Enrolled student gets the video' );
+AMK_Test::ok( false !== strpos( $h, 'amk-player__shield' ), 'Cover over Drive\'s pop-out button is in place' );
+foreach ( array( 'visitor' => 0, 'free account' => $u_free, 'parent' => $pa ) as $who => $uid ) {
+	$h = $player( $uid );
+	AMK_Test::ok( false !== strpos( $h, 'amk-player--locked' ) && false === strpos( $h, $vid ) && false === strpos( $h, '<iframe' ), "Locked for {$who}: no video address in the HTML" );
+}
+amk_test_as( $admin_id );
+$routes = array_keys( rest_get_server()->get_routes() );
+AMK_Test::ok( ! preg_grep( '#/amk_lesson|/amk_course#', $routes ), 'Lessons and courses have no REST routes' );
+AMK_Test::ok( is_protected_meta( '_amk_video', 'post' ), 'Video address is protected post meta' );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'wp-admin blocked for students and parents; log in limit' );
+$_SERVER['SCRIPT_NAME'] = '/wp-admin/index.php';
+foreach ( array( 'student' => $st, 'parent' => $pa, 'free account' => $u_free ) as $who => $uid ) {
+	amk_test_as( $uid );
+	$r = amk_test_run( array( 'AMK_Access', 'block_admin' ) );
+	AMK_Test::ok( 'redirect:' . amk_page_url( 'dashboard' ) === $r, "wp-admin sends a {$who} to the dashboard ({$r})" );
+	AMK_Test::eq( AMK_Access::admin_bar( true ), false, "No admin bar for a {$who}" );
+}
+$_SERVER['SCRIPT_NAME'] = '/wp-admin/admin-post.php';
+amk_test_as( $st );
+AMK_Test::eq( amk_test_run( array( 'AMK_Access', 'block_admin' ) ), 'returned', 'Forms (admin-post.php) still work for students' );
+$_SERVER['SCRIPT_NAME'] = '/wp-admin/index.php';
+amk_test_as( $admin_id );
+AMK_Test::eq( amk_test_run( array( 'AMK_Access', 'block_admin' ) ), 'returned', 'Admin keeps wp-admin' );
+$lu   = get_userdata( $u_free );
+$pass = 'Correct-horse-9';
+wp_set_password( $pass, $u_free );
+AMK_Security::rate_clear( 'login', $lu->user_login );
+AMK_Security::rate_clear( 'login_ip' );
+AMK_Test::ok( wp_authenticate( $lu->user_login, $pass ) instanceof WP_User, 'Right password works before any failures' );
+for ( $i = 0; $i < AMK_Auth::MAX_FAILS; $i++ ) {
+	wp_authenticate( 0 === $i % 2 ? $lu->user_login : $lu->user_email, 'wrong-' . $i );
+}
+$r = wp_authenticate( $lu->user_login, $pass );
+AMK_Test::ok( is_wp_error( $r ) && 'amk_locked' === $r->get_error_code(), 'After 5 wrong passwords (username or email) even the right one is refused' );
+$r = wp_authenticate( $lu->user_email, $pass );
+AMK_Test::ok( is_wp_error( $r ) && 'amk_locked' === $r->get_error_code(), 'The lock also applies when logging in by email' );
+AMK_Test::ok( AMK_Auth::is_locked( $lu->user_email ), 'Our log in form sees the same lock' );
+AMK_Security::rate_clear( 'login', $lu->user_login );
+AMK_Security::rate_clear( 'login_ip' );
+AMK_Test::ok( wp_authenticate( $lu->user_email, $pass ) instanceof WP_User, 'Lock ends when its time is up (cleared)' );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Animations switch in every widget' );
+if ( did_action( 'elementor/loaded' ) && class_exists( '\\Elementor\\Plugin' ) ) {
+	$types   = \Elementor\Plugin::instance()->widgets_manager->get_widget_types(); // Registers the AMK widgets.
+	$amk     = array_filter(
+		$types,
+		function ( $w ) {
+			return class_exists( 'AMK_Widget_Base' ) && $w instanceof AMK_Widget_Base;
+		}
+	);
+	$missing = array();
+	foreach ( $amk as $name => $w ) {
+		$c = $w->get_controls();
+		if ( empty( $c['amk_anim'] ) || 'yes' !== $c['amk_anim']['default'] ) {
+			$missing[] = $name;
+		}
+	}
+	AMK_Test::ok( count( $amk ) >= 33, 'All AMK widgets are registered (' . count( $amk ) . ')' );
+	AMK_Test::ok( ! $missing, 'Every widget has the Animations switch, on by default ' . implode( ', ', $missing ) );
+	$render = function ( $name, $anim ) use ( $amk ) {
+		$cls = get_class( $amk[ $name ] );
+		$w   = new $cls( array( 'id' => 'amktest1', 'elType' => 'widget', 'widgetType' => $name, 'settings' => array( 'amk_anim' => $anim ) ), array() );
+		$m   = new ReflectionMethod( $w, 'render' );
+		$m->setAccessible( true );
+		ob_start();
+		$m->invoke( $w );
+		return ob_get_clean();
+	};
+	$on_off = array();
+	$shown  = 0;
+	foreach ( array_keys( $amk ) as $name ) {
+		$on  = $render( $name, 'yes' );
+		$off = $render( $name, '' );
+		if ( '' === trim( $on ) ) {
+			continue; // Widgets that show nothing without content (e.g. testimonials).
+		}
+		++$shown;
+		if ( false !== strpos( $on, 'amk-noanim' ) || false === strpos( $off, 'amk-noanim' ) ) {
+			$on_off[] = $name;
+		}
+	}
+	AMK_Test::ok( $shown >= 25 && ! $on_off, "Switching Animations off adds \"amk-noanim\" ({$shown} widgets rendered) " . implode( ', ', $on_off ) );
+} else {
+	echo "  (skipped: Elementor is not active)\n";
+}
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Masterclass booking (WooCommerce)' );
+if ( class_exists( 'WooCommerce' ) ) {
+	$mc_post = function ( $title, $days, $start, $end, $cap ) {
+		$id = AMK_Test::post(
+			array( 'post_type' => 'amk_masterclass', 'post_title' => $title, 'post_excerpt' => 'Test masterclass.' ),
+			array( '_amk_date' => wp_date( 'Y-m-d', time() + $days * DAY_IN_SECONDS ), '_amk_start' => $start, '_amk_end' => $end, '_amk_price' => '25', '_amk_capacity' => $cap )
+		);
+		$pid = AMK_Woo::sync_masterclass_product( $id, get_post( $id ) );
+		AMK_Test::$posts[] = $pid;
+		return array( $id, $pid );
+	};
+	list( $mc, $mp ) = $mc_post( 'AMK test masterclass', 10, '10:00', '11:30', '2' );
+	$prod = wc_get_product( $mp );
+	AMK_Test::ok( $prod && $prod->is_virtual() && $prod->is_sold_individually() && 'hidden' === $prod->get_catalog_visibility(), 'Booking product is created (virtual, one per order, hidden from the shop)' );
+	AMK_Test::ok( $prod && '25' === $prod->get_regular_price() && $prod->managing_stock() && 2 === (int) $prod->get_stock_quantity(), 'Price £25 and 2 places from the masterclass' );
+	AMK_Test::ok( $prod && $prod->is_purchasable() && $prod->is_in_stock(), 'Bookable before the date' );
+	$cards = AMK_UI::masterclass_cards( array( 'count' => 20 ) );
+	AMK_Test::ok( false !== strpos( $cards, 'AMK test masterclass' ) && false !== strpos( $cards, '2 of 2 places left' ), 'Listing shows "2 of 2 places left"' );
+	AMK_Test::ok( false !== strpos( $cards, 'add-to-cart=' . $mp ), 'Reserve button adds the product to the basket' );
+	$orders = array();
+	for ( $i = 0; $i < 2; $i++ ) {
+		$o = wc_create_order();
+		$o->add_product( wc_get_product( $mp ), 1 );
+		$o->calculate_totals();
+		$o->save();
+		wc_reduce_stock_levels( $o->get_id() );
+		$orders[] = $o;
+	}
+	AMK_Test::eq( AMK_Woo::masterclass_places_left( $mc ), 0, 'Two bookings fill both places' );
+	$cards = AMK_UI::masterclass_cards( array( 'count' => 20 ) );
+	$card  = substr( $cards, strpos( $cards, 'AMK test masterclass' ), 1200 );
+	AMK_Test::ok( false !== strpos( $card, 'Sold out' ) && false === strpos( $cards, 'add-to-cart=' . $mp ), 'Full masterclass shows "Sold out" and no Reserve button' );
+	AMK_Test::ok( ! wc_get_product( $mp )->is_in_stock(), 'WooCommerce refuses more bookings (out of stock)' );
+	foreach ( $orders as $o ) {
+		$o->delete( true );
+	}
+	update_post_meta( $mc, '_amk_date', wp_date( 'Y-m-d', time() - DAY_IN_SECONDS ) );
+	$ids = wp_list_pluck( AMK_LMS::upcoming_masterclasses( 50 ), 'ID' );
+	AMK_Test::ok( ! in_array( $mc, $ids, true ), 'Past masterclass disappears from the listings' );
+	AMK_Test::ok( ! wc_get_product( $mp )->is_purchasable(), 'Past masterclass cannot be bought, even by a direct link' );
+	$now_cb = function () {
+		return new DateTimeImmutable( wp_date( 'Y-m-d' ) . ' 10:30', wp_timezone() );
+	};
+	update_post_meta( $mc, '_amk_date', wp_date( 'Y-m-d' ) );
+	add_filter( 'amk_now', $now_cb );
+	AMK_Test::ok( ! AMK_LMS::masterclass_bookable( $mc ) && ! wc_get_product( $mp )->is_purchasable(), 'Booking closes once the masterclass has started' );
+	remove_filter( 'amk_now', $now_cb );
+	list( $mc2, $mp2 ) = $mc_post( 'AMK test open masterclass', 12, '10:00', '11:00', '' );
+	$p2 = wc_get_product( $mp2 );
+	AMK_Test::ok( $p2 && ! $p2->managing_stock() && $p2->is_in_stock() && $p2->is_purchasable(), 'No capacity set → unlimited places, not "Sold out"' );
+} else {
+	echo "  (skipped: WooCommerce is not active)\n";
+}
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( '"Join class" button' );
+AMK_Test::settings( array( 'term_start' => '', 'term_end' => '', 'join_minutes_before' => 15 ) );
+$meet = 'https://meet.google.com/amk-test-join';
+$grp  = AMK_Test::post( array( 'post_type' => 'amk_class_group', 'post_title' => 'AMK test group' ), array( '_amk_day' => 'monday', '_amk_start' => '17:00', '_amk_end' => '18:00', '_amk_meeting_url' => $meet ) );
+$grp2 = AMK_Test::post( array( 'post_type' => 'amk_class_group', 'post_title' => 'AMK other group' ), array( '_amk_day' => 'monday', '_amk_start' => '17:00', '_amk_end' => '18:00', '_amk_meeting_url' => 'https://meet.google.com/amk-other' ) );
+update_user_meta( $st, 'amk_class_groups', array( $grp ) );
+update_user_meta( $other, 'amk_class_groups', array( $grp2 ) );
+$free_in_group = AMK_Test::user( 'amk_free' );
+update_user_meta( $free_in_group, 'amk_class_groups', array( $grp ) );
+$monday = new DateTimeImmutable( 'next monday', wp_timezone() );
+$at     = function ( $time ) use ( $monday ) {
+	$t = new DateTimeImmutable( $monday->format( 'Y-m-d' ) . ' ' . $time, wp_timezone() );
+	return function () use ( $t ) {
+		return $t;
+	};
+};
+$with_time = function ( $time, $uid ) use ( $at ) {
+	$cb = $at( $time );
+	add_filter( 'amk_now', $cb );
+	amk_test_as( $uid );
+	$h = amk_test_dashboard();
+	remove_filter( 'amk_now', $cb );
+	return $h;
+};
+$h = $with_time( '16:50', $st );
+AMK_Test::ok( false !== strpos( $h, 'Join class' ) && false !== strpos( $h, $meet ), '10 minutes before: the group\'s student sees "Join class"' );
+$h = $with_time( '16:30', $st );
+AMK_Test::ok( false === strpos( $h, $meet ) && false !== strpos( $h, 'data-amk-reload-in="900"' ), '30 minutes before: no link yet; the page refreshes itself when it opens' );
+$h = $with_time( '17:40', $st );
+AMK_Test::ok( false !== strpos( $h, $meet ), 'During the class the link is still there' );
+$h = $with_time( '18:10', $st );
+AMK_Test::ok( false === strpos( $h, $meet ), 'After the class the link is gone' );
+$h = $with_time( '16:50', $other );
+AMK_Test::ok( false === strpos( $h, $meet ), 'A student of another group never sees this group\'s link' );
+$h = $with_time( '16:50', $free_in_group );
+AMK_Test::ok( false === strpos( $h, $meet ), 'An account that is not enrolled never sees the link' );
+$h = $with_time( '16:50', $pa );
+AMK_Test::ok( false === strpos( $h, $meet ) && false !== strpos( $h, 'Next live class' ), 'Parent sees the next class but not the link' );
+amk_test_as( $admin_id );
+
+/* ------------------------------------------------------------------ */
 AMK_Test::section( 'Content updates' );
 $home = amk_page_id( 'home' );
 $raw  = $home ? get_post_meta( $home, '_elementor_data', true ) : '';

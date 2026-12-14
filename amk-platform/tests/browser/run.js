@@ -3,7 +3,9 @@
  *
  * Run against a TEST site where AMK → Setup has been run:
  *   AMK_URL=http://localhost:8088 node tests/browser/run.js
- * Optional: AMK_STUDENT_COOKIE="wordpress_logged_in_xxx=..." for the lesson-page checks.
+ * Optional, for the student checks (dashboard, wp-admin block, lesson page):
+ *   AMK_STUDENT_USER=<email or username> AMK_STUDENT_PASS=<password>   (logs in through /login/)
+ *   or AMK_STUDENT_COOKIE="wordpress_logged_in_xxx=..." (no wp-admin check).
  * Forms need the site to accept mail; on a machine without a mail server copy
  * tests/fixtures/amk-test-mail.php into wp-content/mu-plugins/ first.
  */
@@ -197,15 +199,103 @@ const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 		await ctx2.close();
 	}
 
-	if ( process.env.AMK_STUDENT_COOKIE ) {
-		console.log( '\nStudent lesson page' );
-		const ctx = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
-		const [ name, ...rest ] = process.env.AMK_STUDENT_COOKIE.split( '=' );
-		const url = new URL( BASE );
-		await ctx.addCookies( [ { name, value: decodeURIComponent( rest.join( '=' ) ), domain: url.hostname, path: '/' } ] );
+	console.log( '\nTheme conflict: buttons, inputs, hover and focus (Hello Elementor)' );
+	{
+		const ctx = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
 		const page = await ctx.newPage();
+		const css = ( loc, prop ) => loc.evaluate( ( e, p ) => getComputedStyle( e )[ p ], prop );
+		const THEME_PINK = 'rgb(204, 51, 102)'; // Hello Elementor's own button/link colour.
+		await page.goto( BASE + '/courses/', { waitUntil: 'networkidle' } );
+		const navy = page.locator( '.amk .amk-btn--navy:visible' ).first();
+		ok( ( await css( navy, 'backgroundColor' ) ) === 'rgb(18, 35, 63)', 'Navy button keeps its colour' );
+		await navy.hover();
+		await wait( 300 );
+		ok( ( await css( navy, 'backgroundColor' ) ) === 'rgb(27, 47, 82)', 'Navy button hover is ours (' + ( await css( navy, 'backgroundColor' ) ) + ')' );
+		const outline = page.locator( '.amk .amk-btn--outline:visible' ).first();
+		ok( ( await css( outline, 'backgroundColor' ) ) === 'rgba(0, 0, 0, 0)' && ( await css( outline, 'borderTopColor' ) ) === 'rgb(18, 35, 63)', 'Outline button: clear with a navy border' );
+		await outline.hover();
+		await wait( 300 );
+		ok( ( await css( outline, 'backgroundColor' ) ) === 'rgb(18, 35, 63)' && ( await css( outline, 'color' ) ) === 'rgb(255, 255, 255)', 'Outline button hover fills navy with white text' );
+		const seg = page.locator( '.amk [data-filter]' ).first();
+		ok( ( await css( seg, 'borderTopColor' ) ) !== THEME_PINK && ( await css( seg, 'color' ) ) !== THEME_PINK, 'Filter buttons are not painted by the theme' );
+
+		await page.goto( BASE + '/contact/', { waitUntil: 'networkidle' } );
+		const input = page.locator( 'form.amk-form--enquiry input[name="name"]' );
+		ok( ( await css( input, 'borderTopColor' ) ) === 'rgb(203, 210, 224)' && ( await css( input, 'borderTopLeftRadius' ) ) === '12px', 'Text input: our border and rounded corners (not the theme\'s)' );
+		ok( ( await css( input, 'fontSize' ) ) === '16px' && parseFloat( await css( input, 'height' ) ) >= 48, 'Text input: 16px text, at least 48px tall' );
+		await input.focus();
+		await wait( 300 );
+		ok( ( await css( input, 'borderTopColor' ) ) === 'rgb(18, 35, 63)' && ( await css( input, 'boxShadow' ) ).includes( 'rgba(242, 176, 53' ), 'Text input focus: navy border with a gold ring' );
+		const select = page.locator( 'form.amk-form--enquiry select[name="topic"]' );
+		ok( ( await css( select, 'borderTopColor' ) ) === 'rgb(203, 210, 224)' && ( await css( select, 'borderTopLeftRadius' ) ) === '12px', 'Drop-down matches the text inputs' );
+		const submit = page.locator( 'form.amk-form--enquiry button[type="submit"]' );
+		const sbg = await css( submit, 'backgroundColor' );
+		await submit.hover();
+		await wait( 300 );
+		const shbg = await css( submit, 'backgroundColor' );
+		ok( sbg !== THEME_PINK && shbg !== THEME_PINK && sbg !== 'rgba(0, 0, 0, 0)', 'Form button: our colour, also on hover (' + sbg + ' → ' + shbg + ')' );
+		// Keyboard focus ring on a button link.
+		await page.goto( BASE + '/', { waitUntil: 'networkidle' } );
+		let ring = null;
+		for ( let i = 0; i < 40 && ! ring; i++ ) {
+			await page.keyboard.press( 'Tab' );
+			ring = await page.evaluate( () => {
+				const a = document.activeElement;
+				if ( ! a || ! a.classList.contains( 'amk-btn' ) ) {
+					return null;
+				}
+				const s = getComputedStyle( a );
+				return s.outlineStyle + ' ' + s.outlineColor + ' ' + s.outlineWidth;
+			} );
+		}
+		ok( ring === 'solid rgb(242, 176, 53) 3px', 'Keyboard focus shows a 3px gold ring on buttons (' + ring + ')' );
+		const pink = await page.evaluate( ( P ) => [ ...document.querySelectorAll( '.amk *' ) ].filter( ( e ) => {
+			const s = getComputedStyle( e );
+			return s.color === P || s.backgroundColor === P || s.borderTopColor === P;
+		} ).length, THEME_PINK );
+		ok( pink === 0, 'No theme pink anywhere inside the AMK sections (' + pink + ')' );
+		await ctx.close();
+	}
+
+	console.log( '\nAnimations' );
+	{
+		const ctx = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
+		const page = await ctx.newPage();
+		await page.goto( BASE + '/', { waitUntil: 'networkidle' } );
+		const el = page.locator( '.amk-w .amk-rise' ).first();
+		ok( ( await el.evaluate( ( e ) => getComputedStyle( e ).animationName ) ) === 'amk-rise', 'Design animation runs (rise-in on the home page)' );
+		ok( ( await page.locator( '.amk-w .amk-reveal' ).count() ) > 0 && ( await page.locator( '.amk-w .amk-lift' ).count() ) > 0, 'Scroll reveal and hover-lift effects are on the page' );
+		const off = await el.evaluate( ( e ) => {
+			e.closest( '.amk-w' ).classList.add( 'amk-noanim' );
+			return getComputedStyle( e ).animationName;
+		} );
+		ok( off === 'none', 'Widget switch "Animations: off" stops them (amk-noanim)' );
+		await ctx.close();
+	}
+
+	if ( process.env.AMK_STUDENT_USER || process.env.AMK_STUDENT_COOKIE ) {
+		console.log( '\nStudent account' );
+		const ctx = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
+		const page = await ctx.newPage();
+		if ( process.env.AMK_STUDENT_USER ) {
+			// Log in through the site's own form, like a real student.
+			await page.goto( BASE + '/login/', { waitUntil: 'networkidle' } );
+			await page.fill( '#amk-l-email', process.env.AMK_STUDENT_USER );
+			await page.fill( '#amk-l-pass', process.env.AMK_STUDENT_PASS || '' );
+			await Promise.all( [ page.waitForURL( /\/dashboard/, { timeout: 20000 } ).catch( () => {} ), page.locator( '#amk-auth-login button[type="submit"]' ).click() ] );
+		} else {
+			const [ name, ...rest ] = process.env.AMK_STUDENT_COOKIE.split( '=' );
+			const url = new URL( BASE );
+			await ctx.addCookies( [ { name, value: decodeURIComponent( rest.join( '=' ) ), domain: url.hostname, path: '/' } ] );
+		}
 		await page.goto( BASE + '/dashboard/', { waitUntil: 'networkidle' } );
 		ok( page.url().includes( '/dashboard' ), 'Student reaches the dashboard' );
+		ok( ( await page.locator( '#wpadminbar' ).count() ) === 0, 'Student has no admin bar' );
+		if ( process.env.AMK_STUDENT_USER ) {
+			const adm = await page.goto( BASE + '/wp-admin/', { waitUntil: 'load' } );
+			ok( page.url().includes( '/dashboard' ) && adm.ok(), 'Student is sent from wp-admin to the dashboard (' + page.url().replace( BASE, '' ) + ')' );
+			await page.goto( BASE + '/dashboard/', { waitUntil: 'networkidle' } );
+		}
 		const lessonLink = page.locator( 'a[href*="/lesson/"]' ).first();
 		const href = ( await lessonLink.count() ) ? await lessonLink.getAttribute( 'href' ) : null;
 		if ( href ) {

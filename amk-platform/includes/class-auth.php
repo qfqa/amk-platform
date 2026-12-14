@@ -44,6 +44,51 @@ class AMK_Auth {
 		add_filter( 'lostpassword_redirect', array( __CLASS__, 'after_lostpassword' ) );
 		add_action( 'after_password_reset', array( __CLASS__, 'after_reset' ) );
 		add_filter( 'wp_authenticate_user', array( __CLASS__, 'core_login_lockout' ), 30, 2 );
+		add_action( 'wp_login_failed', array( __CLASS__, 'count_failure' ) );
+		add_action( 'wp_login', array( __CLASS__, 'clear_failures' ), 5, 2 );
+	}
+
+	/**
+	 * One lock bucket per account, whether the person typed the username or the email.
+	 *
+	 * @param string $login Username or email as typed.
+	 * @return string
+	 */
+	public static function lock_key( $login ) {
+		$login = trim( (string) $login );
+		$user  = is_email( $login ) ? get_user_by( 'email', $login ) : get_user_by( 'login', $login );
+		return $user ? $user->user_login : strtolower( $login );
+	}
+
+	/**
+	 * Is this login (or this IP address) locked after too many failures?
+	 *
+	 * @param string $login Username or email.
+	 * @return bool
+	 */
+	public static function is_locked( $login ) {
+		return ! AMK_Security::rate_ok( 'login', self::MAX_FAILS, self::FAIL_WINDOW, self::lock_key( $login ), false )
+			|| ! AMK_Security::rate_ok( 'login_ip', self::MAX_FAILS * 4, self::FAIL_WINDOW, '', false );
+	}
+
+	/**
+	 * Count every failed log in: our form and wp-login.php both end here.
+	 *
+	 * @param string $login Username or email as typed.
+	 */
+	public static function count_failure( $login ) {
+		AMK_Security::rate_hit( 'login', self::FAIL_WINDOW, self::lock_key( $login ) );
+		AMK_Security::rate_hit( 'login_ip', self::FAIL_WINDOW );
+	}
+
+	/**
+	 * A successful log in clears that account's failures.
+	 *
+	 * @param string  $login Login.
+	 * @param WP_User $user  User.
+	 */
+	public static function clear_failures( $login, $user ) {
+		AMK_Security::rate_clear( 'login', $user->user_login );
 	}
 
 	/**
@@ -127,7 +172,7 @@ class AMK_Auth {
 		if ( ! isset( $d['amk_nonce'] ) || ! wp_verify_nonce( $d['amk_nonce'], 'amk_login' ) ) {
 			self::respond( array( 'ok' => false, 'code' => 'nonce', 'message' => self::message( 'nonce' ) ), 'login' );
 		}
-		if ( ! AMK_Security::rate_ok( 'login', self::MAX_FAILS, self::FAIL_WINDOW, $login, false ) || ! AMK_Security::rate_ok( 'login_ip', self::MAX_FAILS * 4, self::FAIL_WINDOW, '', false ) ) {
+		if ( self::is_locked( $login ) ) {
 			self::respond( array( 'ok' => false, 'code' => 'locked', 'message' => self::message( 'locked' ) ), 'login' );
 		}
 		$user = wp_signon(
@@ -139,11 +184,9 @@ class AMK_Auth {
 			is_ssl()
 		);
 		if ( is_wp_error( $user ) ) {
-			AMK_Security::rate_hit( 'login', self::FAIL_WINDOW, $login );
-			AMK_Security::rate_hit( 'login_ip', self::FAIL_WINDOW );
+			// wp_signon() fires wp_login_failed, which counts the failure (count_failure).
 			self::respond( array( 'ok' => false, 'code' => 'bad_login', 'message' => self::message( 'bad_login' ) ), 'login' );
 		}
-		AMK_Security::rate_clear( 'login', $login );
 		wp_set_current_user( $user->ID );
 		self::respond(
 			array(
@@ -163,7 +206,7 @@ class AMK_Auth {
 	 * @return WP_User|WP_Error
 	 */
 	public static function core_login_lockout( $user, $password ) {
-		if ( $user instanceof WP_User && ! AMK_Security::rate_ok( 'login', self::MAX_FAILS, self::FAIL_WINDOW, $user->user_login, false ) ) {
+		if ( $user instanceof WP_User && self::is_locked( $user->user_login ) ) {
 			return new WP_Error( 'amk_locked', self::message( 'locked' ) );
 		}
 		return $user;

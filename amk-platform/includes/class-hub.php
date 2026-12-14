@@ -586,7 +586,8 @@ class AMK_Hub {
 				$html .= '<a class="amk-btn amk-btn--gold" href="' . esc_url( $nc['link'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Join class', 'amk-platform' ) . '</a>';
 			} elseif ( $student && $nc['link'] ) {
 				/* translators: %d minutes */
-				$html .= '<span class="amk-next__wait">' . esc_html( sprintf( __( 'The Join button appears %d minutes before class.', 'amk-platform' ), (int) amk_setting( 'join_minutes_before', 15 ) ) ) . '</span>';
+				$opens = $nc['start']->getTimestamp() - 60 * (int) amk_setting( 'join_minutes_before', 15 );
+				$html .= '<span class="amk-next__wait" data-amk-reload-in="' . (int) max( 0, $opens - amk_now()->getTimestamp() ) . '">' . esc_html( sprintf( __( 'The Join button appears %d minutes before class.', 'amk-platform' ), (int) amk_setting( 'join_minutes_before', 15 ) ) ) . '</span>';
 			}
 			$html .= '</div>';
 		}
