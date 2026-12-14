@@ -779,6 +779,18 @@ class AMK_LMS {
 	}
 
 	/**
+	 * Still to come? A masterclass leaves the listings, and can no longer be
+	 * booked, once it has started.
+	 *
+	 * @param int $id Masterclass.
+	 * @return bool
+	 */
+	public static function masterclass_bookable( $id ) {
+		$t = self::masterclass_times( $id );
+		return $t['start'] && $t['start'] > amk_now();
+	}
+
+	/**
 	 * "Saturday 17 January 2027 · 10:00–11:30 am".
 	 *
 	 * @param int  $id    Masterclass.
@@ -811,11 +823,9 @@ class AMK_LMS {
 				'order'          => 'ASC',
 			)
 		);
-		$now = amk_now();
 		$out = array();
 		foreach ( $all as $m ) {
-			$t = self::masterclass_times( $m->ID );
-			if ( $t['end'] && $t['end'] > $now ) {
+			if ( self::masterclass_bookable( $m->ID ) ) {
 				$out[] = $m;
 			}
 			if ( count( $out ) >= $limit ) {

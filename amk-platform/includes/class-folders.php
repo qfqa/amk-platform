@@ -162,7 +162,31 @@ class AMK_Folders {
 				. AMK_Emails::button( admin_url( 'admin.php?page=amk-folders&student=' . $student_id ), __( 'Open the student folder', 'amk-platform' ) )
 			);
 		}
+		if ( $by_admin && amk_setting_on( 'notify_student_upload' ) ) {
+			self::notify_student_upload( $student_id, $name );
+		}
 		return $id;
+	}
+
+	/**
+	 * Email the student when the tutor adds a file to their folder.
+	 *
+	 * @param int    $student_id Student.
+	 * @param string $name       File name.
+	 */
+	public static function notify_student_upload( $student_id, $name ) {
+		$student = get_userdata( $student_id );
+		if ( ! $student ) {
+			return;
+		}
+		$tutor = amk_setting( 'tutor_name' );
+		/* translators: %s tutor */
+		$subject = sprintf( __( '%s added a file to your folder', 'amk-platform' ), $tutor );
+		$body    = '<p>' . esc_html( sprintf( /* translators: %s name */ __( 'Hi %s,', 'amk-platform' ), $student->first_name ? $student->first_name : $student->display_name ) ) . '</p>'
+			/* translators: 1 tutor 2 file */
+			. '<p>' . esc_html( sprintf( __( '%1$s has added "%2$s" to your private folder.', 'amk-platform' ), $tutor, sanitize_file_name( $name ) ) ) . '</p>'
+			. AMK_Emails::button( add_query_arg( 'view', 'folder', amk_page_url( 'dashboard' ) ), __( 'Open my folder', 'amk-platform' ) );
+		AMK_Emails::send( $student->user_email, $subject, $body );
 	}
 
 	/**

@@ -830,11 +830,27 @@
 	}
 
 	/* ------------------------------------------------------------------
+	 * Dashboard: reload when the "Join class" button is due, so a student
+	 * waiting on the page sees it without refreshing. The delay comes from
+	 * the server clock, not the device clock.
+	 * ---------------------------------------------------------------- */
+	function initJoinTimer( root ) {
+		qsa( root, '[data-amk-reload-in]' ).forEach( function ( el ) {
+			var secs = parseInt( el.getAttribute( 'data-amk-reload-in' ), 10 );
+			if ( once( el, 'Join' ) && secs > 0 && secs < 12 * 3600 ) {
+				window.setTimeout( function () {
+					window.location.reload();
+				}, ( secs + 5 ) * 1000 );
+			}
+		} );
+	}
+
+	/* ------------------------------------------------------------------
 	 * Start
 	 * ---------------------------------------------------------------- */
 	function init( root ) {
 		root = root || doc;
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initLesson, initUpload, initReveal ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {
