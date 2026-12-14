@@ -1,0 +1,305 @@
+{
+    "version": "0.4",
+    "title": "AMK — Classes &#038; timetable",
+    "type": "page",
+    "content": [
+        {
+            "id": "8b3b8b9",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "87fbb4f",
+                    "elType": "widget",
+                    "widgetType": "amk-header",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "79caeba",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "55cc753",
+                    "elType": "widget",
+                    "widgetType": "amk-page-hero",
+                    "settings": {
+                        "crumb": "Classes",
+                        "eyebrow": "Classes & timetable",
+                        "title": "Live online GCSE English *classes*",
+                        "text": "Small groups of 8–10 students, taught live by an AQA examiner. Here's everything you need to know about how classes work.",
+                        "chips": "{session} per lesson\n8–10 students\nLive online\nYear 10 & Year 11"
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "1f71135",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "75ae89d",
+                    "elType": "widget",
+                    "widgetType": "amk-class-details",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "7256e0a",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "0849a93",
+                    "elType": "widget",
+                    "widgetType": "amk-numbered-cards",
+                    "settings": {
+                        "eyebrow": "What to expect",
+                        "title": "From first call to exam day",
+                        "style": "badge",
+                        "bg": "white",
+                        "cards": [
+                            {
+                                "title": "Free discovery call",
+                                "text": "15 minutes to talk through your child's goals and the right class.",
+                                "_id": "1ce5c96"
+                            },
+                            {
+                                "title": "Student account",
+                                "text": "Login details, course access and a private folder for their work.",
+                                "_id": "c6e0456"
+                            },
+                            {
+                                "title": "Live weekly lessons",
+                                "text": "Interactive classes working on shared live documents.",
+                                "_id": "d75e27e"
+                            },
+                            {
+                                "title": "Parent updates",
+                                "text": "A progress update every half term, with strengths and next steps.",
+                                "_id": "07a9f0c"
+                            }
+                        ]
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "110fe7a",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "4f9d9ad",
+                    "elType": "widget",
+                    "widgetType": "amk-timetable",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "a06759a",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "a94f5eb",
+                    "elType": "widget",
+                    "widgetType": "amk-masterclasses",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "c376feb",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "57c8454",
+                    "elType": "widget",
+                    "widgetType": "amk-cta-banner",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "8289f18",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "e5d4a49",
+                    "elType": "widget",
+                    "widgetType": "amk-footer",
+                    "settings": {
+                        "col3_mode": "newsletter"
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": {
+        "template": "elementor_canvas"
+    },
+    "metadata": {
+        "amk_page": "classes",
+        "note": "AMK English Tutoring Platform. Needs the AMK plugin active. Designed & developed by OROGO ADVERTISING."
+    }
+}

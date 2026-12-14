@@ -1,0 +1,114 @@
+{
+    "version": "0.4",
+    "title": "AMK — Terms &#038; Conditions",
+    "type": "page",
+    "content": [
+        {
+            "id": "8862a26",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "3a4dfb2",
+                    "elType": "widget",
+                    "widgetType": "amk-header",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "c4ba4e0",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "bccf670",
+                    "elType": "widget",
+                    "widgetType": "amk-legal",
+                    "settings": {
+                        "preset": "terms"
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "afd06b2",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "36716c2",
+                    "elType": "widget",
+                    "widgetType": "amk-footer",
+                    "settings": {
+                        "col3_mode": "newsletter"
+                    },
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": {
+        "template": "elementor_canvas"
+    },
+    "metadata": {
+        "amk_page": "terms",
+        "note": "AMK English Tutoring Platform. Needs the AMK plugin active. Designed & developed by OROGO ADVERTISING."
+    }
+}

@@ -1,0 +1,46 @@
+{
+    "version": "0.4",
+    "title": "AMK — My dashboard",
+    "type": "page",
+    "content": [
+        {
+            "id": "f44375c",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "240c996",
+                    "elType": "widget",
+                    "widgetType": "amk-dashboard",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": {
+        "template": "elementor_canvas"
+    },
+    "metadata": {
+        "amk_page": "dashboard",
+        "note": "AMK English Tutoring Platform. Needs the AMK plugin active. Designed & developed by OROGO ADVERTISING."
+    }
+}

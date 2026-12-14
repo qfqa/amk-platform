@@ -1,0 +1,46 @@
+{
+    "version": "0.4",
+    "title": "AMK — Log in",
+    "type": "page",
+    "content": [
+        {
+            "id": "8a03c67",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_gap": {
+                    "size": 0,
+                    "column": "0",
+                    "row": "0",
+                    "unit": "px",
+                    "isLinked": true
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "0",
+                    "right": "0",
+                    "bottom": "0",
+                    "left": "0",
+                    "isLinked": true
+                }
+            },
+            "elements": [
+                {
+                    "id": "e71ce6e",
+                    "elType": "widget",
+                    "widgetType": "amk-auth",
+                    "settings": [],
+                    "elements": []
+                }
+            ],
+            "isInner": false
+        }
+    ],
+    "page_settings": {
+        "template": "elementor_canvas"
+    },
+    "metadata": {
+        "amk_page": "login",
+        "note": "AMK English Tutoring Platform. Needs the AMK plugin active. Designed & developed by OROGO ADVERTISING."
+    }
+}

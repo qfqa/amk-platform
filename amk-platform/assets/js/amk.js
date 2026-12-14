@@ -1,0 +1,868 @@
+/**
+ * AMK English Tutoring Platform — front-end behaviour.
+ * No jQuery. Every feature works without JavaScript too (links and normal form posts);
+ * this file only makes things faster and smoother.
+ */
+( function () {
+	'use strict';
+
+	var CFG = window.AMK || { ajax: '/wp-admin/admin-ajax.php', i18n: {} };
+	var T = CFG.i18n || {};
+	var doc = document;
+	doc.documentElement.classList.add( 'amk-js' );
+
+	function t( key, fallback ) {
+		return T[ key ] || fallback;
+	}
+	function qsa( root, sel ) {
+		return Array.prototype.slice.call( ( root || doc ).querySelectorAll( sel ) );
+	}
+	function once( el, key ) {
+		var k = 'amkInit' + key;
+		if ( el.dataset[ k ] ) {
+			return false;
+		}
+		el.dataset[ k ] = '1';
+		return true;
+	}
+	function fmt( str, n ) {
+		return String( str ).replace( '%d', n );
+	}
+	function request( method, params, body ) {
+		var url = CFG.ajax + ( params ? ( CFG.ajax.indexOf( '?' ) === -1 ? '?' : '&' ) + new URLSearchParams( params ).toString() : '' );
+		return fetch( url, {
+			method: method,
+			body: body || null,
+			credentials: 'same-origin',
+			headers: { 'X-Requested-With': 'XMLHttpRequest' }
+		} ).then( function ( r ) {
+			return r.json().catch( function () {
+				return { success: false, data: { message: t( 'error', 'Sorry, something went wrong. Please try again.' ) } };
+			} );
+		} );
+	}
+	function failMessage( err ) {
+		return ( typeof navigator !== 'undefined' && navigator.onLine === false ) ? t( 'offline', 'You seem to be offline.' ) : t( 'error', 'Sorry, something went wrong. Please try again.' );
+	}
+	function setStatus( el, msg, ok ) {
+		if ( ! el ) {
+			return;
+		}
+		el.textContent = msg || '';
+		el.classList.toggle( 'is-ok', !! ok && !! msg );
+		el.classList.toggle( 'is-error', ! ok && !! msg );
+	}
+	function busy( btn, on, label ) {
+		if ( ! btn ) {
+			return;
+		}
+		if ( on ) {
+			btn.dataset.amkLabel = btn.innerHTML;
+			btn.disabled = true;
+			btn.setAttribute( 'aria-busy', 'true' );
+			if ( label ) {
+				btn.textContent = label;
+			}
+		} else {
+			btn.disabled = false;
+			btn.removeAttribute( 'aria-busy' );
+			if ( btn.dataset.amkLabel ) {
+				btn.innerHTML = btn.dataset.amkLabel;
+			}
+		}
+	}
+
+	/* ------------------------------------------------------------------
+	 * Header (mobile menu)
+	 * ---------------------------------------------------------------- */
+	function initHeader( root ) {
+		qsa( root, '[data-amk-header]' ).forEach( function ( wrap ) {
+			if ( ! once( wrap, 'Header' ) ) {
+				return;
+			}
+			var btn = wrap.querySelector( '.amk-header__toggle' );
+			if ( ! btn ) {
+				return;
+			}
+			function set( open ) {
+				wrap.classList.toggle( 'is-open', open );
+				btn.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+				doc.documentElement.classList.toggle( 'amk-menu-open', open );
+			}
+			btn.addEventListener( 'click', function () {
+				set( btn.getAttribute( 'aria-expanded' ) !== 'true' );
+			} );
+			wrap.addEventListener( 'keydown', function ( e ) {
+				if ( e.key === 'Escape' && wrap.classList.contains( 'is-open' ) ) {
+					set( false );
+					btn.focus();
+				}
+			} );
+			qsa( wrap, '.amk-header__panel a' ).forEach( function ( a ) {
+				a.addEventListener( 'click', function () {
+					set( false );
+				} );
+			} );
+			window.addEventListener( 'resize', function () {
+				if ( window.innerWidth > 1024 && wrap.classList.contains( 'is-open' ) ) {
+					set( false );
+				}
+			} );
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Accordion
+	 * ---------------------------------------------------------------- */
+	function initAccordion( root ) {
+		qsa( root, '[data-amk-accordion]' ).forEach( function ( acc ) {
+			if ( ! once( acc, 'Acc' ) ) {
+				return;
+			}
+			acc.addEventListener( 'click', function ( e ) {
+				var btn = e.target.closest( '.amk-acc__btn' );
+				if ( ! btn || ! acc.contains( btn ) ) {
+					return;
+				}
+				var item = btn.closest( '.amk-acc__item' );
+				var panel = doc.getElementById( btn.getAttribute( 'aria-controls' ) );
+				var open = btn.getAttribute( 'aria-expanded' ) !== 'true';
+				btn.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+				if ( item ) {
+					item.classList.toggle( 'is-open', open );
+				}
+				if ( panel ) {
+					panel.hidden = ! open;
+				}
+			} );
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Tabs (help tabs, lesson tabs)
+	 * ---------------------------------------------------------------- */
+	function initTabs( root ) {
+		qsa( root, '[data-amk-tabs]' ).forEach( function ( box ) {
+			if ( ! once( box, 'Tabs' ) ) {
+				return;
+			}
+			var tabs = qsa( box, '[role="tab"]' ).filter( function ( tab ) {
+				return tab.closest( '[data-amk-tabs]' ) === box;
+			} );
+			function activate( tab, focus ) {
+				tabs.forEach( function ( other ) {
+					var on = other === tab;
+					other.classList.toggle( 'is-active', on );
+					other.setAttribute( 'aria-selected', on ? 'true' : 'false' );
+					other.setAttribute( 'tabindex', on ? '0' : '-1' );
+					var panel = doc.getElementById( other.getAttribute( 'aria-controls' ) );
+					if ( panel ) {
+						panel.hidden = ! on;
+					}
+				} );
+				if ( focus ) {
+					tab.focus();
+				}
+				if ( tab.tagName === 'A' && window.history && history.replaceState ) {
+					try {
+						var u = new URL( tab.href, window.location.href );
+						history.replaceState( null, '', u.pathname + u.search + window.location.hash );
+					} catch ( err ) {}
+				}
+			}
+			tabs.forEach( function ( tab, i ) {
+				tab.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					activate( tab, false );
+				} );
+				tab.addEventListener( 'keydown', function ( e ) {
+					var n = null;
+					if ( e.key === 'ArrowRight' || e.key === 'ArrowDown' ) {
+						n = tabs[ ( i + 1 ) % tabs.length ];
+					} else if ( e.key === 'ArrowLeft' || e.key === 'ArrowUp' ) {
+						n = tabs[ ( i - 1 + tabs.length ) % tabs.length ];
+					} else if ( e.key === 'Home' ) {
+						n = tabs[ 0 ];
+					} else if ( e.key === 'End' ) {
+						n = tabs[ tabs.length - 1 ];
+					}
+					if ( n ) {
+						e.preventDefault();
+						activate( n, true );
+					}
+				} );
+				tab.setAttribute( 'tabindex', tab.classList.contains( 'is-active' ) ? '0' : '-1' );
+			} );
+			// Jump to the terms tab from a #terms link.
+			if ( window.location.hash === '#terms' ) {
+				var termTab = tabs.filter( function ( x ) {
+					return /terms/.test( x.id );
+				} )[ 0 ];
+				if ( termTab ) {
+					activate( termTab, false );
+				}
+			}
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Course library filter
+	 * ---------------------------------------------------------------- */
+	function initCourseFilter( root ) {
+		qsa( root, '[data-amk-filter]' ).forEach( function ( lib ) {
+			if ( ! once( lib, 'Filter' ) ) {
+				return;
+			}
+			var count = lib.querySelector( '[data-amk-count]' );
+			qsa( lib, '[data-filter]' ).forEach( function ( btn ) {
+				btn.addEventListener( 'click', function () {
+					var f = btn.getAttribute( 'data-filter' );
+					var shown = 0;
+					qsa( lib, '[data-filter]' ).forEach( function ( b ) {
+						b.classList.toggle( 'is-active', b === btn );
+						b.setAttribute( 'aria-pressed', b === btn ? 'true' : 'false' );
+					} );
+					qsa( lib, '[data-kind]' ).forEach( function ( card ) {
+						var on = f === 'all' || card.getAttribute( 'data-kind' ) === f;
+						card.hidden = ! on;
+						if ( on ) {
+							shown++;
+						}
+					} );
+					if ( count ) {
+						count.textContent = fmt( shown === 1 ? count.getAttribute( 'data-one' ) : count.getAttribute( 'data-many' ), shown );
+					}
+				} );
+			} );
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Resources shop (filters, search, show more)
+	 * ---------------------------------------------------------------- */
+	function initResources( root ) {
+		qsa( root, '[data-amk-resources]' ).forEach( function ( box ) {
+			if ( ! once( box, 'Res' ) || box.getAttribute( 'data-ajax' ) === '0' ) {
+				return;
+			}
+			var grid = box.querySelector( '[data-amk-grid]' );
+			var count = box.querySelector( '[data-amk-count]' );
+			var state = {
+				type: box.getAttribute( 'data-type' ) || 'all',
+				subject: box.getAttribute( 'data-subject' ) || 'all',
+				s: box.getAttribute( 'data-s' ) || '',
+				page: parseInt( box.getAttribute( 'data-page' ) || '1', 10 )
+			};
+			var full = box.classList.contains( 'amk-res--full' );
+
+			function syncUrl() {
+				if ( ! full || ! window.history || ! history.replaceState ) {
+					return;
+				}
+				var u = new URL( window.location.href );
+				[ [ 'rtype', state.type, 'all' ], [ 'rsubj', state.subject, 'all' ], [ 'rs', state.s, '' ] ].forEach( function ( p ) {
+					if ( p[ 1 ] && p[ 1 ] !== p[ 2 ] ) {
+						u.searchParams.set( p[ 0 ], p[ 1 ] );
+					} else {
+						u.searchParams.delete( p[ 0 ] );
+					}
+				} );
+				u.searchParams.delete( 'rpage' );
+				history.replaceState( null, '', u.pathname + u.search + u.hash );
+			}
+			function moreBtn() {
+				return box.querySelector( '[data-amk-more]' );
+			}
+			function load( append ) {
+				box.setAttribute( 'aria-busy', 'true' );
+				var more = moreBtn();
+				if ( more && append ) {
+					busy( more, true, t( 'loading', 'Loading…' ) );
+				}
+				return request( 'GET', {
+					action: 'amk_resources',
+					type: state.type,
+					subject: state.subject,
+					s: state.s,
+					page: state.page,
+					per_page: box.getAttribute( 'data-per' ) || 8,
+					cta: box.getAttribute( 'data-cta' ) || ''
+				} ).then( function ( res ) {
+					box.removeAttribute( 'aria-busy' );
+					if ( ! res || ! res.success ) {
+						return;
+					}
+					var d = res.data;
+					if ( append ) {
+						grid.insertAdjacentHTML( 'beforeend', d.html );
+					} else {
+						grid.innerHTML = d.html || '<p class="amk-empty">' + ( box.getAttribute( 'data-empty' ) || '' ) + '</p>';
+					}
+					if ( count ) {
+						count.textContent = d.label;
+					}
+					more = moreBtn();
+					if ( more ) {
+						busy( more, false );
+						more.hidden = d.page >= d.pages;
+						var u = new URL( more.href, window.location.href );
+						u.searchParams.set( 'rpage', d.page + 1 );
+						more.href = u.toString();
+					}
+					syncUrl();
+				} ).catch( function () {
+					box.removeAttribute( 'aria-busy' );
+					if ( more ) {
+						busy( more, false );
+					}
+				} );
+			}
+			qsa( box, '.amk-seg [data-type]' ).forEach( function ( a ) {
+				a.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					state.type = a.getAttribute( 'data-type' );
+					state.page = 1;
+					qsa( box, '.amk-seg [data-type]' ).forEach( function ( b ) {
+						b.classList.toggle( 'is-active', b === a );
+						b.setAttribute( 'aria-pressed', b === a ? 'true' : 'false' );
+					} );
+					load( false );
+				} );
+			} );
+			qsa( box, '.amk-chipgroup [data-subject]' ).forEach( function ( a ) {
+				a.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					state.subject = a.getAttribute( 'data-subject' );
+					state.page = 1;
+					qsa( box, '.amk-chipgroup [data-subject]' ).forEach( function ( b ) {
+						b.classList.toggle( 'is-active', b === a );
+						b.setAttribute( 'aria-pressed', b === a ? 'true' : 'false' );
+					} );
+					load( false );
+				} );
+			} );
+			box.addEventListener( 'click', function ( e ) {
+				var more = e.target.closest( '[data-amk-more]' );
+				if ( ! more ) {
+					return;
+				}
+				e.preventDefault();
+				state.page += 1;
+				load( true );
+			} );
+			// Hero search box on the same page.
+			if ( full ) {
+				qsa( doc, '[data-amk-search]' ).forEach( function ( form ) {
+					if ( ! once( form, 'Search' ) ) {
+						return;
+					}
+					form.addEventListener( 'submit', function ( e ) {
+						var input = form.querySelector( 'input[type="search"]' );
+						e.preventDefault();
+						state.s = input ? input.value.trim() : '';
+						state.page = 1;
+						load( false ).then( function () {
+							box.scrollIntoView( { behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth', block: 'start' } );
+						} );
+					} );
+				} );
+			}
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Enquiry / newsletter / review forms
+	 * ---------------------------------------------------------------- */
+	function clearErrors( form ) {
+		qsa( form, '[data-amk-error]' ).forEach( function ( el ) {
+			el.textContent = '';
+		} );
+		qsa( form, '[aria-invalid="true"]' ).forEach( function ( el ) {
+			el.removeAttribute( 'aria-invalid' );
+		} );
+	}
+	function showErrors( form, errors ) {
+		var first = null;
+		Object.keys( errors || {} ).forEach( function ( name ) {
+			var box = form.querySelector( '[data-amk-error="' + name + '"]' );
+			var input = form.querySelector( '[name="' + name + '"]' );
+			if ( box ) {
+				box.textContent = errors[ name ];
+			}
+			if ( input ) {
+				input.setAttribute( 'aria-invalid', 'true' );
+				first = first || input;
+			}
+		} );
+		if ( first ) {
+			first.focus();
+		}
+	}
+	function validate( form ) {
+		var errors = {};
+		qsa( form, '[required]' ).forEach( function ( el ) {
+			if ( el.closest( '[hidden]' ) || el.disabled ) {
+				return;
+			}
+			var empty = el.type === 'checkbox' ? ! el.checked : ! String( el.value ).trim();
+			if ( empty ) {
+				errors[ el.name ] = t( 'required', 'Please fill in this field.' );
+			} else if ( el.type === 'email' && ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( el.value.trim() ) ) {
+				errors[ el.name ] = t( 'email', 'Please enter a valid email address.' );
+			}
+		} );
+		return errors;
+	}
+	function refreshToken( form ) {
+		var input = form.querySelector( '[data-amk-token]' );
+		if ( ! input ) {
+			return Promise.resolve( false );
+		}
+		return request( 'GET', { action: 'amk_token', form: input.getAttribute( 'data-amk-token' ) } ).then( function ( r ) {
+			if ( r && r.success && r.data && r.data.token ) {
+				input.value = r.data.token;
+				return true;
+			}
+			return false;
+		} );
+	}
+	function initForms( root ) {
+		qsa( root, 'form[data-amk-form]' ).forEach( function ( form ) {
+			if ( ! once( form, 'Form' ) ) {
+				return;
+			}
+			var status = form.querySelector( '.amk-form__status' );
+			var btn = form.querySelector( '[data-amk-submit]' );
+			form.addEventListener( 'submit', function ( e ) {
+				e.preventDefault();
+				clearErrors( form );
+				var errors = validate( form );
+				if ( Object.keys( errors ).length ) {
+					showErrors( form, errors );
+					return;
+				}
+				busy( btn, true, t( 'sending', 'Sending…' ) );
+				setStatus( status, '', true );
+				var retried = false;
+				function send() {
+					var fd = new FormData( form );
+					fd.set( 'amk_ajax', '1' );
+					return request( 'POST', null, fd ).then( function ( res ) {
+						var d = ( res && res.data ) || {};
+						if ( ! res.success && d.code === 'token' && ! retried ) {
+							retried = true;
+							return refreshToken( form ).then( function ( ok ) {
+								return ok ? send() : res;
+							} );
+						}
+						return res;
+					} );
+				}
+				send().then( function ( res ) {
+					var d = ( res && res.data ) || {};
+					busy( btn, false );
+					if ( res && res.success ) {
+						setStatus( status, d.message, true );
+						form.reset();
+						form.classList.add( 'is-sent' );
+						refreshToken( form );
+					} else {
+						setStatus( status, d.message || t( 'error', 'Sorry, something went wrong.' ), false );
+						showErrors( form, d.errors );
+					}
+					if ( status ) {
+						status.focus && status.setAttribute( 'tabindex', '-1' );
+					}
+				} ).catch( function ( err ) {
+					busy( btn, false );
+					setStatus( status, failMessage( err ), false );
+				} );
+			} );
+		} );
+		// "Pick a time" / topic links on the same page choose the topic in the form.
+		qsa( root, '[data-amk-topic]' ).forEach( function ( link ) {
+			if ( ! once( link, 'Topic' ) ) {
+				return;
+			}
+			link.addEventListener( 'click', function ( e ) {
+				var select = doc.querySelector( 'form[data-amk-form="enquiry"] select[name="topic"]' );
+				if ( ! select ) {
+					return;
+				}
+				var val = link.getAttribute( 'data-amk-topic' );
+				if ( ! select.querySelector( 'option[value="' + val + '"]' ) ) {
+					return;
+				}
+				e.preventDefault();
+				select.value = val;
+				var form = select.closest( 'form' );
+				form.scrollIntoView( { behavior: window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches ? 'auto' : 'smooth', block: 'start' } );
+				var first = form.querySelector( 'input[name="name"]' );
+				if ( first ) {
+					setTimeout( function () {
+						first.focus( { preventScroll: true } );
+					}, 300 );
+				}
+			} );
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Log in / sign up
+	 * ---------------------------------------------------------------- */
+	function initAuth( root ) {
+		qsa( root, '[data-amk-auth]' ).forEach( function ( card ) {
+			if ( ! once( card, 'Auth' ) ) {
+				return;
+			}
+			var tabs = qsa( card, '[data-auth-tab]' );
+			function show( which, focus ) {
+				tabs.forEach( function ( tab ) {
+					var on = tab.getAttribute( 'data-auth-tab' ) === which;
+					tab.classList.toggle( 'is-active', on );
+					tab.setAttribute( 'aria-selected', on ? 'true' : 'false' );
+				} );
+				qsa( card, '[data-amk-auth-form]' ).forEach( function ( f ) {
+					f.hidden = f.getAttribute( 'data-amk-auth-form' ) !== which;
+				} );
+				qsa( card, '[data-auth-head]' ).forEach( function ( h ) {
+					h.hidden = h.getAttribute( 'data-auth-head' ) !== which;
+				} );
+				card.setAttribute( 'data-tab', which );
+				if ( focus ) {
+					var input = card.querySelector( '[data-amk-auth-form="' + which + '"] input:not([type="hidden"])' );
+					if ( input ) {
+						input.focus();
+					}
+				}
+			}
+			tabs.forEach( function ( tab ) {
+				tab.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					show( tab.getAttribute( 'data-auth-tab' ), true );
+					if ( window.history && history.replaceState ) {
+						var u = new URL( window.location.href );
+						u.searchParams.set( 'tab', tab.getAttribute( 'data-auth-tab' ) );
+						history.replaceState( null, '', u.pathname + u.search + '#amk-auth' );
+					}
+				} );
+			} );
+
+			// Student-only fields (year group, parent email, consent).
+			var type = card.querySelector( '[data-amk-account-type]' );
+			var only = card.querySelector( '[data-amk-student-only]' );
+			function syncType() {
+				if ( ! type || ! only ) {
+					return;
+				}
+				var student = type.value !== 'parent';
+				only.hidden = ! student;
+				qsa( only, 'input, select' ).forEach( function ( el ) {
+					if ( el.hasAttribute( 'data-req' ) || el.required ) {
+						el.setAttribute( 'data-req', '1' );
+						el.required = student;
+					}
+				} );
+			}
+			if ( type ) {
+				type.addEventListener( 'change', syncType );
+				syncType();
+			}
+
+			function refreshNonces() {
+				return request( 'GET', { action: 'amk_auth_nonce' } ).then( function ( r ) {
+					if ( ! r || ! r.success ) {
+						return false;
+					}
+					qsa( card, '[data-amk-nonce]' ).forEach( function ( input ) {
+						input.value = input.getAttribute( 'data-amk-nonce' ) === 'amk_login' ? r.data.login : r.data.register;
+					} );
+					return true;
+				} );
+			}
+
+			qsa( card, 'form[data-amk-auth-form]' ).forEach( function ( form ) {
+				var status = form.querySelector( '.amk-form__status' );
+				var btn = form.querySelector( '[data-amk-submit]' );
+				form.addEventListener( 'submit', function ( e ) {
+					e.preventDefault();
+					clearErrors( form );
+					var errors = validate( form );
+					if ( Object.keys( errors ).length ) {
+						showErrors( form, errors );
+						return;
+					}
+					busy( btn, true, t( 'loading', 'Loading…' ) );
+					var retried = false;
+					function send() {
+						return request( 'POST', null, new FormData( form ) ).then( function ( res ) {
+							var d = ( res && res.data ) || {};
+							if ( ! res.success && d.code === 'nonce' && ! retried ) {
+								retried = true;
+								return refreshNonces().then( function ( ok ) {
+									return ok ? send() : res;
+								} );
+							}
+							return res;
+						} );
+					}
+					send().then( function ( res ) {
+						var d = ( res && res.data ) || {};
+						if ( res && res.success ) {
+							setStatus( status, d.message || '', true );
+							window.location.href = d.redirect || window.location.href;
+							return;
+						}
+						busy( btn, false );
+						setStatus( status, d.message || t( 'error', 'Sorry, something went wrong.' ), false );
+						showErrors( form, d.errors );
+					} ).catch( function ( err ) {
+						busy( btn, false );
+						setStatus( status, failMessage( err ), false );
+					} );
+				} );
+			} );
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Lesson: mark complete + notes
+	 * ---------------------------------------------------------------- */
+	function initLesson( root ) {
+		qsa( root, 'form[data-amk-progress]' ).forEach( function ( form ) {
+			if ( ! once( form, 'Progress' ) ) {
+				return;
+			}
+			var btn = form.querySelector( 'button' );
+			form.addEventListener( 'submit', function ( e ) {
+				e.preventDefault();
+				btn.disabled = true;
+				request( 'POST', null, new FormData( form ) ).then( function ( res ) {
+					btn.disabled = false;
+					if ( ! res || ! res.success ) {
+						return;
+					}
+					var done = !! res.data.done;
+					form.querySelector( '[name="done"]' ).value = done ? '0' : '1';
+					btn.textContent = done ? btn.getAttribute( 'data-label-done' ) : btn.getAttribute( 'data-label-todo' );
+					btn.setAttribute( 'aria-pressed', done ? 'true' : 'false' );
+					btn.classList.toggle( 'amk-btn--done', done );
+					btn.classList.toggle( 'amk-btn--outline', ! done );
+					var page = form.closest( '[data-amk-lesson]' ) || doc;
+					var lesson = page.getAttribute && page.getAttribute( 'data-amk-lesson' );
+					qsa( doc, '[data-amk-pct]' ).forEach( function ( bar ) {
+						bar.style.width = res.data.percent + '%';
+					} );
+					qsa( doc, '[data-amk-pct-label]' ).forEach( function ( l ) {
+						l.textContent = fmt( t( 'pct', '%d% complete' ).replace( '%%', '%' ), res.data.percent );
+					} );
+					if ( lesson ) {
+						var item = doc.querySelector( '.amk-lessons__item.is-current' );
+						if ( item ) {
+							item.classList.toggle( 'is-done', done );
+						}
+					}
+				} ).catch( function () {
+					btn.disabled = false;
+				} );
+			} );
+		} );
+
+		qsa( root, 'form[data-amk-note]' ).forEach( function ( form ) {
+			if ( ! once( form, 'Note' ) ) {
+				return;
+			}
+			var status = form.querySelector( '[data-amk-note-status]' );
+			var area = form.querySelector( 'textarea' );
+			var timer = null;
+			var last = area ? area.value : '';
+			function save() {
+				if ( ! area || area.value === last ) {
+					return;
+				}
+				var value = area.value;
+				setStatus( status, t( 'saving', 'Saving…' ), true );
+				request( 'POST', null, new FormData( form ) ).then( function ( res ) {
+					if ( res && res.success ) {
+						last = value;
+						setStatus( status, t( 'saved', 'Saved' ), true );
+					} else {
+						setStatus( status, ( res && res.data && res.data.message ) || t( 'error', 'Sorry, something went wrong.' ), false );
+					}
+				} ).catch( function ( err ) {
+					setStatus( status, failMessage( err ), false );
+				} );
+			}
+			form.addEventListener( 'submit', function ( e ) {
+				e.preventDefault();
+				last = null;
+				save();
+			} );
+			if ( area ) {
+				area.addEventListener( 'input', function () {
+					clearTimeout( timer );
+					timer = setTimeout( save, 1500 );
+				} );
+				area.addEventListener( 'blur', save );
+			}
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Private folder upload (drag and drop)
+	 * ---------------------------------------------------------------- */
+	function initUpload( root ) {
+		qsa( root, 'form[data-amk-upload]' ).forEach( function ( form ) {
+			if ( ! once( form, 'Upload' ) ) {
+				return;
+			}
+			var input = form.querySelector( '[data-amk-file]' );
+			var status = form.querySelector( '.amk-drop__status' );
+			var table = doc.querySelector( '[data-amk-folder-table]' );
+			function upload( files ) {
+				if ( ! files || ! files.length ) {
+					return;
+				}
+				var fd = new FormData();
+				qsa( form, 'input[type="hidden"]' ).forEach( function ( h ) {
+					fd.append( h.name, h.value );
+				} );
+				Array.prototype.forEach.call( files, function ( f ) {
+					fd.append( 'files[]', f, f.name );
+				} );
+				var xhr = new XMLHttpRequest();
+				xhr.open( 'POST', CFG.ajax );
+				xhr.setRequestHeader( 'X-Requested-With', 'XMLHttpRequest' );
+				form.classList.add( 'is-uploading' );
+				setStatus( status, t( 'uploading', 'Uploading…' ), true );
+				xhr.upload.addEventListener( 'progress', function ( e ) {
+					if ( e.lengthComputable ) {
+						setStatus( status, t( 'uploading', 'Uploading…' ) + ' ' + Math.round( ( e.loaded / e.total ) * 100 ) + '%', true );
+					}
+				} );
+				xhr.onload = function () {
+					form.classList.remove( 'is-uploading' );
+					var res = null;
+					try {
+						res = JSON.parse( xhr.responseText );
+					} catch ( err ) {}
+					var d = ( res && res.data ) || {};
+					if ( d.html && table ) {
+						table.innerHTML = d.html;
+					}
+					if ( res && res.success ) {
+						var bad = ( d.results || [] ).filter( function ( r ) {
+							return ! r.ok;
+						} );
+						setStatus( status, bad.length ? bad.map( function ( r ) {
+							return r.name + ': ' + r.error;
+						} ).join( ' · ' ) : t( 'saved', 'Saved' ), ! bad.length );
+					} else {
+						setStatus( status, d.message || t( 'error', 'Sorry, something went wrong.' ), false );
+					}
+					if ( input ) {
+						input.value = '';
+					}
+				};
+				xhr.onerror = function () {
+					form.classList.remove( 'is-uploading' );
+					setStatus( status, failMessage(), false );
+				};
+				xhr.send( fd );
+			}
+			if ( input ) {
+				input.addEventListener( 'change', function () {
+					upload( input.files );
+				} );
+			}
+			[ 'dragenter', 'dragover' ].forEach( function ( ev ) {
+				form.addEventListener( ev, function ( e ) {
+					e.preventDefault();
+					form.classList.add( 'is-drag' );
+				} );
+			} );
+			[ 'dragleave', 'drop' ].forEach( function ( ev ) {
+				form.addEventListener( ev, function ( e ) {
+					e.preventDefault();
+					form.classList.remove( 'is-drag' );
+				} );
+			} );
+			form.addEventListener( 'drop', function ( e ) {
+				if ( e.dataTransfer ) {
+					upload( e.dataTransfer.files );
+				}
+			} );
+			form.addEventListener( 'submit', function ( e ) {
+				e.preventDefault();
+				if ( input ) {
+					upload( input.files );
+				}
+			} );
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Scroll reveal fallback (browsers without CSS scroll-driven animations)
+	 * ---------------------------------------------------------------- */
+	var io = null;
+	function initReveal( root ) {
+		var supports = window.CSS && CSS.supports && CSS.supports( 'animation-timeline: view()' );
+		var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		if ( supports || reduce || ! ( 'IntersectionObserver' in window ) ) {
+			return;
+		}
+		doc.documentElement.classList.add( 'amk-io' );
+		if ( ! io ) {
+			io = new IntersectionObserver( function ( entries ) {
+				entries.forEach( function ( en ) {
+					if ( en.isIntersecting ) {
+						en.target.classList.add( 'is-visible' );
+						io.unobserve( en.target );
+					}
+				} );
+			}, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 } );
+		}
+		qsa( root, '.amk-reveal' ).forEach( function ( el ) {
+			if ( once( el, 'Reveal' ) ) {
+				io.observe( el );
+			}
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Start
+	 * ---------------------------------------------------------------- */
+	function init( root ) {
+		root = root || doc;
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initLesson, initUpload, initReveal ].forEach( function ( fn ) {
+			try {
+				fn( root );
+			} catch ( err ) {
+				if ( window.console ) {
+					console.error( '[AMK]', err ); // eslint-disable-line no-console
+				}
+			}
+		} );
+	}
+	window.AMKInit = init;
+
+	if ( doc.readyState === 'loading' ) {
+		doc.addEventListener( 'DOMContentLoaded', function () {
+			init( doc );
+		} );
+	} else {
+		init( doc );
+	}
+
+	// Elementor editor preview: widgets are re-rendered one by one.
+	window.addEventListener( 'elementor/frontend/init', function () {
+		if ( window.elementorFrontend && elementorFrontend.hooks ) {
+			elementorFrontend.hooks.addAction( 'frontend/element_ready/widget', function ( $scope ) {
+				var el = $scope && $scope[ 0 ] ? $scope[ 0 ] : null;
+				if ( el ) {
+					init( el );
+				}
+			} );
+		}
+	} );
+}() );

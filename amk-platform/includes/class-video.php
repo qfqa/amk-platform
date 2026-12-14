@@ -1,0 +1,268 @@
+<?php
+/**
+ * Lesson video providers: Google Drive, YouTube (unlisted), Vimeo, Bunny Stream.
+ * The embed URL is only ever built after an access check.
+ *
+ * @package AMK_Platform
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Video.
+ */
+class AMK_Video {
+
+	/**
+	 * Providers.
+	 *
+	 * @return array
+	 */
+	public static function providers() {
+		return array(
+			'drive'   => __( 'Google Drive', 'amk-platform' ),
+			'youtube' => __( 'YouTube (unlisted)', 'amk-platform' ),
+			'vimeo'   => __( 'Vimeo', 'amk-platform' ),
+			'bunny'   => __( 'Bunny Stream', 'amk-platform' ),
+		);
+	}
+
+	/**
+	 * Extract a Google Drive file id from any link format (or a bare id).
+	 *
+	 * @param string $input Link or id.
+	 * @return array id or error (folder|not_drive|empty)
+	 */
+	public static function parse_drive( $input ) {
+		$input = trim( (string) $input );
+		if ( '' === $input ) {
+			return array( 'error' => 'empty' );
+		}
+		if ( preg_match( '#^[A-Za-z0-9_-]{20,}$#', $input ) ) {
+			return array( 'id' => $input );
+		}
+		$host = strtolower( (string) wp_parse_url( $input, PHP_URL_HOST ) );
+		if ( ! $host || ! preg_match( '/(^|\.)(drive|docs)\.google\.com$/', $host ) ) {
+			return array( 'error' => 'not_drive' );
+		}
+		if ( preg_match( '#/(drive/)?(u/\d+/)?folders/#', $input ) || false !== strpos( $input, 'folderview' ) ) {
+			return array( 'error' => 'folder' );
+		}
+		if ( preg_match( '#/file/d/([A-Za-z0-9_-]{10,})#', $input, $m ) ) {
+			return array( 'id' => $m[1] );
+		}
+		$query = (string) wp_parse_url( $input, PHP_URL_QUERY );
+		parse_str( $query, $q );
+		if ( ! empty( $q['id'] ) && preg_match( '#^[A-Za-z0-9_-]{10,}$#', $q['id'] ) ) {
+			return array( 'id' => $q['id'] );
+		}
+		return array( 'error' => 'not_drive' );
+	}
+
+	/**
+	 * Human error for a Drive parse error.
+	 *
+	 * @param string $code Code.
+	 * @return string
+	 */
+	public static function drive_error( $code ) {
+		switch ( $code ) {
+			case 'folder':
+				return __( 'This is a link to a Drive folder. Open the video file itself in Drive, choose Share → Copy link, and paste that link.', 'amk-platform' );
+			case 'not_drive':
+				return __( 'This is not a Google Drive file link. It should look like https://drive.google.com/file/d/…/view', 'amk-platform' );
+		}
+		return '';
+	}
+
+	/**
+	 * YouTube id.
+	 *
+	 * @param string $input Input.
+	 * @return string
+	 */
+	public static function parse_youtube( $input ) {
+		$input = trim( (string) $input );
+		if ( preg_match( '#^[A-Za-z0-9_-]{11}$#', $input ) ) {
+			return $input;
+		}
+		if ( preg_match( '#(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{11})#', $input, $m ) ) {
+			return $m[1];
+		}
+		return '';
+	}
+
+	/**
+	 * Vimeo id + optional privacy hash.
+	 *
+	 * @param string $input Input.
+	 * @return array id, hash
+	 */
+	public static function parse_vimeo( $input ) {
+		$input = trim( (string) $input );
+		if ( preg_match( '#^(\d{6,})(?:[/:?]h?=?([a-f0-9]{6,}))?$#', $input, $m ) ) {
+			return array( 'id' => $m[1], 'hash' => isset( $m[2] ) ? $m[2] : '' );
+		}
+		if ( preg_match( '#vimeo\.com/(?:video/)?(\d{6,})(?:/([a-f0-9]{6,}))?#', $input, $m ) ) {
+			$hash = isset( $m[2] ) ? $m[2] : '';
+			if ( ! $hash && preg_match( '#[?&]h=([a-f0-9]{6,})#', $input, $h ) ) {
+				$hash = $h[1];
+			}
+			return array( 'id' => $m[1], 'hash' => $hash );
+		}
+		return array( 'id' => '', 'hash' => '' );
+	}
+
+	/**
+	 * Bunny Stream library + video id.
+	 *
+	 * @param string $input Input ("library/videoId", embed URL or video id).
+	 * @return array library, id
+	 */
+	public static function parse_bunny( $input ) {
+		$input = trim( (string) $input );
+		if ( preg_match( '#(?:iframe\.mediadelivery\.net|player\.mediadelivery\.net)/(?:embed|play)/(\d+)/([a-f0-9-]{36})#i', $input, $m ) ) {
+			return array( 'library' => $m[1], 'id' => strtolower( $m[2] ) );
+		}
+		if ( preg_match( '#^(\d+)/([a-f0-9-]{36})$#i', $input, $m ) ) {
+			return array( 'library' => $m[1], 'id' => strtolower( $m[2] ) );
+		}
+		if ( preg_match( '#^[a-f0-9-]{36}$#i', $input ) ) {
+			return array( 'library' => (string) amk_setting( 'bunny_library_id' ), 'id' => strtolower( $input ) );
+		}
+		return array( 'library' => '', 'id' => '' );
+	}
+
+	/**
+	 * Validate + normalise the stored value for a provider.
+	 *
+	 * @param string $provider Provider.
+	 * @param string $input    Raw.
+	 * @return array value, error
+	 */
+	public static function normalise( $provider, $input ) {
+		$input = trim( (string) $input );
+		if ( '' === $input ) {
+			return array( 'value' => '', 'error' => '' );
+		}
+		switch ( $provider ) {
+			case 'drive':
+				$r = self::parse_drive( $input );
+				return isset( $r['id'] ) ? array( 'value' => $r['id'], 'error' => '' ) : array( 'value' => '', 'error' => self::drive_error( $r['error'] ) );
+			case 'youtube':
+				$id = self::parse_youtube( $input );
+				return $id ? array( 'value' => $id, 'error' => '' ) : array( 'value' => '', 'error' => __( 'This is not a YouTube video link.', 'amk-platform' ) );
+			case 'vimeo':
+				$r = self::parse_vimeo( $input );
+				return $r['id'] ? array( 'value' => $r['id'] . ( $r['hash'] ? '/' . $r['hash'] : '' ), 'error' => '' ) : array( 'value' => '', 'error' => __( 'This is not a Vimeo video link.', 'amk-platform' ) );
+			case 'bunny':
+				$r = self::parse_bunny( $input );
+				return ( $r['id'] && $r['library'] ) ? array( 'value' => $r['library'] . '/' . $r['id'], 'error' => '' ) : array( 'value' => '', 'error' => __( 'Paste the Bunny embed link (iframe.mediadelivery.net/embed/LIBRARY/VIDEO) or LIBRARY/VIDEO.', 'amk-platform' ) );
+		}
+		return array( 'value' => '', 'error' => __( 'Choose a video provider.', 'amk-platform' ) );
+	}
+
+	/**
+	 * Save a lesson's video (provider + raw input).
+	 *
+	 * @param int    $lesson_id Lesson.
+	 * @param string $provider  Provider.
+	 * @param string $input     Raw link.
+	 * @return string Error ('' when saved).
+	 */
+	public static function save( $lesson_id, $provider, $input ) {
+		$provider = array_key_exists( $provider, self::providers() ) ? $provider : 'drive';
+		$r        = self::normalise( $provider, $input );
+		if ( $r['error'] ) {
+			return $r['error'];
+		}
+		update_post_meta( $lesson_id, '_amk_video_provider', $provider );
+		update_post_meta( $lesson_id, '_amk_video', $r['value'] );
+		update_post_meta( $lesson_id, '_amk_video_input', esc_url_raw( $input ) ? esc_url_raw( $input ) : sanitize_text_field( $input ) );
+		return '';
+	}
+
+	/**
+	 * Does a lesson have a video?
+	 *
+	 * @param int $lesson_id Lesson.
+	 * @return bool
+	 */
+	public static function has_video( $lesson_id ) {
+		return '' !== (string) get_post_meta( $lesson_id, '_amk_video', true );
+	}
+
+	/**
+	 * Provider of a lesson.
+	 *
+	 * @param int $lesson_id Lesson.
+	 * @return string
+	 */
+	public static function provider( $lesson_id ) {
+		$p = get_post_meta( $lesson_id, '_amk_video_provider', true );
+		return $p ? $p : 'drive';
+	}
+
+	/**
+	 * Build the embed URL. Callers MUST check amk_user_has_access() first.
+	 *
+	 * @param int $lesson_id Lesson.
+	 * @return string
+	 */
+	public static function embed_url( $lesson_id ) {
+		$value = (string) get_post_meta( $lesson_id, '_amk_video', true );
+		if ( '' === $value ) {
+			return '';
+		}
+		switch ( self::provider( $lesson_id ) ) {
+			case 'drive':
+				return 'https://drive.google.com/file/d/' . rawurlencode( $value ) . '/preview';
+			case 'youtube':
+				return 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $value ) . '?rel=0&modestbranding=1';
+			case 'vimeo':
+				$parts = explode( '/', $value );
+				$url   = 'https://player.vimeo.com/video/' . rawurlencode( $parts[0] ) . '?dnt=1&title=0&byline=0&portrait=0';
+				if ( ! empty( $parts[1] ) ) {
+					$url .= '&h=' . rawurlencode( $parts[1] );
+				}
+				return $url;
+			case 'bunny':
+				list( $lib, $vid ) = array_pad( explode( '/', $value ), 2, '' );
+				$url                = 'https://iframe.mediadelivery.net/embed/' . rawurlencode( $lib ) . '/' . rawurlencode( $vid );
+				$key                = (string) amk_setting( 'bunny_token_key' );
+				if ( $key ) {
+					$expires = time() + 4 * HOUR_IN_SECONDS;
+					$token   = hash( 'sha256', $key . $vid . $expires );
+					$url     = add_query_arg(
+						array(
+							'token'   => $token,
+							'expires' => $expires,
+						),
+						$url
+					);
+				}
+				return $url;
+		}
+		return '';
+	}
+
+	/**
+	 * Admin note per provider.
+	 *
+	 * @param string $provider Provider.
+	 * @return string
+	 */
+	public static function provider_note( $provider ) {
+		switch ( $provider ) {
+			case 'drive':
+				return __( 'In Google Drive set this video to "Anyone with the link – Viewer" and turn off downloading for viewers (Share → ⚙ → untick "Viewers and commenters can see the option to download"). Note: anyone who gets a Drive link can share it, so Drive is best for free courses; paid lessons are safest on Bunny Stream or a paid Vimeo plan.', 'amk-platform' );
+			case 'youtube':
+				return __( 'Upload as "Unlisted". Unlisted links can still be shared, so use YouTube for free courses only.', 'amk-platform' );
+			case 'vimeo':
+				return __( 'In Vimeo: Privacy → "Hide from Vimeo", "Embed: Specific domains" = amkenglishtutoring.co.uk, and turn downloads off.', 'amk-platform' );
+			case 'bunny':
+				return __( 'In Bunny Stream add amkenglishtutoring.co.uk to "Allowed domains" and switch on "Embed view token authentication" (paste the key in AMK → Settings).', 'amk-platform' );
+		}
+		return '';
+	}
+}

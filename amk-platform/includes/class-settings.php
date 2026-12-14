@@ -1,0 +1,500 @@
+<?php
+/**
+ * AMK → Settings (one option array, register_setting + sanitize callback).
+ *
+ * @package AMK_Platform
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Settings.
+ */
+class AMK_Settings {
+
+	const OPTION = 'amk_settings';
+
+	/**
+	 * Cache.
+	 *
+	 * @var array|null
+	 */
+	private static $cache = null;
+
+	/**
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+		add_action( 'update_option_' . self::OPTION, array( __CLASS__, 'flush_cache' ) );
+		add_action( 'add_option_' . self::OPTION, array( __CLASS__, 'flush_cache' ) );
+	}
+
+	/**
+	 * Reset the in-memory cache.
+	 */
+	public static function flush_cache() {
+		self::$cache = null;
+	}
+
+	/**
+	 * Default values (agency defaults for this project).
+	 *
+	 * @return array
+	 */
+	public static function defaults() {
+		return array(
+			// Business.
+			'business_name'        => 'AMK English Tutoring',
+			'tutor_name'           => 'Andrea',
+			'site_domain'          => 'https://amkenglishtutoring.co.uk',
+			'phone'                => '07515 533822',
+			'email'                => 'amkenglishtutoring@gmail.co.uk',
+			'reply_time'           => 'Usually within one working day',
+			'booking_url'          => '',
+			'cta_label'            => 'Book a free 15-minute discovery call',
+			'google_review_url'    => '',
+			'social_instagram'     => '',
+			'social_facebook'      => '',
+			'social_linkedin'      => '',
+			// Header & footer.
+			'topbar_on'            => '1',
+			'topbar_label'         => 'New:',
+			'topbar_text'          => 'Spring Term 2027 masterclasses — places now open',
+			'topbar_link'          => 'amk:page:classes#masterclasses',
+			'logo_id'              => 0,
+			'footer_about'         => 'Live online GCSE English Language & Literature classes, taught by an AQA examiner.',
+			'footer_copyright'     => 'AMK English Tutoring. All rights reserved.',
+			'orogo_credit'         => '1',
+			'global_header_footer' => '1',
+			// Classes & timetable.
+			'term_name'            => 'Spring Term 2027',
+			'term_start'           => '2027-01-05',
+			'term_end'             => '2027-03-27',
+			'session_length'       => '60 minutes',
+			'join_minutes_before'  => 15,
+			// Learning.
+			'free_resource_mode'   => 'checkout',
+			'bunny_token_key'      => '',
+			'bunny_library_id'     => '',
+			'folder_types'         => 'docx,pdf,jpg,png',
+			'folder_max_mb'        => 10,
+			'folder_path_outside'  => '',
+			// Payments & subscriptions.
+			'subscription_driver'  => 'wps',
+			'grace_days'           => 0,
+			'vat_registered'       => '0',
+			'stripe_secret_key'    => '',
+			'stripe_webhook_secret'=> '',
+			'stripe_price_id'      => '',
+			// Emails.
+			'enquiry_recipients'   => '',
+			'from_name'            => 'AMK English Tutoring',
+			'from_email'           => '',
+			'autoreply_on'         => '1',
+			'newsletter_notify'    => '0',
+			'notify_admin_upload'  => '1',
+			'notify_student_feedback' => '1',
+			'notify_parent_feedback'  => '1',
+			'notify_parent_consent'   => '1',
+			'brand_woo_emails'     => '1',
+			'retention_days'       => 365,
+			// Troubleshooting.
+			'google_fonts'         => '1',
+			'editor_css'           => '1',
+			'auto_content_updates' => '1',
+			'disabled_groups'      => array(),
+		);
+	}
+
+	/**
+	 * All settings merged with defaults.
+	 *
+	 * @return array
+	 */
+	public static function all() {
+		if ( null === self::$cache ) {
+			$saved       = get_option( self::OPTION, array() );
+			self::$cache = wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		}
+		return self::$cache;
+	}
+
+	/**
+	 * Save some values (merged).
+	 *
+	 * @param array $values Values.
+	 */
+	public static function update( $values ) {
+		$current = get_option( self::OPTION, array() );
+		$current = is_array( $current ) ? $current : array();
+		update_option( self::OPTION, array_merge( $current, $values ) );
+		self::flush_cache();
+	}
+
+	/**
+	 * Widget groups that can be switched off in Troubleshooting.
+	 *
+	 * @return array
+	 */
+	public static function widget_groups() {
+		return array(
+			'layout'   => __( 'Header and Footer', 'amk-platform' ),
+			'home'     => __( 'Home page widgets', 'amk-platform' ),
+			'pages'    => __( 'Page widgets (heroes, cards, banners)', 'amk-platform' ),
+			'classes'  => __( 'Classes, timetable and masterclasses', 'amk-platform' ),
+			'learning' => __( 'Courses, lesson player and dashboard', 'amk-platform' ),
+			'shop'     => __( 'Resources shop', 'amk-platform' ),
+			'forms'    => __( 'Forms, login, newsletter, reviews and booking', 'amk-platform' ),
+			'legal'    => __( 'Legal documents and help tabs', 'amk-platform' ),
+		);
+	}
+
+	/**
+	 * Field definitions per tab.
+	 *
+	 * @return array
+	 */
+	public static function fields() {
+		$driver_opts = array(
+			'wps'            => __( 'Subscriptions for WooCommerce by WP Swings (free plugin) — recommended', 'amk-platform' ),
+			'stripe_billing' => __( 'Built-in Stripe Billing (no extra plugin, Stripe Billing fee per payment)', 'amk-platform' ),
+		);
+		return array(
+			'business'      => array(
+				'title'  => __( 'Business details', 'amk-platform' ),
+				'fields' => array(
+					'business_name'     => array( 'text', __( 'Business name', 'amk-platform' ) ),
+					'tutor_name'        => array( 'text', __( 'Tutor first name (used in texts such as "Only you & Andrea")', 'amk-platform' ) ),
+					'site_domain'       => array( 'url', __( 'Website address', 'amk-platform' ) ),
+					'phone'             => array( 'text', __( 'Phone (shown as typed; links dial +44 automatically)', 'amk-platform' ) ),
+					'email'             => array( 'email', __( 'Public email', 'amk-platform' ), __( 'Please confirm this address: Gmail addresses normally end in @gmail.com.', 'amk-platform' ) ),
+					'reply_time'        => array( 'text', __( 'Reply time (Contact page)', 'amk-platform' ) ),
+					'cta_label'         => array( 'text', __( 'Main call to action label', 'amk-platform' ) ),
+					'booking_url'       => array( 'url', __( 'Booking link (Calendly / Microsoft Bookings)', 'amk-platform' ), __( 'Leave empty: discovery-call buttons open the Contact form with "Free discovery call" selected.', 'amk-platform' ) ),
+					'google_review_url' => array( 'url', __( 'Google review link', 'amk-platform' ), __( 'Leave empty to hide the "Review us on Google" button.', 'amk-platform' ) ),
+					'social_instagram'  => array( 'url', __( 'Instagram link', 'amk-platform' ) ),
+					'social_facebook'   => array( 'url', __( 'Facebook link', 'amk-platform' ) ),
+					'social_linkedin'   => array( 'url', __( 'LinkedIn link', 'amk-platform' ), __( 'Icons with an empty link are hidden from visitors.', 'amk-platform' ) ),
+				),
+			),
+			'header_footer' => array(
+				'title'  => __( 'Header and footer', 'amk-platform' ),
+				'fields' => array(
+					'topbar_on'            => array( 'checkbox', __( 'Show the top announcement bar', 'amk-platform' ) ),
+					'topbar_label'         => array( 'text', __( 'Announcement label', 'amk-platform' ) ),
+					'topbar_text'          => array( 'text', __( 'Announcement text', 'amk-platform' ) ),
+					'topbar_link'          => array( 'text', __( 'Announcement link', 'amk-platform' ), __( 'A full link, or amk:page:classes#masterclasses to link to a site page.', 'amk-platform' ) ),
+					'logo_id'              => array( 'media', __( 'Logo image (optional — the "A" monogram is used when empty)', 'amk-platform' ) ),
+					'footer_about'         => array( 'textarea', __( 'Footer about text', 'amk-platform' ) ),
+					'footer_copyright'     => array( 'text', __( 'Copyright text (the year is added automatically)', 'amk-platform' ) ),
+					'orogo_credit'         => array( 'checkbox', __( 'Show "Designed & developed by OROGO ADVERTISING"', 'amk-platform' ) ),
+					'global_header_footer' => array( 'checkbox', __( 'Use AMK header and footer on all non-Elementor pages (basket, checkout, my account, courses, lessons, 404, search)', 'amk-platform' ) ),
+				),
+			),
+			'classes'       => array(
+				'title'  => __( 'Classes and learning', 'amk-platform' ),
+				'fields' => array(
+					'term_name'           => array( 'text', __( 'Term name', 'amk-platform' ) ),
+					'term_start'          => array( 'date', __( 'Term start', 'amk-platform' ) ),
+					'term_end'            => array( 'date', __( 'Term end', 'amk-platform' ) ),
+					'session_length'      => array( 'text', __( 'Session length', 'amk-platform' ) ),
+					'join_minutes_before' => array( 'number', __( '"Join class" button appears this many minutes before the start', 'amk-platform' ) ),
+					'free_resource_mode'  => array(
+						'select',
+						__( 'Free resources', 'amk-platform' ),
+						'',
+						array(
+							'checkout' => __( 'Quick £0 checkout with email only (works for everyone, no account needed)', 'amk-platform' ),
+							'direct'   => __( 'Direct download for logged-in free accounts (others use the quick checkout)', 'amk-platform' ),
+						),
+					),
+					'bunny_library_id'    => array( 'text', __( 'Bunny Stream library ID (optional)', 'amk-platform' ) ),
+					'bunny_token_key'     => array( 'password', __( 'Bunny Stream token authentication key (optional, enables signed video links)', 'amk-platform' ) ),
+					'folder_types'        => array( 'text', __( 'Private folder: allowed file types', 'amk-platform' ), __( 'Comma separated. Supported: docx, doc, pdf, jpg, jpeg, png, pptx, txt.', 'amk-platform' ) ),
+					'folder_max_mb'       => array( 'number', __( 'Private folder: maximum file size (MB)', 'amk-platform' ) ),
+					'folder_path_outside' => array( 'text', __( 'Private folder: storage path outside the web root (optional, advanced)', 'amk-platform' ), __( 'Example: /home/account/amk-private. Leave empty to use wp-content/uploads/amk-private (protected by .htaccess and index.php — see readme for the Nginx rule).', 'amk-platform' ) ),
+				),
+			),
+			'payments'      => array(
+				'title'  => __( 'Payments and subscriptions', 'amk-platform' ),
+				'fields' => array(
+					'subscription_driver'   => array( 'select', __( 'Subscription system', 'amk-platform' ), '', $driver_opts ),
+					'grace_days'            => array( 'number', __( 'Grace period after a failed or cancelled subscription (days)', 'amk-platform' ) ),
+					'vat_registered'        => array( 'checkbox', __( 'The business is VAT registered (prices entered including VAT)', 'amk-platform' ) ),
+					'stripe_secret_key'     => array( 'password', __( 'Stripe Billing only: secret key (sk_test_… / sk_live_…)', 'amk-platform' ) ),
+					'stripe_webhook_secret' => array( 'password', __( 'Stripe Billing only: webhook signing secret (whsec_…)', 'amk-platform' ), sprintf( /* translators: %s webhook URL */ __( 'Webhook URL: %s', 'amk-platform' ), rest_url( 'amk/v1/stripe-webhook' ) ) ),
+					'stripe_price_id'       => array( 'text', __( 'Stripe Billing only: recurring Price ID (price_…)', 'amk-platform' ) ),
+				),
+			),
+			'emails'        => array(
+				'title'  => __( 'Notifications', 'amk-platform' ),
+				'fields' => array(
+					'autoreply_on'            => array( 'checkbox', __( 'Send an automatic reply to people who send an enquiry', 'amk-platform' ) ),
+					'newsletter_notify'       => array( 'checkbox', __( 'Email me for each new newsletter subscriber', 'amk-platform' ) ),
+					'notify_admin_upload'     => array( 'checkbox', __( 'Email me when a student uploads a file', 'amk-platform' ) ),
+					'notify_student_feedback' => array( 'checkbox', __( 'Email the student when I add feedback', 'amk-platform' ) ),
+					'notify_parent_feedback'  => array( 'checkbox', __( 'Also email linked parents when I add feedback', 'amk-platform' ) ),
+					'notify_parent_consent'   => array( 'checkbox', __( 'Email the parent/guardian when a student registers', 'amk-platform' ) ),
+					'brand_woo_emails'        => array( 'checkbox', __( 'Use AMK colours in WooCommerce emails', 'amk-platform' ) ),
+					'retention_days'          => array( 'number', __( 'Delete saved enquiries after this many days', 'amk-platform' ) ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * Register the option.
+	 */
+	public static function register() {
+		register_setting(
+			'amk_settings_group',
+			self::OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
+				'show_in_rest'      => false,
+			)
+		);
+	}
+
+	/**
+	 * Sanitize the submitted settings (only the tab that was posted changes).
+	 *
+	 * @param mixed $input Raw input.
+	 * @return array
+	 */
+	public static function sanitize( $input ) {
+		$current = get_option( self::OPTION, array() );
+		$current = is_array( $current ) ? $current : array();
+		if ( ! is_array( $input ) ) {
+			return $current;
+		}
+		// Programmatic updates (AMK_Settings::update) pass already-clean full arrays.
+		if ( empty( $input['_amk_tab'] ) ) {
+			return $input;
+		}
+		$tab    = sanitize_key( $input['_amk_tab'] );
+		$fields = self::fields();
+		$out    = $current;
+
+		if ( 'troubleshooting' === $tab ) {
+			foreach ( array( 'google_fonts', 'editor_css', 'auto_content_updates' ) as $k ) {
+				$out[ $k ] = empty( $input[ $k ] ) ? '0' : '1';
+			}
+			$groups                 = isset( $input['disabled_groups'] ) ? (array) $input['disabled_groups'] : array();
+			$out['disabled_groups'] = array_values( array_intersect( array_map( 'sanitize_key', $groups ), array_keys( self::widget_groups() ) ) );
+			return $out;
+		}
+		if ( ! isset( $fields[ $tab ] ) ) {
+			return $current;
+		}
+		foreach ( $fields[ $tab ]['fields'] as $key => $def ) {
+			$type = $def[0];
+			$raw  = isset( $input[ $key ] ) ? $input[ $key ] : '';
+			switch ( $type ) {
+				case 'checkbox':
+					$out[ $key ] = empty( $raw ) ? '0' : '1';
+					break;
+				case 'email':
+					$out[ $key ] = sanitize_email( $raw );
+					break;
+				case 'url':
+					$out[ $key ] = esc_url_raw( trim( $raw ) );
+					break;
+				case 'number':
+					$out[ $key ] = max( 0, (int) $raw );
+					break;
+				case 'media':
+					$out[ $key ] = absint( $raw );
+					break;
+				case 'textarea':
+					$out[ $key ] = sanitize_textarea_field( $raw );
+					break;
+				case 'date':
+					$out[ $key ] = preg_match( '/^\d{4}-\d{2}-\d{2}$/', $raw ) ? $raw : '';
+					break;
+				case 'select':
+					$opts        = isset( $def[3] ) ? $def[3] : array();
+					$out[ $key ] = array_key_exists( $raw, $opts ) ? $raw : ( isset( $current[ $key ] ) ? $current[ $key ] : '' );
+					break;
+				case 'password':
+					// Empty field = keep the saved secret.
+					$raw = trim( sanitize_text_field( $raw ) );
+					if ( '' !== $raw ) {
+						$out[ $key ] = $raw;
+					}
+					if ( ! empty( $input[ $key . '_clear' ] ) ) {
+						$out[ $key ] = '';
+					}
+					break;
+				default:
+					$out[ $key ] = sanitize_text_field( $raw );
+			}
+		}
+		if ( isset( $out['folder_types'] ) ) {
+			$allowed             = array_keys( AMK_Storage::mime_map() );
+			$types               = array_filter( array_map( 'trim', explode( ',', strtolower( $out['folder_types'] ) ) ) );
+			$out['folder_types'] = implode( ',', array_intersect( $types, $allowed ) );
+		}
+		if ( isset( $out['folder_max_mb'] ) ) {
+			$out['folder_max_mb'] = min( 100, max( 1, (int) $out['folder_max_mb'] ) );
+		}
+		return $out;
+	}
+
+	/**
+	 * Render the Settings page.
+	 */
+	public static function render_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$fields = self::fields();
+		$tab    = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'business'; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! isset( $fields[ $tab ] ) ) {
+			$tab = 'business';
+		}
+		$values = self::all();
+		echo '<div class="wrap amk-admin"><h1>' . esc_html__( 'AMK Settings', 'amk-platform' ) . '</h1>';
+		settings_errors();
+		echo '<nav class="nav-tab-wrapper">';
+		foreach ( $fields as $key => $group ) {
+			printf(
+				'<a class="nav-tab %1$s" href="%2$s">%3$s</a>',
+				$key === $tab ? 'nav-tab-active' : '',
+				esc_url( admin_url( 'admin.php?page=amk-settings&tab=' . $key ) ),
+				esc_html( $group['title'] )
+			);
+		}
+		echo '</nav><form method="post" action="options.php">';
+		settings_fields( 'amk_settings_group' );
+		echo '<input type="hidden" name="amk_settings[_amk_tab]" value="' . esc_attr( $tab ) . '">';
+		echo '<table class="form-table" role="presentation">';
+		foreach ( $fields[ $tab ]['fields'] as $key => $def ) {
+			self::render_field( $key, $def, isset( $values[ $key ] ) ? $values[ $key ] : '' );
+		}
+		echo '</table>';
+		submit_button();
+		echo '</form></div>';
+	}
+
+	/**
+	 * Render one field row.
+	 *
+	 * @param string $key   Key.
+	 * @param array  $def   Definition.
+	 * @param mixed  $value Value.
+	 */
+	private static function render_field( $key, $def, $value ) {
+		$type  = $def[0];
+		$label = $def[1];
+		$help  = isset( $def[2] ) ? $def[2] : '';
+		$name  = self::OPTION . '[' . $key . ']';
+		$id    = 'amk-' . $key;
+		echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $label ) . '</label></th><td>';
+		switch ( $type ) {
+			case 'checkbox':
+				printf( '<input type="checkbox" id="%1$s" name="%2$s" value="1" %3$s>', esc_attr( $id ), esc_attr( $name ), checked( '1', (string) $value, false ) );
+				break;
+			case 'textarea':
+				printf( '<textarea id="%1$s" name="%2$s" rows="3" class="large-text">%3$s</textarea>', esc_attr( $id ), esc_attr( $name ), esc_textarea( $value ) );
+				break;
+			case 'select':
+				printf( '<select id="%1$s" name="%2$s">', esc_attr( $id ), esc_attr( $name ) );
+				foreach ( $def[3] as $k => $l ) {
+					printf( '<option value="%1$s" %2$s>%3$s</option>', esc_attr( $k ), selected( $k, $value, false ), esc_html( $l ) );
+				}
+				echo '</select>';
+				break;
+			case 'password':
+				printf( '<input type="password" id="%1$s" name="%2$s" value="" class="regular-text" autocomplete="new-password" placeholder="%3$s">', esc_attr( $id ), esc_attr( $name ), $value ? esc_attr__( 'Saved — leave empty to keep', 'amk-platform' ) : '' );
+				if ( $value ) {
+					printf( ' <label><input type="checkbox" name="%1$s" value="1"> %2$s</label>', esc_attr( self::OPTION . '[' . $key . '_clear]' ), esc_html__( 'Remove saved value', 'amk-platform' ) );
+				}
+				break;
+			case 'media':
+				printf( '<input type="number" min="0" id="%1$s" name="%2$s" value="%3$s" class="small-text"> ', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
+				echo '<button type="button" class="button amk-media-pick" data-target="' . esc_attr( $id ) . '">' . esc_html__( 'Choose image', 'amk-platform' ) . '</button> ';
+				if ( $value ) {
+					echo wp_get_attachment_image( (int) $value, 'thumbnail', false, array( 'style' => 'vertical-align:middle;max-height:48px;width:auto' ) );
+				}
+				break;
+			default:
+				$input_type = in_array( $type, array( 'email', 'url', 'number', 'date' ), true ) ? $type : 'text';
+				printf( '<input type="%1$s" id="%2$s" name="%3$s" value="%4$s" class="regular-text">', esc_attr( $input_type ), esc_attr( $id ), esc_attr( $name ), esc_attr( is_array( $value ) ? '' : $value ) );
+		}
+		if ( $help ) {
+			echo '<p class="description">' . esc_html( $help ) . '</p>';
+		}
+		echo '</td></tr>';
+	}
+
+	/**
+	 * Troubleshooting screen.
+	 */
+	public static function render_troubleshooting() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$v = self::all();
+		echo '<div class="wrap amk-admin"><h1>' . esc_html__( 'AMK Troubleshooting', 'amk-platform' ) . '</h1>';
+		settings_errors();
+		echo '<p>' . esc_html__( 'If the Elementor editor becomes slow or freezes, switch off widget groups here one by one to find the cause — no need to deactivate the plugin. Switched-off widgets disappear from the editor and render nothing on the site.', 'amk-platform' ) . '</p>';
+		echo '<form method="post" action="options.php">';
+		settings_fields( 'amk_settings_group' );
+		echo '<input type="hidden" name="amk_settings[_amk_tab]" value="troubleshooting"><table class="form-table" role="presentation">';
+		echo '<tr><th scope="row">' . esc_html__( 'Switch off widget groups', 'amk-platform' ) . '</th><td><fieldset>';
+		foreach ( self::widget_groups() as $k => $label ) {
+			printf(
+				'<label style="display:block;margin-bottom:6px"><input type="checkbox" name="amk_settings[disabled_groups][]" value="%1$s" %2$s> %3$s</label>',
+				esc_attr( $k ),
+				checked( in_array( $k, (array) $v['disabled_groups'], true ), true, false ),
+				esc_html( $label )
+			);
+		}
+		echo '</fieldset></td></tr>';
+		$switches = array(
+			'editor_css'           => __( 'Load AMK front-end styles inside the Elementor editor', 'amk-platform' ),
+			'google_fonts'         => __( 'Load Fraunces and Inter from Google Fonts (switch off if your theme loads them)', 'amk-platform' ),
+			'auto_content_updates' => __( 'Automatic content updates after a plugin update (only changes text you never edited)', 'amk-platform' ),
+		);
+		foreach ( $switches as $k => $label ) {
+			printf(
+				'<tr><th scope="row">%3$s</th><td><label><input type="checkbox" name="amk_settings[%1$s]" value="1" %2$s> %4$s</label></td></tr>',
+				esc_attr( $k ),
+				checked( '1', (string) $v[ $k ], false ),
+				esc_html( $label ),
+				esc_html__( 'On', 'amk-platform' )
+			);
+		}
+		echo '</table>';
+		submit_button();
+		echo '</form>';
+		AMK_Content_Updates::render_admin_box();
+		echo '<h2>' . esc_html__( 'System check', 'amk-platform' ) . '</h2><table class="widefat striped" style="max-width:760px"><tbody>';
+		$checks = array(
+			'WordPress'              => get_bloginfo( 'version' ),
+			'PHP'                    => PHP_VERSION,
+			'Elementor'              => defined( 'ELEMENTOR_VERSION' ) ? ELEMENTOR_VERSION : __( 'Not active', 'amk-platform' ),
+			'WooCommerce'            => defined( 'WC_VERSION' ) ? WC_VERSION : __( 'Not active', 'amk-platform' ),
+			'Subscription system'    => AMK_Subscriptions::driver()->label() . ( AMK_Subscriptions::driver()->is_available() ? '' : ' — ' . __( 'not available', 'amk-platform' ) ),
+			'Private folder storage' => AMK_Storage::is_protected() ? __( 'Protected', 'amk-platform' ) : __( 'Check: protection files missing', 'amk-platform' ),
+			'Daily tasks (cron)'     => wp_next_scheduled( 'amk_daily' ) ? __( 'Scheduled', 'amk-platform' ) : __( 'Not scheduled', 'amk-platform' ),
+		);
+		foreach ( $checks as $k => $val ) {
+			echo '<tr><th style="width:240px">' . esc_html( $k ) . '</th><td>' . esc_html( $val ) . '</td></tr>';
+		}
+		echo '</tbody></table></div>';
+	}
+
+	/**
+	 * Is a widget group switched off?
+	 *
+	 * @param string $group Group key.
+	 * @return bool
+	 */
+	public static function group_disabled( $group ) {
+		return in_array( $group, (array) amk_setting( 'disabled_groups', array() ), true );
+	}
+}
