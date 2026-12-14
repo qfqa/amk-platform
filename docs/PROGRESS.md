@@ -20,8 +20,11 @@
 - Clean WordPress install test (14 Dec 2026): ZIP uploaded via Plugins → Add New → Upload, activated, "Build my website" ran in 14 s with every step OK; running it again added nothing (same page/course/lesson/product/FAQ counts). Server tests 99/99 and browser tests 47/47 also pass on the clean site.
 - Final ZIP: dist/amk-platform-v1.0.0.zip (90 files)
 
+- v1.0.0 merged to main (PR #1). GitHub release could not be created from this session (releases are blocked for this session type); the ZIP is in dist/ on main.
+- v1.0.1 (14 Dec 2026): feature audit of parent link, under-18 consent email, student folders, lesson player, wp-admin block + login limit, animation switch, Hello theme conflict, masterclass booking, Join class button. Fixes: student email for tutor uploads, wp-login.php failures count towards the lock, masterclass booking closes at start (also direct links), no capacity = unlimited, dashboard refreshes when Join is due. Tests: server 171/171, browser 64/64 on the dev site, on the clean site after upgrading 1.0.0 → 1.0.1 by ZIP upload, and on a brand-new WordPress install with the one-click setup (14 s). ZIP: dist/amk-platform-v1.0.1.zip.
+
 ## In progress
-- Nothing. Build complete.
+- Nothing. v1.0.1 complete.
 
 ## Notes
 - git push to GitHub fails with 403 (Claude GitHub App not installed on qfqa/amk-platform); commits are local on branch claude/sweet-cray-wh3d7b.
