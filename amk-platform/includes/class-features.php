@@ -432,7 +432,7 @@ class AMK_Features {
 			return;
 		}
 		$close = remove_query_arg( self::ARG );
-		echo '<div class="amk-fmodal" id="amk-feature-modal"' . ( $show ? '' : ' hidden' ) . '>';
+		echo '<div class="amk amk-fmodal" id="amk-feature-modal"' . ( $show ? '' : ' hidden' ) . '>';
 		echo '<a class="amk-fmodal__backdrop" href="' . esc_url( $close ) . '" data-amk-fmodal-close tabindex="-1" aria-hidden="true"></a>';
 		echo '<div class="amk-fmodal__box" role="dialog" aria-modal="true" aria-labelledby="amk-fmodal-title" aria-describedby="amk-fmodal-msg">';
 		echo '<h2 class="amk-fmodal__title" id="amk-fmodal-title">' . esc_html__( 'Coming soon', 'amk-platform' ) . '</h2>';

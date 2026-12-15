@@ -263,7 +263,7 @@ class AMK_Layout {
 				$contact .= '<a href="' . esc_url( amk_tel_href( $phone ), array( 'tel' ) ) . '">' . AMK_Icons::get( 'phone', 14 ) . '<span>' . esc_html( $phone ) . '</span></a>';
 			}
 			if ( 'yes' === $o['show_email'] && is_email( $email ) ) {
-				$contact .= '<a href="' . esc_url( 'mailto:' . $email, array( 'mailto' ) ) . '">' . AMK_Icons::get( 'mail', 14 ) . '<span>' . esc_html( $email ) . '</span></a>';
+				$contact .= '<a href="' . esc_url( 'mailto:' . $email, array( 'mailto' ) ) . '">' . AMK_Icons::get( 'mail', 14 ) . '<span class="amk-topbar__full">' . esc_html( $email ) . '</span><span class="amk-topbar__short" aria-hidden="true">' . esc_html__( 'Email us', 'amk-platform' ) . '</span></a>';
 			}
 			$news = '';
 			if ( trim( (string) $o['topbar_text'] ) && ! amk_has_placeholder( $o['topbar_text'] ) ) {

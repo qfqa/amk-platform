@@ -818,6 +818,41 @@
 	/* ------------------------------------------------------------------
 	 * Lesson: mark complete + notes
 	 * ---------------------------------------------------------------- */
+	/* ------------------------------------------------------------------
+	 * Mobile: fold the "Course lessons" list and scroll the dashboard tab
+	 * bar to the current tab.
+	 * ---------------------------------------------------------------- */
+	function initMobile( root ) {
+		var wide = window.matchMedia ? window.matchMedia( '(min-width: 1024px)' ) : null;
+		qsa( root, 'details[data-amk-fold]' ).forEach( function ( d ) {
+			if ( ! once( d, 'Fold' ) ) {
+				return;
+			}
+			// Closed on phones and tablets, always open beside the video on wide screens.
+			if ( wide && ! wide.matches ) {
+				d.open = false;
+			}
+			d.querySelector( 'summary' ).addEventListener( 'click', function ( e ) {
+				if ( wide && wide.matches ) {
+					e.preventDefault();
+				}
+			} );
+			if ( wide && wide.addEventListener ) {
+				wide.addEventListener( 'change', function ( m ) {
+					if ( m.matches ) {
+						d.open = true;
+					}
+				} );
+			}
+		} );
+		qsa( root, '.amk-dash__nav' ).forEach( function ( nav ) {
+			var cur = nav.querySelector( '.is-active' );
+			if ( cur && nav.scrollWidth > nav.clientWidth ) {
+				nav.scrollLeft += cur.getBoundingClientRect().left - nav.getBoundingClientRect().left - ( nav.clientWidth - cur.offsetWidth ) / 2;
+			}
+		} );
+	}
+
 	function initLesson( root ) {
 		qsa( root, 'form[data-amk-progress]' ).forEach( function ( form ) {
 			if ( ! once( form, 'Progress' ) ) {
@@ -1046,7 +1081,7 @@
 		if ( root === doc ) {
 			initFeatures();
 		}
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {

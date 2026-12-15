@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-15T17:25:04+00:00\n"
-"Project-Id-Version: AMK English Tutoring Platform 1.0.2\n"
+"POT-Creation-Date: 2026-12-15T19:10:02+00:00\n"
+"Project-Id-Version: AMK English Tutoring Platform 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/amk-platform\n"
 "X-Domain: amk-platform\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -48,7 +48,7 @@ msgstr ""
 
 #: includes/class-access.php:419
 #: includes/class-access.php:518
-#: includes/class-hub.php:546
+#: includes/class-hub.php:551
 #: includes/class-students.php:202
 msgid "Free account"
 msgstr ""
@@ -138,7 +138,7 @@ msgstr ""
 #: includes/class-folders.php:158
 #: includes/class-folders.php:403
 #: includes/class-forms.php:484
-#: includes/class-hub.php:462
+#: includes/class-hub.php:467
 #: includes/class-students.php:213
 #: includes/class-ui.php:466
 msgid "Student"
@@ -568,7 +568,7 @@ msgid "Video set"
 msgstr ""
 
 #: includes/class-admin.php:558
-#: includes/class-hub.php:369
+#: includes/class-hub.php:374
 msgid "Video coming soon"
 msgstr ""
 
@@ -733,7 +733,7 @@ msgid "Files are stored outside the public uploads area and are only sent to the
 msgstr ""
 
 #: includes/class-admin.php:824
-#: includes/class-hub.php:531
+#: includes/class-hub.php:536
 #: includes/class-settings.php:149
 #: includes/class-setup.php:1057
 msgid "Resources shop"
@@ -919,7 +919,7 @@ msgstr ""
 #: includes/class-forms.php:314
 #: includes/class-forms.php:316
 #: includes/class-forms.php:416
-#: includes/class-hub.php:460
+#: includes/class-hub.php:465
 #: includes/class-students.php:256
 #: includes/class-submissions.php:281
 #: includes/class-submissions.php:302
@@ -931,7 +931,7 @@ msgstr ""
 
 #: includes/class-auth.php:350
 #: includes/class-cpts.php:218
-#: includes/class-hub.php:464
+#: includes/class-hub.php:469
 #: includes/class-ui.php:573
 #: includes/class-ui.php:588
 #: includes/class-ui.php:598
@@ -1261,13 +1261,13 @@ msgid "Sunday"
 msgstr ""
 
 #: includes/class-cpts.php:160
-#: includes/class-hub.php:464
+#: includes/class-hub.php:469
 #: includes/class-ui.php:400
 msgid "Year 10"
 msgstr ""
 
 #: includes/class-cpts.php:161
-#: includes/class-hub.php:464
+#: includes/class-hub.php:469
 #: includes/class-ui.php:400
 msgid "Year 11"
 msgstr ""
@@ -1277,7 +1277,7 @@ msgid "Year 10 & 11"
 msgstr ""
 
 #: includes/class-cpts.php:163
-#: includes/class-hub.php:464
+#: includes/class-hub.php:469
 #: includes/class-ui.php:400
 msgid "Other"
 msgstr ""
@@ -1892,7 +1892,7 @@ msgid "Upload files to this student"
 msgstr ""
 
 #: includes/class-folders.php:450
-#: includes/class-hub.php:712
+#: includes/class-hub.php:717
 msgid "Upload"
 msgstr ""
 
@@ -2206,7 +2206,7 @@ msgstr ""
 #. translators: %d percent
 #: includes/class-hub.php:101
 #: includes/class-hub.php:246
-#: includes/class-hub.php:638
+#: includes/class-hub.php:643
 #: includes/class-plugin.php:128
 #, php-format
 msgid "%d%% complete"
@@ -2350,7 +2350,7 @@ msgid "(view only)"
 msgstr ""
 
 #: includes/class-hub.php:294
-#: includes/class-hub.php:666
+#: includes/class-hub.php:671
 #: includes/class-woo.php:368
 #: includes/class-woo.php:373
 msgid "Download"
@@ -2380,34 +2380,40 @@ msgstr ""
 msgid "Save notes"
 msgstr ""
 
-#: includes/class-hub.php:328
+#. translators: 1: lesson number, 2: number of lessons
+#: includes/class-hub.php:317
+#, php-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: includes/class-hub.php:332
 msgid "Completed"
 msgstr ""
 
-#: includes/class-hub.php:330
+#: includes/class-hub.php:334
 msgid "Locked"
 msgstr ""
 
-#: includes/class-hub.php:360
+#: includes/class-hub.php:365
 msgid "Free with an account"
 msgstr ""
 
-#: includes/class-hub.php:360
+#: includes/class-hub.php:365
 msgid "Create a free account (or log in) to watch this lesson."
 msgstr ""
 
-#: includes/class-hub.php:361
-#: includes/class-hub.php:407
+#: includes/class-hub.php:366
+#: includes/class-hub.php:412
 #: includes/class-layout.php:143
 #: includes/class-setup.php:1357
 #: includes/widgets/learning.php:201
 msgid "Create free account"
 msgstr ""
 
-#: includes/class-hub.php:361
-#: includes/class-hub.php:364
-#: includes/class-hub.php:406
-#: includes/class-hub.php:500
+#: includes/class-hub.php:366
+#: includes/class-hub.php:369
+#: includes/class-hub.php:411
+#: includes/class-hub.php:505
 #: includes/class-layout.php:142
 #: includes/class-setup.php:1122
 #: includes/class-setup.php:1356
@@ -2415,158 +2421,162 @@ msgstr ""
 msgid "Log in"
 msgstr ""
 
-#: includes/class-hub.php:363
+#: includes/class-hub.php:368
 msgid "For enrolled students"
 msgstr ""
 
-#: includes/class-hub.php:363
+#: includes/class-hub.php:368
 msgid "This lesson is part of a paid course. It unlocks when you join a class."
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:364
-#: includes/class-hub.php:491
-#: includes/class-hub.php:691
+#: includes/class-hub.php:369
+#: includes/class-hub.php:496
+#: includes/class-hub.php:696
 #: includes/widgets/learning.php:140
 #: includes/widgets/pages.php:429
 msgid "See classes"
 msgstr ""
 
-#: includes/class-hub.php:371
+#: includes/class-hub.php:374
+msgid "This lesson's video is being added. Please check back soon."
+msgstr ""
+
+#: includes/class-hub.php:376
 msgid "Add the Drive link"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:402
-#: includes/class-hub.php:550
+#: includes/class-hub.php:407
+#: includes/class-hub.php:555
 #: includes/widgets/home.php:335
 #: includes/widgets/learning.php:202
 msgid "Welcome back"
 msgstr ""
 
-#: includes/class-hub.php:403
+#: includes/class-hub.php:408
 #: includes/widgets/learning.php:203
 msgid "Log in to your student hub."
 msgstr ""
 
-#: includes/class-hub.php:404
+#: includes/class-hub.php:409
 #: includes/widgets/learning.php:204
 msgid "Create your free account"
 msgstr ""
 
-#: includes/class-hub.php:405
+#: includes/class-hub.php:410
 #: includes/widgets/learning.php:205
 msgid "Get instant access to free courses and resources."
 msgstr ""
 
-#: includes/class-hub.php:408
+#: includes/class-hub.php:413
 msgid "← Back to website"
 msgstr ""
 
-#: includes/class-hub.php:409
+#: includes/class-hub.php:414
 msgid "By continuing you agree to our {terms} and {privacy}."
 msgstr ""
 
-#: includes/class-hub.php:414
+#: includes/class-hub.php:419
 msgid "You're logged in"
 msgstr ""
 
-#: includes/class-hub.php:416
+#: includes/class-hub.php:421
 #, php-format
 msgid "Logged in as %s."
 msgstr ""
 
-#: includes/class-hub.php:417
+#: includes/class-hub.php:422
 #: includes/widgets/home.php:327
 msgid "Go to my dashboard"
 msgstr ""
 
-#: includes/class-hub.php:417
-#: includes/class-hub.php:535
+#: includes/class-hub.php:422
+#: includes/class-hub.php:540
 #: includes/class-layout.php:245
 msgid "Log out"
 msgstr ""
 
-#: includes/class-hub.php:427
+#: includes/class-hub.php:432
 msgid "Check your email: we have sent you a link to choose a new password."
 msgstr ""
 
-#: includes/class-hub.php:440
+#: includes/class-hub.php:445
 msgid "Log in or create an account"
 msgstr ""
 
-#: includes/class-hub.php:450
+#: includes/class-hub.php:455
 msgid "Email or username"
 msgstr ""
 
-#: includes/class-hub.php:451
-#: includes/class-hub.php:461
+#: includes/class-hub.php:456
+#: includes/class-hub.php:466
 msgid "Password"
 msgstr ""
 
-#: includes/class-hub.php:451
+#: includes/class-hub.php:456
 msgid "Forgot password?"
 msgstr ""
 
-#: includes/class-hub.php:452
+#: includes/class-hub.php:457
 msgid "Keep me logged in on this device"
 msgstr ""
 
-#: includes/class-hub.php:459
+#: includes/class-hub.php:464
 msgid "Full name"
 msgstr ""
 
-#: includes/class-hub.php:461
+#: includes/class-hub.php:466
 msgid "At least 8 characters."
 msgstr ""
 
-#: includes/class-hub.php:462
+#: includes/class-hub.php:467
 #: includes/class-ui.php:455
 msgid "I am a…"
 msgstr ""
 
-#: includes/class-hub.php:462
+#: includes/class-hub.php:467
 #: includes/class-students.php:320
 msgid "Parent or guardian"
 msgstr ""
 
-#: includes/class-hub.php:464
+#: includes/class-hub.php:469
 #: includes/class-ui.php:400
 msgid "Choose…"
 msgstr ""
 
-#: includes/class-hub.php:465
+#: includes/class-hub.php:470
 msgid "Parent or guardian's email"
 msgstr ""
 
-#: includes/class-hub.php:465
+#: includes/class-hub.php:470
 msgid "Students are under 18, so we let a parent or guardian know about the account."
 msgstr ""
 
-#: includes/class-hub.php:468
+#: includes/class-hub.php:473
 #: includes/class-ui.php:375
 #: includes/widgets/forms.php:41
 #: includes/widgets/forms.php:70
 msgid "I agree to the {terms} and {privacy}."
 msgstr ""
 
-#: includes/class-hub.php:488
+#: includes/class-hub.php:493
 #: includes/widgets/home.php:334
 #: includes/widgets/learning.php:137
 msgid "AMK Hub"
 msgstr ""
 
-#: includes/class-hub.php:489
+#: includes/class-hub.php:494
 #: includes/widgets/learning.php:138
 msgid "Unlock every paid course"
 msgstr ""
 
-#: includes/class-hub.php:490
+#: includes/class-hub.php:495
 #: includes/widgets/learning.php:139
 msgid "Join a class to get live weekly lessons, every paid course and your own private folder."
 msgstr ""
 
-#: includes/class-hub.php:492
+#: includes/class-hub.php:497
 #: includes/widgets/classes.php:51
 #: includes/widgets/classes.php:55
 #: includes/widgets/classes.php:56
@@ -2574,192 +2584,192 @@ msgstr ""
 msgid "Join now"
 msgstr ""
 
-#: includes/class-hub.php:498
+#: includes/class-hub.php:503
 msgid "Student dashboard: visitors who are not logged in are sent to the Log in page. Log in as a student to see the dashboard."
 msgstr ""
 
-#: includes/class-hub.php:500
+#: includes/class-hub.php:505
 msgid "Please log in to see your dashboard."
 msgstr ""
 
-#: includes/class-hub.php:518
-#: includes/class-hub.php:519
+#: includes/class-hub.php:523
+#: includes/class-hub.php:524
 #: includes/widgets/home.php:334
 msgid "Dashboard"
 msgstr ""
 
-#: includes/class-hub.php:521
-#: includes/class-hub.php:552
+#: includes/class-hub.php:526
+#: includes/class-hub.php:557
 msgid "My private folder"
 msgstr ""
 
 #. translators: %s child name
 #. translators: %s name
-#: includes/class-hub.php:527
-#: includes/class-hub.php:552
+#: includes/class-hub.php:532
+#: includes/class-hub.php:557
 #, php-format
 msgid "%s's folder"
 msgstr ""
 
-#: includes/class-hub.php:530
+#: includes/class-hub.php:535
 #: includes/widgets/learning.php:20
 msgid "Course library"
 msgstr ""
 
-#: includes/class-hub.php:533
+#: includes/class-hub.php:538
 msgid "Orders & membership"
 msgstr ""
 
 #. translators: %s name
-#: includes/class-hub.php:540
+#: includes/class-hub.php:545
 #: includes/widgets/home.php:335
 msgid "Enrolled"
 msgstr ""
 
-#: includes/class-hub.php:543
+#: includes/class-hub.php:548
 #: includes/widgets/pages.php:92
 msgid "Parent account"
 msgstr ""
 
-#: includes/class-hub.php:550
+#: includes/class-hub.php:555
 msgid "Read only"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:550
+#: includes/class-hub.php:555
 #: includes/widgets/home.php:338
 #, php-format
 msgid "Only you & %s"
 msgstr ""
 
 #. translators: %s name
-#: includes/class-hub.php:552
+#: includes/class-hub.php:557
 #: includes/widgets/home.php:335
 #, php-format
 msgid "Hi, %s"
 msgstr ""
 
-#: includes/class-hub.php:583
+#: includes/class-hub.php:588
 #: includes/widgets/home.php:337
 msgid "Next live class"
 msgstr ""
 
-#: includes/class-hub.php:586
+#: includes/class-hub.php:591
 msgid "Join class"
 msgstr ""
 
-#: includes/class-hub.php:590
+#: includes/class-hub.php:595
 #, php-format
 msgid "The Join button appears %d minutes before class."
 msgstr ""
 
-#: includes/class-hub.php:612
+#: includes/class-hub.php:617
 msgid "Continue learning"
 msgstr ""
 
-#: includes/class-hub.php:612
+#: includes/class-hub.php:617
 msgid "Start a course"
 msgstr ""
 
 #. translators: 1 percent 2 lesson number
-#: includes/class-hub.php:619
+#: includes/class-hub.php:624
 #, php-format
 msgid "%1$d%% · Continue lesson %2$d"
 msgstr ""
 
-#: includes/class-hub.php:619
+#: includes/class-hub.php:624
 #, php-format
 msgid "Start lesson %d"
 msgstr ""
 
-#: includes/class-hub.php:628
+#: includes/class-hub.php:633
 msgid "Link your child's account"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:628
+#: includes/class-hub.php:633
 #, php-format
 msgid "When your child signs up with your email as their parent email, their account is linked to yours automatically. Otherwise, ask %s to link it for you."
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:628
+#: includes/class-hub.php:633
 msgid "Send a message"
 msgstr ""
 
-#: includes/class-hub.php:641
+#: includes/class-hub.php:646
 msgid "No courses started yet."
 msgstr ""
 
-#: includes/class-hub.php:645
+#: includes/class-hub.php:650
 msgid "Open folder (read only) →"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:654
+#: includes/class-hub.php:659
 #, php-format
 msgid "Latest feedback from %s"
 msgstr ""
 
-#: includes/class-hub.php:658
+#: includes/class-hub.php:663
 msgid "Upload your work to your private folder to get feedback."
 msgstr ""
 
-#: includes/class-hub.php:660
+#: includes/class-hub.php:665
 msgid "Open my folder →"
 msgstr ""
 
-#: includes/class-hub.php:668
+#: includes/class-hub.php:673
 msgid "My purchased resources"
 msgstr ""
 
-#: includes/class-hub.php:668
+#: includes/class-hub.php:673
 msgid "Resources you buy or download appear here."
 msgstr ""
 
-#: includes/class-hub.php:668
+#: includes/class-hub.php:673
 msgid "Browse resources →"
 msgstr ""
 
-#: includes/class-hub.php:691
+#: includes/class-hub.php:696
 msgid "Your private folder opens when you join a class"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:691
+#: includes/class-hub.php:696
 #, php-format
 msgid "Enrolled students get a private folder that only they and %s can see."
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:695
+#: includes/class-hub.php:700
 msgid "You are viewing your child's folder. Only you, your child and their tutor can see these files."
 msgstr ""
 
-#: includes/class-hub.php:695
+#: includes/class-hub.php:700
 #, php-format
 msgid "This folder is private. Only you and %s can see these files."
 msgstr ""
 
-#: includes/class-hub.php:700
+#: includes/class-hub.php:705
 msgid "Uploaded. Your tutor has been told."
 msgstr ""
 
-#: includes/class-hub.php:700
+#: includes/class-hub.php:705
 msgid "The upload did not work. Please try again."
 msgstr ""
 
-#: includes/class-hub.php:708
+#: includes/class-hub.php:713
 msgid "Drop files here to upload"
 msgstr ""
 
 #. translators: 1 types 2 MB
-#: includes/class-hub.php:710
+#: includes/class-hub.php:715
 #, php-format
 msgid "%1$s · up to %2$d MB each · or"
 msgstr ""
 
-#: includes/class-hub.php:711
+#: includes/class-hub.php:716
 msgid "Choose files"
 msgstr ""
 
@@ -2858,6 +2868,10 @@ msgstr ""
 
 #: includes/class-layout.php:258
 msgid "Skip to content"
+msgstr ""
+
+#: includes/class-layout.php:266
+msgid "Email us"
 msgstr ""
 
 #: includes/class-layout.php:297

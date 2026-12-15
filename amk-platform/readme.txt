@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,7 +34,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.2.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.3.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -55,6 +55,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 1.0.3 =
+Mobile fixes: the locked lesson box no longer cuts off its lock icon and buttons, the dashboard and lesson pages no longer scroll sideways on phones, and every page was checked at 360, 375, 390, 414 and 768 px. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 1.0.2 =
 The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Settings); old links still work. New: AMK Site Manager role, Students screen and feature switches. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept, and every feature stays ON until you switch it off.
 
@@ -62,6 +65,20 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.3 =
+* Lesson page, locked and "video coming soon" states: the box no longer has a fixed 16:9 shape, so the lock icon (top) and the buttons (bottom) are no longer cut off on phones. The box grows with its text; icon, text and buttons are stacked, and the buttons are full width, at least 48 px tall, 12 px apart. Only the real video player keeps 16:9.
+* Lesson page: on phones the page was about 30 px wider than the screen (it scrolled sideways) and had double side padding; the course bar now runs edge to edge with 20 px padding. "Course lessons" now sits straight under the video on phones and tablets as a fold-out section showing "1 of 3", and stays open beside the video on wide screens. Lesson buttons share the width and the lesson tabs fit the screen.
+* Dashboard (free user, student and parent, overview and private folder): on phones and tablets the page was 860–1045 px wide (it scrolled sideways, also at 768 px). Fixed; the sidebar is now a top tab bar that scrolls sideways and brings the current tab into view. The "Enrolled · …" label wraps instead of pushing off the screen, the "Next live class" date badge keeps its shape, and the parent's course list has spacing between the course and its progress.
+* Private folder: file names and tutor feedback are stacked in the file cards, and the file link is a full 44 px tap target.
+* Headings scale smoothly with the screen (CSS clamp): page titles are 33–38 px on phones instead of 42 px.
+* Top bar: on phones it now shows "07515 533822 · Email us" on one line with 44 px tap targets; the news line was meant to be hidden on phones but still showed (a CSS rule was beaten by a stronger one).
+* FAQ accordions: long questions were cut off at 360–375 px because the theme stops buttons wrapping; they now wrap.
+* Tap targets of at least 44 × 44 px: footer links, footer Terms/Privacy/Cookies, breadcrumbs, contact phone and email links, "Forgot password?", the consent and "Remember me" checkboxes (the whole label), the legal page contents list, the "Full terms" link and the reply-method choices on the contact form.
+* "Coming soon" dialog (feature switches): its buttons had no styling (24 px tall). They are now 48 px, full width on phones, and the dialog scrolls inside itself on short screens.
+* WooCommerce on phones: basket remove (×) and product links are 44 px tap targets; the order-received page no longer scrolls sideways with a long email address; notices with a button (e.g. "Confirm email address") show the text first and a full-width button below instead of squeezing the text; page titles line up with the content; links use the site's navy instead of the theme's pink.
+* Buttons in a row share the width evenly on phones.
+* Tests: new permanent mobile audit `tests/browser/mobile.js` (with test data from `tests/fixtures/mobile-states.php`). It opens 35 pages and states at 360, 375, 390, 414 and 768 px and fails on clipped content, horizontal scroll, anything off the screen, buttons on top of text, text sticking out of its box, small tap targets, form fields under 16 px, oversized headings, tables not stacked, text too close to the edge, stretched images, fixed bars covering the screen and a dialog that does not fit. 1.0.2: 355 problems, 0 of 35 states passing. 1.0.3: 0 problems, 35 of 35. Before/after screenshots at 390 px are in docs/mobile-screenshots/ in the source repository.
 
 = 1.0.2 =
 * Admin menus by category: the single "AMK" menu is replaced by AMK Learning (Courses, Lessons, Video links), AMK Classes (Class groups, Masterclasses, Timetable), AMK Students (Students, Student folders), AMK Content (Testimonials, FAQs, Legal text), AMK Inbox (Enquiries, Subscribers, with an unread count bubble) and AMK Settings (Overview, Setup, Settings, Feature switches, Site Manager, Email delivery, Troubleshooting, How to use). Each has its own icon and they sit together in the sidebar. Old admin links redirect to the new screens.

@@ -310,7 +310,11 @@ class AMK_Hub {
 		$html .= '</div></div>';
 
 		// Sidebar.
-		$html .= '<aside class="amk-lessons" aria-label="' . esc_attr( $o['list_title'] ) . '"><strong class="amk-lessons__title">' . esc_html( $o['list_title'] ) . '</strong><ol class="amk-lessons__list">';
+		// On phones the list folds away below the video; on wide screens it is
+		// always open (the summary is not clickable there).
+		$html .= '<aside class="amk-lessons" aria-label="' . esc_attr( $o['list_title'] ) . '"><details class="amk-lessons__fold" open data-amk-fold>';
+		/* translators: 1: lesson number, 2: number of lessons */
+		$html .= '<summary class="amk-lessons__title"><span>' . esc_html( $o['list_title'] ) . '</span><span class="amk-lessons__count">' . esc_html( sprintf( __( '%1$d of %2$d', 'amk-platform' ), $pos + 1, count( $ids ) ) ) . '</span><span class="amk-lessons__chev" aria-hidden="true"></span></summary><ol class="amk-lessons__list">';
 		foreach ( $ids as $n => $lid ) {
 			$is_cur  = $lid === $lesson;
 			$is_done = in_array( $lid, $done, true );
@@ -336,7 +340,7 @@ class AMK_Hub {
 		if ( ! AMK_Access::is_student( $uid ) && ! AMK_Caps::is_staff( $uid ) ) {
 			$html .= '<div class="amk-upsell"><strong>' . esc_html( $o['upsell_title'] ) . '</strong><span>' . esc_html( $o['upsell_text'] ) . '</span>' . AMK_UI::btn( $o['upsell_label'], $o['upsell_link'], 'link' ) . '</div>';
 		}
-		$html .= '</aside></div></div>';
+		$html .= '</details></aside></div></div>';
 		return $html;
 	}
 
@@ -354,7 +358,8 @@ class AMK_Hub {
 		if ( ! $access ) {
 			$free  = $course && AMK_LMS::is_free_course( $course );
 			$guest = ! is_user_logged_in();
-			$html  = '<div class="amk-player amk-player--locked">' . $bg . '<div class="amk-player__lock">' . AMK_Icons::get( 'lock', 28 );
+			// Locked and "coming soon" boxes grow with their content (no 16:9 box): only the real player is 16:9.
+			$html  = '<div class="amk-lockcard amk-player--locked">' . $bg . '<div class="amk-lockcard__in">' . AMK_Icons::get( 'lock', 28 );
 			if ( $guest && $free ) {
 				$back  = get_permalink( $lesson );
 				$html .= '<strong>' . esc_html__( 'Free with an account', 'amk-platform' ) . '</strong><span>' . esc_html__( 'Create a free account (or log in) to watch this lesson.', 'amk-platform' ) . '</span>';
@@ -366,9 +371,9 @@ class AMK_Hub {
 			return $html . '</div></div>';
 		}
 		if ( ! AMK_Video::has_video( $lesson ) ) {
-			$html = '<div class="amk-player amk-player--soon">' . $bg . '<div class="amk-player__lock">' . AMK_Icons::get( 'video', 28 ) . '<strong>' . esc_html__( 'Video coming soon', 'amk-platform' ) . '</strong>';
+			$html = '<div class="amk-lockcard amk-player--soon">' . $bg . '<div class="amk-lockcard__in">' . AMK_Icons::get( 'video', 28 ) . '<strong>' . esc_html__( 'Video coming soon', 'amk-platform' ) . '</strong><span>' . esc_html__( 'This lesson\'s video is being added. Please check back soon.', 'amk-platform' ) . '</span>';
 			if ( current_user_can( 'edit_post', $lesson ) ) {
-				$html .= '<a class="amk-btn amk-btn--gold amk-btn--sm" href="' . esc_url( admin_url( 'admin.php?page=amk-video-links#lesson-' . $lesson ) ) . '">' . esc_html__( 'Add the Drive link', 'amk-platform' ) . '</a>';
+				$html .= '<div class="amk-btn-row"><a class="amk-btn amk-btn--gold" href="' . esc_url( admin_url( 'admin.php?page=amk-video-links#lesson-' . $lesson ) ) . '">' . esc_html__( 'Add the Drive link', 'amk-platform' ) . '</a></div>';
 			}
 			return $html . '</div></div>';
 		}
@@ -580,7 +585,7 @@ class AMK_Hub {
 		$who = $student ? $uid : ( $children ? $children[0] : 0 );
 		$nc  = $who ? AMK_LMS::next_class( $who ) : null;
 		if ( $nc ) {
-			$html .= '<div class="amk-next amk-rise"><div class="amk-next__left"><span class="amk-next__date" aria-hidden="true">' . esc_html( strtoupper( wp_date( 'D', $nc['start']->getTimestamp() ) ) ) . '<br>' . esc_html( wp_date( 'j', $nc['start']->getTimestamp() ) ) . '</span><div><span class="amk-next__label">' . esc_html__( 'Next live class', 'amk-platform' ) . '</span>';
+			$html .= '<div class="amk-next amk-rise"><div class="amk-next__left"><span class="amk-next__date" aria-hidden="true">' . '<span>' . esc_html( strtoupper( wp_date( 'D', $nc['start']->getTimestamp() ) ) ) . '</span><strong>' . esc_html( wp_date( 'j', $nc['start']->getTimestamp() ) ) . '</strong></span><div><span class="amk-next__label">' . esc_html__( 'Next live class', 'amk-platform' ) . '</span>';
 			$html .= '<strong>' . esc_html( get_the_title( $nc['group_id'] ) . ' · ' . wp_date( 'l j F, g:i a', $nc['start']->getTimestamp() ) ) . '</strong></div></div>';
 			if ( $student && $nc['link'] && $nc['join_open'] ) {
 				$html .= '<a class="amk-btn amk-btn--gold" href="' . esc_url( $nc['link'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Join class', 'amk-platform' ) . '</a>';
