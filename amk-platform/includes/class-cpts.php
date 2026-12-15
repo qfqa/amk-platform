@@ -66,24 +66,31 @@ class AMK_CPTs {
 			'publicly_queryable'  => false,
 			'exclude_from_search' => true,
 			'show_ui'             => true,
-			'show_in_menu'        => 'amk',
 			'show_in_rest'        => false,
 			'has_archive'         => false,
 			'rewrite'             => false,
 			'map_meta_cap'        => true,
 		);
+		// Each post type sits in its AMK menu and uses that menu's capability.
+		$in = function ( $type, $cap, $publish = '' ) {
+			return array(
+				'show_in_menu'    => AMK_Admin::parent_of( $type ),
+				'capability_type' => array( $type . '_item', $type . '_items' ),
+				'capabilities'    => AMK_Caps::post_type_caps( $cap, $publish ),
+				'map_meta_cap'    => true,
+			);
+		};
 		register_post_type(
 			'amk_course',
 			array(
 				'labels'       => self::labels( __( 'Course', 'amk-platform' ), __( 'Courses', 'amk-platform' ) ),
 				'public'       => true,
-				'show_in_menu' => 'amk',
 				'show_in_rest' => false,
 				'has_archive'  => false,
 				'rewrite'      => array( 'slug' => 'course', 'with_front' => false ),
 				'supports'     => array( 'title', 'excerpt', 'thumbnail', 'page-attributes' ),
 				'menu_icon'    => 'dashicons-welcome-learn-more',
-			)
+			) + $in( 'amk_course', 'manage_amk_learning' )
 		);
 		register_post_type(
 			'amk_lesson',
@@ -91,17 +98,16 @@ class AMK_CPTs {
 				'labels'              => self::labels( __( 'Lesson', 'amk-platform' ), __( 'Lessons', 'amk-platform' ) ),
 				'public'              => true,
 				'exclude_from_search' => true,
-				'show_in_menu'        => 'amk',
 				'show_in_rest'        => false,
 				'has_archive'         => false,
 				'rewrite'             => array( 'slug' => 'lesson', 'with_front' => false ),
 				'supports'            => array( 'title', 'editor', 'page-attributes' ),
-			)
+			) + $in( 'amk_lesson', 'manage_amk_learning' )
 		);
-		register_post_type( 'amk_class_group', array_merge( $admin_only, array( 'labels' => self::labels( __( 'Class group', 'amk-platform' ), __( 'Class groups', 'amk-platform' ) ), 'supports' => array( 'title', 'page-attributes' ) ) ) );
-		register_post_type( 'amk_masterclass', array_merge( $admin_only, array( 'labels' => self::labels( __( 'Masterclass', 'amk-platform' ), __( 'Masterclasses', 'amk-platform' ) ), 'supports' => array( 'title', 'excerpt' ) ) ) );
-		register_post_type( 'amk_testimonial', array_merge( $admin_only, array( 'labels' => self::labels( __( 'Testimonial', 'amk-platform' ), __( 'Testimonials', 'amk-platform' ) ), 'supports' => array( 'title', 'editor', 'thumbnail' ) ) ) );
-		register_post_type( 'amk_faq', array_merge( $admin_only, array( 'labels' => self::labels( __( 'FAQ', 'amk-platform' ), __( 'FAQs', 'amk-platform' ) ), 'supports' => array( 'title', 'editor', 'page-attributes' ) ) ) );
+		register_post_type( 'amk_class_group', array_merge( $admin_only, $in( 'amk_class_group', 'manage_amk_classes' ), array( 'labels' => self::labels( __( 'Class group', 'amk-platform' ), __( 'Class groups', 'amk-platform' ) ), 'supports' => array( 'title', 'page-attributes' ) ) ) );
+		register_post_type( 'amk_masterclass', array_merge( $admin_only, $in( 'amk_masterclass', 'manage_amk_classes' ), array( 'labels' => self::labels( __( 'Masterclass', 'amk-platform' ), __( 'Masterclasses', 'amk-platform' ) ), 'supports' => array( 'title', 'excerpt' ) ) ) );
+		register_post_type( 'amk_testimonial', array_merge( $admin_only, $in( 'amk_testimonial', 'manage_amk_content', 'amk_approve_testimonials' ), array( 'labels' => self::labels( __( 'Testimonial', 'amk-platform' ), __( 'Testimonials', 'amk-platform' ) ), 'supports' => array( 'title', 'editor', 'thumbnail' ) ) ) );
+		register_post_type( 'amk_faq', array_merge( $admin_only, $in( 'amk_faq', 'manage_amk_content' ), array( 'labels' => self::labels( __( 'FAQ', 'amk-platform' ), __( 'FAQs', 'amk-platform' ) ), 'supports' => array( 'title', 'editor', 'page-attributes' ) ) ) );
 
 		if ( get_option( 'amk_flush_rewrite' ) || get_option( 'amk_rewrite_version' ) !== AMK_VERSION ) {
 			add_action( 'init', array( __CLASS__, 'flush_rewrite' ), 999 );

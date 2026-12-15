@@ -23,8 +23,11 @@
 - v1.0.0 merged to main (PR #1). GitHub release could not be created from this session (releases are blocked for this session type); the ZIP is in dist/ on main.
 - v1.0.1 (14 Dec 2026): feature audit of parent link, under-18 consent email, student folders, lesson player, wp-admin block + login limit, animation switch, Hello theme conflict, masterclass booking, Join class button. Fixes: student email for tutor uploads, wp-login.php failures count towards the lock, masterclass booking closes at start (also direct links), no capacity = unlimited, dashboard refreshes when Join is due. Tests: server 171/171, browser 64/64 on the dev site, on the clean site after upgrading 1.0.0 → 1.0.1 by ZIP upload, and on a brand-new WordPress install with the one-click setup (14 s). ZIP: dist/amk-platform-v1.0.1.zip.
 
+- v1.0.2 (15 Dec 2026): admin menus by category (AMK Learning / Classes / Students / Content / Inbox / Settings, old URLs redirect), new Students, Timetable and Legal text screens, inbox unread bubble; AMK Site Manager role (Shop Manager caps + six manage_amk_* caps, every AMK screen on these caps, allow-list URL guard, hidden menus/notices, admin-only switches for Media, Pages/Elementor, testimonial approval, Email delivery, "Create Site Manager user"); feature switches (12 switches, "Coming soon" dialog with editable message + Contact us, server enforcement in every handler, staff bypass with admin-bar notice, "Launch everything"). Tests: server 388/388; browser run.js 64/64; new browser admin-roles.js 140/140 (main dev site), all on the dev site, the clean site upgraded 1.0.1 → 1.0.2 by ZIP upload, and a brand-new WordPress install with the one-click setup. ZIP: dist/amk-platform-v1.0.2.zip.
+- Not done in 1.0.2: "resource categories" and "Facebook link" from an earlier request — that request never reached the build session; waiting for details.
+
 ## In progress
-- Nothing. v1.0.1 complete.
+- Nothing. v1.0.2 complete.
 
 ## Notes
-- git push to GitHub fails with 403 (Claude GitHub App not installed on qfqa/amk-platform); commits are local on branch claude/sweet-cray-wh3d7b.
+- GitHub push works from the session branch claude/sweet-cray-wh3d7b; releases cannot be created from this session type (ZIPs are kept in dist/).

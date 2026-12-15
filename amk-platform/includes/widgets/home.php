@@ -428,7 +428,7 @@ class AMK_Widget_Testimonials_Showcase extends AMK_Widget_Base {
 			'content' => array(
 				__( 'Content', 'amk-platform' ),
 				array(
-					'note'    => array( 'type' => 'note', 'label' => __( 'Shows real, approved testimonials only (AMK → Testimonials). The whole section stays hidden from visitors until at least one testimonial is published. No star ratings are shown.', 'amk-platform' ) ),
+					'note'    => array( 'type' => 'note', 'label' => __( 'Shows real, approved testimonials only (AMK Content → Testimonials). The whole section stays hidden from visitors until at least one testimonial is published. No star ratings are shown.', 'amk-platform' ) ),
 					'eyebrow' => array( 'type' => 'text', 'label' => __( 'Small label above', 'amk-platform' ), 'default' => __( 'Testimonials', 'amk-platform' ) ),
 					'title'   => array( 'type' => 'textarea', 'label' => __( 'Heading', 'amk-platform' ), 'default' => __( 'What parents & students say', 'amk-platform' ) ),
 					'link_label' => array( 'type' => 'text', 'label' => __( 'Link label', 'amk-platform' ), 'default' => __( 'Read more reviews →', 'amk-platform' ) ),
@@ -441,7 +441,7 @@ class AMK_Widget_Testimonials_Showcase extends AMK_Widget_Base {
 	protected function html( $s ) {
 		$list = AMK_UI::testimonials( 3 );
 		if ( ! $list ) {
-			return AMK_UI::editor_empty( __( 'Testimonials showcase: hidden from visitors until you publish an approved testimonial (AMK → Testimonials).', 'amk-platform' ) );
+			return AMK_UI::editor_empty( __( 'Testimonials showcase: hidden from visitors until you publish an approved testimonial (AMK Content → Testimonials).', 'amk-platform' ) );
 		}
 		$first = array_shift( $list );
 		$html  = '<div class="amk-heading amk-heading--center">' . AMK_UI::text( $this->v( $s, 'eyebrow' ), 'span', 'amk-eyebrow' ) . AMK_UI::text( $this->v( $s, 'title' ), 'h2', 'amk-h amk-h2', true ) . '</div>';
@@ -499,7 +499,7 @@ class AMK_Widget_Faq_Contact extends AMK_Widget_Base {
 		$items = AMK_UI::faq_items( $this->v( $s, 'group', 'all' ), (int) $this->v( $s, 'count', 5 ) );
 		$acc   = AMK_UI::accordion( $items );
 		if ( ! $acc ) {
-			$acc = AMK_UI::editor_empty( __( 'No published FAQs in this group yet (AMK → FAQs).', 'amk-platform' ) );
+			$acc = AMK_UI::editor_empty( __( 'No published FAQs in this group yet (AMK Content → FAQs).', 'amk-platform' ) );
 		}
 		$left  = '<div class="amk-faqc__left">' . $this->head( $s ) . AMK_UI::contact_box( array( 'title' => AMK_UI::tokens( $this->v( $s, 'box_title' ) ), 'show_reply' => false, 'link_label' => $this->v( $s, 'box_link' ) ) ) . '</div>';
 		$right = '<div class="amk-faqc__right">' . $acc . AMK_UI::btn( $this->v( $s, 'link_label' ), $this->v( $s, 'link' ), 'link' ) . '</div>';

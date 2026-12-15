@@ -33,7 +33,7 @@ class AMK_Widget_Course_Library extends AMK_Widget_Base {
 			'content' => array(
 				__( 'Content', 'amk-platform' ),
 				array(
-					'note'           => array( 'type' => 'note', 'label' => __( 'Courses come from AMK → Courses. Free/paid, lesson counts, progress and locks are worked out for each visitor.', 'amk-platform' ) ),
+					'note'           => array( 'type' => 'note', 'label' => __( 'Courses come from AMK Learning → Courses. Free/paid, lesson counts, progress and locks are worked out for each visitor.', 'amk-platform' ) ),
 					'filters'        => array( 'type' => 'switcher', 'label' => __( 'Show filters', 'amk-platform' ), 'default' => 'yes' ),
 					'only'           => array( 'type' => 'select', 'label' => __( 'Courses to show', 'amk-platform' ), 'options' => array( 'all' => __( 'All', 'amk-platform' ), 'free' => __( 'Free only', 'amk-platform' ), 'paid' => __( 'Paid only', 'amk-platform' ) ), 'default' => 'all' ),
 					'limit'          => array( 'type' => 'number', 'label' => __( 'Maximum (0 = all)', 'amk-platform' ), 'default' => 0, 'max' => 60 ),

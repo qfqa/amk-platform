@@ -94,6 +94,14 @@ class AMK_Forms {
 	public static function handle() {
 		$data = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification -- signed time token + honeypot + rate limit protect public forms.
 		$form = isset( $data['amk_form'] ) ? sanitize_key( $data['amk_form'] ) : '';
+		$map  = array(
+			'enquiry'    => 'contact',
+			'newsletter' => 'newsletter',
+			'review'     => 'review',
+		);
+		if ( isset( $map[ $form ] ) ) {
+			AMK_Features::guard( $map[ $form ] );
+		}
 		switch ( $form ) {
 			case 'enquiry':
 				$result = self::process_enquiry( $data );

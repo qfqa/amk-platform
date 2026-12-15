@@ -41,7 +41,7 @@ class AMK_Submissions {
 			'publicly_queryable'  => false,
 			'exclude_from_search' => true,
 			'show_ui'             => true,
-			'show_in_menu'        => 'amk',
+			'show_in_menu'        => 'edit.php?post_type=amk_enquiry',
 			'show_in_rest'        => false,
 			'show_in_nav_menus'   => false,
 			'has_archive'         => false,
@@ -49,7 +49,8 @@ class AMK_Submissions {
 			'query_var'           => false,
 			'supports'            => array( 'title' ),
 			'map_meta_cap'        => true,
-			'capabilities'        => array( 'create_posts' => 'do_not_allow' ),
+			'capability_type'     => array( 'amk_inbox_item', 'amk_inbox_items' ),
+			'capabilities'        => array_merge( AMK_Caps::post_type_caps( 'manage_amk_inbox' ), array( 'create_posts' => 'do_not_allow' ) ),
 		);
 		register_post_type(
 			'amk_enquiry',
@@ -413,7 +414,7 @@ class AMK_Submissions {
 	 * Export subscribers.
 	 */
 	public static function export_subscribers() {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'amk_export_subscribers' ) ) {
+		if ( ! current_user_can( 'manage_amk_inbox' ) || ! check_admin_referer( 'amk_export_subscribers' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		$csv = amk_build_csv( array( 'Email', 'Subscribed', 'Page', 'Consent' ), self::subscriber_rows() );
@@ -453,7 +454,7 @@ class AMK_Submissions {
 	 * Email delivery page.
 	 */
 	public static function render_email_delivery() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'amk_email_delivery' ) ) {
 			return;
 		}
 		$s     = AMK_Settings::all();
@@ -483,7 +484,7 @@ class AMK_Submissions {
 		wp_nonce_field( 'amk_save_email_delivery' );
 		echo '<input type="hidden" name="action" value="amk_save_email_delivery"><h2>' . esc_html__( 'Settings', 'amk-platform' ) . '</h2><table class="form-table" role="presentation">';
 		$rows = array(
-			'enquiry_recipients' => array( __( 'Send enquiries to', 'amk-platform' ), __( 'One or more addresses, separated by commas. Empty = the public email in AMK → Settings.', 'amk-platform' ), 'text' ),
+			'enquiry_recipients' => array( __( 'Send enquiries to', 'amk-platform' ), __( 'One or more addresses, separated by commas. Empty = the public email in AMK Settings → Settings.', 'amk-platform' ), 'text' ),
 			'from_name'          => array( __( 'From name', 'amk-platform' ), '', 'text' ),
 			'from_email'         => array( __( 'From email', 'amk-platform' ), __( 'Use an address on your own domain (or the address your SMTP plugin is connected to). Empty = wordpress@yourdomain.', 'amk-platform' ), 'email' ),
 		);
@@ -513,7 +514,7 @@ class AMK_Submissions {
 	 * Save email delivery settings.
 	 */
 	public static function save_email_delivery() {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'amk_save_email_delivery' ) ) {
+		if ( ! current_user_can( 'amk_email_delivery' ) || ! check_admin_referer( 'amk_save_email_delivery' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		$list = isset( $_POST['enquiry_recipients'] ) ? sanitize_text_field( wp_unslash( $_POST['enquiry_recipients'] ) ) : '';
@@ -533,7 +534,7 @@ class AMK_Submissions {
 	 * Send a test email.
 	 */
 	public static function send_test_email() {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'amk_test_email' ) ) {
+		if ( ! current_user_can( 'amk_email_delivery' ) || ! check_admin_referer( 'amk_test_email' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		$to     = isset( $_POST['to'] ) ? array_filter( array_map( 'sanitize_email', explode( ',', sanitize_text_field( wp_unslash( $_POST['to'] ) ) ) ) ) : array();

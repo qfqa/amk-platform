@@ -69,7 +69,7 @@ class AMK_Content_Updates {
 	 * Auto-run once per version.
 	 */
 	public static function maybe_auto() {
-		if ( ! amk_setting_on( 'auto_content_updates' ) || ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) {
+		if ( ! amk_setting_on( 'auto_content_updates' ) || ! current_user_can( 'manage_amk_settings' ) || wp_doing_ajax() ) {
 			return;
 		}
 		$pending = self::pending();
@@ -207,7 +207,7 @@ class AMK_Content_Updates {
 	 * Admin action.
 	 */
 	public static function handle() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), '', 403 );
 		}
 		check_admin_referer( 'amk_content_update' );

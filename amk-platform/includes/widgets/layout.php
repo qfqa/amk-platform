@@ -33,7 +33,7 @@ class AMK_Widget_Header extends AMK_Widget_Base {
 			'topbar' => array(
 				__( 'Top bar', 'amk-platform' ),
 				array(
-					'note1'        => array( 'type' => 'note', 'label' => __( 'Phone, email and the default top-bar text come from AMK → Settings. Change them there once and every page updates.', 'amk-platform' ) ),
+					'note1'        => array( 'type' => 'note', 'label' => __( 'Phone, email and the default top-bar text come from AMK Settings → Settings. Change them there once and every page updates.', 'amk-platform' ) ),
 					'topbar'       => array( 'type' => 'switcher', 'label' => __( 'Show top bar', 'amk-platform' ), 'default' => 'yes' ),
 					'show_phone'   => array( 'type' => 'switcher', 'label' => __( 'Show phone', 'amk-platform' ), 'default' => 'yes' ),
 					'show_email'   => array( 'type' => 'switcher', 'label' => __( 'Show email', 'amk-platform' ), 'default' => 'yes' ),
@@ -47,7 +47,7 @@ class AMK_Widget_Header extends AMK_Widget_Base {
 				array(
 					'line1'        => array( 'type' => 'text', 'label' => __( 'Logo text — line 1', 'amk-platform' ), 'default' => 'AMK English' ),
 					'line2'        => array( 'type' => 'text', 'label' => __( 'Logo text — line 2', 'amk-platform' ), 'default' => 'Tutoring' ),
-					'note2'        => array( 'type' => 'note', 'label' => __( 'To use an image logo, choose it in AMK → Settings → Header and footer. The menu uses Appearance → Menus → "AMK header menu" when set; otherwise the links below.', 'amk-platform' ) ),
+					'note2'        => array( 'type' => 'note', 'label' => __( 'To use an image logo, choose it in AMK Settings → Settings → Header and footer. The menu uses Appearance → Menus → "AMK header menu" when set; otherwise the links below.', 'amk-platform' ) ),
 					'links'        => array(
 						'type'    => 'repeater',
 						'label'   => __( 'Menu links (used when no WordPress menu is set)', 'amk-platform' ),

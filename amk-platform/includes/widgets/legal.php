@@ -101,8 +101,8 @@ class AMK_Widget_Legal extends AMK_Widget_Base {
 		$body = '';
 		foreach ( $secs as $i => $sec ) {
 			$id    = 'section-' . ( $i + 1 );
-			$toc  .= '<li><a href="#' . esc_attr( $id ) . '">' . esc_html( $sec[0] ) . '</a></li>';
-			$body .= '<section class="amk-legal__sec" id="' . esc_attr( $id ) . '"><h2>' . esc_html( $sec[0] ) . '</h2>' . AMK_Legal::body( $sec[1] ) . '</section>';
+			$toc  .= '' === $sec[0] ? '' : '<li><a href="#' . esc_attr( $id ) . '">' . esc_html( $sec[0] ) . '</a></li>';
+			$body .= '<section class="amk-legal__sec" id="' . esc_attr( $id ) . '">' . ( '' === $sec[0] ? '' : '<h2>' . esc_html( $sec[0] ) . '</h2>' ) . AMK_Legal::body( $sec[1] ) . '</section>';
 		}
 		if ( $this->on( $s, 'register' ) ) {
 			$rows = '';

@@ -15,12 +15,136 @@ defined( 'ABSPATH' ) || exit;
  */
 class AMK_Legal {
 
+	const OPTION = 'amk_legal_texts';
+
 	/**
-	 * Preset documents.
+	 * Hooks.
+	 */
+	public static function init() {
+		add_action( 'admin_post_amk_legal_save', array( __CLASS__, 'save' ) );
+	}
+
+	/**
+	 * Documents as shown on the site: the text edited under AMK Content →
+	 * Legal text, or the starter text when it has not been edited.
 	 *
 	 * @return array key => title, sections (title, body)
 	 */
 	public static function presets() {
+		$docs  = self::starter();
+		$saved = get_option( self::OPTION, array() );
+		foreach ( $docs as $key => $doc ) {
+			if ( ! empty( $saved[ $key ]['sections'] ) && is_array( $saved[ $key ]['sections'] ) ) {
+				$docs[ $key ]['sections'] = $saved[ $key ]['sections'];
+				$docs[ $key ]['edited']   = true;
+			}
+		}
+		return $docs;
+	}
+
+	/**
+	 * Sections as editable text: "## Heading" lines, then the body.
+	 *
+	 * @param array $sections Sections.
+	 * @return string
+	 */
+	public static function to_text( $sections ) {
+		$out = array();
+		foreach ( $sections as $sec ) {
+			$out[] = '## ' . $sec[0] . "\n" . $sec[1];
+		}
+		return implode( "\n\n", $out );
+	}
+
+	/**
+	 * Parse editable text back into sections.
+	 *
+	 * @param string $text Text.
+	 * @return array
+	 */
+	public static function from_text( $text ) {
+		$text     = str_replace( "\r\n", "\n", (string) $text );
+		$sections = array();
+		foreach ( preg_split( '/^##[ \t]*/m', $text ) as $i => $chunk ) {
+			$chunk = trim( $chunk );
+			if ( '' === $chunk ) {
+				continue;
+			}
+			$parts = explode( "\n", $chunk, 2 );
+			if ( 0 === $i && ! preg_match( '/^##/', ltrim( $text ) ) ) {
+				$sections[] = array( '', sanitize_textarea_field( $chunk ) );
+				continue;
+			}
+			$sections[] = array( sanitize_text_field( $parts[0] ), isset( $parts[1] ) ? sanitize_textarea_field( trim( $parts[1] ) ) : '' );
+		}
+		return $sections;
+	}
+
+	/**
+	 * Save handler.
+	 */
+	public static function save() {
+		if ( ! current_user_can( 'manage_amk_content' ) || ! check_admin_referer( 'amk_legal_save' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
+		}
+		$key   = isset( $_POST['doc'] ) ? sanitize_key( wp_unslash( $_POST['doc'] ) ) : '';
+		$saved = get_option( self::OPTION, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+		if ( isset( self::starter()[ $key ] ) ) {
+			if ( ! empty( $_POST['reset'] ) ) {
+				unset( $saved[ $key ] );
+			} else {
+				$text            = isset( $_POST['text'] ) ? wp_unslash( $_POST['text'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised per section.
+				$sections        = self::from_text( $text );
+				$saved[ $key ] = array( 'sections' => $sections );
+				if ( ! $sections ) {
+					unset( $saved[ $key ] );
+				}
+			}
+			update_option( self::OPTION, $saved, false );
+		}
+		wp_safe_redirect( admin_url( 'admin.php?page=amk-legal&doc=' . $key . '&saved=1' ) );
+		exit;
+	}
+
+	/**
+	 * AMK Content → Legal text.
+	 */
+	public static function render_admin() {
+		if ( ! current_user_can( 'manage_amk_content' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to see this page.', 'amk-platform' ), 403 );
+		}
+		$docs = self::presets();
+		$doc  = isset( $_GET['doc'] ) ? sanitize_key( wp_unslash( $_GET['doc'] ) ) : 'terms'; // phpcs:ignore WordPress.Security.NonceVerification
+		$doc  = isset( $docs[ $doc ] ) ? $doc : 'terms';
+		echo '<div class="wrap amk-admin"><h1>' . esc_html__( 'Legal text', 'amk-platform' ) . '</h1>';
+		if ( isset( $_GET['saved'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Saved. The Legal page widgets now show this text.', 'amk-platform' ) . '</p></div>';
+		}
+		echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Starter text only — have it checked before launch. Text in [square brackets] is a note to you: visitors never see it. Start each section with a line beginning "## ". {business}, {email}, {phone} and {tutor} are filled in from Settings.', 'amk-platform' ) . '</p></div>';
+		echo '<h2 class="nav-tab-wrapper">';
+		foreach ( $docs as $k => $d ) {
+			echo '<a class="nav-tab' . ( $k === $doc ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=amk-legal&doc=' . $k ) ) . '">' . esc_html( $d['title'] ) . '</a>';
+		}
+		echo '</h2>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
+		wp_nonce_field( 'amk_legal_save' );
+		echo '<input type="hidden" name="action" value="amk_legal_save"><input type="hidden" name="doc" value="' . esc_attr( $doc ) . '">';
+		echo '<p><label for="amk-legal-text" class="screen-reader-text">' . esc_html( $docs[ $doc ]['title'] ) . '</label><textarea id="amk-legal-text" name="text" rows="28" class="large-text code">' . esc_textarea( self::to_text( $docs[ $doc ]['sections'] ) ) . '</textarea></p>';
+		echo '<p>' . ( empty( $docs[ $doc ]['edited'] ) ? esc_html__( 'Showing the starter text.', 'amk-platform' ) : esc_html__( 'Showing your edited text.', 'amk-platform' ) ) . '</p>';
+		echo '<p><button class="button button-primary">' . esc_html__( 'Save', 'amk-platform' ) . '</button> ';
+		if ( ! empty( $docs[ $doc ]['edited'] ) ) {
+			echo '<button class="button" name="reset" value="1" onclick="return confirm(this.dataset.c)" data-c="' . esc_attr__( 'Go back to the starter text? Your edits to this document will be lost.', 'amk-platform' ) . '">' . esc_html__( 'Reset to starter text', 'amk-platform' ) . '</button>';
+		}
+		echo '</p></form></div>';
+	}
+
+	/**
+	 * Starter documents, written in code.
+	 *
+	 * @return array key => title, sections (title, body)
+	 */
+	public static function starter() {
 		$biz   = '{business}';
 		$email = '{email}';
 		return array(

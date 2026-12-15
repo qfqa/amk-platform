@@ -62,6 +62,8 @@ final class AMK_Plugin {
 	 */
 	public function boot() {
 		AMK_Install::maybe_upgrade();
+		AMK_Caps::init();
+		AMK_Features::init();
 		AMK_Settings::init();
 		AMK_Emails::init();
 		AMK_Security::init();
@@ -79,6 +81,8 @@ final class AMK_Plugin {
 		AMK_Content_Updates::init();
 		AMK_Setup::init();
 		AMK_Admin::init();
+		AMK_Students::init();
+		AMK_Legal::init();
 
 		add_action( 'wp_enqueue_scripts', array( $this, 'assets' ), 20 );
 		add_action( 'elementor/elements/categories_registered', array( $this, 'category' ) );

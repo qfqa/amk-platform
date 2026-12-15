@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,10 @@ Designed & developed by OROGO ADVERTISING.
 
 Everything the AMK English Tutoring website needs, built on free plugins:
 
-* **One-click website setup** (AMK → Setup): pages built with Elementor, menus, photos, courses and lessons, class groups, masterclasses, FAQs, resources, legal pages and WooCommerce settings. Safe to run again.
+* **Admin menus by task:** AMK Learning, AMK Classes, AMK Students, AMK Content, AMK Inbox (with an unread count) and AMK Settings.
+* **AMK Site Manager role:** runs orders, products, coupons and every AMK menu, without access to plugins, themes, users or WordPress settings (blocked even by direct link).
+* **Feature switches:** prepare the site before launch. Switched-off features stay visible but show a friendly "coming soon" message, and the server refuses them too. "Launch everything" opens it all at once.
+* **One-click website setup** (AMK Settings → Setup): pages built with Elementor, menus, photos, courses and lessons, class groups, masterclasses, FAQs, resources, legal pages and WooCommerce settings. Safe to run again.
 * **"What's left to do" checklist** that ticks itself (Stripe, PayPal, video links, resource files, photos, legal approval, email delivery…).
 * **33 Elementor widgets** (free Elementor) in the "AMK English Tutoring" category, each with simple content controls and an animation switch.
 * **Student hub:** log in / create account (with parent or guardian email and consent for under-18s), dashboard, video courses with progress and notes, private folder for uploads with tutor feedback, parent accounts.
@@ -31,31 +34,44 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.1.zip` in Plugins → Add New → Upload Plugin and activate it.
-3. Go to **AMK → Setup** and click **Build my website**.
-4. Work through **AMK → Overview → What's left to do**.
+2. Upload `amk-platform-v1.0.2.zip` in Plugins → Add New → Upload Plugin and activate it.
+3. Go to **AMK Settings → Setup** and click **Build my website**.
+4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
 
 == Frequently Asked Questions ==
 
 = Where do I change the phone number, email or prices? =
-AMK → Settings. Every page reads from there.
+AMK Settings → Settings. Every page reads from there.
 
 = How do I add lesson videos? =
-AMK → Video links. Paste the Google Drive share link of each video (sharing: "Anyone with the link – Viewer").
+AMK Learning → Video links. Paste the Google Drive share link of each video (sharing: "Anyone with the link – Viewer").
 
 = How do I remove the sample content? =
-AMK → Setup → "Sample content" → **Delete sample content**. It moves only the samples you never edited to the bin.
+AMK Settings → Setup → "Sample content" → **Delete sample content**. It moves only the samples you never edited to the bin.
 
 = Will updating the plugin overwrite my text? =
 No. Text you changed in Elementor is never replaced. Only untouched default text can be refreshed, and you can undo that.
 
 == Upgrade Notice ==
 
+= 1.0.2 =
+The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Settings); old links still work. New: AMK Site Manager role, Students screen and feature switches. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept, and every feature stays ON until you switch it off.
+
 = 1.0.1 =
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.2 =
+* Admin menus by category: the single "AMK" menu is replaced by AMK Learning (Courses, Lessons, Video links), AMK Classes (Class groups, Masterclasses, Timetable), AMK Students (Students, Student folders), AMK Content (Testimonials, FAQs, Legal text), AMK Inbox (Enquiries, Subscribers, with an unread count bubble) and AMK Settings (Overview, Setup, Settings, Feature switches, Site Manager, Email delivery, Troubleshooting, How to use). Each has its own icon and they sit together in the sidebar. Old admin links redirect to the new screens.
+* New Students screen: list, search and filter accounts; enrol or unenrol by hand with an end date; choose class groups; link or unlink a parent by email; open the student's folder.
+* New Timetable screen: weekly class groups (time, places, students, meeting link set or missing) and upcoming masterclasses (places left, product).
+* New Legal text screen: edit Terms, Privacy and Cookies; the Legal page widgets use your text. "Reset to starter text" goes back to the original.
+* New role "AMK Site Manager": WooCommerce Shop Manager capabilities plus manage_amk_learning, manage_amk_classes, manage_amk_students, manage_amk_content, manage_amk_inbox and manage_amk_settings. Every AMK screen now checks these capabilities instead of manage_options. Site Managers see only Dashboard, WooCommerce (Orders, Customers, Products, Reports, Coupons), the AMK menus and their Profile. Other screens are blocked by direct URL as well (they go to the AMK Overview with a notice). Update notices and other plugins' notices are hidden for them. They cannot create or promote users, or install or edit plugins and themes, and payment secret keys are only visible to administrators.
+* AMK Settings → Site Manager (administrators only): switches, off by default, for Media Library, editing Pages with Elementor, approving testimonials and Email delivery settings, plus a "Create Site Manager user" button that sends the WordPress set-password email.
+* Feature switches (AMK Settings → Feature switches): Login, Sign up, Student dashboard, Free courses, Paid courses / membership checkout, Resource purchases, Free resource downloads, Private folders, Masterclass booking, Newsletter, Contact form and Leave a review. When a feature is OFF the website still shows everything, but using it opens an accessible "Coming soon" dialog with your own message and a "Contact us" button. The server refuses it too: form and AJAX handlers, log in (including wp-login.php), registration (including WooCommerce), add to basket and checkout for the affected products, lesson pages and progress, folder uploads and files, downloads and direct links. Administrators and Site Managers can still use and test everything, with an admin-bar notice such as "Login is OFF for visitors". "Launch everything" turns every switch on. Everything is ON after updating.
+* Tests: new server checks for the menus, old links, Students screen, Site Manager capabilities and blocked screens, and every feature switch ON and OFF for visitors, members and staff (including direct POSTs). New browser test `tests/browser/admin-roles.js` logs in as administrator, Site Manager, student and visitor.
 
 = 1.0.1 =
 * Student folders: the student is emailed when you add a file to their folder (new switch in AMK → Settings → Notifications, on by default).

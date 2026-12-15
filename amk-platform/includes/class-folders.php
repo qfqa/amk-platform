@@ -1,7 +1,7 @@
 <?php
 /**
  * Private student folders: uploads, protected serving, tutor feedback, notifications,
- * and the AMK → Student folders admin screen.
+ * and the AMK Students → Student folders admin screen.
  *
  * @package AMK_Platform
  */
@@ -193,6 +193,7 @@ class AMK_Folders {
 	 * Upload (student, from the dashboard).
 	 */
 	public static function handle_upload() {
+		AMK_Features::guard( 'private_folders', amk_page_url( 'dashboard' ) );
 		$ajax = wp_doing_ajax();
 		if ( ! is_user_logged_in() || ! check_ajax_referer( 'amk_folder', 'nonce', false ) ) {
 			$ajax ? wp_send_json_error( array( 'message' => __( 'Please log in again.', 'amk-platform' ) ), 403 ) : wp_die( esc_html__( 'Please log in again.', 'amk-platform' ), 403 );
@@ -201,7 +202,7 @@ class AMK_Folders {
 		if ( AMK_Access::is_parent( $uid ) ) {
 			$ajax ? wp_send_json_error( array( 'message' => __( 'Parent accounts can view folders but not upload.', 'amk-platform' ) ), 403 ) : wp_die( esc_html__( 'Parent accounts can view folders but not upload.', 'amk-platform' ), 403 );
 		}
-		if ( ! AMK_Access::is_student( $uid ) && ! user_can( $uid, 'manage_options' ) ) {
+		if ( ! AMK_Access::is_student( $uid ) && ! AMK_Caps::is_staff( $uid ) ) {
 			$msg = __( 'Your private folder opens when you are enrolled as a student.', 'amk-platform' );
 			$ajax ? wp_send_json_error( array( 'message' => $msg ), 403 ) : wp_die( esc_html( $msg ), 403 );
 		}
@@ -415,7 +416,7 @@ class AMK_Folders {
 	 * Admin screen.
 	 */
 	public static function render_admin() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_students' ) ) {
 			return;
 		}
 		$student_id = isset( $_GET['student'] ) ? absint( $_GET['student'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification
@@ -472,7 +473,7 @@ class AMK_Folders {
 	 * Admin actions: upload, save feedback, delete.
 	 */
 	public static function handle_admin() {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'amk_admin_folder' ) ) {
+		if ( ! current_user_can( 'manage_amk_students' ) || ! check_admin_referer( 'amk_admin_folder' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		$student = isset( $_POST['student'] ) ? absint( $_POST['student'] ) : 0;

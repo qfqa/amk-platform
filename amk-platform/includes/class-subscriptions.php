@@ -137,7 +137,7 @@ class AMK_Subscriptions {
 			wp_safe_redirect( add_query_arg( array( 'tab' => 'signup', 'redirect_to' => rawurlencode( $back ), 'amk_msg' => 'join' ), amk_page_url( 'login' ) ) );
 			exit;
 		}
-		if ( amk_is_student( get_current_user_id() ) && ! current_user_can( 'manage_options' ) ) {
+		if ( amk_is_student( get_current_user_id() ) && ! AMK_Caps::is_staff() ) {
 			wp_safe_redirect( amk_page_url( 'dashboard' ) );
 			exit;
 		}

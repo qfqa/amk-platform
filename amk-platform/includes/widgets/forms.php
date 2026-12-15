@@ -33,7 +33,7 @@ class AMK_Widget_Enquiry extends AMK_Widget_Base {
 			'form'  => array(
 				__( 'Form', 'amk-platform' ),
 				array(
-					'note'          => array( 'type' => 'note', 'label' => __( 'Enquiries are saved in AMK → Enquiries and emailed to the address in AMK → Email delivery. A link like /contact/?enquiry=discovery-call pre-selects the topic.', 'amk-platform' ) ),
+					'note'          => array( 'type' => 'note', 'label' => __( 'Enquiries are saved in AMK Inbox → Enquiries and emailed to the address in AMK Settings → Email delivery. A link like /contact/?enquiry=discovery-call pre-selects the topic.', 'amk-platform' ) ),
 					'title'         => array( 'type' => 'text', 'label' => __( 'Form title', 'amk-platform' ), 'default' => __( 'Send an enquiry', 'amk-platform' ) ),
 					'name_label'    => array( 'type' => 'text', 'label' => __( 'Name label', 'amk-platform' ), 'default' => __( 'Parent / guardian name', 'amk-platform' ) ),
 					'year_label'    => array( 'type' => 'text', 'label' => __( 'Year group label', 'amk-platform' ), 'default' => __( 'Child\'s year group', 'amk-platform' ) ),

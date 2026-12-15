@@ -45,7 +45,7 @@ class AMK_Setup {
 	 * "Run the setup" notice after activation.
 	 */
 	public static function notice() {
-		if ( self::is_done() || ! current_user_can( 'manage_options' ) ) {
+		if ( self::is_done() || ! current_user_can( 'manage_amk_settings' ) ) {
 			return;
 		}
 		$screen = get_current_screen();
@@ -90,7 +90,7 @@ class AMK_Setup {
 	 * Setup screen.
 	 */
 	public static function render_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
 			return;
 		}
 		echo '<div class="wrap amk-admin"><h1>' . esc_html__( 'Full website setup', 'amk-platform' ) . '</h1>';
@@ -163,7 +163,7 @@ class AMK_Setup {
 	 * Run handler.
 	 */
 	public static function handle_run() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		check_admin_referer( 'amk_setup_run', 'amk_nonce' );
@@ -320,7 +320,7 @@ class AMK_Setup {
 	 * Site settings.
 	 */
 	private static function step_settings() {
-		// Save the defaults once so they show in AMK → Settings (existing values win).
+		// Save the defaults once so they show in AMK Settings → Settings (existing values win).
 		$saved = get_option( AMK_Settings::OPTION, array() );
 		$saved = is_array( $saved ) ? $saved : array();
 		update_option( AMK_Settings::OPTION, array_merge( AMK_Settings::defaults(), $saved ) );
@@ -658,7 +658,7 @@ class AMK_Setup {
 			}
 		}
 		/* translators: %d lessons */
-		self::log( sprintf( __( '6 courses with %d lessons. Lessons show "Video coming soon" until you paste their Drive links in AMK → Video links. Invented titles are marked "Edit me".', 'amk-platform' ), $n ) );
+		self::log( sprintf( __( '6 courses with %d lessons. Lessons show "Video coming soon" until you paste their Drive links in AMK Learning → Video links. Invented titles are marked "Edit me".', 'amk-platform' ), $n ) );
 	}
 
 	/**
@@ -1477,7 +1477,7 @@ class AMK_Setup {
 	 * Delete samples.
 	 */
 	public static function handle_delete_samples() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		check_admin_referer( 'amk_setup_delete_samples', 'amk_nonce' );
@@ -1616,13 +1616,13 @@ class AMK_Setup {
 			'stripe'   => array( __( 'Connect Stripe (card, Apple Pay, Google Pay, Klarna)', 'amk-platform' ), self::stripe_ready(), $wc . '&section=stripe', __( 'WooCommerce → Settings → Payments → Stripe → Connect. See docs/SETUP-PAYMENTS.md.', 'amk-platform' ), false ),
 			'paypal'   => array( __( 'Connect PayPal', 'amk-platform' ), self::paypal_ready(), $wc . '&section=ppcp-gateway', __( 'WooCommerce → Settings → Payments → PayPal → Connect. For the monthly membership also set up "WP Swings PayPal" (see docs/SETUP-PAYMENTS.md).', 'amk-platform' ), false ),
 			'details'  => array( __( 'Check placeholder details', 'amk-platform' ), $tick( 'details' ), admin_url( 'admin.php?page=amk-settings' ), '', true ),
-			'videos'   => array( sprintf( /* translators: 1: with video, 2: total */ __( 'Add lesson videos — %1$d of %2$d lessons have a video', 'amk-platform' ), $with, $tot ), $tot > 0 && $with === $tot, admin_url( 'admin.php?page=amk-video-links' ), __( 'Paste the Google Drive links in AMK → Video links.', 'amk-platform' ), false ),
+			'videos'   => array( sprintf( /* translators: 1: with video, 2: total */ __( 'Add lesson videos — %1$d of %2$d lessons have a video', 'amk-platform' ), $with, $tot ), $tot > 0 && $with === $tot, admin_url( 'admin.php?page=amk-video-links' ), __( 'Paste the Google Drive links in AMK Learning → Video links.', 'amk-platform' ), false ),
 			'files'    => array( sprintf( /* translators: 1: ready, 2: total */ __( 'Add resource files — %1$d of %2$d resources published with a file', 'amk-platform' ), $res_ready, $res_total ), $res_total > 0 && $res_ready === $res_total, admin_url( 'edit.php?post_type=product&product_cat=resources' ), __( 'Open each resource, add the PDF under Downloadable files and click Publish (or delete the ones you do not need).', 'amk-platform' ), false ),
 			'meet'     => array( sprintf( /* translators: %d groups */ _n( 'Add the Google Meet link to %d class group', 'Add the Google Meet links to %d class groups', max( 1, $no_link ), 'amk-platform' ), $no_link ), count( $groups ) > 0 && 0 === $no_link, admin_url( 'edit.php?post_type=amk_class_group' ), __( 'Only students of that group see the link, shortly before class.', 'amk-platform' ), false ),
 			'text'     => array( __( 'Replace the [bracket] reminders on the pages with your own words', 'amk-platform' ), $tick( 'text' ), admin_url( 'edit.php?post_type=page' ), __( 'Your story, the tutor introduction, the badge "[X]+ years" and stat cards stay hidden from visitors until filled in.', 'amk-platform' ), true ),
 			'photos'   => array( __( 'Add your own photos (especially a photo of you)', 'amk-platform' ), $tick( 'photos' ), admin_url( 'upload.php' ), __( 'The setup uses stock photos. Replace them in each widget with Elementor.', 'amk-platform' ), true ),
 			'legal'    => array( __( 'Have the legal pages checked and approved', 'amk-platform' ), $tick( 'legal' ), admin_url( 'edit.php?post_type=page' ), __( 'Privacy Policy, Cookie Policy and Terms & Conditions are starter text.', 'amk-platform' ), true ),
-			'smtp'     => array( __( 'Make sure emails arrive (SMTP)', 'amk-platform' ), $smtp, admin_url( 'admin.php?page=amk-email' ), __( 'Install a free SMTP plugin such as WP Mail SMTP, then send a test email from AMK → Email delivery.', 'amk-platform' ), false ),
+			'smtp'     => array( __( 'Make sure emails arrive (SMTP)', 'amk-platform' ), $smtp, admin_url( 'admin.php?page=amk-email' ), __( 'Install a free SMTP plugin such as WP Mail SMTP, then send a test email from AMK Settings → Email delivery.', 'amk-platform' ), false ),
 			'booking'  => array( __( 'Optional: add a booking link for discovery calls (Calendly, Microsoft Bookings…)', 'amk-platform' ), '' !== (string) amk_setting( 'booking_url' ) || $tick( 'booking' ), admin_url( 'admin.php?page=amk-settings' ), __( 'Without one, the discovery-call buttons open the contact form with the right topic chosen.', 'amk-platform' ), true ),
 		);
 	}
@@ -1661,7 +1661,7 @@ class AMK_Setup {
 	 * Manual tick handler.
 	 */
 	public static function handle_tick() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		check_admin_referer( 'amk_checklist_tick', 'amk_nonce' );

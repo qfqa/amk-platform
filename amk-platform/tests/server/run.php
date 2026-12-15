@@ -94,6 +94,9 @@ add_filter(
 );
 
 $settings_backup = get_option( AMK_Settings::OPTION );
+// Every feature switch ON for the older checks (restored at the end).
+$features_backup = get_option( AMK_Features::OPTION );
+delete_option( AMK_Features::OPTION );
 $driver_backup   = AMK_Subscriptions::driver();
 $_SERVER['REMOTE_ADDR'] = '203.0.113.' . wp_rand( 1, 250 );
 
@@ -522,7 +525,7 @@ AMK_Test::ok( 0 === strpos( $r, 'die:' ), 'Another student cannot download the f
 amk_test_as( $admin_id );
 
 /* ------------------------------------------------------------------ */
-AMK_Test::section( 'AMK → Student folders: upload, feedback, status, emails' );
+AMK_Test::section( 'AMK Students → Student folders: upload, feedback, status, emails' );
 AMK_Test::$mail = array();
 $ftmp2 = amk_test_pdf( 'upload' );
 $fid2  = AMK_Folders::add_file( $st, $st, $ftmp2, 'homework.pdf', filesize( $ftmp2 ) );
@@ -780,8 +783,405 @@ if ( $raw && false !== strpos( $raw, "This term's classes" ) ) {
 	update_option( AMK_Content_Updates::OPTION, $prev );
 	delete_option( 'amk_content_backup' );
 } else {
-	echo "  (skipped: run AMK → Setup first)\n";
+	echo "  (skipped: run AMK Settings → Setup first)\n";
 }
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Admin menus by category (1.0.2)' );
+$tops = AMK_Admin::top_menus();
+AMK_Test::eq( count( $tops ), 6, 'Six AMK top-level menus' );
+$labels = wp_list_pluck( array_values( $tops ), 0 );
+AMK_Test::eq( $labels, array( 'AMK Learning', 'AMK Classes', 'AMK Students', 'AMK Content', 'AMK Inbox', 'AMK Settings' ), 'Menus in order: Learning, Classes, Students, Content, Inbox, Settings' );
+$caps_used = wp_list_pluck( array_values( $tops ), 1 );
+AMK_Test::ok( ! in_array( 'manage_options', $caps_used, true ) && 6 === count( array_unique( $caps_used ) ), 'Each menu uses its own AMK capability, not manage_options' );
+foreach ( array( 'amk_course' => 'edit.php?post_type=amk_course', 'amk_lesson' => 'edit.php?post_type=amk_course', 'amk_class_group' => 'edit.php?post_type=amk_class_group', 'amk_masterclass' => 'edit.php?post_type=amk_class_group', 'amk_testimonial' => 'edit.php?post_type=amk_testimonial', 'amk_faq' => 'edit.php?post_type=amk_testimonial', 'amk_enquiry' => 'edit.php?post_type=amk_enquiry', 'amk_subscriber' => 'edit.php?post_type=amk_enquiry' ) as $pt => $parent ) {
+	$o = get_post_type_object( $pt );
+	AMK_Test::eq( $o ? $o->show_in_menu : null, $parent, $pt . ' sits under ' . $tops[ $parent ][0] );
+}
+AMK_Test::eq( get_post_type_object( 'amk_enquiry' )->cap->create_posts, 'do_not_allow', 'Enquiries still cannot be created in wp-admin' );
+foreach ( array( 'amk-overview' => 'page=amk', 'amk-video' => 'page=amk-video-links', 'amk-enquiries' => 'post_type=amk_enquiry', 'amk-subscribers' => 'post_type=amk_subscriber', 'amk-email-delivery' => 'page=amk-email', 'amk-feature-switches' => 'page=amk-features' ) as $old => $new ) {
+	$saved = $_GET;
+	$_GET  = array( 'page' => $old );
+	$GLOBALS['pagenow'] = 'admin.php';
+	$r = amk_test_run( array( 'AMK_Admin', 'legacy_redirects' ) );
+	$_GET = $saved;
+	AMK_Test::ok( 0 === strpos( $r, 'redirect:' ) && false !== strpos( $r, $new ), 'Old URL page=' . $old . ' redirects to ' . $new );
+}
+$enq = AMK_Test::post( array( 'post_type' => 'amk_enquiry', 'post_title' => 'Test enquiry', 'post_status' => 'private' ), array( '_amk_status' => 'new' ) );
+$c   = AMK_Admin::inbox_counts( true );
+AMK_Test::ok( $c['enquiries'] >= 1, 'Inbox bubble counts new enquiries' );
+update_post_meta( $enq, '_amk_status', 'replied' );
+$c2 = AMK_Admin::inbox_counts( true );
+AMK_Test::eq( $c2['enquiries'], $c['enquiries'] - 1, 'A replied enquiry leaves the bubble' );
+ob_start();
+AMK_Admin::render_timetable();
+$h = ob_get_clean();
+AMK_Test::ok( false !== strpos( $h, 'Weekly class groups' ) && false !== strpos( $h, 'Upcoming masterclasses' ), 'Timetable screen shows class groups and masterclasses' );
+ob_start();
+AMK_Legal::render_admin();
+$h = ob_get_clean();
+AMK_Test::ok( false !== strpos( $h, '## 1. Bookings' ), 'Legal text screen shows the starter Terms, one "## " heading per section' );
+$secs = AMK_Legal::from_text( "## One\nFirst [note]\n\nmore\n\n## Two\n<script>x</script>Second" );
+AMK_Test::eq( count( $secs ), 2, 'Legal text: sections are read from "## " headings' );
+AMK_Test::ok( false === strpos( $secs[1][1], '<script' ), 'Legal text: HTML is stripped' );
+update_option( AMK_Legal::OPTION, array( 'terms' => array( 'sections' => $secs ) ) );
+$p = AMK_Legal::presets();
+AMK_Test::eq( $p['terms']['sections'][0][0], 'One', 'Edited Terms replace the starter text on the site' );
+AMK_Test::ok( 'Privacy Policy' === $p['privacy']['title'] && count( $p['privacy']['sections'] ) > 3, 'Unedited documents keep the starter text' );
+delete_option( AMK_Legal::OPTION );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'AMK Students screen: enrol, unenrol, class groups, parent link' );
+$sm_id  = AMK_Caps::add_site_manager( 'Test Manager', 'amktest_sm_' . wp_generate_password( 6, false, false ) . '@example.test' );
+AMK_Test::$users[] = $sm_id;
+$st     = AMK_Test::user( 'amk_free' );
+$par    = AMK_Test::user( 'amk_parent' );
+$grp    = AMK_Test::post( array( 'post_type' => 'amk_class_group', 'post_title' => 'Test group' ), array( '_amk_day' => 'mon', '_amk_start' => '17:00', '_amk_end' => '18:00' ) );
+$post_student = function ( $who, $target, $fields, $nonce_for = null ) {
+	amk_test_as( $who );
+	$saved_post = $_POST;
+	$saved_req  = $_REQUEST;
+	$_POST      = array_merge( array( 'user_id' => $target ), $fields );
+	$_POST['_wpnonce'] = wp_create_nonce( 'amk_student_' . ( null === $nonce_for ? $target : $nonce_for ) );
+	$_REQUEST   = $_POST;
+	$r          = amk_test_run( array( 'AMK_Students', 'handle' ) );
+	$_POST      = $saved_post;
+	$_REQUEST   = $saved_req;
+	return $r;
+};
+$r = $post_student( $sm_id, $st, array( 'op' => 'enrol', 'end' => gmdate( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ) ) );
+AMK_Test::ok( 0 === strpos( $r, 'redirect:' ) && AMK_Access::is_student( $st ), 'Site Manager enrols a student (nonce + capability)' );
+AMK_Test::ok( in_array( 'amk_student', get_userdata( $st )->roles, true ), 'Enrolled account gets the student role' );
+$r = $post_student( $sm_id, $st, array( 'op' => 'groups', 'groups' => array( $grp, 999999 ) ) );
+AMK_Test::eq( AMK_Access::groups_of( $st ), array( $grp ), 'Class group saved (unknown ids ignored)' );
+$r = $post_student( $sm_id, $st, array( 'op' => 'link_parent', 'parent_email' => get_userdata( $par )->user_email ) );
+AMK_Test::ok( in_array( $st, AMK_Access::children_of( $par ), true ), 'Parent linked by email' );
+$r = $post_student( $sm_id, $st, array( 'op' => 'link_parent', 'parent_email' => 'nobody@example.test' ) );
+AMK_Test::ok( false !== strpos( rawurldecode( $r ), 'No parent account' ), 'Unknown parent email gives a clear message' );
+$r = $post_student( $sm_id, $st, array( 'op' => 'unlink_parent', 'parent_id' => $par ) );
+AMK_Test::ok( ! in_array( $st, AMK_Access::children_of( $par ), true ), 'Parent link removed' );
+$r = $post_student( $sm_id, $st, array( 'op' => 'unenrol' ) );
+AMK_Test::ok( ! AMK_Access::is_student( $st ) && in_array( 'amk_free', get_userdata( $st )->roles, true ), 'Unenrol returns the account to a free account' );
+$r = $post_student( $sm_id, $st, array( 'op' => 'enrol' ), 12345 );
+AMK_Test::ok( 0 === strpos( $r, 'die:' ) && ! AMK_Access::is_student( $st ), 'Wrong nonce is refused' );
+$other = AMK_Test::user( 'amk_free' );
+$r = $post_student( $other, $st, array( 'op' => 'enrol' ) );
+AMK_Test::ok( 0 === strpos( $r, 'die:' ) && ! AMK_Access::is_student( $st ), 'A member cannot enrol anyone (capability check)' );
+$r = $post_student( $sm_id, $admin_id, array( 'op' => 'unenrol' ) );
+AMK_Test::ok( 0 === strpos( $r, 'die:' ), 'Staff accounts cannot be changed on this screen' );
+amk_test_as( $sm_id );
+$saved = $_GET;
+$_GET  = array( 'page' => 'amk-students', 's' => get_userdata( $st )->user_login );
+ob_start();
+AMK_Students::render_page();
+$h = ob_get_clean();
+$_GET = $saved;
+AMK_Test::ok( false !== strpos( $h, get_userdata( $st )->user_email ), 'Students list search finds the account' );
+amk_test_as( $admin_id );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'AMK Site Manager role' );
+$sm = get_userdata( $sm_id );
+AMK_Test::ok( in_array( 'amk_site_manager', $sm->roles, true ), '"Create Site Manager user" makes an AMK Site Manager' );
+AMK_Test::ok( amk_test_mail_to( $sm->user_email, 'Login Details' ) || amk_test_mail_to( $sm->user_email, 'password' ), 'WordPress set-password email sent' );
+AMK_Test::ok( is_wp_error( AMK_Caps::add_site_manager( 'Again', $sm->user_email ) ), 'Same email cannot be used twice' );
+foreach ( array_keys( AMK_Caps::caps() ) as $cap ) {
+	AMK_Test::ok( user_can( $sm_id, $cap ), 'Site Manager has ' . $cap );
+}
+foreach ( array( 'manage_woocommerce', 'edit_shop_orders', 'edit_products', 'edit_shop_coupons', 'view_woocommerce_reports' ) as $cap ) {
+	AMK_Test::ok( user_can( $sm_id, $cap ), 'Site Manager has WooCommerce ' . $cap );
+}
+foreach ( array( 'manage_options', 'install_plugins', 'activate_plugins', 'edit_plugins', 'update_plugins', 'delete_plugins', 'install_themes', 'switch_themes', 'edit_themes', 'edit_theme_options', 'create_users', 'promote_users', 'edit_users', 'delete_users', 'list_users', 'unfiltered_html', 'upload_files', 'edit_pages', 'edit_posts', 'amk_approve_testimonials', 'amk_email_delivery', 'import', 'export' ) as $cap ) {
+	AMK_Test::ok( ! user_can( $sm_id, $cap ), 'Site Manager cannot ' . $cap );
+}
+require_once ABSPATH . 'wp-admin/includes/user.php';
+amk_test_as( $sm_id );
+AMK_Test::ok( ! isset( get_editable_roles()['administrator'] ) && ! isset( get_editable_roles()['amk_site_manager'] ), 'Site Manager cannot give anyone the administrator or Site Manager role' );
+$_POST = array( 'switch' => array( 'media' => '1' ), '_wpnonce' => wp_create_nonce( 'amk_site_manager_save' ) );
+$_REQUEST = $_POST;
+$r = amk_test_run( array( 'AMK_Caps', 'save_switches' ) );
+AMK_Test::ok( 0 === strpos( $r, 'die:' ) && ! user_can( $sm_id, 'upload_files' ), 'Only an administrator can change the Site Manager switches' );
+$_POST = array( 'name' => 'X', 'email' => 'amktest_x@example.test', '_wpnonce' => wp_create_nonce( 'amk_site_manager_create' ) );
+$_REQUEST = $_POST;
+$r = amk_test_run( array( 'AMK_Caps', 'create_user' ) );
+AMK_Test::ok( 0 === strpos( $r, 'die:' ) && ! email_exists( 'amktest_x@example.test' ), 'A Site Manager cannot create users' );
+$_POST = $_REQUEST = array();
+$blocked = array(
+	array( 'plugins.php', array() ), array( 'plugin-install.php', array() ), array( 'plugin-editor.php', array() ), array( 'themes.php', array() ),
+	array( 'theme-editor.php', array() ), array( 'customize.php', array() ), array( 'nav-menus.php', array() ), array( 'widgets.php', array() ),
+	array( 'users.php', array() ), array( 'user-new.php', array() ), array( 'user-edit.php', array( 'user_id' => 1 ) ), array( 'tools.php', array() ),
+	array( 'import.php', array() ), array( 'export.php', array() ), array( 'site-health.php', array() ), array( 'options-general.php', array() ),
+	array( 'options-permalink.php', array() ), array( 'options.php', array() ), array( 'update-core.php', array() ), array( 'edit.php', array() ),
+	array( 'edit.php', array( 'post_type' => 'page' ) ), array( 'post-new.php', array() ), array( 'edit-comments.php', array() ), array( 'upload.php', array() ),
+	array( 'admin.php', array( 'page' => 'wc-settings' ) ), array( 'admin.php', array( 'page' => 'wc-status' ) ), array( 'admin.php', array( 'page' => 'wc-addons' ) ),
+	array( 'admin.php', array( 'page' => 'elementor' ) ), array( 'admin.php', array( 'page' => 'elementor-tools' ) ), array( 'admin.php', array( 'page' => 'amk-site-manager' ) ),
+	array( 'admin.php', array( 'page' => 'wc-admin', 'path' => '/extensions' ) ), array( 'edit-tags.php', array( 'taxonomy' => 'category' ) ),
+);
+foreach ( $blocked as $b ) {
+	AMK_Test::ok( ! AMK_Caps::screen_allowed( $b[0], $b[1] ), 'Blocked by URL: ' . $b[0] . ( $b[1] ? '?' . http_build_query( $b[1] ) : '' ) );
+}
+$allowed = array(
+	array( 'index.php', array() ), array( 'profile.php', array() ), array( 'admin.php', array( 'page' => 'amk' ) ), array( 'admin.php', array( 'page' => 'amk-students' ) ),
+	array( 'admin.php', array( 'page' => 'amk-features' ) ), array( 'admin.php', array( 'page' => 'amk-timetable' ) ), array( 'edit.php', array( 'post_type' => 'amk_course' ) ),
+	array( 'edit.php', array( 'post_type' => 'amk_enquiry' ) ), array( 'post-new.php', array( 'post_type' => 'amk_faq' ) ), array( 'edit.php', array( 'post_type' => 'product' ) ),
+	array( 'edit.php', array( 'post_type' => 'shop_coupon' ) ), array( 'admin.php', array( 'page' => 'wc-orders' ) ), array( 'admin.php', array( 'page' => 'wc-admin', 'path' => '/customers' ) ),
+	array( 'admin.php', array( 'page' => 'wc-reports' ) ), array( 'edit-tags.php', array( 'taxonomy' => 'product_cat', 'post_type' => 'product' ) ),
+);
+foreach ( $allowed as $a ) {
+	AMK_Test::ok( AMK_Caps::screen_allowed( $a[0], $a[1] ), 'Allowed: ' . $a[0] . ( $a[1] ? '?' . http_build_query( $a[1] ) : '' ) );
+}
+AMK_Test::ok( AMK_Caps::screen_allowed( 'options.php', array(), array( 'option_page' => 'amk_settings_group' ) ) && ! AMK_Caps::screen_allowed( 'options.php', array(), array( 'option_page' => 'general' ) ), 'options.php only for the AMK settings form' );
+// Pretend this is a wp-admin request (the guard only runs in wp-admin).
+require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+require_once ABSPATH . 'wp-admin/includes/screen.php';
+set_current_screen( 'plugins' );
+$GLOBALS['pagenow'] = 'plugins.php';
+$r = amk_test_run( array( 'AMK_Caps', 'guard_screens' ) );
+AMK_Test::ok( false !== strpos( $r, 'page=amk' ) && false !== strpos( $r, 'amk_blocked=1' ), 'Direct URL to a hidden screen redirects to the AMK Overview with a notice' );
+amk_test_as( $admin_id );
+$r = amk_test_run( array( 'AMK_Caps', 'guard_screens' ) );
+AMK_Test::eq( $r, 'returned', 'Administrators are never redirected' );
+$GLOBALS['pagenow'] = 'index.php';
+$GLOBALS['current_screen'] = null;
+update_option( AMK_Caps::OPTION, array( 'media' => 1, 'pages' => 1, 'testimonials' => 1, 'email' => 1 ) );
+amk_test_as( $sm_id );
+AMK_Test::ok( user_can( $sm_id, 'upload_files' ) && AMK_Caps::screen_allowed( 'upload.php', array() ), 'Switch on: Media Library allowed' );
+$page = AMK_Test::post( array( 'post_type' => 'page', 'post_title' => 'SM page test' ) );
+AMK_Test::ok( user_can( $sm_id, 'edit_post', $page ) && AMK_Caps::screen_allowed( 'post.php', array( 'post' => $page, 'action' => 'elementor' ) ), 'Switch on: pages can be edited (Elementor)' );
+AMK_Test::ok( ! AMK_Caps::screen_allowed( 'post-new.php', array( 'post_type' => 'page' ) ), 'Even then, no new pages' );
+AMK_Test::ok( user_can( $sm_id, 'amk_approve_testimonials' ) && user_can( $sm_id, 'amk_email_delivery' ), 'Switch on: testimonial approval and email delivery' );
+update_option( AMK_Caps::OPTION, array() );
+AMK_Test::ok( ! user_can( $sm_id, 'edit_post', $page ) && ! user_can( $sm_id, 'upload_files' ), 'Switches off again: no pages, no media' );
+AMK_Test::ok( ! user_can( $sm_id, 'publish_post', AMK_Test::post( array( 'post_type' => 'amk_testimonial', 'post_title' => 'T', 'post_status' => 'pending' ) ) ), 'Without the switch a testimonial cannot be approved (published)' );
+AMK_Test::ok( AMK_Caps::is_staff( $sm_id ) && ! AMK_Access::is_member( $sm ), 'Site Manager counts as staff, not a member' );
+amk_test_as( $admin_id );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Feature switches (1.0.2)' );
+$visitor_tag = 0;
+$stu_f = AMK_Test::user( 'amk_free', array( 'user_pass' => 'Feat-pass-123' ) );
+AMK_Students::enrol( $stu_f, '' );
+$set_all = function ( $on ) {
+	$v = array( 'on' => array(), 'msg' => array() );
+	foreach ( array_keys( AMK_Features::defs() ) as $k ) {
+		$v['on'][ $k ] = $on;
+	}
+	AMK_Features::update( $v );
+};
+$set_all( true );
+foreach ( array_keys( AMK_Features::defs() ) as $k ) {
+	AMK_Test::ok( ! AMK_Features::blocked( $k, 0 ) && ! AMK_Features::blocked( $k, $stu_f ), 'ON: "' . $k . '" works for visitors and members' );
+}
+$set_all( false );
+foreach ( array_keys( AMK_Features::defs() ) as $k ) {
+	AMK_Test::ok( AMK_Features::blocked( $k, 0 ) && AMK_Features::blocked( $k, $stu_f ) && ! AMK_Features::blocked( $k, $admin_id ) && ! AMK_Features::blocked( $k, $sm_id ), 'OFF: "' . $k . '" blocked for visitors and members, open for administrator and Site Manager' );
+}
+AMK_Test::eq( AMK_Features::message( 'login' ), 'Student accounts are opening soon.', 'Default message: login' );
+AMK_Test::eq( AMK_Features::message( 'paid_courses' ), 'Courses are launching soon.', 'Default message: courses' );
+AMK_Test::eq( AMK_Features::message( 'resource_purchases' ), 'Resources will be available to buy soon.', 'Default message: resources' );
+
+// Login.
+$login = get_userdata( $stu_f )->user_login;
+$a = wp_authenticate( $login, 'Feat-pass-123' );
+AMK_Test::ok( is_wp_error( $a ) && 'amk_feature_off' === $a->get_error_code(), 'Login OFF: a student cannot log in (wp_signon / wp-login.php)' );
+AMK_Test::ok( ! AMK_Auth::is_locked( $login ), 'Login OFF: refused log ins do not count towards the lockout' );
+$adm_pass_user = AMK_Test::user( 'administrator', array( 'user_pass' => 'Adm-pass-123' ) );
+$a = wp_authenticate( get_userdata( $adm_pass_user )->user_login, 'Adm-pass-123' );
+AMK_Test::ok( $a instanceof WP_User, 'Login OFF: an administrator can still log in' );
+$a = wp_authenticate( $sm->user_login, 'wrong' );
+AMK_Test::ok( is_wp_error( $a ) && 'amk_feature_off' !== $a->get_error_code(), 'Login OFF: a wrong password is still just a wrong password' );
+amk_test_as( 0 );
+$_POST = array( 'log' => $login, 'pwd' => 'Feat-pass-123', 'amk_nonce' => wp_create_nonce( 'amk_login' ) );
+$r = amk_test_run( array( 'AMK_Auth', 'handle_login' ) );
+AMK_Test::ok( false !== strpos( $r, 'amk_feature=login' ), 'Login OFF: direct POST to the login handler shows the message' );
+// Sign up.
+$em = 'amktest_signup_' . wp_generate_password( 5, false, false ) . '@example.test';
+$_POST = array( 'amk_nonce' => wp_create_nonce( 'amk_register' ), 'name' => 'New Person', 'email' => $em, 'password' => 'Abcdefgh123', 'account_type' => 'parent', 'terms' => '1' );
+$r = amk_test_run( array( 'AMK_Auth', 'handle_register' ) );
+AMK_Test::ok( false !== strpos( $r, 'amk_feature=signup' ) && ! email_exists( $em ), 'Sign up OFF: direct POST creates no account' );
+$e = apply_filters( 'registration_errors', new WP_Error(), 'x', $em );
+AMK_Test::ok( $e->has_errors(), 'Sign up OFF: wp-login.php registration refused' );
+$e = apply_filters( 'woocommerce_registration_errors', new WP_Error(), 'x', $em );
+AMK_Test::ok( $e->has_errors(), 'Sign up OFF: WooCommerce account creation refused' );
+// Public forms.
+foreach ( array( 'enquiry' => 'contact', 'newsletter' => 'newsletter', 'review' => 'review' ) as $form => $feature ) {
+	$before = count( get_posts( array( 'post_type' => array( 'amk_enquiry', 'amk_subscriber', 'amk_testimonial' ), 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) );
+	$_POST = array( 'amk_form' => $form, 'amk_token' => AMK_Test::token_ok( $form ), 'name' => 'A B', 'email' => 'amktest_f@example.test', 'message' => 'Hello there, a test.', 'topic' => 'other', 'consent' => '1', 'rating' => '5', 'review' => 'Great tutor test text' );
+	$r = amk_test_run( array( 'AMK_Forms', 'handle' ) );
+	$after = count( get_posts( array( 'post_type' => array( 'amk_enquiry', 'amk_subscriber', 'amk_testimonial' ), 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids' ) ) );
+	AMK_Test::ok( false !== strpos( $r, 'amk_feature=' . $feature ) && $before === $after, ucfirst( $feature ) . ' OFF: direct POST is refused and nothing is saved' );
+}
+$_POST['amk_ajax'] = '1';
+$_POST['amk_form'] = 'newsletter';
+$json = null;
+$cb   = function () use ( &$json ) {
+	return function ( $m ) {
+		throw new AMK_Test_Stop( 'die:' . $m );
+	};
+};
+add_filter( 'wp_die_ajax_handler', $cb, PHP_INT_MAX );
+add_filter( 'wp_doing_ajax', '__return_true' );
+ob_start();
+$r = amk_test_run( array( 'AMK_Forms', 'handle' ) );
+$out = ob_get_clean();
+remove_filter( 'wp_doing_ajax', '__return_true' );
+remove_filter( 'wp_die_ajax_handler', $cb, PHP_INT_MAX );
+$_POST = array();
+$j = json_decode( $out, true );
+AMK_Test::ok( isset( $j['data']['code'] ) && 'feature_off' === $j['data']['code'] && 'Our newsletter is launching soon.' === $j['data']['message'] && ! empty( $j['data']['contact'] ), 'AJAX answer carries the message and the Contact us link' );
+// Dashboard, lessons, folders, downloads (direct URLs).
+amk_test_as( $stu_f );
+query_posts( array( 'page_id' => amk_page_id( 'dashboard' ) ) );
+$r = amk_test_run( array( 'AMK_Features', 'direct_urls' ) );
+AMK_Test::ok( false !== strpos( $r, 'amk_feature=dashboard' ), 'Student dashboard OFF: the dashboard URL shows the message' );
+amk_test_as( $admin_id );
+$r = amk_test_run( array( 'AMK_Features', 'direct_urls' ) );
+AMK_Test::eq( $r, 'returned', 'Student dashboard OFF: an administrator can still open it' );
+$free_course = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'Free course test' ), array( '_amk_access' => 'free_account' ) );
+$paid_course = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'Paid course test' ), array( '_amk_access' => 'students' ) );
+$free_l = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'Free lesson test' ), array( '_amk_course_id' => $free_course ) );
+$paid_l = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'Paid lesson test' ), array( '_amk_course_id' => $paid_course ) );
+AMK_Test::eq( AMK_Features::lesson_feature( $free_l ), 'free_courses', 'Lesson of a free course → Free courses switch' );
+AMK_Test::eq( AMK_Features::lesson_feature( $paid_l ), 'paid_courses', 'Lesson of a member course → Paid courses switch' );
+amk_test_as( $stu_f );
+foreach ( array( $free_l => 'free_courses', $paid_l => 'paid_courses' ) as $l => $f ) {
+	query_posts( array( 'p' => $l, 'post_type' => 'amk_lesson' ) );
+	$r = amk_test_run( array( 'AMK_Features', 'direct_urls' ) );
+	AMK_Test::ok( false !== strpos( $r, 'amk_feature=' . $f ), ucfirst( str_replace( '_', ' ', $f ) ) . ' OFF: the lesson URL shows the message' );
+	$_POST = array( 'lesson' => $l, 'done' => '1', 'nonce' => wp_create_nonce( 'amk_lms' ) );
+	$_REQUEST = $_POST;
+	$r = amk_test_run( array( 'AMK_LMS', 'handle_progress' ) );
+	AMK_Test::ok( false !== strpos( $r, 'amk_feature=' . $f ) && ! in_array( $l, AMK_LMS::completed( $stu_f ), true ), ucfirst( str_replace( '_', ' ', $f ) ) . ' OFF: direct POST of lesson progress refused' );
+}
+wp_reset_query();
+$_GET = array( 'amk_file' => '1', '_wpnonce' => 'x' );
+$r = amk_test_run( array( 'AMK_Features', 'direct_urls' ) );
+AMK_Test::ok( false !== strpos( $r, 'amk_feature=private_folders' ), 'Private folders OFF: a file link shows the message' );
+$_GET = array( 'amk_free_download' => '1' );
+$r = amk_test_run( array( 'AMK_Features', 'direct_urls' ) );
+AMK_Test::ok( false !== strpos( $r, 'amk_feature=free_downloads' ), 'Free downloads OFF: the download link shows the message' );
+$_GET = array( 'amk_join' => '1' );
+$r = amk_test_run( array( 'AMK_Features', 'direct_urls' ) );
+AMK_Test::ok( false !== strpos( $r, 'amk_feature=paid_courses' ), 'Membership checkout OFF: the join link shows the message' );
+$_GET = array();
+$_POST = array( 'nonce' => wp_create_nonce( 'amk_folder' ) );
+$_REQUEST = $_POST;
+$r = amk_test_run( array( 'AMK_Folders', 'handle_upload' ) );
+AMK_Test::ok( false !== strpos( $r, 'amk_feature=private_folders' ), 'Private folders OFF: direct upload POST refused' );
+$_POST = $_REQUEST = array();
+// WooCommerce.
+if ( function_exists( 'wc_load_cart' ) ) {
+	wc_load_cart();
+	$mk = function ( $price, $meta = array() ) {
+		$p = new WC_Product_Simple();
+		$p->set_name( 'AMK test product ' . $price );
+		$p->set_regular_price( (string) $price );
+		$p->set_status( 'publish' );
+		foreach ( $meta as $k => $v ) {
+			$p->update_meta_data( $k, $v );
+		}
+		$id = $p->save();
+		AMK_Test::$posts[] = $id;
+		return $id;
+	};
+	$p_res  = $mk( 5 );
+	$p_free = $mk( 0 );
+	$p_mc   = $mk( 20, array( '_amk_masterclass_id' => 1 ) );
+	$p_sub  = $mk( 30 );
+	update_post_meta( $p_sub, '_wps_sfw_product', 'yes' );
+	$kinds = array( $p_res => 'resource_purchases', $p_free => 'free_downloads', $p_mc => 'masterclass', $p_sub => 'paid_courses' );
+	foreach ( $kinds as $pid => $f ) {
+		AMK_Test::eq( AMK_Features::product_feature( $pid ), $f, 'Product kind → ' . $f );
+	}
+	foreach ( array( 0 => 'visitor', $stu_f => 'student', $admin_id => 'administrator' ) as $uid => $who ) {
+		amk_test_as( $uid );
+		foreach ( $kinds as $pid => $f ) {
+			wc_clear_notices();
+			$ok = AMK_Features::cart_validation( true, $pid );
+			if ( $admin_id === $uid ) {
+				AMK_Test::ok( $ok, ucfirst( str_replace( '_', ' ', $f ) ) . ' OFF: ' . $who . ' can still add to basket' );
+			} else {
+				AMK_Test::ok( ! $ok && false !== strpos( wp_json_encode( wc_get_notices( 'error' ) ), AMK_Features::message( $f ) ), ucfirst( str_replace( '_', ' ', $f ) ) . ' OFF: ' . $who . ' cannot add to basket (add-to-cart refused with the message)' );
+			}
+		}
+	}
+	amk_test_as( $stu_f );
+	WC()->cart->empty_cart();
+	WC()->cart->add_to_cart( $p_res );
+	$errs = new WP_Error();
+	AMK_Features::checkout_validation( array(), $errs );
+	AMK_Test::ok( $errs->has_errors(), 'Resource purchases OFF: checkout refuses a basket filled earlier (direct POST to checkout)' );
+	$set_all( true );
+	$errs = new WP_Error();
+	AMK_Features::checkout_validation( array(), $errs );
+	AMK_Test::ok( ! $errs->has_errors(), 'Resource purchases ON: checkout goes ahead' );
+	foreach ( $kinds as $pid => $f ) {
+		AMK_Test::ok( AMK_Features::cart_validation( true, $pid ), ucfirst( str_replace( '_', ' ', $f ) ) . ' ON: student can add to basket' );
+	}
+	WC()->cart->empty_cart();
+	wc_clear_notices();
+	$set_all( false );
+} else {
+	echo "  (WooCommerce checks skipped: WooCommerce not active)\n";
+}
+// ON again: handlers go ahead.
+$set_all( true );
+amk_test_as( 0 );
+$a = wp_authenticate( $login, 'Feat-pass-123' );
+AMK_Test::ok( $a instanceof WP_User, 'Login ON: the student can log in' );
+amk_test_as( $stu_f );
+query_posts( array( 'page_id' => amk_page_id( 'dashboard' ) ) );
+AMK_Test::eq( amk_test_run( array( 'AMK_Features', 'direct_urls' ) ), 'returned', 'Dashboard ON: the student can open it' );
+query_posts( array( 'p' => $paid_l, 'post_type' => 'amk_lesson' ) );
+AMK_Test::eq( amk_test_run( array( 'AMK_Features', 'direct_urls' ) ), 'returned', 'Paid courses ON: no message on the lesson URL' );
+wp_reset_query();
+amk_test_as( 0 );
+$_POST = array( 'amk_form' => 'newsletter', 'amk_token' => AMK_Test::token_ok( 'newsletter' ), 'email' => 'bad' );
+$r = amk_test_run( array( 'AMK_Forms', 'handle' ) );
+AMK_Test::ok( false === strpos( $r, 'amk_feature=' ) && false !== strpos( $r, 'amk_code=bad_email' ), 'Newsletter ON: the form is processed normally' );
+$_POST = array();
+// Admin bar, message dialog, Launch everything.
+$set_all( true );
+$off = AMK_Features::stored();
+$off['on']['login'] = false;
+$off['msg']['login'] = 'Log in opens in September.';
+AMK_Features::update( $off );
+require_once ABSPATH . WPINC . '/class-wp-admin-bar.php';
+amk_test_as( $admin_id );
+$bar = new WP_Admin_Bar();
+AMK_Features::admin_bar( $bar );
+$node = $bar->get_node( 'amk-features' );
+AMK_Test::ok( $node && 'Login is OFF for visitors' === $node->title, 'Admin bar for staff: "Login is OFF for visitors"' );
+amk_test_as( $stu_f );
+$bar = new WP_Admin_Bar();
+AMK_Features::admin_bar( $bar );
+AMK_Test::ok( ! $bar->get_node( 'amk-features' ), 'Members never see that admin-bar notice' );
+amk_test_as( 0 );
+$_GET = array( 'amk_feature' => 'login' );
+ob_start();
+AMK_Features::modal();
+$h = ob_get_clean();
+$_GET = array();
+AMK_Test::ok( false !== strpos( $h, 'Log in opens in September.' ) && false !== strpos( $h, 'role="dialog"' ) && false !== strpos( $h, 'aria-modal="true"' ) && false !== strpos( $h, 'Contact us' ) && false === strpos( $h, ' hidden>' ), 'Direct URL with the message: an accessible dialog with the edited text and Contact us (works without JavaScript)' );
+if ( ! wp_script_is( 'amk-front', 'registered' ) ) {
+	wp_register_script( 'amk-front', 'https://example.test/amk.js', array(), '1', true );
+}
+AMK_Features::script_config();
+$before = (array) wp_scripts()->get_data( 'amk-front', 'before' );
+AMK_Test::ok( false !== strpos( implode( '', $before ), '"login"' ), 'Visitors\' page script knows Login is OFF (button clicks show the dialog)' );
+amk_test_as( $sm_id );
+$_POST = array( 'launch' => '1', '_wpnonce' => wp_create_nonce( 'amk_features_save' ) );
+$_REQUEST = $_POST;
+$r = amk_test_run( array( 'AMK_Features', 'save' ) );
+$_POST = $_REQUEST = array();
+AMK_Test::ok( 0 === strpos( $r, 'redirect:' ) && array() === AMK_Features::off_list(), '"Launch everything" turns every switch on' );
+amk_test_as( $stu_f );
+$_POST = array( 'on' => array(), '_wpnonce' => wp_create_nonce( 'amk_features_save' ) );
+$_REQUEST = $_POST;
+$r = amk_test_run( array( 'AMK_Features', 'save' ) );
+$_POST = $_REQUEST = array();
+AMK_Test::ok( 0 === strpos( $r, 'die:' ) && array() === AMK_Features::off_list(), 'Members cannot change the switches' );
+amk_test_as( $admin_id );
 
 /* ------------------------------------------------------------------ */
 // Clean up.
@@ -795,6 +1195,11 @@ foreach ( array_unique( AMK_Test::$users ) as $u ) {
 	}
 }
 update_option( AMK_Settings::OPTION, $settings_backup );
+if ( false === $features_backup ) {
+	delete_option( AMK_Features::OPTION );
+} else {
+	update_option( AMK_Features::OPTION, $features_backup );
+}
 
 $total = AMK_Test::$pass + count( AMK_Test::$fail );
 echo "\n" . AMK_Test::$pass . " of {$total} checks passed.\n";
