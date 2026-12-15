@@ -117,5 +117,6 @@ class AMK_Install {
 		if ( ! get_role( 'amk_parent' ) ) {
 			add_role( 'amk_parent', __( 'AMK Parent', 'amk-platform' ), $caps );
 		}
+		AMK_Caps::sync_roles();
 	}
 }

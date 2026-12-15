@@ -113,7 +113,7 @@ class AMK_Widget_Timetable extends AMK_Widget_Base {
 			'content' => array(
 				__( 'Content', 'amk-platform' ),
 				array(
-					'note'          => array( 'type' => 'note', 'label' => __( 'Rows come from AMK → Class groups (and Masterclasses). Places left update automatically. Term name and dates come from Settings.', 'amk-platform' ) ),
+					'note'          => array( 'type' => 'note', 'label' => __( 'Rows come from AMK Classes → Class groups (and Masterclasses). Places left update automatically. Term name and dates come from Settings.', 'amk-platform' ) ),
 					'eyebrow'       => array( 'type' => 'text', 'label' => __( 'Small label above', 'amk-platform' ), 'default' => __( 'Timetable', 'amk-platform' ) ),
 					'title'         => array( 'type' => 'textarea', 'label' => __( 'Heading', 'amk-platform' ), 'default' => __( '{term} timetable', 'amk-platform' ) ),
 					'side_text'     => array( 'type' => 'text', 'label' => __( 'Text on the right', 'amk-platform' ), 'default' => __( 'All times UK time · Term dates: {term_dates}', 'amk-platform' ) ),
@@ -208,7 +208,7 @@ class AMK_Widget_Booking_Embed extends AMK_Widget_Base {
 			'content' => array(
 				__( 'Content', 'amk-platform' ),
 				self::heading_controls( __( 'Free discovery call', 'amk-platform' ), __( 'Pick a time that suits you', 'amk-platform' ), __( '15 minutes by phone or video call to talk through your child\'s needs and the right class. No obligation.', 'amk-platform' ) ) + array(
-					'url'      => array( 'type' => 'link', 'label' => __( 'Booking page link (empty = AMK → Settings → Booking link)', 'amk-platform' ), 'help' => __( 'A secure https booking link, e.g. from Calendly or Google Calendar appointment schedules. With no link, visitors get a button to the enquiry form instead.', 'amk-platform' ) ),
+					'url'      => array( 'type' => 'link', 'label' => __( 'Booking page link (empty = AMK Settings → Settings → Booking link)', 'amk-platform' ), 'help' => __( 'A secure https booking link, e.g. from Calendly or Google Calendar appointment schedules. With no link, visitors get a button to the enquiry form instead.', 'amk-platform' ) ),
 					'mode'     => array( 'type' => 'select', 'label' => __( 'Show as', 'amk-platform' ), 'options' => array( 'iframe' => __( 'Calendar on the page', 'amk-platform' ), 'button' => __( 'Button that opens the booking page', 'amk-platform' ) ), 'default' => 'iframe' ),
 					'btn'      => array( 'type' => 'text', 'label' => __( 'Button text', 'amk-platform' ), 'default' => __( 'Pick a time', 'amk-platform' ) ),
 					'meeting'  => array( 'type' => 'text', 'label' => __( 'Note under the calendar', 'amk-platform' ), 'default' => __( 'Calls take place by phone or video — you choose when you book.', 'amk-platform' ) ),
@@ -242,7 +242,7 @@ class AMK_Widget_Booking_Embed extends AMK_Widget_Base {
 		$ok   = $url && 0 === strpos( $url, 'https://' );
 		$head = $this->head( $s );
 		if ( ! $ok ) {
-			$body = '<div class="amk-btn-row">' . AMK_UI::btn( $this->v( $s, 'btn' ), amk_contact_url( 'discovery-call' ), 'gold', array( 'size' => 'lg' ) ) . '</div>' . amk_editor_note( __( 'No booking link yet: the button opens the enquiry form with "discovery call" selected. Add a booking link in AMK → Settings to show a calendar.', 'amk-platform' ) );
+			$body = '<div class="amk-btn-row">' . AMK_UI::btn( $this->v( $s, 'btn' ), amk_contact_url( 'discovery-call' ), 'gold', array( 'size' => 'lg' ) ) . '</div>' . amk_editor_note( __( 'No booking link yet: the button opens the enquiry form with "discovery call" selected. Add a booking link in AMK Settings → Settings to show a calendar.', 'amk-platform' ) );
 		} elseif ( 'button' === $this->v( $s, 'mode' ) ) {
 			$body = '<div class="amk-btn-row">' . AMK_UI::btn( $this->v( $s, 'btn' ), $url, 'gold', array( 'size' => 'lg' ) ) . '</div>';
 		} else {

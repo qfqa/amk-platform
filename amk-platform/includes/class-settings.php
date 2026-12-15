@@ -1,6 +1,6 @@
 <?php
 /**
- * AMK → Settings (one option array, register_setting + sanitize callback).
+ * AMK Settings → Settings (one option array, register_setting + sanitize callback).
  *
  * @package AMK_Platform
  */
@@ -26,6 +26,7 @@ class AMK_Settings {
 	 */
 	public static function init() {
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+		add_filter( 'option_page_capability_amk_settings_group', array( __CLASS__, 'option_page_cap' ) );
 		add_action( 'update_option_' . self::OPTION, array( __CLASS__, 'flush_cache' ) );
 		add_action( 'add_option_' . self::OPTION, array( __CLASS__, 'flush_cache' ) );
 	}
@@ -261,6 +262,15 @@ class AMK_Settings {
 	}
 
 	/**
+	 * The settings form may be saved by anyone with the AMK Settings capability.
+	 *
+	 * @return string
+	 */
+	public static function option_page_cap() {
+		return 'manage_amk_settings';
+	}
+
+	/**
 	 * Sanitize the submitted settings (only the tab that was posted changes).
 	 *
 	 * @param mixed $input Raw input.
@@ -274,6 +284,10 @@ class AMK_Settings {
 		}
 		// Programmatic updates (AMK_Settings::update) pass already-clean full arrays.
 		if ( empty( $input['_amk_tab'] ) ) {
+			// A settings form must say which tab it saves; only code may save the whole array.
+			if ( isset( $_POST['option_page'] ) && ! current_user_can( 'manage_options' ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- options.php checked the nonce.
+				return $current;
+			}
 			return $input;
 		}
 		$tab    = sanitize_key( $input['_amk_tab'] );
@@ -321,7 +335,10 @@ class AMK_Settings {
 					$out[ $key ] = array_key_exists( $raw, $opts ) ? $raw : ( isset( $current[ $key ] ) ? $current[ $key ] : '' );
 					break;
 				case 'password':
-					// Empty field = keep the saved secret.
+					// Secrets: administrators only. Empty field = keep the saved secret.
+					if ( ! current_user_can( 'manage_options' ) ) {
+						break;
+					}
 					$raw = trim( sanitize_text_field( $raw ) );
 					if ( '' !== $raw ) {
 						$out[ $key ] = $raw;
@@ -349,7 +366,7 @@ class AMK_Settings {
 	 * Render the Settings page.
 	 */
 	public static function render_page() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
 			return;
 		}
 		$fields = self::fields();
@@ -410,6 +427,10 @@ class AMK_Settings {
 				echo '</select>';
 				break;
 			case 'password':
+				if ( ! current_user_can( 'manage_options' ) ) {
+					echo '<em>' . esc_html( $value ? __( 'Saved. Only an administrator can see or change this.', 'amk-platform' ) : __( 'Not set. Only an administrator can set this.', 'amk-platform' ) ) . '</em>';
+					break;
+				}
 				printf( '<input type="password" id="%1$s" name="%2$s" value="" class="regular-text" autocomplete="new-password" placeholder="%3$s">', esc_attr( $id ), esc_attr( $name ), $value ? esc_attr__( 'Saved — leave empty to keep', 'amk-platform' ) : '' );
 				if ( $value ) {
 					printf( ' <label><input type="checkbox" name="%1$s" value="1"> %2$s</label>', esc_attr( self::OPTION . '[' . $key . '_clear]' ), esc_html__( 'Remove saved value', 'amk-platform' ) );
@@ -436,7 +457,7 @@ class AMK_Settings {
 	 * Troubleshooting screen.
 	 */
 	public static function render_troubleshooting() {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
 			return;
 		}
 		$v = self::all();

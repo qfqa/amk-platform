@@ -1,7 +1,7 @@
 /**
  * AMK browser tests (Playwright, Chromium).
  *
- * Run against a TEST site where AMK → Setup has been run:
+ * Run against a TEST site where AMK Settings → Setup has been run:
  *   AMK_URL=http://localhost:8088 node tests/browser/run.js
  * Optional, for the student checks (dashboard, wp-admin block, lesson page):
  *   AMK_STUDENT_USER=<email or username> AMK_STUDENT_PASS=<password>   (logs in through /login/)

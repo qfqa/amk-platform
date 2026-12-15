@@ -333,7 +333,7 @@ class AMK_Hub {
 			$html .= '</span></a></li>';
 		}
 		$html .= '</ol>';
-		if ( ! AMK_Access::is_student( $uid ) && ! current_user_can( 'manage_options' ) ) {
+		if ( ! AMK_Access::is_student( $uid ) && ! AMK_Caps::is_staff( $uid ) ) {
 			$html .= '<div class="amk-upsell"><strong>' . esc_html( $o['upsell_title'] ) . '</strong><span>' . esc_html( $o['upsell_text'] ) . '</span>' . AMK_UI::btn( $o['upsell_label'], $o['upsell_link'], 'link' ) . '</div>';
 		}
 		$html .= '</aside></div></div>';
@@ -500,7 +500,7 @@ class AMK_Hub {
 			return '<p class="amk-empty">' . esc_html__( 'Please log in to see your dashboard.', 'amk-platform' ) . ' ' . AMK_UI::btn( __( 'Log in', 'amk-platform' ), 'amk:page:login', 'link' ) . '</p>';
 		}
 		$user    = wp_get_current_user();
-		$student = AMK_Access::is_student( $uid ) || current_user_can( 'manage_options' );
+		$student = AMK_Access::is_student( $uid ) || AMK_Caps::is_staff( $uid );
 		$parent  = AMK_Access::is_parent( $uid );
 		// phpcs:disable WordPress.Security.NonceVerification
 		$view    = isset( $_GET['view'] ) && 'folder' === $_GET['view'] ? 'folder' : 'overview';

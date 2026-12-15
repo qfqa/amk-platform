@@ -39,7 +39,197 @@
 			return r.json().catch( function () {
 				return { success: false, data: { message: t( 'error', 'Sorry, something went wrong. Please try again.' ) } };
 			} );
+		} ).then( function ( res ) {
+			if ( res && ! res.success && res.data && res.data.code === 'feature_off' ) {
+				showFeature( res.data );
+			}
+			return res;
 		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Feature switches: "coming soon" dialog
+	 * ---------------------------------------------------------------- */
+	var FEAT = window.AMK_FEATURES || null;
+	var lastFocus = null;
+	function featureModal() {
+		return doc.getElementById( 'amk-feature-modal' );
+	}
+	function closeFeature( e ) {
+		var m = featureModal();
+		if ( ! m || m.hidden ) {
+			return;
+		}
+		if ( e ) {
+			e.preventDefault();
+		}
+		m.hidden = true;
+		doc.removeEventListener( 'keydown', featureKeys, true );
+		if ( window.history && window.history.replaceState && window.location.search.indexOf( 'amk_feature=' ) !== -1 ) {
+			var u = new URL( window.location.href );
+			u.searchParams.delete( 'amk_feature' );
+			window.history.replaceState( null, '', u.toString() );
+		}
+		if ( lastFocus && lastFocus.focus ) {
+			lastFocus.focus();
+		}
+	}
+	function featureKeys( e ) {
+		var m = featureModal();
+		if ( ! m || m.hidden ) {
+			return;
+		}
+		if ( e.key === 'Escape' ) {
+			closeFeature( e );
+			return;
+		}
+		if ( e.key === 'Tab' ) {
+			var f = qsa( m, 'a[href]:not([tabindex="-1"]), button' );
+			if ( ! f.length ) {
+				return;
+			}
+			var first = f[ 0 ], last = f[ f.length - 1 ];
+			if ( e.shiftKey && doc.activeElement === first ) {
+				e.preventDefault();
+				last.focus();
+			} else if ( ! e.shiftKey && doc.activeElement === last ) {
+				e.preventDefault();
+				first.focus();
+			} else if ( ! m.contains( doc.activeElement ) ) {
+				e.preventDefault();
+				first.focus();
+			}
+		}
+	}
+	function openFeature( m ) {
+		lastFocus = doc.activeElement;
+		m.hidden = false;
+		doc.addEventListener( 'keydown', featureKeys, true );
+		var c = m.querySelector( '[data-amk-fmodal-contact]' );
+		if ( c ) {
+			c.focus();
+		}
+	}
+	function showFeature( data ) {
+		var m = featureModal();
+		if ( ! m ) {
+			return false;
+		}
+		if ( typeof data === 'string' ) {
+			data = FEAT && FEAT.off[ data ] ? FEAT.off[ data ] : null;
+		}
+		if ( ! data ) {
+			return false;
+		}
+		m.querySelector( '.amk-fmodal__msg' ).textContent = data.message || '';
+		var c = m.querySelector( '[data-amk-fmodal-contact]' );
+		if ( c && data.contact ) {
+			c.setAttribute( 'href', data.contact );
+		}
+		openFeature( m );
+		return true;
+	}
+	window.AMKShowFeature = showFeature;
+	function featureFor( el ) {
+		var off = FEAT ? FEAT.off : {};
+		var own = el.closest( '[data-amk-feature]' );
+		if ( own && off[ own.getAttribute( 'data-amk-feature' ) ] ) {
+			return own.getAttribute( 'data-amk-feature' );
+		}
+		var href = el.tagName === 'A' ? el.getAttribute( 'href' ) || '' : '';
+		if ( href ) {
+			if ( off.paid_courses && /[?&]amk_join=/.test( href ) ) {
+				return 'paid_courses';
+			}
+			if ( off.free_downloads && /[?&]amk_free_download=/.test( href ) ) {
+				return 'free_downloads';
+			}
+			if ( off.private_folders && /[?&]amk_file=/.test( href ) ) {
+				return 'private_folders';
+			}
+			if ( off.dashboard && FEAT.dashboard && href.replace( /[?#].*$/, '' ).replace( /\/$/, '' ) === FEAT.dashboard.replace( /\/$/, '' ) ) {
+				return 'dashboard';
+			}
+		}
+		var pid = el.getAttribute( 'data-product_id' ) || ( /[?&]add-to-cart=(\d+)/.exec( href ) || [] )[ 1 ];
+		if ( ! pid && el.name === 'add-to-cart' ) {
+			pid = el.value;
+		}
+		if ( pid && FEAT.products && FEAT.products[ pid ] ) {
+			return FEAT.products[ pid ];
+		}
+		return '';
+	}
+	function formFeature( form ) {
+		var off = FEAT ? FEAT.off : {};
+		var own = form.getAttribute( 'data-amk-feature' );
+		if ( own && off[ own ] ) {
+			return own;
+		}
+		var kind = form.getAttribute( 'data-amk-form' );
+		var map = { enquiry: 'contact', newsletter: 'newsletter', review: 'review' };
+		if ( kind && map[ kind ] && off[ map[ kind ] ] ) {
+			return map[ kind ];
+		}
+		var action = form.querySelector( 'input[name="action"]' );
+		if ( action && action.value === 'amk_register' && off.signup ) {
+			return 'signup';
+		}
+		if ( form.hasAttribute( 'data-amk-upload' ) && off.private_folders ) {
+			return 'private_folders';
+		}
+		var add = form.querySelector( '[name="add-to-cart"]' );
+		if ( add && FEAT.products && FEAT.products[ add.value ] ) {
+			return FEAT.products[ add.value ];
+		}
+		return '';
+	}
+	function initFeatures() {
+		var m = featureModal();
+		if ( m && ! once( m, 'Feature' ) ) {
+			return;
+		}
+		if ( m ) {
+			qsa( m, '[data-amk-fmodal-close]' ).forEach( function ( a ) {
+				a.addEventListener( 'click', closeFeature );
+			} );
+			if ( ! m.hidden ) {
+				openFeature( m );
+			}
+		}
+		if ( ! FEAT ) {
+			return;
+		}
+		doc.addEventListener( 'click', function ( e ) {
+			var el = e.target.closest && e.target.closest( 'a, button, input[type="submit"]' );
+			if ( ! el || ( m && m.contains( el ) ) ) {
+				return;
+			}
+			var f = featureFor( el );
+			if ( f && showFeature( f ) ) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+			}
+		}, true );
+		doc.addEventListener( 'submit', function ( e ) {
+			var f = formFeature( e.target );
+			if ( f && showFeature( f ) ) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				var status = e.target.querySelector( '.amk-form__status' );
+				if ( status ) {
+					setStatus( status, FEAT.off[ f ].message, false );
+				}
+			}
+		}, true );
+		doc.addEventListener( 'change', function ( e ) {
+			var form = e.target.closest && e.target.closest( 'form[data-amk-upload]' );
+			if ( form && FEAT.off.private_folders && e.target.matches( '[data-amk-file]' ) ) {
+				e.stopImmediatePropagation();
+				e.target.value = '';
+				showFeature( 'private_folders' );
+			}
+		}, true );
 	}
 	function failMessage( err ) {
 		return ( typeof navigator !== 'undefined' && navigator.onLine === false ) ? t( 'offline', 'You seem to be offline.' ) : t( 'error', 'Sorry, something went wrong. Please try again.' );
@@ -747,6 +937,9 @@
 						res = JSON.parse( xhr.responseText );
 					} catch ( err ) {}
 					var d = ( res && res.data ) || {};
+					if ( d.code === 'feature_off' ) {
+						showFeature( d );
+					}
 					if ( d.html && table ) {
 						table.innerHTML = d.html;
 					}
@@ -850,6 +1043,9 @@
 	 * ---------------------------------------------------------------- */
 	function init( root ) {
 		root = root || doc;
+		if ( root === doc ) {
+			initFeatures();
+		}
 		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );

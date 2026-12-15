@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T22:11:26+00:00\n"
-"Project-Id-Version: AMK English Tutoring Platform 1.0.1\n"
+"POT-Creation-Date: 2026-12-15T17:25:04+00:00\n"
+"Project-Id-Version: AMK English Tutoring Platform 1.0.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/amk-platform\n"
 "X-Domain: amk-platform\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -49,6 +49,7 @@ msgstr ""
 #: includes/class-access.php:419
 #: includes/class-access.php:518
 #: includes/class-hub.php:546
+#: includes/class-students.php:202
 msgid "Free account"
 msgstr ""
 
@@ -73,12 +74,16 @@ msgid "Leave empty for no end date. Access is removed automatically the day afte
 msgstr ""
 
 #: includes/class-access.php:422
-#: includes/class-cpts.php:101
+#: includes/class-cpts.php:107
 #: includes/class-setup.php:1560
+#: includes/class-students.php:256
+#: includes/class-students.php:316
 msgid "Class groups"
 msgstr ""
 
 #: includes/class-access.php:424
+#: includes/class-admin.php:322
+#: includes/class-students.php:317
 msgid "No class groups yet."
 msgstr ""
 
@@ -87,7 +92,7 @@ msgid "Google Drive folder link (optional)"
 msgstr ""
 
 #: includes/class-access.php:431
-#: includes/class-cpts.php:206
+#: includes/class-cpts.php:212
 msgid "Live Google Doc link (optional)"
 msgstr ""
 
@@ -116,23 +121,25 @@ msgid "AMK access"
 msgstr ""
 
 #: includes/class-access.php:513
-#: includes/class-forms.php:466
-#: includes/class-forms.php:476
+#: includes/class-forms.php:474
+#: includes/class-forms.php:484
 #: includes/class-setup.php:530
+#: includes/class-students.php:199
 #: includes/class-ui.php:466
 msgid "Parent"
 msgstr ""
 
 #: includes/class-access.php:516
-msgid "Administrator"
+msgid "Staff"
 msgstr ""
 
 #: includes/class-access.php:518
-#: includes/class-auth.php:342
+#: includes/class-auth.php:348
 #: includes/class-folders.php:158
-#: includes/class-folders.php:402
-#: includes/class-forms.php:476
+#: includes/class-folders.php:403
+#: includes/class-forms.php:484
 #: includes/class-hub.php:462
+#: includes/class-students.php:213
 #: includes/class-ui.php:466
 msgid "Student"
 msgstr ""
@@ -141,170 +148,323 @@ msgstr ""
 msgid "manual"
 msgstr ""
 
-#: includes/class-admin.php:35
-#: includes/class-admin.php:46
+#: includes/class-admin.php:39
+#: includes/class-admin.php:159
 msgid "Setup"
 msgstr ""
 
-#: includes/class-admin.php:44
-#: includes/class-admin.php:159
-#: includes/class-plugin.php:152
-msgid "AMK English Tutoring"
+#: includes/class-admin.php:50
+msgid "AMK Learning"
 msgstr ""
 
-#: includes/class-admin.php:44
-msgid "AMK"
+#: includes/class-admin.php:51
+msgid "AMK Classes"
 msgstr ""
 
-#: includes/class-admin.php:45
+#: includes/class-admin.php:52
+msgid "AMK Students"
+msgstr ""
+
+#: includes/class-admin.php:53
+msgid "AMK Content"
+msgstr ""
+
+#: includes/class-admin.php:54
+msgid "AMK Inbox"
+msgstr ""
+
+#: includes/class-admin.php:55
+#: includes/class-settings.php:378
+msgid "AMK Settings"
+msgstr ""
+
+#: includes/class-admin.php:148
+#: includes/class-admin.php:499
+msgid "Video links"
+msgstr ""
+
+#: includes/class-admin.php:150
+#: includes/class-admin.php:318
+#: includes/widgets/classes.php:100
+#: includes/widgets/classes.php:117
+#: includes/widgets/home.php:334
+msgid "Timetable"
+msgstr ""
+
+#: includes/class-admin.php:152
+#: includes/class-layout.php:341
+#: includes/class-students.php:230
+#: includes/class-students.php:242
+#: includes/widgets/layout.php:132
+#: includes/widgets/layout.php:155
+msgid "Students"
+msgstr ""
+
+#: includes/class-admin.php:154
+#: includes/class-folders.php:431
+msgid "Student folders"
+msgstr ""
+
+#: includes/class-admin.php:156
+#: includes/class-legal.php:120
+msgid "Legal text"
+msgstr ""
+
+#: includes/class-admin.php:158
 #: includes/class-hub.php:273
 msgid "Overview"
 msgstr ""
 
-#: includes/class-admin.php:46
+#: includes/class-admin.php:159
 #: includes/class-setup.php:96
 msgid "Full website setup"
 msgstr ""
 
-#: includes/class-admin.php:47
-#: includes/class-admin.php:290
-msgid "Video links"
-msgstr ""
-
-#: includes/class-admin.php:49
-#: includes/class-admin.php:50
-#: includes/class-folders.php:430
-msgid "Student folders"
-msgstr ""
-
-#: includes/class-admin.php:51
-#: includes/class-submissions.php:484
+#: includes/class-admin.php:160
+#: includes/class-submissions.php:485
 msgid "Settings"
 msgstr ""
 
-#: includes/class-admin.php:52
-#: includes/class-submissions.php:463
+#: includes/class-admin.php:161
+#: includes/class-features.php:510
+#: includes/class-features.php:570
+msgid "Feature switches"
+msgstr ""
+
+#: includes/class-admin.php:162
+#: includes/class-caps.php:441
+msgid "Site Manager"
+msgstr ""
+
+#: includes/class-admin.php:163
+#: includes/class-submissions.php:464
 msgid "Email delivery"
 msgstr ""
 
-#: includes/class-admin.php:53
+#: includes/class-admin.php:164
 msgid "Troubleshooting"
 msgstr ""
 
-#: includes/class-admin.php:54
+#: includes/class-admin.php:165
 msgid "How to use"
 msgstr ""
 
-#: includes/class-admin.php:127
-#: includes/class-settings.php:420
+#: includes/class-admin.php:276
+#: includes/class-settings.php:441
 msgid "Choose image"
 msgstr ""
 
-#: includes/class-admin.php:128
+#: includes/class-admin.php:277
 msgid "Use this image"
 msgstr ""
 
-#: includes/class-admin.php:129
+#: includes/class-admin.php:278
 msgid "Order saved"
 msgstr ""
 
-#: includes/class-admin.php:130
+#: includes/class-admin.php:279
 msgid "Could not save — please reload the page."
 msgstr ""
 
-#: includes/class-admin.php:131
+#: includes/class-admin.php:280
 msgid "Are you sure?"
 msgstr ""
 
-#: includes/class-admin.php:161
+#: includes/class-admin.php:298
+#: includes/class-features.php:566
+#: includes/class-legal.php:115
+#: includes/class-students.php:221
+msgid "Sorry, you are not allowed to see this page."
+msgstr ""
+
+#: includes/class-admin.php:314
+#: includes/class-cpts.php:168
+#: includes/class-hub.php:294
+#: includes/class-hub.php:298
+msgid "Open"
+msgstr ""
+
+#: includes/class-admin.php:315
+msgid "Filling up"
+msgstr ""
+
+#: includes/class-admin.php:316
+msgid "Full"
+msgstr ""
+
+#: includes/class-admin.php:318
+msgid "Add class group"
+msgstr ""
+
+#: includes/class-admin.php:319
+msgid "Weekly class groups"
+msgstr ""
+
+#: includes/class-admin.php:320
+#: includes/class-admin.php:334
+#: includes/class-cpts.php:396
+#: includes/class-cpts.php:400
+msgid "When"
+msgstr ""
+
+#: includes/class-admin.php:320
+#: includes/class-cpts.php:107
+msgid "Class group"
+msgstr ""
+
+#: includes/class-admin.php:320
+#: includes/class-cpts.php:233
+#: includes/class-cpts.php:397
+msgid "Places"
+msgstr ""
+
+#: includes/class-admin.php:320
+msgid "Students linked"
+msgstr ""
+
+#: includes/class-admin.php:320
+msgid "Meeting link"
+msgstr ""
+
+#. translators: 1: places left, 2: total, 3: status
+#: includes/class-admin.php:328
+#, php-format
+msgid "%1$d of %2$d left · %3$s"
+msgstr ""
+
+#: includes/class-admin.php:329
+msgid "Set"
+msgstr ""
+
+#: includes/class-admin.php:329
+msgid "Missing"
+msgstr ""
+
+#: includes/class-admin.php:333
+#: includes/widgets/classes.php:172
+msgid "Upcoming masterclasses"
+msgstr ""
+
+#: includes/class-admin.php:333
+msgid "Add masterclass"
+msgstr ""
+
+#: includes/class-admin.php:334
+#: includes/class-cpts.php:108
+msgid "Masterclass"
+msgstr ""
+
+#: includes/class-admin.php:334
+#: includes/class-cpts.php:401
+msgid "Places left"
+msgstr ""
+
+#: includes/class-admin.php:334
+msgid "Product"
+msgstr ""
+
+#: includes/class-admin.php:337
+msgid "No upcoming masterclasses."
+msgstr ""
+
+#: includes/class-admin.php:346
+msgid "No limit"
+msgstr ""
+
+#: includes/class-admin.php:368
+#: includes/class-plugin.php:156
+msgid "AMK English Tutoring"
+msgstr ""
+
+#: includes/class-admin.php:370
 msgid "Start here: build the whole website in one click"
 msgstr ""
 
-#: includes/class-admin.php:161
+#: includes/class-admin.php:370
 msgid "The setup creates every page, the menus, the courses and lessons, the resources shop, the class timetable, the student membership and the legal pages, ready for your own words and photos."
 msgstr ""
 
-#: includes/class-admin.php:161
+#: includes/class-admin.php:370
 #: includes/class-setup.php:55
 msgid "Open Full website setup"
 msgstr ""
 
-#: includes/class-admin.php:165
+#: includes/class-admin.php:374
 msgid "New enquiries"
 msgstr ""
 
 #. translators: %d count
-#: includes/class-admin.php:165
+#: includes/class-admin.php:374
 #, php-format
 msgid "%d in total"
 msgstr ""
 
 #. translators: %d count
-#: includes/class-admin.php:166
+#: includes/class-admin.php:375
 msgid "Files waiting for feedback"
 msgstr ""
 
-#: includes/class-admin.php:166
+#: includes/class-admin.php:375
 msgid "In student folders"
 msgstr ""
 
-#: includes/class-admin.php:167
+#: includes/class-admin.php:376
 msgid "Enrolled students"
 msgstr ""
 
 #. translators: %d count
-#: includes/class-admin.php:167
+#: includes/class-admin.php:376
 #, php-format
 msgid "%d free accounts"
 msgstr ""
 
 #. translators: %d count
-#: includes/class-admin.php:168
+#: includes/class-admin.php:377
 msgid "Newsletter subscribers"
 msgstr ""
 
-#: includes/class-admin.php:168
+#: includes/class-admin.php:377
 msgid "With saved consent"
 msgstr ""
 
-#: includes/class-admin.php:179
+#: includes/class-admin.php:388
 msgid "Quick links"
 msgstr ""
 
-#: includes/class-admin.php:181
+#: includes/class-admin.php:390
 msgid "Paste video links for lessons"
 msgstr ""
 
-#: includes/class-admin.php:182
+#: includes/class-admin.php:391
 msgid "Edit class groups and the timetable"
 msgstr ""
 
-#: includes/class-admin.php:183
+#: includes/class-admin.php:392
 msgid "Add a masterclass"
 msgstr ""
 
-#: includes/class-admin.php:184
+#: includes/class-admin.php:393
 msgid "Resources in the shop"
 msgstr ""
 
-#: includes/class-admin.php:185
+#: includes/class-admin.php:394
 msgid "Students, parents and enrolment (Users)"
 msgstr ""
 
-#: includes/class-admin.php:186
+#: includes/class-admin.php:395
 msgid "Reviews waiting for approval"
 msgstr ""
 
-#: includes/class-admin.php:187
+#: includes/class-admin.php:396
 msgid "How to use this website"
 msgstr ""
 
-#: includes/class-admin.php:239
+#: includes/class-admin.php:448
 msgid "Lessons without a course"
 msgstr ""
 
 #. translators: %d number of lessons
-#: includes/class-admin.php:294
+#: includes/class-admin.php:503
 #, php-format
 msgid "%d lesson updated."
 msgid_plural "%d lessons updated."
@@ -312,19 +472,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d number of lessons
-#: includes/class-admin.php:299
+#: includes/class-admin.php:508
 #, php-format
 msgid "CSV imported: %d lesson updated."
 msgid_plural "CSV imported: %d lessons updated."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-admin.php:302
+#: includes/class-admin.php:511
 msgid "The CSV file could not be read. Please upload the file you exported from this screen (columns: course, lesson, drive_link)."
 msgstr ""
 
 #. translators: %d number of lessons
-#: includes/class-admin.php:306
+#: includes/class-admin.php:515
 #, php-format
 msgid "%d link was not saved — see the message in red below."
 msgid_plural "%d links were not saved — see the messages in red below."
@@ -332,338 +492,341 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: lessons with a video, 2: all lessons
-#: includes/class-admin.php:310
+#: includes/class-admin.php:519
 #, php-format
 msgid "%1$d of %2$d lessons have a video"
 msgstr ""
 
-#: includes/class-admin.php:311
+#: includes/class-admin.php:520
 msgid "How to add a Google Drive video"
 msgstr ""
 
-#: includes/class-admin.php:312
+#: includes/class-admin.php:521
 msgid "Upload the video to Google Drive."
 msgstr ""
 
-#: includes/class-admin.php:313
+#: includes/class-admin.php:522
 msgid "Right-click it → Share → under \"General access\" choose \"Anyone with the link\" and role \"Viewer\"."
 msgstr ""
 
-#: includes/class-admin.php:314
+#: includes/class-admin.php:523
 msgid "Click the ⚙ (settings) in the Share box and untick \"Viewers and commenters can see the option to download, print and copy\"."
 msgstr ""
 
-#: includes/class-admin.php:315
+#: includes/class-admin.php:524
 msgid "Click \"Copy link\" and paste it next to the lesson below. Any Drive link format works — it is turned into a player link automatically."
 msgstr ""
 
-#: includes/class-admin.php:316
+#: includes/class-admin.php:525
 msgid "Please note:"
 msgstr ""
 
-#: includes/class-admin.php:316
+#: includes/class-admin.php:525
 msgid "Videos are only shown to people who are allowed to watch the lesson, and a cover hides Drive's pop-out button. But anyone who gets hold of a Drive link can still share it — the cover does not prevent that. For paid lessons, Bunny Stream (with token security) or a paid Vimeo plan with domain privacy is safer; you can change the provider per lesson."
 msgstr ""
 
-#: includes/class-admin.php:320
-msgid "There are no lessons yet. Run AMK → Setup or add a course and lessons first."
+#: includes/class-admin.php:529
+msgid "There are no lessons yet. Run AMK Settings → Setup or add a course and lessons first."
 msgstr ""
 
-#: includes/class-admin.php:329
-#: includes/class-cpts.php:91
+#: includes/class-admin.php:538
+#: includes/class-cpts.php:98
 msgid "Lesson"
 msgstr ""
 
-#: includes/class-admin.php:329
+#: includes/class-admin.php:538
 msgid "Provider"
 msgstr ""
 
-#: includes/class-admin.php:329
-#: includes/class-lms.php:456
+#: includes/class-admin.php:538
+#: includes/class-lms.php:464
 msgid "Video link"
 msgstr ""
 
-#: includes/class-admin.php:329
-#: includes/class-folders.php:385
-#: includes/class-folders.php:393
-#: includes/class-folders.php:409
-#: includes/class-folders.php:461
-#: includes/class-submissions.php:253
-#: includes/class-submissions.php:302
+#: includes/class-admin.php:538
+#: includes/class-folders.php:386
+#: includes/class-folders.php:394
+#: includes/class-folders.php:410
+#: includes/class-folders.php:462
+#: includes/class-submissions.php:254
+#: includes/class-submissions.php:303
 msgid "Status"
 msgstr ""
 
-#: includes/class-admin.php:331
+#: includes/class-admin.php:540
 msgid "No lessons in this course yet."
 msgstr ""
 
-#: includes/class-admin.php:339
-#: includes/class-lms.php:451
+#: includes/class-admin.php:548
+#: includes/class-lms.php:459
 msgid "Video provider"
 msgstr ""
 
-#: includes/class-admin.php:349
-#: includes/class-lms.php:458
+#: includes/class-admin.php:558
+#: includes/class-lms.php:466
 msgid "Video set"
 msgstr ""
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:558
 #: includes/class-hub.php:369
 msgid "Video coming soon"
 msgstr ""
 
-#: includes/class-admin.php:353
+#: includes/class-admin.php:562
 msgid "Save all"
 msgstr ""
 
-#: includes/class-admin.php:356
+#: includes/class-admin.php:565
 msgid "Many links at once (optional)"
 msgstr ""
 
-#: includes/class-admin.php:356
+#: includes/class-admin.php:565
 msgid "Download the list as a spreadsheet (CSV), paste the Drive links into the drive_link column, save it as CSV and upload it again. Lessons are matched by their ID (or by course and lesson title)."
 msgstr ""
 
-#: includes/class-admin.php:357
-#: includes/class-submissions.php:380
+#: includes/class-admin.php:566
+#: includes/class-submissions.php:381
 msgid "Download CSV"
 msgstr ""
 
-#: includes/class-admin.php:360
+#: includes/class-admin.php:569
 msgid "Upload CSV"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:570
 msgid "Import links"
 msgstr ""
 
-#: includes/class-admin.php:389
-#: includes/class-admin.php:433
-#: includes/class-admin.php:454
+#: includes/class-admin.php:598
+#: includes/class-admin.php:642
+#: includes/class-admin.php:663
 #: includes/class-content-updates.php:211
-#: includes/class-folders.php:476
+#: includes/class-features.php:518
+#: includes/class-folders.php:477
+#: includes/class-legal.php:88
 #: includes/class-setup.php:167
 #: includes/class-setup.php:1481
 #: includes/class-setup.php:1665
-#: includes/class-submissions.php:222
-#: includes/class-submissions.php:417
-#: includes/class-submissions.php:517
-#: includes/class-submissions.php:537
+#: includes/class-students.php:127
+#: includes/class-submissions.php:223
+#: includes/class-submissions.php:418
+#: includes/class-submissions.php:518
+#: includes/class-submissions.php:538
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: includes/class-admin.php:559
+#: includes/class-admin.php:771
 msgid "First steps"
 msgstr ""
 
-#: includes/class-admin.php:561
-msgid "Go to AMK → Setup and click \"Build my website\". It is safe to click again later: it only adds what is missing and never overwrites your changes."
+#: includes/class-admin.php:773
+msgid "Go to AMK Settings → Setup and click \"Build my website\". It is safe to click again later: it only adds what is missing and never overwrites your changes."
 msgstr ""
 
-#: includes/class-admin.php:562
-msgid "Work through the \"What's left to do\" list on AMK → Overview. Each item ticks itself when it is done."
+#: includes/class-admin.php:774
+msgid "Work through the \"What's left to do\" list on AMK Settings → Overview. Each item ticks itself when it is done."
 msgstr ""
 
-#: includes/class-admin.php:563
-msgid "Check your business details in AMK → Settings (phone, email, reply time, term dates). Every page uses them, so you only change them once."
+#: includes/class-admin.php:775
+msgid "Check your business details in AMK Settings → Settings (phone, email, reply time, term dates). Every page uses them, so you only change them once."
 msgstr ""
 
-#: includes/class-admin.php:567
+#: includes/class-admin.php:779
 msgid "Editing pages"
 msgstr ""
 
-#: includes/class-admin.php:569
+#: includes/class-admin.php:781
 msgid "Open a page in Pages and click \"Edit with Elementor\". Every section is one AMK widget: click it and change the text on the left."
 msgstr ""
 
-#: includes/class-admin.php:570
+#: includes/class-admin.php:782
 msgid "Text in [square brackets] is a reminder for you. Visitors never see it, so a section stays hidden until you replace the brackets with real words."
 msgstr ""
 
-#: includes/class-admin.php:571
+#: includes/class-admin.php:783
 msgid "Put *stars* around words in a heading to give them the gold highlight."
 msgstr ""
 
-#: includes/class-admin.php:572
+#: includes/class-admin.php:784
 msgid "Links can be a normal web address or a shortcut: amk:cta (discovery call), amk:join (membership checkout), amk:page:classes#timetable, amk:contact:discovery-call, amk:phone, amk:email."
 msgstr ""
 
-#: includes/class-admin.php:573
+#: includes/class-admin.php:785
 msgid "Each widget has an \"Animations\" switch in its Style tab. Visitors who ask their device for reduced motion never see animations."
 msgstr ""
 
-#: includes/class-admin.php:574
-msgid "The header and footer on all other pages (shop, basket, checkout, account) come from AMK → Settings and Appearance → Menus."
+#: includes/class-admin.php:786
+msgid "The header and footer on all other pages (shop, basket, checkout, account) come from AMK Settings → Settings and Appearance → Menus."
 msgstr ""
 
-#: includes/class-admin.php:578
-#: includes/class-settings.php:146
+#: includes/class-admin.php:790
+#: includes/class-settings.php:147
 msgid "Classes, timetable and masterclasses"
 msgstr ""
 
-#: includes/class-admin.php:580
-msgid "AMK → Class groups: day, time, places and the Google Meet link. \"Places left\" and \"Filling fast / Full\" update by themselves from the students you assign."
+#: includes/class-admin.php:792
+msgid "AMK Classes → Class groups: day, time, places and the Google Meet link. \"Places left\" and \"Filling fast / Full\" update by themselves from the students you assign."
 msgstr ""
 
-#: includes/class-admin.php:581
-msgid "AMK → Masterclasses: date, time, price and places. A WooCommerce product is created for each one so people can reserve a place; sold-out and past masterclasses hide themselves."
+#: includes/class-admin.php:793
+msgid "AMK Classes → Masterclasses: date, time, price and places. A WooCommerce product is created for each one so people can reserve a place; sold-out and past masterclasses hide themselves."
 msgstr ""
 
-#: includes/class-admin.php:582
+#: includes/class-admin.php:794
 msgid "Students see the \"Join class\" button on their dashboard only for their own group, from a few minutes before the start time."
 msgstr ""
 
-#: includes/class-admin.php:586
+#: includes/class-admin.php:798
 msgid "Students, parents and enrolment"
 msgstr ""
 
-#: includes/class-admin.php:588
+#: includes/class-admin.php:800
 msgid "Paying for the AMK Student Membership enrols a student automatically, and cancels access when the subscription ends."
 msgstr ""
 
-#: includes/class-admin.php:589
+#: includes/class-admin.php:801
 msgid "To enrol someone by hand (bank transfer, cash), open Users → the student → \"AMK enrolment\", tick \"Enrolled by hand\" and choose an end date. Access ends by itself on that date."
 msgstr ""
 
-#: includes/class-admin.php:590
+#: includes/class-admin.php:802
 msgid "Assign each student to their class group on the same screen. Parents are linked automatically when they register with the parent email the student gave, or by hand on the parent's profile."
 msgstr ""
 
-#: includes/class-admin.php:591
+#: includes/class-admin.php:803
 msgid "Students and parents never see the WordPress dashboard; they use the Student dashboard page."
 msgstr ""
 
-#: includes/class-admin.php:595
+#: includes/class-admin.php:807
 msgid "Courses, lessons and videos"
 msgstr ""
 
-#: includes/class-admin.php:597
-msgid "AMK → Courses: \"Who can watch\" sets Public, Free account or Students. A single lesson can override this."
+#: includes/class-admin.php:809
+msgid "AMK Learning → Courses: \"Who can watch\" sets Public, Free account or Students. A single lesson can override this."
 msgstr ""
 
-#: includes/class-admin.php:598
-msgid "AMK → Video links: paste all the Google Drive links on one screen and click \"Save all\"."
+#: includes/class-admin.php:810
+msgid "AMK Learning → Video links: paste all the Google Drive links on one screen and click \"Save all\"."
 msgstr ""
 
-#: includes/class-admin.php:599
+#: includes/class-admin.php:811
 msgid "Worksheets and view-only PDFs are added on the lesson screen. They are stored privately and only people who can watch the lesson can open them."
 msgstr ""
 
-#: includes/class-admin.php:600
+#: includes/class-admin.php:812
 msgid "Drag lessons on the course screen to change their order."
 msgstr ""
 
-#: includes/class-admin.php:604
+#: includes/class-admin.php:816
 msgid "Private folders and feedback"
 msgstr ""
 
-#: includes/class-admin.php:606
-msgid "Students upload work from their dashboard. You get an email, and the file appears in AMK → Student folders."
+#: includes/class-admin.php:818
+msgid "Students upload work from their dashboard. You get an email, and the file appears in AMK Students → Student folders."
 msgstr ""
 
-#: includes/class-admin.php:607
+#: includes/class-admin.php:819
 msgid "Write feedback and set the status to \"Marked\". The student (and their parent, if linked) gets an email."
 msgstr ""
 
-#: includes/class-admin.php:608
+#: includes/class-admin.php:820
 msgid "Files are stored outside the public uploads area and are only sent to the student, their linked parents and you."
 msgstr ""
 
-#: includes/class-admin.php:612
+#: includes/class-admin.php:824
 #: includes/class-hub.php:531
-#: includes/class-settings.php:148
+#: includes/class-settings.php:149
 #: includes/class-setup.php:1057
 msgid "Resources shop"
 msgstr ""
 
-#: includes/class-admin.php:614
+#: includes/class-admin.php:826
 msgid "Resources are WooCommerce products in the \"Resources\" category. Price £0 = free download. Tag them \"Language\" or \"Literature\" for the subject filter."
 msgstr ""
 
-#: includes/class-admin.php:615
+#: includes/class-admin.php:827
 msgid "Add the PDF under Product data → Downloadable files. Downloads are protected and only work for the buyer."
 msgstr ""
 
-#: includes/class-admin.php:616
+#: includes/class-admin.php:828
 msgid "The resources created by the setup are Drafts until you add the real file and click Publish."
 msgstr ""
 
-#: includes/class-admin.php:620
-#: includes/class-cpts.php:170
+#: includes/class-admin.php:832
+#: includes/class-cpts.php:176
 msgid "Payments"
 msgstr ""
 
-#: includes/class-admin.php:622
+#: includes/class-admin.php:834
 msgid "Checkout shows two choices only: Stripe (card, Apple Pay, Google Pay and Klarna for one-off purchases) and PayPal. Connect both under WooCommerce → Settings → Payments."
 msgstr ""
 
-#: includes/class-admin.php:623
+#: includes/class-admin.php:835
 msgid "Klarna is never offered for the monthly membership, because it cannot take repeat payments."
 msgstr ""
 
-#: includes/class-admin.php:624
+#: includes/class-admin.php:836
 msgid "The step-by-step guide is in the plugin folder: docs/SETUP-PAYMENTS.md."
 msgstr ""
 
-#: includes/class-admin.php:628
+#: includes/class-admin.php:840
 msgid "Enquiries, reviews and newsletter"
 msgstr ""
 
-#: includes/class-admin.php:630
-msgid "Every enquiry is saved in AMK → Enquiries even if an email fails. Set where they are emailed in AMK → Email delivery and send a test email."
+#: includes/class-admin.php:842
+msgid "Every enquiry is saved in AMK Inbox → Enquiries even if an email fails. Set where they are emailed in AMK Settings → Email delivery and send a test email."
 msgstr ""
 
-#: includes/class-admin.php:631
+#: includes/class-admin.php:843
 msgid "If emails do not arrive, install a free SMTP plugin (for example \"WP Mail SMTP\") and connect it to your email account."
 msgstr ""
 
-#: includes/class-admin.php:632
-msgid "Reviews from the \"Leave a review\" form arrive as Pending in AMK → Testimonials. Only publish real reviews, in the reviewer's own words."
+#: includes/class-admin.php:844
+msgid "Reviews from the \"Leave a review\" form arrive as Pending in AMK Content → Testimonials. Only publish real reviews, in the reviewer's own words."
 msgstr ""
 
-#: includes/class-admin.php:633
-msgid "Newsletter sign-ups are in AMK → Subscribers with the consent wording and date. Use \"Export CSV\" to copy them into your mailing tool."
+#: includes/class-admin.php:845
+msgid "Newsletter sign-ups are in AMK Inbox → Subscribers with the consent wording and date. Use \"Export CSV\" to copy them into your mailing tool."
 msgstr ""
 
-#: includes/class-admin.php:637
+#: includes/class-admin.php:849
 #: includes/widgets/legal.php:90
 msgid "Legal pages"
 msgstr ""
 
-#: includes/class-admin.php:639
+#: includes/class-admin.php:851
 msgid "The Privacy Policy, Cookie Policy and Terms & Conditions are STARTER TEXT. Have them checked (for example by a solicitor) before the website goes live."
 msgstr ""
 
-#: includes/class-admin.php:640
+#: includes/class-admin.php:852
 msgid "Notes in [square brackets] are only shown to you in the editor."
 msgstr ""
 
-#: includes/class-admin.php:644
+#: includes/class-admin.php:856
 msgid "If something goes wrong"
 msgstr ""
 
-#: includes/class-admin.php:646
-msgid "Elementor slow or freezing: AMK → Troubleshooting → switch off widget groups one by one."
+#: includes/class-admin.php:858
+msgid "Elementor slow or freezing: AMK Settings → Troubleshooting → switch off widget groups one by one."
 msgstr ""
 
-#: includes/class-admin.php:647
+#: includes/class-admin.php:859
 msgid "Page looks unstyled after a change: Elementor → Tools → Regenerate CSS & Data."
 msgstr ""
 
-#: includes/class-admin.php:648
-msgid "Plugin updates may improve the starter text. Only text you never changed is updated, and you can undo it in AMK → Troubleshooting."
+#: includes/class-admin.php:860
+msgid "Plugin updates may improve the starter text. Only text you never changed is updated, and you can undo it in AMK Settings → Troubleshooting."
 msgstr ""
 
-#: includes/class-admin.php:652
+#: includes/class-admin.php:864
 msgid "How to use your website"
 msgstr ""
 
-#: includes/class-admin.php:652
+#: includes/class-admin.php:864
 #: includes/widgets/legal.php:118
 msgid "Contents"
 msgstr ""
 
-#: includes/class-admin.php:664
+#: includes/class-admin.php:876
 msgid "Designed & developed by OROGO ADVERTISING."
 msgstr ""
 
@@ -671,101 +834,103 @@ msgstr ""
 msgid "I confirm that my parent or guardian knows I am creating this account and agrees to it. Their email address is given above so they can be kept informed."
 msgstr ""
 
-#: includes/class-auth.php:136
+#: includes/class-auth.php:139
 msgid "The email/username or password is incorrect. Please try again."
 msgstr ""
 
-#: includes/class-auth.php:137
+#: includes/class-auth.php:140
 msgid "Too many failed attempts. For your security please wait 15 minutes, or reset your password."
 msgstr ""
 
-#: includes/class-auth.php:138
+#: includes/class-auth.php:141
 msgid "Your session timed out. Please try again."
 msgstr ""
 
-#: includes/class-auth.php:139
+#: includes/class-auth.php:142
 msgid "Please check the highlighted fields."
 msgstr ""
 
-#: includes/class-auth.php:140
+#: includes/class-auth.php:143
 msgid "We couldn't create an account with this email. If you already have an account, log in or reset your password."
 msgstr ""
 
-#: includes/class-auth.php:141
+#: includes/class-auth.php:144
 msgid "Too many sign-ups from this connection. Please try again later."
 msgstr ""
 
-#: includes/class-auth.php:142
+#: includes/class-auth.php:145
 msgid "Sorry, the account could not be created. Please try again or contact us."
 msgstr ""
 
-#: includes/class-auth.php:143
+#: includes/class-auth.php:146
 msgid "Create a free account (or log in) first — then you can complete your student membership."
 msgstr ""
 
-#: includes/class-auth.php:234
+#: includes/class-auth.php:240
 msgid "Please enter your full name."
 msgstr ""
 
-#: includes/class-auth.php:237
-#: includes/class-forms.php:191
-#: includes/class-forms.php:275
-#: includes/class-plugin.php:123
+#: includes/class-auth.php:243
+#: includes/class-forms.php:199
+#: includes/class-forms.php:283
+#: includes/class-plugin.php:127
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: includes/class-auth.php:240
+#: includes/class-auth.php:246
 msgid "Please choose a password with at least 8 characters."
 msgstr ""
 
-#: includes/class-auth.php:244
+#: includes/class-auth.php:250
 msgid "Please choose your year group."
 msgstr ""
 
-#: includes/class-auth.php:247
+#: includes/class-auth.php:253
 msgid "Please enter your parent or guardian's email address."
 msgstr ""
 
-#: includes/class-auth.php:249
+#: includes/class-auth.php:255
 msgid "Please use your parent or guardian's own email address, not yours."
 msgstr ""
 
-#: includes/class-auth.php:252
+#: includes/class-auth.php:258
 msgid "Please confirm that your parent or guardian agrees."
 msgstr ""
 
-#: includes/class-auth.php:256
+#: includes/class-auth.php:262
 msgid "Please agree to the terms & conditions and privacy policy."
 msgstr ""
 
-#: includes/class-auth.php:336
+#: includes/class-auth.php:342
 msgid "Hello,"
 msgstr ""
 
-#: includes/class-auth.php:338
+#: includes/class-auth.php:344
 #, php-format
 msgid "%1$s has created a free student account on the %2$s website and gave your email address as their parent or guardian."
 msgstr ""
 
-#: includes/class-auth.php:339
+#: includes/class-auth.php:345
 msgid "The account gives access to free courses and resources, and a private folder for their work that only they, you (if you create a parent account with this email) and the tutor can see."
 msgstr ""
 
-#: includes/class-auth.php:343
-#: includes/class-forms.php:306
-#: includes/class-forms.php:308
-#: includes/class-forms.php:408
+#: includes/class-auth.php:349
+#: includes/class-caps.php:461
+#: includes/class-forms.php:314
+#: includes/class-forms.php:316
+#: includes/class-forms.php:416
 #: includes/class-hub.php:460
-#: includes/class-submissions.php:280
-#: includes/class-submissions.php:301
-#: includes/class-submissions.php:337
+#: includes/class-students.php:256
+#: includes/class-submissions.php:281
+#: includes/class-submissions.php:302
+#: includes/class-submissions.php:338
 #: includes/class-ui.php:369
 #: includes/class-ui.php:686
 msgid "Email"
 msgstr ""
 
-#: includes/class-auth.php:344
-#: includes/class-cpts.php:212
+#: includes/class-auth.php:350
+#: includes/class-cpts.php:218
 #: includes/class-hub.php:464
 #: includes/class-ui.php:573
 #: includes/class-ui.php:588
@@ -773,23 +938,134 @@ msgstr ""
 msgid "Year group"
 msgstr ""
 
-#: includes/class-auth.php:347
+#: includes/class-auth.php:353
 msgid "You can create your own parent account with this email address to follow their progress."
 msgstr ""
 
-#: includes/class-auth.php:348
+#: includes/class-auth.php:354
 msgid "Create a parent account"
 msgstr ""
 
-#: includes/class-auth.php:350
+#: includes/class-auth.php:356
 #, php-format
 msgid "If you did not agree to this, please reply to this email or contact us (%s) and we will close the account."
 msgstr ""
 
 #. translators: %s business name
-#: includes/class-auth.php:352
+#: includes/class-auth.php:358
 #, php-format
 msgid "Your child created an account with %s"
+msgstr ""
+
+#: includes/class-caps.php:35
+msgid "Learning (courses, lessons, video links)"
+msgstr ""
+
+#: includes/class-caps.php:36
+msgid "Classes (class groups, masterclasses, timetable)"
+msgstr ""
+
+#: includes/class-caps.php:37
+msgid "Students (enrolment, class groups, folders)"
+msgstr ""
+
+#: includes/class-caps.php:38
+msgid "Content (testimonials, FAQs, legal text)"
+msgstr ""
+
+#: includes/class-caps.php:39
+msgid "Inbox (enquiries, subscribers)"
+msgstr ""
+
+#: includes/class-caps.php:40
+msgid "Settings (setup, settings, feature switches, troubleshooting)"
+msgstr ""
+
+#: includes/class-caps.php:51
+msgid "Allow the Media Library (upload and choose images and files)"
+msgstr ""
+
+#: includes/class-caps.php:52
+msgid "Allow editing Pages with Elementor (existing pages only: no new, deleted or unpublished pages)"
+msgstr ""
+
+#: includes/class-caps.php:53
+msgid "Allow approving (publishing) testimonials and reviews"
+msgstr ""
+
+#: includes/class-caps.php:54
+msgid "Allow the Email delivery screen (test emails, recipients)"
+msgstr ""
+
+#: includes/class-caps.php:90
+msgid "AMK Site Manager"
+msgstr ""
+
+#: includes/class-caps.php:313
+msgid "That screen is not available to Site Managers. Ask the website administrator if you need it."
+msgstr ""
+
+#: includes/class-caps.php:435
+#: includes/class-caps.php:484
+msgid "Only an administrator can change Site Manager access."
+msgstr ""
+
+#: includes/class-caps.php:445
+msgid "A Site Manager runs the day-to-day site: orders, customers, products and coupons in WooCommerce, and every AMK menu. They cannot change plugins, themes, users or WordPress settings, and other screens are blocked even by direct link."
+msgstr ""
+
+#: includes/class-caps.php:447
+msgid "Extra access (off unless you switch it on)"
+msgstr ""
+
+#: includes/class-caps.php:453
+msgid "Save Site Manager access"
+msgstr ""
+
+#: includes/class-caps.php:456
+msgid "Create a Site Manager user"
+msgstr ""
+
+#: includes/class-caps.php:457
+msgid "They get an email from WordPress with a link to set their own password."
+msgstr ""
+
+#: includes/class-caps.php:460
+#: includes/class-forms.php:483
+#: includes/class-students.php:256
+msgid "Name"
+msgstr ""
+
+#: includes/class-caps.php:462
+msgid "Create Site Manager user"
+msgstr ""
+
+#: includes/class-caps.php:466
+msgid "Current Site Managers"
+msgstr ""
+
+#: includes/class-caps.php:474
+msgid "None yet."
+msgstr ""
+
+#: includes/class-caps.php:492
+msgid "Site Manager access saved."
+msgstr ""
+
+#: includes/class-caps.php:507
+msgid "Please enter a name and a valid email address."
+msgstr ""
+
+#: includes/class-caps.php:510
+msgid "There is already an account with that email address."
+msgstr ""
+
+#: includes/class-caps.php:542
+msgid "Only an administrator can create Site Manager users."
+msgstr ""
+
+#: includes/class-caps.php:545
+msgid "Site Manager created. WordPress has emailed them a link to set their password."
 msgstr ""
 
 #. translators: 1 changes 2 pages
@@ -872,14 +1148,14 @@ msgstr ""
 msgid "No %s in the bin"
 msgstr ""
 
-#: includes/class-cpts.php:78
-#: includes/class-cpts.php:203
-#: includes/class-cpts.php:385
+#: includes/class-cpts.php:86
+#: includes/class-cpts.php:209
+#: includes/class-cpts.php:391
 msgid "Course"
 msgstr ""
 
-#: includes/class-cpts.php:78
-#: includes/class-cpts.php:171
+#: includes/class-cpts.php:86
+#: includes/class-cpts.php:177
 #: includes/class-hub.php:209
 #: includes/class-layout.php:120
 #: includes/class-layout.php:137
@@ -889,20 +1165,12 @@ msgstr ""
 msgid "Courses"
 msgstr ""
 
-#: includes/class-cpts.php:91
-#: includes/class-cpts.php:381
+#: includes/class-cpts.php:98
+#: includes/class-cpts.php:387
 msgid "Lessons"
 msgstr ""
 
-#: includes/class-cpts.php:101
-msgid "Class group"
-msgstr ""
-
-#: includes/class-cpts.php:102
-msgid "Masterclass"
-msgstr ""
-
-#: includes/class-cpts.php:102
+#: includes/class-cpts.php:108
 #: includes/class-setup.php:1561
 #: includes/class-woo.php:488
 #: includes/widgets/classes.php:157
@@ -911,11 +1179,11 @@ msgstr ""
 msgid "Masterclasses"
 msgstr ""
 
-#: includes/class-cpts.php:103
+#: includes/class-cpts.php:109
 msgid "Testimonial"
 msgstr ""
 
-#: includes/class-cpts.php:103
+#: includes/class-cpts.php:109
 #: includes/class-layout.php:122
 #: includes/class-layout.php:139
 #: includes/class-setup.php:1080
@@ -926,119 +1194,113 @@ msgstr ""
 msgid "Testimonials"
 msgstr ""
 
-#: includes/class-cpts.php:104
+#: includes/class-cpts.php:110
 msgid "FAQ"
 msgstr ""
 
-#: includes/class-cpts.php:104
+#: includes/class-cpts.php:110
 #: includes/widgets/forms.php:197
 #: includes/widgets/home.php:486
 msgid "FAQs"
 msgstr ""
 
-#: includes/class-cpts.php:130
+#: includes/class-cpts.php:136
 msgid "English Language"
 msgstr ""
 
-#: includes/class-cpts.php:131
+#: includes/class-cpts.php:137
 msgid "English Literature"
 msgstr ""
 
-#: includes/class-cpts.php:132
+#: includes/class-cpts.php:138
 msgid "Language & Literature"
 msgstr ""
 
-#: includes/class-cpts.php:136
+#: includes/class-cpts.php:142
 msgid "Public — anyone, no account needed"
 msgstr ""
 
-#: includes/class-cpts.php:137
+#: includes/class-cpts.php:143
 msgid "Free account — anyone who is logged in"
 msgstr ""
 
-#: includes/class-cpts.php:138
+#: includes/class-cpts.php:144
 msgid "Students — enrolled students only (paid)"
 msgstr ""
 
-#: includes/class-cpts.php:141
+#: includes/class-cpts.php:147
 msgid "Same as the course"
 msgstr ""
 
-#: includes/class-cpts.php:144
+#: includes/class-cpts.php:150
 msgid "Monday"
 msgstr ""
 
-#: includes/class-cpts.php:145
+#: includes/class-cpts.php:151
 msgid "Tuesday"
 msgstr ""
 
-#: includes/class-cpts.php:146
+#: includes/class-cpts.php:152
 msgid "Wednesday"
 msgstr ""
 
-#: includes/class-cpts.php:147
+#: includes/class-cpts.php:153
 msgid "Thursday"
 msgstr ""
 
-#: includes/class-cpts.php:148
+#: includes/class-cpts.php:154
 msgid "Friday"
 msgstr ""
 
-#: includes/class-cpts.php:149
+#: includes/class-cpts.php:155
 msgid "Saturday"
 msgstr ""
 
-#: includes/class-cpts.php:150
+#: includes/class-cpts.php:156
 msgid "Sunday"
 msgstr ""
 
-#: includes/class-cpts.php:154
+#: includes/class-cpts.php:160
 #: includes/class-hub.php:464
 #: includes/class-ui.php:400
 msgid "Year 10"
 msgstr ""
 
-#: includes/class-cpts.php:155
+#: includes/class-cpts.php:161
 #: includes/class-hub.php:464
 #: includes/class-ui.php:400
 msgid "Year 11"
 msgstr ""
 
-#: includes/class-cpts.php:156
+#: includes/class-cpts.php:162
 msgid "Year 10 & 11"
 msgstr ""
 
-#: includes/class-cpts.php:157
+#: includes/class-cpts.php:163
 #: includes/class-hub.php:464
 #: includes/class-ui.php:400
 msgid "Other"
 msgstr ""
 
-#: includes/class-cpts.php:161
+#: includes/class-cpts.php:167
 msgid "Automatic (from places left)"
 msgstr ""
 
-#: includes/class-cpts.php:162
-#: includes/class-hub.php:294
-#: includes/class-hub.php:298
-msgid "Open"
-msgstr ""
-
-#: includes/class-cpts.php:163
+#: includes/class-cpts.php:169
 #: includes/class-ui.php:536
 #: includes/class-ui.php:583
 msgid "Filling fast"
 msgstr ""
 
-#: includes/class-cpts.php:164
+#: includes/class-cpts.php:170
 msgid "Full – waitlist"
 msgstr ""
 
-#: includes/class-cpts.php:168
+#: includes/class-cpts.php:174
 msgid "General"
 msgstr ""
 
-#: includes/class-cpts.php:169
+#: includes/class-cpts.php:175
 #: includes/class-layout.php:119
 #: includes/class-setup.php:998
 #: includes/class-setup.php:1375
@@ -1048,205 +1310,192 @@ msgstr ""
 msgid "Classes"
 msgstr ""
 
-#: includes/class-cpts.php:175
+#: includes/class-cpts.php:181
 msgid "No rating given"
 msgstr ""
 
-#: includes/class-cpts.php:196
-#: includes/class-cpts.php:211
+#: includes/class-cpts.php:202
+#: includes/class-cpts.php:217
 #: includes/widgets/shop.php:82
 msgid "Subject"
 msgstr ""
 
-#: includes/class-cpts.php:197
-#: includes/class-cpts.php:204
+#: includes/class-cpts.php:203
+#: includes/class-cpts.php:210
 msgid "Who can watch"
 msgstr ""
 
-#: includes/class-cpts.php:198
+#: includes/class-cpts.php:204
 msgid "First lesson is a free preview for everyone"
 msgstr ""
 
-#: includes/class-cpts.php:199
+#: includes/class-cpts.php:205
 msgid "Featured course (shown first)"
 msgstr ""
 
-#: includes/class-cpts.php:205
+#: includes/class-cpts.php:211
 msgid "Duration (e.g. 12:30)"
 msgstr ""
 
-#: includes/class-cpts.php:207
+#: includes/class-cpts.php:213
 msgid "\"Edit me\" — title or summary still needs checking"
 msgstr ""
 
-#: includes/class-cpts.php:213
+#: includes/class-cpts.php:219
 #: includes/class-ui.php:575
 #: includes/class-ui.php:590
 #: includes/class-ui.php:598
 msgid "Day"
 msgstr ""
 
-#: includes/class-cpts.php:214
-#: includes/class-cpts.php:224
+#: includes/class-cpts.php:220
+#: includes/class-cpts.php:230
 msgid "Start time"
 msgstr ""
 
-#: includes/class-cpts.php:215
-#: includes/class-cpts.php:225
+#: includes/class-cpts.php:221
+#: includes/class-cpts.php:231
 msgid "End time"
 msgstr ""
 
-#: includes/class-cpts.php:216
+#: includes/class-cpts.php:222
 msgid "Places in total"
 msgstr ""
 
-#: includes/class-cpts.php:217
+#: includes/class-cpts.php:223
 msgid "Places taken (leave empty to count the students assigned to this group)"
 msgstr ""
 
-#: includes/class-cpts.php:218
+#: includes/class-cpts.php:224
 #: includes/class-ui.php:577
 #: includes/class-ui.php:592
 #: includes/class-ui.php:598
 msgid "Availability"
 msgstr ""
 
-#: includes/class-cpts.php:219
+#: includes/class-cpts.php:225
 msgid "Class link (Google Meet / Zoom) — only shown to students of this group"
 msgstr ""
 
-#: includes/class-cpts.php:223
-#: includes/class-folders.php:385
-#: includes/class-folders.php:393
-#: includes/class-folders.php:409
-#: includes/class-submissions.php:304
+#: includes/class-cpts.php:229
+#: includes/class-folders.php:386
+#: includes/class-folders.php:394
+#: includes/class-folders.php:410
+#: includes/class-submissions.php:305
 msgid "Date"
 msgstr ""
 
-#: includes/class-cpts.php:226
+#: includes/class-cpts.php:232
 msgid "Price (£)"
 msgstr ""
 
-#: includes/class-cpts.php:227
-#: includes/class-cpts.php:391
-msgid "Places"
-msgstr ""
-
-#: includes/class-cpts.php:231
+#: includes/class-cpts.php:237
 msgid "Who they are (e.g. \"Parent of a Year 11 student\")"
 msgstr ""
 
-#: includes/class-cpts.php:232
+#: includes/class-cpts.php:238
 msgid "Star rating — only if the reviewer gave one"
 msgstr ""
 
-#: includes/class-cpts.php:233
+#: includes/class-cpts.php:239
 #: includes/widgets/pages.php:459
 msgid "Featured testimonial"
 msgstr ""
 
-#: includes/class-cpts.php:237
-#: includes/class-cpts.php:401
+#: includes/class-cpts.php:243
+#: includes/class-cpts.php:407
 msgid "Group"
 msgstr ""
 
-#: includes/class-cpts.php:248
+#: includes/class-cpts.php:254
 msgid "Details"
 msgstr ""
 
-#: includes/class-cpts.php:289
+#: includes/class-cpts.php:295
 msgid "— Choose a course —"
 msgstr ""
 
 #. translators: %s edit link
-#: includes/class-cpts.php:307
+#: includes/class-cpts.php:313
 #, php-format
 msgid "Bookings are taken through the WooCommerce product <a href=\"%s\">linked to this masterclass</a>. Its price and places are kept in step when you save."
 msgstr ""
 
-#: includes/class-cpts.php:309
+#: includes/class-cpts.php:315
 msgid "A WooCommerce product for bookings is created automatically when you publish (WooCommerce must be active)."
 msgstr ""
 
-#: includes/class-cpts.php:314
+#: includes/class-cpts.php:320
 msgid "The title is the reviewer's name; the main text box is their review. Only publish reviews you have permission to show. Reviews sent from the website arrive here as \"Pending\" and are never published automatically."
 msgstr ""
 
 #. translators: %d number of students
-#: includes/class-cpts.php:319
+#: includes/class-cpts.php:325
 #, php-format
 msgid "%d student is assigned to this group (Users → edit a user → AMK student settings)."
 msgid_plural "%d students are assigned to this group (Users → edit a user → AMK student settings)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-cpts.php:380
 #: includes/class-cpts.php:386
+#: includes/class-cpts.php:392
+#: includes/class-students.php:256
 msgid "Access"
 msgstr ""
 
-#: includes/class-cpts.php:382
+#: includes/class-cpts.php:388
 msgid "Students started"
 msgstr ""
 
-#: includes/class-cpts.php:387
+#: includes/class-cpts.php:393
 msgid "Video"
 msgstr ""
 
-#: includes/class-cpts.php:390
-#: includes/class-cpts.php:394
-msgid "When"
-msgstr ""
-
-#: includes/class-cpts.php:395
-msgid "Places left"
-msgstr ""
-
-#: includes/class-cpts.php:398
-#: includes/class-forms.php:476
+#: includes/class-cpts.php:404
+#: includes/class-forms.php:484
 msgid "Who"
 msgstr ""
 
-#: includes/class-cpts.php:435
+#: includes/class-cpts.php:441
 msgid "Edit me"
 msgstr ""
 
-#: includes/class-cpts.php:479
+#: includes/class-cpts.php:485
 msgid "Course title, e.g. Language Paper 1: Getting Started"
 msgstr ""
 
-#: includes/class-cpts.php:480
+#: includes/class-cpts.php:486
 msgid "Lesson title, e.g. Question 2: Language analysis"
 msgstr ""
 
-#: includes/class-cpts.php:481
+#: includes/class-cpts.php:487
 msgid "Class name, e.g. GCSE English Language — Year 11"
 msgstr ""
 
-#: includes/class-cpts.php:482
+#: includes/class-cpts.php:488
 msgid "Masterclass title"
 msgstr ""
 
-#: includes/class-cpts.php:483
+#: includes/class-cpts.php:489
 msgid "Reviewer name (first name is enough)"
 msgstr ""
 
-#: includes/class-cpts.php:484
+#: includes/class-cpts.php:490
 msgid "Question"
 msgstr ""
 
-#: includes/class-cpts.php:508
+#: includes/class-cpts.php:514
 #: includes/class-hub.php:121
 #: includes/widgets/learning.php:40
 msgid "All courses"
 msgstr ""
 
-#: includes/class-cpts.php:547
+#: includes/class-cpts.php:553
 #: includes/class-setup.php:149
 msgid "Sample content"
 msgstr ""
 
-#: includes/class-cpts.php:550
+#: includes/class-cpts.php:556
 msgid "Needs client input"
 msgstr ""
 
@@ -1255,11 +1504,223 @@ msgid "Unknown mail error"
 msgstr ""
 
 #: includes/class-emails.php:100
-msgid "No recipient email address is set. Add one in AMK → Email delivery."
+msgid "No recipient email address is set. Add one in AMK Settings → Email delivery."
 msgstr ""
 
 #: includes/class-emails.php:117
 msgid "The email could not be sent (wp_mail returned false)."
+msgstr ""
+
+#: includes/class-features.php:57
+msgid "Student accounts are opening soon."
+msgstr ""
+
+#: includes/class-features.php:58
+msgid "Courses are launching soon."
+msgstr ""
+
+#: includes/class-features.php:59
+msgid "Resources will be available to buy soon."
+msgstr ""
+
+#: includes/class-features.php:61
+msgid "Login"
+msgstr ""
+
+#: includes/class-features.php:61
+msgid "Logging in on the website, wp-login.php and My account."
+msgstr ""
+
+#: includes/class-features.php:62
+msgid "Sign up"
+msgstr ""
+
+#: includes/class-features.php:62
+msgid "Creating student, parent and shop accounts."
+msgstr ""
+
+#: includes/class-features.php:63
+#: includes/widgets/learning.php:120
+msgid "Student dashboard"
+msgstr ""
+
+#: includes/class-features.php:63
+msgid "Opening the student and parent dashboard."
+msgstr ""
+
+#: includes/class-features.php:64
+msgid "Free courses"
+msgstr ""
+
+#: includes/class-features.php:64
+msgid "Opening lessons of free courses."
+msgstr ""
+
+#: includes/class-features.php:65
+msgid "Paid courses / membership checkout"
+msgstr ""
+
+#: includes/class-features.php:65
+msgid "Opening lessons of member courses, and buying the student membership."
+msgstr ""
+
+#: includes/class-features.php:66
+msgid "Resource purchases"
+msgstr ""
+
+#: includes/class-features.php:66
+msgid "Adding paid resources to the basket and checking out."
+msgstr ""
+
+#: includes/class-features.php:67
+msgid "Free resource downloads"
+msgstr ""
+
+#: includes/class-features.php:67
+msgid "Downloading free resources (direct download or £0 checkout)."
+msgstr ""
+
+#: includes/class-features.php:67
+msgid "Free resources will be available soon."
+msgstr ""
+
+#: includes/class-features.php:68
+msgid "Private folders"
+msgstr ""
+
+#: includes/class-features.php:68
+msgid "Uploading to and opening files in student folders."
+msgstr ""
+
+#: includes/class-features.php:69
+msgid "Masterclass booking"
+msgstr ""
+
+#: includes/class-features.php:69
+msgid "Adding masterclasses to the basket and checking out."
+msgstr ""
+
+#: includes/class-features.php:69
+msgid "Masterclass booking is opening soon."
+msgstr ""
+
+#: includes/class-features.php:70
+#: includes/widgets/forms.php:136
+msgid "Newsletter"
+msgstr ""
+
+#: includes/class-features.php:70
+msgid "The newsletter sign-up forms."
+msgstr ""
+
+#: includes/class-features.php:70
+msgid "Our newsletter is launching soon."
+msgstr ""
+
+#: includes/class-features.php:71
+msgid "Contact form"
+msgstr ""
+
+#: includes/class-features.php:71
+msgid "The enquiry form. The message offers your email and phone instead."
+msgstr ""
+
+#: includes/class-features.php:71
+msgid "Our contact form is opening soon. Please email or call us instead."
+msgstr ""
+
+#: includes/class-features.php:72
+#: includes/widgets/forms.php:110
+msgid "Leave a review"
+msgstr ""
+
+#: includes/class-features.php:72
+msgid "The review form."
+msgstr ""
+
+#: includes/class-features.php:72
+msgid "Reviews are opening soon."
+msgstr ""
+
+#: includes/class-features.php:143
+msgid "This is opening soon."
+msgstr ""
+
+#: includes/class-features.php:438
+msgid "Coming soon"
+msgstr ""
+
+#: includes/class-features.php:440
+msgid "Contact us"
+msgstr ""
+
+#: includes/class-features.php:441
+msgid "Close"
+msgstr ""
+
+#. translators: %s feature
+#: includes/class-features.php:462
+#, php-format
+msgid "%s is OFF for visitors"
+msgstr ""
+
+#. translators: %d number of features
+#: includes/class-features.php:464
+#, php-format
+msgid "%d feature is OFF for visitors"
+msgid_plural "%d features are OFF for visitors"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s list of features
+#: includes/class-features.php:510
+#, php-format
+msgid "Switched OFF for visitors: %s. You can still use and test them while logged in."
+msgstr ""
+
+#: includes/class-features.php:573
+msgid "Everything is switched on. The website is fully open."
+msgstr ""
+
+#: includes/class-features.php:573
+#: includes/class-submissions.php:470
+msgid "Saved."
+msgstr ""
+
+#: includes/class-features.php:575
+msgid "Switch a feature OFF to prepare it before launch. The website still shows everything (buttons, pages, course cards, prices). When a visitor tries to use a feature that is OFF, they see your message with a \"Contact us\" button, and the server refuses the action too. Administrators and Site Managers can still use and test everything while logged in."
+msgstr ""
+
+#: includes/class-features.php:579
+msgid "Feature"
+msgstr ""
+
+#: includes/class-features.php:579
+#: includes/class-features.php:584
+#: includes/class-settings.php:491
+#: includes/widgets/class-widget-base.php:184
+msgid "On"
+msgstr ""
+
+#: includes/class-features.php:579
+#: includes/class-features.php:585
+msgid "Message when OFF"
+msgstr ""
+
+#: includes/class-features.php:584
+msgid "OFF"
+msgstr ""
+
+#: includes/class-features.php:588
+msgid "Save switches"
+msgstr ""
+
+#: includes/class-features.php:589
+msgid "Turn every feature on? Visitors will be able to use everything straight away."
+msgstr ""
+
+#: includes/class-features.php:589
+msgid "Launch everything"
 msgstr ""
 
 #: includes/class-folders.php:33
@@ -1271,7 +1732,7 @@ msgid "Feedback added"
 msgstr ""
 
 #: includes/class-folders.php:35
-#: includes/class-submissions.php:186
+#: includes/class-submissions.php:187
 #: includes/widgets/home.php:338
 msgid "New"
 msgstr ""
@@ -1287,10 +1748,10 @@ msgid "A student has uploaded work to their private folder."
 msgstr ""
 
 #: includes/class-folders.php:159
-#: includes/class-folders.php:385
-#: includes/class-folders.php:393
-#: includes/class-folders.php:405
-#: includes/class-lms.php:481
+#: includes/class-folders.php:386
+#: includes/class-folders.php:394
+#: includes/class-folders.php:406
+#: includes/class-lms.php:489
 msgid "File"
 msgstr ""
 
@@ -1306,8 +1767,8 @@ msgstr ""
 
 #. translators: %s name
 #: includes/class-folders.php:185
-#: includes/class-folders.php:338
-#: includes/class-forms.php:354
+#: includes/class-folders.php:339
+#: includes/class-forms.php:362
 #, php-format
 msgid "Hi %s,"
 msgstr ""
@@ -1318,160 +1779,160 @@ msgid "%1$s has added \"%2$s\" to your private folder."
 msgstr ""
 
 #: includes/class-folders.php:188
-#: includes/class-folders.php:342
+#: includes/class-folders.php:343
 msgid "Open my folder"
 msgstr ""
 
-#: includes/class-folders.php:198
-#: includes/class-lms.php:273
-#: includes/class-lms.php:346
+#: includes/class-folders.php:199
+#: includes/class-lms.php:277
+#: includes/class-lms.php:354
 msgid "Please log in again."
 msgstr ""
 
-#: includes/class-folders.php:202
+#: includes/class-folders.php:203
 msgid "Parent accounts can view folders but not upload."
 msgstr ""
 
-#: includes/class-folders.php:205
+#: includes/class-folders.php:206
 msgid "Your private folder opens when you are enrolled as a student."
 msgstr ""
 
-#: includes/class-folders.php:209
+#: includes/class-folders.php:210
 msgid "Too many uploads in a short time. Please try again later."
 msgstr ""
 
-#: includes/class-folders.php:215
+#: includes/class-folders.php:216
 msgid "Please choose a file to upload."
 msgstr ""
 
 #. translators: %d MB
 #. translators: %d megabytes
-#: includes/class-folders.php:227
+#: includes/class-folders.php:228
 #: includes/class-storage.php:183
 #, php-format
 msgid "This file is too large. The maximum is %d MB."
 msgstr ""
 
-#: includes/class-folders.php:227
+#: includes/class-folders.php:228
 msgid "The upload failed. Please try again."
 msgstr ""
 
-#: includes/class-folders.php:266
-#: includes/class-lms.php:401
+#: includes/class-folders.php:267
+#: includes/class-lms.php:409
 msgid "Sorry, you do not have access to this file."
 msgstr ""
 
-#: includes/class-folders.php:266
+#: includes/class-folders.php:267
 msgid "Access denied"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-folders.php:337
+#: includes/class-folders.php:338
 #, php-format
 msgid "New feedback from %s"
 msgstr ""
 
-#: includes/class-folders.php:340
+#: includes/class-folders.php:341
 #, php-format
 msgid "%1$s has added feedback on \"%2$s\"."
 msgstr ""
 
-#: includes/class-folders.php:385
-#: includes/class-folders.php:393
-#: includes/class-folders.php:409
+#: includes/class-folders.php:386
+#: includes/class-folders.php:394
+#: includes/class-folders.php:410
 msgid "Added by"
 msgstr ""
 
-#: includes/class-folders.php:387
+#: includes/class-folders.php:388
 msgid "Live document"
 msgstr ""
 
-#: includes/class-folders.php:388
+#: includes/class-folders.php:389
 msgid "Google Drive folder"
 msgstr ""
 
-#: includes/class-folders.php:393
+#: includes/class-folders.php:394
 msgid "Open live doc"
 msgstr ""
 
-#: includes/class-folders.php:397
+#: includes/class-folders.php:398
 msgid "No files yet. Upload your first piece of work above."
 msgstr ""
 
-#: includes/class-folders.php:400
+#: includes/class-folders.php:401
 msgid "You"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-folders.php:407
+#: includes/class-folders.php:408
 #, php-format
 msgid "Feedback from %s:"
 msgstr ""
 
-#: includes/class-folders.php:434
+#: includes/class-folders.php:435
 msgid "Choose a student"
 msgstr ""
 
-#: includes/class-folders.php:439
+#: includes/class-folders.php:440
 msgid "Open folder"
 msgstr ""
 
 #. translators: %d count
-#: includes/class-folders.php:441
+#: includes/class-folders.php:442
 #, php-format
 msgid "%d upload(s) awaiting review across all students."
 msgstr ""
 
-#: includes/class-folders.php:445
+#: includes/class-folders.php:446
 msgid "Drive folder / live doc / class groups"
 msgstr ""
 
-#: includes/class-folders.php:449
+#: includes/class-folders.php:450
 msgid "Upload files to this student"
 msgstr ""
 
-#: includes/class-folders.php:449
+#: includes/class-folders.php:450
 #: includes/class-hub.php:712
 msgid "Upload"
 msgstr ""
 
-#: includes/class-folders.php:453
+#: includes/class-folders.php:454
 msgid "No files in this folder yet."
 msgstr ""
 
-#: includes/class-folders.php:459
+#: includes/class-folders.php:460
 msgid "uploaded by the student"
 msgstr ""
 
-#: includes/class-folders.php:459
+#: includes/class-folders.php:460
 msgid "added by you"
 msgstr ""
 
-#: includes/class-folders.php:460
+#: includes/class-folders.php:461
 msgid "Written feedback"
 msgstr ""
 
-#: includes/class-folders.php:465
+#: includes/class-folders.php:466
 msgid "Save feedback"
 msgstr ""
 
-#: includes/class-folders.php:465
+#: includes/class-folders.php:466
 msgid "Delete this file?"
 msgstr ""
 
-#: includes/class-folders.php:465
+#: includes/class-folders.php:466
 msgid "Delete"
 msgstr ""
 
-#: includes/class-folders.php:489
+#: includes/class-folders.php:490
 msgid "uploaded."
 msgstr ""
 
-#: includes/class-folders.php:495
+#: includes/class-folders.php:496
 msgid "Feedback saved."
 msgstr ""
 
-#: includes/class-folders.php:501
+#: includes/class-folders.php:502
 msgid "File deleted."
 msgstr ""
 
@@ -1519,213 +1980,209 @@ msgstr ""
 msgid "Something else"
 msgstr ""
 
-#: includes/class-forms.php:111
+#: includes/class-forms.php:119
 msgid "Unknown form."
 msgstr ""
 
-#: includes/class-forms.php:186
+#: includes/class-forms.php:194
 msgid "Thank you — your enquiry has been sent. I'll reply personally, usually within one working day."
 msgstr ""
 
-#: includes/class-forms.php:187
+#: includes/class-forms.php:195
 msgid "Thank you — you're subscribed. Look out for new resources in your inbox."
 msgstr ""
 
-#: includes/class-forms.php:188
+#: includes/class-forms.php:196
 msgid "You're already subscribed with this email address."
 msgstr ""
 
-#: includes/class-forms.php:189
+#: includes/class-forms.php:197
 msgid "Thank you for your review! It will appear on the website once it has been checked."
 msgstr ""
 
-#: includes/class-forms.php:190
+#: includes/class-forms.php:198
 msgid "Please check the highlighted fields and try again."
 msgstr ""
 
-#: includes/class-forms.php:192
+#: includes/class-forms.php:200
 msgid "Your session timed out. Please refresh the page and try again."
 msgstr ""
 
-#: includes/class-forms.php:193
+#: includes/class-forms.php:201
 msgid "Too many attempts. Please wait a few minutes and try again."
 msgstr ""
 
 #. translators: %s phone/email
-#: includes/class-forms.php:195
+#: includes/class-forms.php:203
 #, php-format
 msgid "Sorry, your message could not be sent right now. Please contact us directly: %s."
 msgstr ""
 
 #. translators: %s phone/email
-#: includes/class-forms.php:197
+#: includes/class-forms.php:205
 #, php-format
 msgid "Sorry, something went wrong. Please contact us directly: %s."
 msgstr ""
 
-#: includes/class-forms.php:199
+#: includes/class-forms.php:207
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: includes/class-forms.php:272
-#: includes/class-forms.php:433
+#: includes/class-forms.php:280
+#: includes/class-forms.php:441
 msgid "Please enter your name."
 msgstr ""
 
-#: includes/class-forms.php:278
+#: includes/class-forms.php:286
 msgid "Please enter a phone number so I can call you back."
 msgstr ""
 
-#: includes/class-forms.php:280
+#: includes/class-forms.php:288
 msgid "Please check the phone number."
 msgstr ""
 
-#: includes/class-forms.php:283
+#: includes/class-forms.php:291
 msgid "Please choose what you are enquiring about."
 msgstr ""
 
-#: includes/class-forms.php:286
+#: includes/class-forms.php:294
 msgid "Please write a short message."
 msgstr ""
 
-#: includes/class-forms.php:288
+#: includes/class-forms.php:296
 msgid "Please keep your message under 5,000 characters."
 msgstr ""
 
-#: includes/class-forms.php:291
+#: includes/class-forms.php:299
 msgid "Please tick to agree to the privacy policy."
 msgstr ""
 
-#: includes/class-forms.php:305
+#: includes/class-forms.php:313
 #: includes/class-ui.php:368
 #: includes/widgets/forms.php:38
 #: includes/widgets/forms.php:67
 msgid "Parent / guardian name"
 msgstr ""
 
-#: includes/class-forms.php:307
+#: includes/class-forms.php:315
 #: includes/class-ui.php:370
 #: includes/class-ui.php:683
 msgid "Phone"
 msgstr ""
 
-#: includes/class-forms.php:308
+#: includes/class-forms.php:316
 msgid "Preferred contact"
 msgstr ""
 
-#: includes/class-forms.php:308
+#: includes/class-forms.php:316
 msgid "Telephone"
 msgstr ""
 
-#: includes/class-forms.php:309
+#: includes/class-forms.php:317
 #: includes/class-ui.php:372
 #: includes/widgets/forms.php:39
 #: includes/widgets/forms.php:68
 msgid "Child's year group"
 msgstr ""
 
-#: includes/class-forms.php:310
-#: includes/class-forms.php:358
+#: includes/class-forms.php:318
+#: includes/class-forms.php:366
 msgid "Enquiring about"
 msgstr ""
 
-#: includes/class-forms.php:311
+#: includes/class-forms.php:319
 #: includes/class-ui.php:374
 msgid "Message"
 msgstr ""
 
-#: includes/class-forms.php:312
+#: includes/class-forms.php:320
 msgid "Sent from page"
 msgstr ""
 
-#: includes/class-forms.php:313
+#: includes/class-forms.php:321
 msgid "Privacy consent"
 msgstr ""
 
-#: includes/class-forms.php:313
+#: includes/class-forms.php:321
 msgid "Agreed to the terms & conditions and privacy policy"
 msgstr ""
 
-#: includes/class-forms.php:337
+#: includes/class-forms.php:345
 msgid "New enquiry from the website"
 msgstr ""
 
-#: includes/class-forms.php:339
+#: includes/class-forms.php:347
 msgid "Reply to this email to answer directly."
 msgstr ""
 
 #. translators: 1 topic 2 name
-#: includes/class-forms.php:341
+#: includes/class-forms.php:349
 #, php-format
 msgid "New enquiry: %1$s — %2$s"
 msgstr ""
 
 #. translators: %s name
-#: includes/class-forms.php:355
+#: includes/class-forms.php:363
 msgid "Thank you for getting in touch with AMK English Tutoring. I have received your enquiry and will reply personally, usually within one working day."
 msgstr ""
 
-#: includes/class-forms.php:359
+#: includes/class-forms.php:367
 msgid "Your message"
 msgstr ""
 
-#: includes/class-forms.php:363
+#: includes/class-forms.php:371
 #, php-format
 msgid "If it is urgent, you can call or text %s."
 msgstr ""
 
-#: includes/class-forms.php:365
+#: includes/class-forms.php:373
 msgid "We have received your enquiry"
 msgstr ""
 
-#: includes/class-forms.php:397
+#: includes/class-forms.php:405
 #: includes/widgets/forms.php:153
 #: includes/widgets/layout.php:143
 msgid "Occasional emails when new resources and masterclasses go live."
 msgstr ""
 
-#: includes/class-forms.php:408
+#: includes/class-forms.php:416
 msgid "New newsletter subscriber"
 msgstr ""
 
-#: includes/class-forms.php:436
+#: includes/class-forms.php:444
 msgid "Please write a few words about your experience."
 msgstr ""
 
-#: includes/class-forms.php:438
+#: includes/class-forms.php:446
 msgid "Please keep your review under 3,000 characters."
 msgstr ""
 
-#: includes/class-forms.php:441
+#: includes/class-forms.php:449
 msgid "Please tick to agree that your review may be shown."
 msgstr ""
 
-#: includes/class-forms.php:466
+#: includes/class-forms.php:474
 #: includes/class-setup.php:529
 msgid "GCSE student"
 msgstr ""
 
-#: includes/class-forms.php:468
+#: includes/class-forms.php:476
 msgid "I agree that my review and first name may be shown on this website."
 msgstr ""
 
-#: includes/class-forms.php:471
+#: includes/class-forms.php:479
 msgid "New review waiting for approval"
 msgstr ""
 
-#: includes/class-forms.php:472
+#: includes/class-forms.php:480
 msgid "A new review was sent from the website. It is saved as \"Pending\" and is not visible until you publish it."
 msgstr ""
 
-#: includes/class-forms.php:475
-msgid "Name"
-msgstr ""
-
-#: includes/class-forms.php:477
+#: includes/class-forms.php:485
 msgid "Review"
 msgstr ""
 
-#: includes/class-forms.php:480
+#: includes/class-forms.php:488
 msgid "Review and approve"
 msgstr ""
 
@@ -1750,7 +2207,7 @@ msgstr ""
 #: includes/class-hub.php:101
 #: includes/class-hub.php:246
 #: includes/class-hub.php:638
-#: includes/class-plugin.php:124
+#: includes/class-plugin.php:128
 #, php-format
 msgid "%d%% complete"
 msgstr ""
@@ -2069,6 +2526,7 @@ msgid "I am a…"
 msgstr ""
 
 #: includes/class-hub.php:462
+#: includes/class-students.php:320
 msgid "Parent or guardian"
 msgstr ""
 
@@ -2420,12 +2878,6 @@ msgstr ""
 msgid "Explore"
 msgstr ""
 
-#: includes/class-layout.php:341
-#: includes/widgets/layout.php:132
-#: includes/widgets/layout.php:155
-msgid "Students"
-msgstr ""
-
 #: includes/class-layout.php:344
 #: includes/widgets/home.php:490
 #: includes/widgets/layout.php:141
@@ -2449,29 +2901,58 @@ msgstr ""
 msgid "Designed & developed by OROGO ADVERTISING"
 msgstr ""
 
-#: includes/class-legal.php:28
+#: includes/class-legal.php:122
+msgid "Saved. The Legal page widgets now show this text."
+msgstr ""
+
+#: includes/class-legal.php:124
+msgid "Starter text only — have it checked before launch. Text in [square brackets] is a note to you: visitors never see it. Start each section with a line beginning \"## \". {business}, {email}, {phone} and {tutor} are filled in from Settings."
+msgstr ""
+
+#: includes/class-legal.php:134
+msgid "Showing the starter text."
+msgstr ""
+
+#: includes/class-legal.php:134
+msgid "Showing your edited text."
+msgstr ""
+
+#: includes/class-legal.php:135
+#: includes/class-submissions.php:495
+msgid "Save"
+msgstr ""
+
+#: includes/class-legal.php:137
+msgid "Go back to the starter text? Your edits to this document will be lost."
+msgstr ""
+
+#: includes/class-legal.php:137
+msgid "Reset to starter text"
+msgstr ""
+
+#: includes/class-legal.php:152
 #: includes/class-setup.php:1142
 #: includes/widgets/forms.php:200
 #: includes/widgets/legal.php:37
 msgid "Terms & Conditions"
 msgstr ""
 
-#: includes/class-legal.php:30
+#: includes/class-legal.php:154
 msgid "1. Bookings & payments"
 msgstr ""
 
-#: includes/class-legal.php:30
+#: includes/class-legal.php:154
 msgid ""
 "Places in group classes are booked through the student membership, which is paid monthly in advance by card, Apple Pay, Google Pay or PayPal. Your membership starts when the first payment is taken and renews automatically each month until you cancel.\n"
 "\n"
 "Masterclasses and premium resources are paid in full at checkout. Prices are shown in pounds sterling (GBP). [Say here if you are VAT registered — prices are currently shown without VAT.]"
 msgstr ""
 
-#: includes/class-legal.php:31
+#: includes/class-legal.php:155
 msgid "2. Cancellations & refunds"
 msgstr ""
 
-#: includes/class-legal.php:31
+#: includes/class-legal.php:155
 msgid ""
 "You can cancel the membership at any time from My account. Cancelling stops future payments; access continues until the end of the month you have paid for.\n"
 "\n"
@@ -2480,76 +2961,76 @@ msgid ""
 "Digital resources are delivered straight away. When you buy one, you agree to immediate delivery and accept that you lose the 14-day right to cancel once the download is available. If a file is faulty, contact us and we will put it right or refund you. [Add your refund policy for masterclasses, e.g. full refund up to 48 hours before.]"
 msgstr ""
 
-#: includes/class-legal.php:32
+#: includes/class-legal.php:156
 msgid "3. Missed sessions"
 msgstr ""
 
-#: includes/class-legal.php:32
+#: includes/class-legal.php:156
 msgid "If a student misses a live class, the lesson materials are shared in their student account so they can catch up. [Say whether lessons are recorded, and whether missed classes are refunded or moved.]"
 msgstr ""
 
-#: includes/class-legal.php:33
+#: includes/class-legal.php:157
 msgid "4. Online safety & conduct"
 msgstr ""
 
-#: includes/class-legal.php:33
+#: includes/class-legal.php:157
 msgid ""
 "Classes take place online. Students should join from a quiet place, use their real first name and treat everyone with respect. Class links are for the enrolled student only and must not be shared.\n"
 "\n"
 "We may remove a student from a live class if their behaviour disrupts others. [Add your safeguarding approach and camera/microphone expectations.]"
 msgstr ""
 
-#: includes/class-legal.php:34
+#: includes/class-legal.php:158
 msgid "5. Resources & copyright"
 msgstr ""
 
-#: includes/class-legal.php:34
+#: includes/class-legal.php:158
 msgid "All lessons, videos and resources are protected by copyright. Purchased and free resources are for the personal use of the buyer and their household only. They must not be shared, uploaded, sold or used to teach others without written permission. Lesson videos are for streaming only and must not be downloaded or recorded."
 msgstr ""
 
-#: includes/class-legal.php:35
+#: includes/class-legal.php:159
 msgid "6. Accounts"
 msgstr ""
 
-#: includes/class-legal.php:35
+#: includes/class-legal.php:159
 msgid "Students under 18 need a parent or guardian's agreement to create an account; we ask for their email address when you sign up. Keep your password private. We may suspend an account that is misused."
 msgstr ""
 
-#: includes/class-legal.php:36
+#: includes/class-legal.php:160
 msgid "7. Privacy & data"
 msgstr ""
 
-#: includes/class-legal.php:36
+#: includes/class-legal.php:160
 msgid "We look after personal information as explained in our Privacy Policy. Work saved in a student's private folder can only be seen by the student, their linked parent or guardian, and their tutor."
 msgstr ""
 
-#: includes/class-legal.php:37
+#: includes/class-legal.php:161
 msgid "8. Changes and contact"
 msgstr ""
 
-#: includes/class-legal.php:37
+#: includes/class-legal.php:161
 msgid "We may update these terms from time to time; the version on this page applies to new bookings. Questions? Email {email} or call {phone}. [Add your trading name and address if you are a company.]"
 msgstr ""
 
-#: includes/class-legal.php:41
+#: includes/class-legal.php:165
 #: includes/class-setup.php:1132
 #: includes/widgets/legal.php:37
 msgid "Privacy Policy"
 msgstr ""
 
-#: includes/class-legal.php:43
+#: includes/class-legal.php:167
 msgid "Who we are"
 msgstr ""
 
-#: includes/class-legal.php:43
+#: includes/class-legal.php:167
 msgid "{business} is run by {tutor} and is the data controller for the personal information collected on this website. Contact: {email}. [Add your address and, if you have one, your ICO registration number.]"
 msgstr ""
 
-#: includes/class-legal.php:44
+#: includes/class-legal.php:168
 msgid "What we collect"
 msgstr ""
 
-#: includes/class-legal.php:44
+#: includes/class-legal.php:168
 msgid ""
 "• Enquiries: your name, email, phone number (if given), your child's year group and your message.\n"
 "• Accounts: name, email, password (stored encrypted), year group, and for students under 18 their parent or guardian's email and a record of their consent.\n"
@@ -2558,265 +3039,265 @@ msgid ""
 "• Newsletter: your email address and the wording you agreed to."
 msgstr ""
 
-#: includes/class-legal.php:45
+#: includes/class-legal.php:169
 msgid "Why we use it"
 msgstr ""
 
-#: includes/class-legal.php:45
+#: includes/class-legal.php:169
 msgid "We use your information to reply to enquiries, provide classes, courses and resources, take payments, send parent updates and, if you asked for them, occasional emails about new resources and masterclasses. The legal bases are: performing our contract with you, our legitimate interest in running and improving the service, legal obligations (such as keeping accounts), and your consent for the newsletter."
 msgstr ""
 
-#: includes/class-legal.php:46
+#: includes/class-legal.php:170
 msgid "Who we share it with"
 msgstr ""
 
-#: includes/class-legal.php:46
+#: includes/class-legal.php:170
 msgid "Only with services that help us run the business: our website host, Stripe and PayPal (payments), Google (Google Meet links and Google Drive videos) and our email provider. We never sell your information. [List your website host and email provider.]"
 msgstr ""
 
-#: includes/class-legal.php:47
+#: includes/class-legal.php:171
 msgid "How long we keep it"
 msgstr ""
 
-#: includes/class-legal.php:47
+#: includes/class-legal.php:171
 msgid "Enquiries are deleted automatically after 12 months. Account and learning records are kept while the account is open and for up to one year after. Order records are kept for six years for tax purposes. You can unsubscribe from emails at any time."
 msgstr ""
 
-#: includes/class-legal.php:48
+#: includes/class-legal.php:172
 msgid "Your rights"
 msgstr ""
 
-#: includes/class-legal.php:48
+#: includes/class-legal.php:172
 msgid "You can ask to see, correct or delete your information, object to its use, or ask us to stop emailing you. Contact {email}. If you are unhappy with how we handle your information you can complain to the Information Commissioner's Office (ico.org.uk)."
 msgstr ""
 
-#: includes/class-legal.php:49
+#: includes/class-legal.php:173
 msgid "Children"
 msgstr ""
 
-#: includes/class-legal.php:49
+#: includes/class-legal.php:173
 msgid "Our students are teenagers. When a student under 18 creates an account we ask for a parent or guardian's email address and confirmation that they agree, and we let them know about the account."
 msgstr ""
 
-#: includes/class-legal.php:53
+#: includes/class-legal.php:177
 #: includes/class-setup.php:1137
 #: includes/widgets/legal.php:37
 msgid "Cookie Policy"
 msgstr ""
 
-#: includes/class-legal.php:55
+#: includes/class-legal.php:179
 msgid "What cookies are"
 msgstr ""
 
-#: includes/class-legal.php:55
+#: includes/class-legal.php:179
 msgid "Cookies are small files saved by your browser. This website only uses cookies that are needed for it to work: keeping you logged in, remembering your basket and taking payments securely. We do not use advertising or tracking cookies."
 msgstr ""
 
-#: includes/class-legal.php:56
+#: includes/class-legal.php:180
 msgid "Videos and payments"
 msgstr ""
 
-#: includes/class-legal.php:56
+#: includes/class-legal.php:180
 msgid "Lesson videos are played from Google Drive (or YouTube/Vimeo where used), and payments are handled by Stripe and PayPal. These services may set their own cookies when you watch a video or pay. See their privacy policies for details."
 msgstr ""
 
-#: includes/class-legal.php:57
+#: includes/class-legal.php:181
 msgid "Managing cookies"
 msgstr ""
 
-#: includes/class-legal.php:57
+#: includes/class-legal.php:181
 msgid "You can delete or block cookies in your browser settings. If you block essential cookies you will not be able to log in or buy anything. [If you add analytics later, you will need a cookie banner — ask your developer.]"
 msgstr ""
 
-#: includes/class-legal.php:70
-#: includes/class-legal.php:71
+#: includes/class-legal.php:194
+#: includes/class-legal.php:195
 msgid "This website"
 msgstr ""
 
-#: includes/class-legal.php:70
+#: includes/class-legal.php:194
 msgid "Keeps you logged in"
 msgstr ""
 
-#: includes/class-legal.php:70
+#: includes/class-legal.php:194
 msgid "Session or 14 days"
 msgstr ""
 
-#: includes/class-legal.php:71
+#: includes/class-legal.php:195
 msgid "Checks your browser accepts cookies"
 msgstr ""
 
-#: includes/class-legal.php:71
+#: includes/class-legal.php:195
 msgid "Session"
 msgstr ""
 
-#: includes/class-legal.php:72
+#: includes/class-legal.php:196
 msgid "This website (WooCommerce)"
 msgstr ""
 
-#: includes/class-legal.php:72
+#: includes/class-legal.php:196
 msgid "Remembers your basket"
 msgstr ""
 
-#: includes/class-legal.php:72
+#: includes/class-legal.php:196
 msgid "Session or 2 days"
 msgstr ""
 
-#: includes/class-legal.php:73
+#: includes/class-legal.php:197
 msgid "Fraud prevention during payment"
 msgstr ""
 
-#: includes/class-legal.php:73
+#: includes/class-legal.php:197
 msgid "1 year / 30 minutes"
 msgstr ""
 
-#: includes/class-legal.php:74
+#: includes/class-legal.php:198
 msgid "Secure PayPal checkout"
 msgstr ""
 
-#: includes/class-legal.php:74
+#: includes/class-legal.php:198
 msgid "Up to 3 years"
 msgstr ""
 
-#: includes/class-legal.php:98
+#: includes/class-legal.php:222
 msgid "Editor note — visitors do not see this"
 msgstr ""
 
-#: includes/class-lms.php:279
-#: includes/class-lms.php:352
+#: includes/class-lms.php:283
+#: includes/class-lms.php:360
 msgid "This lesson is locked."
 msgstr ""
 
-#: includes/class-lms.php:356
-#: includes/class-plugin.php:121
+#: includes/class-lms.php:364
+#: includes/class-plugin.php:125
 msgid "Saved"
 msgstr ""
 
-#: includes/class-lms.php:410
+#: includes/class-lms.php:418
 #: includes/class-storage.php:281
 msgid "File not found."
 msgstr ""
 
-#: includes/class-lms.php:432
+#: includes/class-lms.php:440
 msgid "Lesson video"
 msgstr ""
 
-#: includes/class-lms.php:433
+#: includes/class-lms.php:441
 msgid "Lesson files (protected)"
 msgstr ""
 
-#: includes/class-lms.php:434
+#: includes/class-lms.php:442
 msgid "Lessons in this course (drag to reorder)"
 msgstr ""
 
-#: includes/class-lms.php:456
+#: includes/class-lms.php:464
 msgid "(for Google Drive: paste the \"Copy link\" link)"
 msgstr ""
 
-#: includes/class-lms.php:458
+#: includes/class-lms.php:466
 msgid "No video yet — students see \"Video coming soon\"."
 msgstr ""
 
-#: includes/class-lms.php:458
+#: includes/class-lms.php:466
 msgid "Paste all Drive links on one screen"
 msgstr ""
 
-#: includes/class-lms.php:479
+#: includes/class-lms.php:487
 msgid "Files uploaded here are stored in protected storage (not the public Media Library) and only open for people who can watch this lesson."
 msgstr ""
 
-#: includes/class-lms.php:481
+#: includes/class-lms.php:489
 msgid "Type"
 msgstr ""
 
-#: includes/class-lms.php:481
-#: includes/class-lms.php:483
+#: includes/class-lms.php:489
+#: includes/class-lms.php:491
 msgid "Remove"
 msgstr ""
 
-#: includes/class-lms.php:483
+#: includes/class-lms.php:491
 msgid "View only"
 msgstr ""
 
-#: includes/class-lms.php:483
-#: includes/class-lms.php:488
+#: includes/class-lms.php:491
+#: includes/class-lms.php:496
 msgid "Downloadable worksheet"
 msgstr ""
 
-#: includes/class-lms.php:487
+#: includes/class-lms.php:495
 msgid "Add files"
 msgstr ""
 
-#: includes/class-lms.php:488
+#: includes/class-lms.php:496
 msgid "View only (opens in the browser)"
 msgstr ""
 
-#: includes/class-lms.php:601
+#: includes/class-lms.php:609
 msgid "Drag lessons to change their order (or use the arrows). The order is saved straight away."
 msgstr ""
 
-#: includes/class-lms.php:607
+#: includes/class-lms.php:615
 msgid "video"
 msgstr ""
 
-#: includes/class-lms.php:607
+#: includes/class-lms.php:615
 msgid "no video"
 msgstr ""
 
-#: includes/class-lms.php:608
+#: includes/class-lms.php:616
 msgid "Move up"
 msgstr ""
 
-#: includes/class-lms.php:608
+#: includes/class-lms.php:616
 msgid "Move down"
 msgstr ""
 
-#: includes/class-lms.php:610
+#: includes/class-lms.php:618
 msgid "+ Add a lesson to this course"
 msgstr ""
 
-#: includes/class-plugin.php:116
+#: includes/class-plugin.php:120
 msgid "Sending…"
 msgstr ""
 
-#: includes/class-plugin.php:117
+#: includes/class-plugin.php:121
 msgid "Sorry, something went wrong. Please try again."
 msgstr ""
 
-#: includes/class-plugin.php:118
+#: includes/class-plugin.php:122
 msgid "You seem to be offline. Please check your connection and try again."
 msgstr ""
 
-#: includes/class-plugin.php:119
+#: includes/class-plugin.php:123
 msgid "Uploading…"
 msgstr ""
 
-#: includes/class-plugin.php:120
+#: includes/class-plugin.php:124
 msgid "Saving…"
 msgstr ""
 
-#: includes/class-plugin.php:122
+#: includes/class-plugin.php:126
 msgid "Please fill in this field."
 msgstr ""
 
-#: includes/class-plugin.php:125
+#: includes/class-plugin.php:129
 msgid "Loading…"
 msgstr ""
 
-#: includes/class-plugin.php:198
+#: includes/class-plugin.php:202
 msgid "AMK English Tutoring Platform: please install and activate the free Elementor plugin to edit the website pages."
 msgstr ""
 
 #. translators: %s version
-#: includes/class-plugin.php:201
+#: includes/class-plugin.php:205
 #, php-format
 msgid "AMK English Tutoring Platform needs Elementor %s or newer. Please update Elementor."
 msgstr ""
 
-#: includes/class-plugin.php:204
+#: includes/class-plugin.php:208
 msgid "AMK English Tutoring Platform: please install and activate WooCommerce for resources, masterclass bookings and the student membership."
 msgstr ""
 
-#: includes/class-plugin.php:209
+#: includes/class-plugin.php:213
 msgid "AMK: the WordPress Address and Site Address do not both use https (Settings → General). This can break logins, forms and payments — set both to https://."
 msgstr ""
 
@@ -2824,358 +3305,357 @@ msgstr ""
 msgid "Leave this field empty"
 msgstr ""
 
-#: includes/class-settings.php:143
+#: includes/class-settings.php:144
 msgid "Header and Footer"
 msgstr ""
 
-#: includes/class-settings.php:144
+#: includes/class-settings.php:145
 msgid "Home page widgets"
 msgstr ""
 
-#: includes/class-settings.php:145
+#: includes/class-settings.php:146
 msgid "Page widgets (heroes, cards, banners)"
 msgstr ""
 
-#: includes/class-settings.php:147
+#: includes/class-settings.php:148
 msgid "Courses, lesson player and dashboard"
 msgstr ""
 
-#: includes/class-settings.php:149
+#: includes/class-settings.php:150
 msgid "Forms, login, newsletter, reviews and booking"
 msgstr ""
 
-#: includes/class-settings.php:150
+#: includes/class-settings.php:151
 msgid "Legal documents and help tabs"
 msgstr ""
 
-#: includes/class-settings.php:161
+#: includes/class-settings.php:162
 msgid "Subscriptions for WooCommerce by WP Swings (free plugin) — recommended"
 msgstr ""
 
-#: includes/class-settings.php:162
+#: includes/class-settings.php:163
 msgid "Built-in Stripe Billing (no extra plugin, Stripe Billing fee per payment)"
 msgstr ""
 
-#: includes/class-settings.php:166
+#: includes/class-settings.php:167
 msgid "Business details"
 msgstr ""
 
-#: includes/class-settings.php:168
+#: includes/class-settings.php:169
 msgid "Business name"
 msgstr ""
 
-#: includes/class-settings.php:169
+#: includes/class-settings.php:170
 msgid "Tutor first name (used in texts such as \"Only you & Andrea\")"
 msgstr ""
 
-#: includes/class-settings.php:170
+#: includes/class-settings.php:171
 msgid "Website address"
 msgstr ""
 
-#: includes/class-settings.php:171
+#: includes/class-settings.php:172
 msgid "Phone (shown as typed; links dial +44 automatically)"
 msgstr ""
 
-#: includes/class-settings.php:172
+#: includes/class-settings.php:173
 msgid "Public email"
 msgstr ""
 
-#: includes/class-settings.php:172
+#: includes/class-settings.php:173
 msgid "Please confirm this address: Gmail addresses normally end in @gmail.com."
 msgstr ""
 
-#: includes/class-settings.php:173
+#: includes/class-settings.php:174
 msgid "Reply time (Contact page)"
 msgstr ""
 
-#: includes/class-settings.php:174
+#: includes/class-settings.php:175
 msgid "Main call to action label"
 msgstr ""
 
-#: includes/class-settings.php:175
+#: includes/class-settings.php:176
 msgid "Booking link (Calendly / Microsoft Bookings)"
 msgstr ""
 
-#: includes/class-settings.php:175
+#: includes/class-settings.php:176
 msgid "Leave empty: discovery-call buttons open the Contact form with \"Free discovery call\" selected."
 msgstr ""
 
-#: includes/class-settings.php:176
+#: includes/class-settings.php:177
 msgid "Google review link"
 msgstr ""
 
-#: includes/class-settings.php:176
+#: includes/class-settings.php:177
 msgid "Leave empty to hide the \"Review us on Google\" button."
 msgstr ""
 
-#: includes/class-settings.php:177
+#: includes/class-settings.php:178
 msgid "Instagram link"
 msgstr ""
 
-#: includes/class-settings.php:178
+#: includes/class-settings.php:179
 msgid "Facebook link"
 msgstr ""
 
-#: includes/class-settings.php:179
+#: includes/class-settings.php:180
 msgid "LinkedIn link"
 msgstr ""
 
-#: includes/class-settings.php:179
+#: includes/class-settings.php:180
 msgid "Icons with an empty link are hidden from visitors."
 msgstr ""
 
-#: includes/class-settings.php:183
+#: includes/class-settings.php:184
 msgid "Header and footer"
 msgstr ""
 
-#: includes/class-settings.php:185
+#: includes/class-settings.php:186
 msgid "Show the top announcement bar"
 msgstr ""
 
-#: includes/class-settings.php:186
+#: includes/class-settings.php:187
 msgid "Announcement label"
 msgstr ""
 
-#: includes/class-settings.php:187
+#: includes/class-settings.php:188
 msgid "Announcement text"
 msgstr ""
 
-#: includes/class-settings.php:188
+#: includes/class-settings.php:189
 msgid "Announcement link"
 msgstr ""
 
-#: includes/class-settings.php:188
+#: includes/class-settings.php:189
 msgid "A full link, or amk:page:classes#masterclasses to link to a site page."
 msgstr ""
 
-#: includes/class-settings.php:189
+#: includes/class-settings.php:190
 msgid "Logo image (optional — the \"A\" monogram is used when empty)"
 msgstr ""
 
-#: includes/class-settings.php:190
+#: includes/class-settings.php:191
 msgid "Footer about text"
 msgstr ""
 
-#: includes/class-settings.php:191
+#: includes/class-settings.php:192
 msgid "Copyright text (the year is added automatically)"
 msgstr ""
 
-#: includes/class-settings.php:192
+#: includes/class-settings.php:193
 #: includes/widgets/layout.php:145
 msgid "Show \"Designed & developed by OROGO ADVERTISING\""
 msgstr ""
 
-#: includes/class-settings.php:193
+#: includes/class-settings.php:194
 msgid "Use AMK header and footer on all non-Elementor pages (basket, checkout, my account, courses, lessons, 404, search)"
 msgstr ""
 
-#: includes/class-settings.php:197
+#: includes/class-settings.php:198
 msgid "Classes and learning"
 msgstr ""
 
-#: includes/class-settings.php:199
+#: includes/class-settings.php:200
 msgid "Term name"
 msgstr ""
 
-#: includes/class-settings.php:200
+#: includes/class-settings.php:201
 msgid "Term start"
 msgstr ""
 
-#: includes/class-settings.php:201
+#: includes/class-settings.php:202
 msgid "Term end"
 msgstr ""
 
-#: includes/class-settings.php:202
+#: includes/class-settings.php:203
 msgid "Session length"
 msgstr ""
 
-#: includes/class-settings.php:203
+#: includes/class-settings.php:204
 msgid "\"Join class\" button appears this many minutes before the start"
 msgstr ""
 
-#: includes/class-settings.php:206
+#: includes/class-settings.php:207
 msgid "Free resources"
 msgstr ""
 
-#: includes/class-settings.php:209
+#: includes/class-settings.php:210
 msgid "Quick £0 checkout with email only (works for everyone, no account needed)"
 msgstr ""
 
-#: includes/class-settings.php:210
+#: includes/class-settings.php:211
 msgid "Direct download for logged-in free accounts (others use the quick checkout)"
 msgstr ""
 
-#: includes/class-settings.php:213
+#: includes/class-settings.php:214
 msgid "Bunny Stream library ID (optional)"
 msgstr ""
 
-#: includes/class-settings.php:214
+#: includes/class-settings.php:215
 msgid "Bunny Stream token authentication key (optional, enables signed video links)"
 msgstr ""
 
-#: includes/class-settings.php:215
+#: includes/class-settings.php:216
 msgid "Private folder: allowed file types"
 msgstr ""
 
-#: includes/class-settings.php:215
+#: includes/class-settings.php:216
 msgid "Comma separated. Supported: docx, doc, pdf, jpg, jpeg, png, pptx, txt."
 msgstr ""
 
-#: includes/class-settings.php:216
+#: includes/class-settings.php:217
 msgid "Private folder: maximum file size (MB)"
 msgstr ""
 
-#: includes/class-settings.php:217
+#: includes/class-settings.php:218
 msgid "Private folder: storage path outside the web root (optional, advanced)"
 msgstr ""
 
-#: includes/class-settings.php:217
+#: includes/class-settings.php:218
 msgid "Example: /home/account/amk-private. Leave empty to use wp-content/uploads/amk-private (protected by .htaccess and index.php — see readme for the Nginx rule)."
 msgstr ""
 
-#: includes/class-settings.php:221
+#: includes/class-settings.php:222
 msgid "Payments and subscriptions"
 msgstr ""
 
-#: includes/class-settings.php:223
+#: includes/class-settings.php:224
 msgid "Subscription system"
 msgstr ""
 
-#: includes/class-settings.php:224
+#: includes/class-settings.php:225
 msgid "Grace period after a failed or cancelled subscription (days)"
 msgstr ""
 
-#: includes/class-settings.php:225
+#: includes/class-settings.php:226
 msgid "The business is VAT registered (prices entered including VAT)"
 msgstr ""
 
-#: includes/class-settings.php:226
+#: includes/class-settings.php:227
 msgid "Stripe Billing only: secret key (sk_test_… / sk_live_…)"
 msgstr ""
 
-#: includes/class-settings.php:227
+#: includes/class-settings.php:228
 msgid "Stripe Billing only: webhook signing secret (whsec_…)"
 msgstr ""
 
 #. translators: %s webhook URL
-#: includes/class-settings.php:227
+#: includes/class-settings.php:228
 #, php-format
 msgid "Webhook URL: %s"
 msgstr ""
 
 #. translators: %s webhook URL
-#: includes/class-settings.php:228
+#: includes/class-settings.php:229
 msgid "Stripe Billing only: recurring Price ID (price_…)"
 msgstr ""
 
-#: includes/class-settings.php:232
+#: includes/class-settings.php:233
 msgid "Notifications"
 msgstr ""
 
-#: includes/class-settings.php:234
+#: includes/class-settings.php:235
 msgid "Send an automatic reply to people who send an enquiry"
 msgstr ""
 
-#: includes/class-settings.php:235
+#: includes/class-settings.php:236
 msgid "Email me for each new newsletter subscriber"
 msgstr ""
 
-#: includes/class-settings.php:236
+#: includes/class-settings.php:237
 msgid "Email me when a student uploads a file"
 msgstr ""
 
-#: includes/class-settings.php:237
+#: includes/class-settings.php:238
 msgid "Email the student when I add feedback"
 msgstr ""
 
-#: includes/class-settings.php:238
+#: includes/class-settings.php:239
 msgid "Email the student when I add a file to their folder"
 msgstr ""
 
-#: includes/class-settings.php:239
+#: includes/class-settings.php:240
 msgid "Also email linked parents when I add feedback"
 msgstr ""
 
-#: includes/class-settings.php:240
+#: includes/class-settings.php:241
 msgid "Email the parent/guardian when a student registers"
 msgstr ""
 
-#: includes/class-settings.php:241
+#: includes/class-settings.php:242
 msgid "Use AMK colours in WooCommerce emails"
 msgstr ""
 
-#: includes/class-settings.php:242
+#: includes/class-settings.php:243
 msgid "Delete saved enquiries after this many days"
 msgstr ""
 
-#: includes/class-settings.php:361
-msgid "AMK Settings"
+#: includes/class-settings.php:431
+msgid "Saved. Only an administrator can see or change this."
 msgstr ""
 
-#: includes/class-settings.php:413
+#: includes/class-settings.php:431
+msgid "Not set. Only an administrator can set this."
+msgstr ""
+
+#: includes/class-settings.php:434
 msgid "Saved — leave empty to keep"
 msgstr ""
 
-#: includes/class-settings.php:415
+#: includes/class-settings.php:436
 msgid "Remove saved value"
 msgstr ""
 
-#: includes/class-settings.php:443
+#: includes/class-settings.php:464
 msgid "AMK Troubleshooting"
 msgstr ""
 
-#: includes/class-settings.php:445
+#: includes/class-settings.php:466
 msgid "If the Elementor editor becomes slow or freezes, switch off widget groups here one by one to find the cause — no need to deactivate the plugin. Switched-off widgets disappear from the editor and render nothing on the site."
 msgstr ""
 
-#: includes/class-settings.php:449
+#: includes/class-settings.php:470
 msgid "Switch off widget groups"
 msgstr ""
 
-#: includes/class-settings.php:460
+#: includes/class-settings.php:481
 msgid "Load AMK front-end styles inside the Elementor editor"
 msgstr ""
 
-#: includes/class-settings.php:461
+#: includes/class-settings.php:482
 msgid "Load Fraunces and Inter from Google Fonts (switch off if your theme loads them)"
 msgstr ""
 
-#: includes/class-settings.php:462
+#: includes/class-settings.php:483
 msgid "Automatic content updates after a plugin update (only changes text you never edited)"
 msgstr ""
 
-#: includes/class-settings.php:470
-#: includes/widgets/class-widget-base.php:184
-msgid "On"
-msgstr ""
-
-#: includes/class-settings.php:477
+#: includes/class-settings.php:498
 msgid "System check"
 msgstr ""
 
-#: includes/class-settings.php:481
-#: includes/class-settings.php:482
+#: includes/class-settings.php:502
+#: includes/class-settings.php:503
 #: includes/class-setup.php:109
 msgid "Not active"
 msgstr ""
 
-#: includes/class-settings.php:483
+#: includes/class-settings.php:504
 msgid "not available"
 msgstr ""
 
-#: includes/class-settings.php:484
+#: includes/class-settings.php:505
 msgid "Protected"
 msgstr ""
 
-#: includes/class-settings.php:484
+#: includes/class-settings.php:505
 msgid "Check: protection files missing"
 msgstr ""
 
-#: includes/class-settings.php:485
+#: includes/class-settings.php:506
 msgid "Scheduled"
 msgstr ""
 
-#: includes/class-settings.php:485
+#: includes/class-settings.php:506
 msgid "Not scheduled"
 msgstr ""
 
@@ -3744,7 +4224,7 @@ msgstr ""
 #. translators: %d lessons
 #: includes/class-setup.php:661
 #, php-format
-msgid "6 courses with %d lessons. Lessons show \"Video coming soon\" until you paste their Drive links in AMK → Video links. Invented titles are marked \"Edit me\"."
+msgid "6 courses with %d lessons. Lessons show \"Video coming soon\" until you paste their Drive links in AMK Learning → Video links. Invented titles are marked \"Edit me\"."
 msgstr ""
 
 #: includes/class-setup.php:752
@@ -4109,7 +4589,7 @@ msgstr ""
 
 #. translators: 1: with video, 2: total
 #: includes/class-setup.php:1619
-msgid "Paste the Google Drive links in AMK → Video links."
+msgid "Paste the Google Drive links in AMK Learning → Video links."
 msgstr ""
 
 #. translators: 1: ready, 2: total
@@ -4165,7 +4645,7 @@ msgid "Make sure emails arrive (SMTP)"
 msgstr ""
 
 #: includes/class-setup.php:1625
-msgid "Install a free SMTP plugin such as WP Mail SMTP, then send a test email from AMK → Email delivery."
+msgid "Install a free SMTP plugin such as WP Mail SMTP, then send a test email from AMK Settings → Email delivery."
 msgstr ""
 
 #: includes/class-setup.php:1626
@@ -4232,198 +4712,347 @@ msgstr ""
 msgid "The file could not be saved. Please try again."
 msgstr ""
 
-#: includes/class-submissions.php:60
-msgid "Enquiries"
+#: includes/class-students.php:95
+msgid "This account cannot have a parent link."
+msgstr ""
+
+#: includes/class-students.php:99
+msgid "No parent account uses that email. The parent first creates an account on the Log in page (\"Parent or guardian\")."
+msgstr ""
+
+#: includes/class-students.php:130
+msgid "This account cannot be changed here."
+msgstr ""
+
+#: includes/class-students.php:137
+msgid "Enrolled. The student now has student access."
+msgstr ""
+
+#: includes/class-students.php:137
+msgid "Not enrolled: the end date is in the past, or this is a parent account."
+msgstr ""
+
+#: includes/class-students.php:140
+msgid "Manual enrolment removed. The student still has access through their paid membership."
+msgstr ""
+
+#: includes/class-students.php:140
+msgid "Unenrolled. The account is now a free account."
+msgstr ""
+
+#: includes/class-students.php:144
+msgid "Class groups saved."
+msgstr ""
+
+#: includes/class-students.php:148
+msgid "Parent linked. They can now see progress and the folder (read only)."
+msgstr ""
+
+#: includes/class-students.php:152
+msgid "Parent link removed."
+msgstr ""
+
+#. translators: %s date
+#: includes/class-students.php:208
+#, php-format
+msgid "enrolled by hand until %s"
+msgstr ""
+
+#: includes/class-students.php:208
+msgid "enrolled by hand, no end date"
+msgstr ""
+
+#: includes/class-students.php:211
+msgid "paid membership"
+msgstr ""
+
+#: includes/class-students.php:241
+#: includes/widgets/forms.php:198
+#: includes/widgets/home.php:487
+#: includes/widgets/learning.php:38
+#: includes/widgets/shop.php:70
+msgid "All"
+msgstr ""
+
+#: includes/class-students.php:243
+msgid "Free accounts"
+msgstr ""
+
+#: includes/class-students.php:244
+msgid "Parents"
+msgstr ""
+
+#: includes/class-students.php:253
+msgid "Search students"
+msgstr ""
+
+#: includes/class-students.php:253
+msgid "Name or email"
+msgstr ""
+
+#: includes/class-students.php:253
+#: includes/widgets/pages.php:97
+msgid "Search"
+msgstr ""
+
+#: includes/class-students.php:256
+msgid "Parent / children"
+msgstr ""
+
+#: includes/class-students.php:258
+msgid "No accounts found."
+msgstr ""
+
+#: includes/class-students.php:294
+msgid "All students"
+msgstr ""
+
+#: includes/class-students.php:297
+msgid "Open their folder"
+msgstr ""
+
+#: includes/class-students.php:303
+msgid "Enrolment"
+msgstr ""
+
+#: includes/class-students.php:304
+msgid "Paid memberships enrol students automatically. Use this for students who pay another way. Leave the end date empty for no end date."
+msgstr ""
+
+#: includes/class-students.php:305
+msgid "Access until"
+msgstr ""
+
+#: includes/class-students.php:305
+msgid "Save end date"
+msgstr ""
+
+#: includes/class-students.php:305
+msgid "Enrol"
+msgstr ""
+
+#: includes/class-students.php:307
+msgid "Unenrol"
+msgstr ""
+
+#: includes/class-students.php:316
+msgid "Students see the \"Join class\" button for these groups only."
+msgstr ""
+
+#: includes/class-students.php:317
+msgid "Save class groups"
+msgstr ""
+
+#. translators: %s email
+#: includes/class-students.php:324
+#, php-format
+msgid "Parent email given at sign-up: %s"
+msgstr ""
+
+#: includes/class-students.php:328
+msgid "Remove link"
+msgstr ""
+
+#: includes/class-students.php:330
+msgid "Parent account email"
+msgstr ""
+
+#: includes/class-students.php:330
+msgid "Link parent"
+msgstr ""
+
+#: includes/class-students.php:333
+msgid "Linked students"
+msgstr ""
+
+#: includes/class-students.php:336
+msgid "None yet. Open a student and link this parent by email."
 msgstr ""
 
 #: includes/class-submissions.php:61
+msgid "Enquiries"
+msgstr ""
+
 #: includes/class-submissions.php:62
-#: includes/class-submissions.php:97
-#: includes/class-submissions.php:300
+#: includes/class-submissions.php:63
+#: includes/class-submissions.php:98
+#: includes/class-submissions.php:301
 msgid "Enquiry"
 msgstr ""
 
-#: includes/class-submissions.php:63
+#: includes/class-submissions.php:64
 msgid "No enquiries yet"
 msgstr ""
 
-#: includes/class-submissions.php:74
-#: includes/class-submissions.php:504
+#: includes/class-submissions.php:75
+#: includes/class-submissions.php:505
 msgid "Subscribers"
 msgstr ""
 
-#: includes/class-submissions.php:75
 #: includes/class-submissions.php:76
-#: includes/class-submissions.php:237
+#: includes/class-submissions.php:77
+#: includes/class-submissions.php:238
 msgid "Subscriber"
 msgstr ""
 
-#: includes/class-submissions.php:77
+#: includes/class-submissions.php:78
 msgid "No subscribers yet"
 msgstr ""
 
-#: includes/class-submissions.php:187
+#: includes/class-submissions.php:188
 msgid "Replied"
 msgstr ""
 
-#: includes/class-submissions.php:188
+#: includes/class-submissions.php:189
 msgid "Closed"
 msgstr ""
 
-#: includes/class-submissions.php:236
+#: includes/class-submissions.php:237
 msgid "Enquiry details"
 msgstr ""
 
-#: includes/class-submissions.php:251
+#: includes/class-submissions.php:252
 msgid "Received"
 msgstr ""
 
 #. translators: %s status
-#: includes/class-submissions.php:257
+#: includes/class-submissions.php:258
 #, php-format
 msgid "Mark as %s"
 msgstr ""
 
-#: includes/class-submissions.php:264
-#: includes/class-submissions.php:303
+#: includes/class-submissions.php:265
+#: includes/class-submissions.php:304
 msgid "Email to you"
 msgstr ""
 
-#: includes/class-submissions.php:264
-#: includes/class-submissions.php:324
+#: includes/class-submissions.php:265
+#: includes/class-submissions.php:325
 msgid "Sent"
 msgstr ""
 
-#: includes/class-submissions.php:264
-#: includes/class-submissions.php:324
+#: includes/class-submissions.php:265
+#: includes/class-submissions.php:325
 msgid "Failed"
 msgstr ""
 
-#: includes/class-submissions.php:267
+#: includes/class-submissions.php:268
 msgid "Reply by email"
 msgstr ""
 
-#: includes/class-submissions.php:269
+#: includes/class-submissions.php:270
 msgid "Move to bin"
 msgstr ""
 
-#: includes/class-submissions.php:281
-#: includes/class-submissions.php:339
+#: includes/class-submissions.php:282
+#: includes/class-submissions.php:340
 msgid "Subscribed"
 msgstr ""
 
-#: includes/class-submissions.php:282
-#: includes/class-submissions.php:338
+#: includes/class-submissions.php:283
+#: includes/class-submissions.php:339
 msgid "Page"
 msgstr ""
 
-#: includes/class-submissions.php:283
+#: includes/class-submissions.php:284
 msgid "Consent shown"
 msgstr ""
 
-#: includes/class-submissions.php:288
+#: includes/class-submissions.php:289
 msgid "Remove subscriber"
 msgstr ""
 
-#: includes/class-submissions.php:366
+#: includes/class-submissions.php:367
 msgid "View"
 msgstr ""
 
-#: includes/class-submissions.php:465
+#: includes/class-submissions.php:466
 msgid "Test email sent. Check the inbox (and the spam folder)."
 msgstr ""
 
-#: includes/class-submissions.php:467
+#: includes/class-submissions.php:468
 msgid "The test email could not be sent. See \"Last mail error\" below."
 msgstr ""
 
-#: includes/class-submissions.php:469
-msgid "Saved."
-msgstr ""
-
-#: includes/class-submissions.php:471
+#: includes/class-submissions.php:472
 msgid "Delivery status"
 msgstr ""
 
 #. translators: %s plugin name
-#: includes/class-submissions.php:474
+#: includes/class-submissions.php:475
 #, php-format
 msgid "%s is active. Make sure it is connected with Google sign-in (OAuth) or Microsoft 365 — not a password."
 msgstr ""
 
-#: includes/class-submissions.php:476
+#: includes/class-submissions.php:477
 msgid "No SMTP plugin found. Emails are sent by the web server and often land in spam. Install the free \"WP Mail SMTP\" or \"FluentSMTP\" plugin and connect it with Google sign-in (OAuth) — do not use password SMTP."
 msgstr ""
 
-#: includes/class-submissions.php:478
+#: includes/class-submissions.php:479
 msgid "Last mail error:"
 msgstr ""
 
-#: includes/class-submissions.php:479
+#: includes/class-submissions.php:480
 msgid "None recorded."
 msgstr ""
 
-#: includes/class-submissions.php:486
+#: includes/class-submissions.php:487
 msgid "Send enquiries to"
 msgstr ""
 
-#: includes/class-submissions.php:486
-msgid "One or more addresses, separated by commas. Empty = the public email in AMK → Settings."
+#: includes/class-submissions.php:487
+msgid "One or more addresses, separated by commas. Empty = the public email in AMK Settings → Settings."
 msgstr ""
 
-#: includes/class-submissions.php:487
+#: includes/class-submissions.php:488
 msgid "From name"
 msgstr ""
 
-#: includes/class-submissions.php:488
+#: includes/class-submissions.php:489
 msgid "From email"
 msgstr ""
 
-#: includes/class-submissions.php:488
+#: includes/class-submissions.php:489
 msgid "Use an address on your own domain (or the address your SMTP plugin is connected to). Empty = wordpress@yourdomain."
 msgstr ""
 
-#: includes/class-submissions.php:494
-msgid "Save"
-msgstr ""
-
-#: includes/class-submissions.php:499
+#: includes/class-submissions.php:500
 msgid "Send a test email"
 msgstr ""
 
-#: includes/class-submissions.php:500
+#: includes/class-submissions.php:501
 msgid "Send to"
 msgstr ""
 
-#: includes/class-submissions.php:501
+#: includes/class-submissions.php:502
 msgid "Send test email"
 msgstr ""
 
-#: includes/class-submissions.php:504
+#: includes/class-submissions.php:505
 msgid "Download subscribers CSV"
 msgstr ""
 
-#: includes/class-submissions.php:505
+#: includes/class-submissions.php:506
 msgid "How to set up reliable email (5 minutes)"
 msgstr ""
 
-#: includes/class-submissions.php:506
+#: includes/class-submissions.php:507
 msgid "Plugins → Add New → search \"WP Mail SMTP\" (or \"FluentSMTP\") → Install → Activate."
 msgstr ""
 
-#: includes/class-submissions.php:507
+#: includes/class-submissions.php:508
 msgid "Choose the \"Google / Gmail\" mailer and follow the \"Sign in with Google\" steps (OAuth). Do not type your email password."
 msgstr ""
 
-#: includes/class-submissions.php:508
+#: includes/class-submissions.php:509
 msgid "Set the From email to the same Google address, then come back here and press \"Send test email\"."
 msgstr ""
 
-#: includes/class-submissions.php:540
+#: includes/class-submissions.php:541
 msgid "Test email from your website"
 msgstr ""
 
-#: includes/class-submissions.php:540
+#: includes/class-submissions.php:541
 msgid "Good news: your website can send email. Enquiries, feedback notifications and newsletter alerts will arrive like this one."
 msgstr ""
 
@@ -4693,7 +5322,7 @@ msgid "In Vimeo: Privacy → \"Hide from Vimeo\", \"Embed: Specific domains\" = 
 msgstr ""
 
 #: includes/class-video.php:264
-msgid "In Bunny Stream add amkenglishtutoring.co.uk to \"Allowed domains\" and switch on \"Embed view token authentication\" (paste the key in AMK → Settings)."
+msgid "In Bunny Stream add amkenglishtutoring.co.uk to \"Allowed domains\" and switch on \"Embed view token authentication\" (paste the key in AMK Settings → Settings)."
 msgstr ""
 
 #: includes/class-woo.php:108
@@ -4777,7 +5406,7 @@ msgid "Built-in Stripe Billing"
 msgstr ""
 
 #: includes/drivers/class-driver-stripe-billing.php:51
-msgid "Add your Stripe secret key, webhook signing secret and recurring Price ID in AMK → Settings → Payments and subscriptions."
+msgid "Add your Stripe secret key, webhook signing secret and recurring Price ID in AMK Settings → Settings → Payments and subscriptions."
 msgstr ""
 
 #: includes/drivers/class-driver-stripe-billing.php:88
@@ -4797,7 +5426,7 @@ msgid "Stripe did not return a checkout page."
 msgstr ""
 
 #: includes/drivers/class-driver-stripe-billing.php:407
-msgid "With the Stripe Billing driver the price charged is the Stripe Price set in AMK → Settings."
+msgid "With the Stripe Billing driver the price charged is the Stripe Price set in AMK Settings → Settings."
 msgstr ""
 
 #: includes/drivers/class-driver-wps.php:49
@@ -5011,12 +5640,6 @@ msgstr ""
 msgid "Knowing the set texts inside out and writing confident, well-evidenced essays under exam conditions."
 msgstr ""
 
-#: includes/widgets/classes.php:100
-#: includes/widgets/classes.php:117
-#: includes/widgets/home.php:334
-msgid "Timetable"
-msgstr ""
-
 #: includes/widgets/classes.php:114
 #: includes/widgets/classes.php:171
 #: includes/widgets/classes.php:209
@@ -5041,7 +5664,7 @@ msgid "Content"
 msgstr ""
 
 #: includes/widgets/classes.php:116
-msgid "Rows come from AMK → Class groups (and Masterclasses). Places left update automatically. Term name and dates come from Settings."
+msgid "Rows come from AMK Classes → Class groups (and Masterclasses). Places left update automatically. Term name and dates come from Settings."
 msgstr ""
 
 #: includes/widgets/classes.php:118
@@ -5105,10 +5728,6 @@ msgid "White"
 msgstr ""
 
 #: includes/widgets/classes.php:172
-msgid "Upcoming masterclasses"
-msgstr ""
-
-#: includes/widgets/classes.php:172
 msgid "One-off focused sessions, open to any GCSE student."
 msgstr ""
 
@@ -5134,7 +5753,7 @@ msgid "15 minutes by phone or video call to talk through your child's needs and 
 msgstr ""
 
 #: includes/widgets/classes.php:211
-msgid "Booking page link (empty = AMK → Settings → Booking link)"
+msgid "Booking page link (empty = AMK Settings → Settings → Booking link)"
 msgstr ""
 
 #: includes/widgets/classes.php:211
@@ -5179,7 +5798,7 @@ msgid "Height"
 msgstr ""
 
 #: includes/widgets/classes.php:245
-msgid "No booking link yet: the button opens the enquiry form with \"discovery call\" selected. Add a booking link in AMK → Settings to show a calendar."
+msgid "No booking link yet: the button opens the enquiry form with \"discovery call\" selected. Add a booking link in AMK Settings → Settings to show a calendar."
 msgstr ""
 
 #: includes/widgets/classes.php:249
@@ -5199,7 +5818,7 @@ msgid "Form"
 msgstr ""
 
 #: includes/widgets/forms.php:36
-msgid "Enquiries are saved in AMK → Enquiries and emailed to the address in AMK → Email delivery. A link like /contact/?enquiry=discovery-call pre-selects the topic."
+msgid "Enquiries are saved in AMK Inbox → Enquiries and emailed to the address in AMK Settings → Email delivery. A link like /contact/?enquiry=discovery-call pre-selects the topic."
 msgstr ""
 
 #: includes/widgets/forms.php:37
@@ -5264,10 +5883,6 @@ msgid "Share your experience"
 msgstr ""
 
 #: includes/widgets/forms.php:110
-msgid "Leave a review"
-msgstr ""
-
-#: includes/widgets/forms.php:110
 msgid "Your feedback helps other families decide. Reviews are checked before they appear."
 msgstr ""
 
@@ -5281,10 +5896,6 @@ msgstr ""
 
 #: includes/widgets/forms.php:112
 msgid "Submit button"
-msgstr ""
-
-#: includes/widgets/forms.php:136
-msgid "Newsletter"
 msgstr ""
 
 #: includes/widgets/forms.php:152
@@ -5331,13 +5942,6 @@ msgstr ""
 #: includes/widgets/forms.php:198
 #: includes/widgets/home.php:487
 msgid "FAQ group"
-msgstr ""
-
-#: includes/widgets/forms.php:198
-#: includes/widgets/home.php:487
-#: includes/widgets/learning.php:38
-#: includes/widgets/shop.php:70
-msgid "All"
 msgstr ""
 
 #: includes/widgets/forms.php:199
@@ -5842,7 +6446,7 @@ msgid "Testimonials showcase"
 msgstr ""
 
 #: includes/widgets/home.php:431
-msgid "Shows real, approved testimonials only (AMK → Testimonials). The whole section stays hidden from visitors until at least one testimonial is published. No star ratings are shown."
+msgid "Shows real, approved testimonials only (AMK Content → Testimonials). The whole section stays hidden from visitors until at least one testimonial is published. No star ratings are shown."
 msgstr ""
 
 #: includes/widgets/home.php:433
@@ -5854,7 +6458,7 @@ msgid "Read more reviews →"
 msgstr ""
 
 #: includes/widgets/home.php:444
-msgid "Testimonials showcase: hidden from visitors until you publish an approved testimonial (AMK → Testimonials)."
+msgid "Testimonials showcase: hidden from visitors until you publish an approved testimonial (AMK Content → Testimonials)."
 msgstr ""
 
 #: includes/widgets/home.php:471
@@ -5890,7 +6494,7 @@ msgid "All FAQs, terms & conditions →"
 msgstr ""
 
 #: includes/widgets/home.php:502
-msgid "No published FAQs in this group yet (AMK → FAQs)."
+msgid "No published FAQs in this group yet (AMK Content → FAQs)."
 msgstr ""
 
 #: includes/widgets/home.php:520
@@ -5923,7 +6527,7 @@ msgid "Top bar"
 msgstr ""
 
 #: includes/widgets/layout.php:36
-msgid "Phone, email and the default top-bar text come from AMK → Settings. Change them there once and every page updates."
+msgid "Phone, email and the default top-bar text come from AMK Settings → Settings. Change them there once and every page updates."
 msgstr ""
 
 #: includes/widgets/layout.php:37
@@ -5963,7 +6567,7 @@ msgid "Logo text — line 2"
 msgstr ""
 
 #: includes/widgets/layout.php:50
-msgid "To use an image logo, choose it in AMK → Settings → Header and footer. The menu uses Appearance → Menus → \"AMK header menu\" when set; otherwise the links below."
+msgid "To use an image logo, choose it in AMK Settings → Settings → Header and footer. The menu uses Appearance → Menus → \"AMK header menu\" when set; otherwise the links below."
 msgstr ""
 
 #: includes/widgets/layout.php:53
@@ -6056,7 +6660,7 @@ msgid "Copyright text (the year is added automatically; empty = Settings)"
 msgstr ""
 
 #: includes/widgets/learning.php:36
-msgid "Courses come from AMK → Courses. Free/paid, lesson counts, progress and locks are worked out for each visitor."
+msgid "Courses come from AMK Learning → Courses. Free/paid, lesson counts, progress and locks are worked out for each visitor."
 msgstr ""
 
 #: includes/widgets/learning.php:37
@@ -6134,10 +6738,6 @@ msgstr ""
 
 #: includes/widgets/learning.php:93
 msgid "Upgrade box link"
-msgstr ""
-
-#: includes/widgets/learning.php:120
-msgid "Student dashboard"
 msgstr ""
 
 #: includes/widgets/learning.php:136
@@ -6413,10 +7013,6 @@ msgstr ""
 
 #: includes/widgets/pages.php:92
 msgid "Your child logs in with their own account to watch lessons."
-msgstr ""
-
-#: includes/widgets/pages.php:97
-msgid "Search"
 msgstr ""
 
 #: includes/widgets/pages.php:114

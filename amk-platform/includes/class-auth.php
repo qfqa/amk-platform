@@ -44,7 +44,7 @@ class AMK_Auth {
 		add_filter( 'lostpassword_redirect', array( __CLASS__, 'after_lostpassword' ) );
 		add_action( 'after_password_reset', array( __CLASS__, 'after_reset' ) );
 		add_filter( 'wp_authenticate_user', array( __CLASS__, 'core_login_lockout' ), 30, 2 );
-		add_action( 'wp_login_failed', array( __CLASS__, 'count_failure' ) );
+		add_action( 'wp_login_failed', array( __CLASS__, 'count_failure' ), 10, 2 );
 		add_action( 'wp_login', array( __CLASS__, 'clear_failures' ), 5, 2 );
 	}
 
@@ -76,7 +76,10 @@ class AMK_Auth {
 	 *
 	 * @param string $login Username or email as typed.
 	 */
-	public static function count_failure( $login ) {
+	public static function count_failure( $login, $error = null ) {
+		if ( is_wp_error( $error ) && 'amk_feature_off' === $error->get_error_code() ) {
+			return;
+		}
 		AMK_Security::rate_hit( 'login', self::FAIL_WINDOW, self::lock_key( $login ) );
 		AMK_Security::rate_hit( 'login_ip', self::FAIL_WINDOW );
 	}
@@ -157,7 +160,7 @@ class AMK_Auth {
 		if ( $requested && false === strpos( $requested, 'wp-login.php' ) ) {
 			return $requested;
 		}
-		if ( $user && user_can( $user, 'manage_options' ) ) {
+		if ( $user && AMK_Caps::is_staff( $user->ID ) ) {
 			return admin_url( 'admin.php?page=amk' );
 		}
 		return amk_page_url( 'dashboard' );
@@ -183,6 +186,9 @@ class AMK_Auth {
 			),
 			is_ssl()
 		);
+		if ( is_wp_error( $user ) && 'amk_feature_off' === $user->get_error_code() ) {
+			AMK_Features::deny( 'login', amk_page_url( 'login' ) );
+		}
 		if ( is_wp_error( $user ) ) {
 			// wp_signon() fires wp_login_failed, which counts the failure (count_failure).
 			self::respond( array( 'ok' => false, 'code' => 'bad_login', 'message' => self::message( 'bad_login' ) ), 'login' );
@@ -357,6 +363,7 @@ class AMK_Auth {
 	 * Register handler.
 	 */
 	public static function handle_register() {
+		AMK_Features::guard( 'signup', amk_page_url( 'login' ) );
 		$d = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification -- verified below.
 		if ( ! isset( $d['amk_nonce'] ) || ! wp_verify_nonce( $d['amk_nonce'], 'amk_register' ) ) {
 			self::respond( array( 'ok' => false, 'code' => 'nonce', 'message' => self::message( 'nonce' ) ), 'signup' );

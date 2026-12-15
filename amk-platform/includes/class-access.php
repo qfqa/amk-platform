@@ -49,7 +49,7 @@ class AMK_Access {
 		if ( ! $user || ! $user->exists() ) {
 			return false;
 		}
-		if ( user_can( $user, 'edit_posts' ) || user_can( $user, 'manage_woocommerce' ) ) {
+		if ( user_can( $user, 'edit_posts' ) || user_can( $user, 'manage_woocommerce' ) || user_can( $user, 'manage_amk_settings' ) ) {
 			return false;
 		}
 		return (bool) array_intersect( (array) $user->roles, self::member_roles() );
@@ -106,7 +106,7 @@ class AMK_Access {
 	 */
 	public static function user_has_access( $user_id, $object ) {
 		$user_id = (int) $user_id;
-		if ( $user_id && user_can( $user_id, 'manage_options' ) ) {
+		if ( $user_id && AMK_Caps::is_staff( $user_id ) ) {
 			return true;
 		}
 		if ( is_array( $object ) && isset( $object['type'] ) && 'folder' === $object['type'] ) {
@@ -152,7 +152,7 @@ class AMK_Access {
 		if ( ! $user_id ) {
 			return false;
 		}
-		if ( user_can( $user_id, 'manage_options' ) ) {
+		if ( AMK_Caps::is_staff( $user_id ) ) {
 			return true;
 		}
 		$u = get_userdata( $user_id );
@@ -399,7 +399,7 @@ class AMK_Access {
 	 * @param WP_User $user User.
 	 */
 	public static function profile_fields( $user ) {
-		if ( ! current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_amk_students' ) ) {
 			return;
 		}
 		wp_nonce_field( 'amk_profile', 'amk_profile_nonce' );
@@ -469,7 +469,7 @@ class AMK_Access {
 	 * @param int $user_id User id.
 	 */
 	public static function save_profile( $user_id ) {
-		if ( ! current_user_can( 'manage_options' ) || ! isset( $_POST['amk_profile_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['amk_profile_nonce'] ) ), 'amk_profile' ) ) {
+		if ( ! current_user_can( 'manage_amk_students' ) || ! isset( $_POST['amk_profile_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['amk_profile_nonce'] ) ), 'amk_profile' ) ) {
 			return;
 		}
 		update_user_meta( $user_id, 'amk_manual_enrolled', empty( $_POST['amk_manual_enrolled'] ) ? '' : '1' );
@@ -512,8 +512,8 @@ class AMK_Access {
 		if ( self::is_parent( $user_id ) ) {
 			return esc_html__( 'Parent', 'amk-platform' );
 		}
-		if ( user_can( $user_id, 'manage_options' ) ) {
-			return esc_html__( 'Administrator', 'amk-platform' );
+		if ( AMK_Caps::is_staff( $user_id ) ) {
+			return esc_html__( 'Staff', 'amk-platform' );
 		}
 		$label = self::is_student( $user_id ) ? __( 'Student', 'amk-platform' ) : __( 'Free account', 'amk-platform' );
 		if ( get_user_meta( $user_id, 'amk_manual_enrolled', true ) ) {

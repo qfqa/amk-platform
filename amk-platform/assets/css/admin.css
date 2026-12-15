@@ -80,3 +80,13 @@
 .amk-credit { margin-top: 32px; color: #646970; font-size: 12px; }
 .amk-admin .amk-card > strong { display: block; color: #1d2327; }
 .amk-admin .amk-card > span:not(.amk-card__num) { display: block; color: #646970; font-size: 13px; margin-top: 2px; }
+
+/* Feature switches */
+.amk-features th[scope="row"] { width: 32%; }
+.amk-features .description { font-weight: 400; margin: 4px 0 0; }
+.amk-features td { vertical-align: middle; }
+.amk-switch-state { font-weight: 600; }
+.amk-launch { margin-left: 12px !important; }
+#wpadminbar .amk-features-off > .ab-item { background: #B32D2E !important; color: #fff !important; }
+.amk-warn { color: #B32D2E; font-weight: 600; }
+.amk-inline-form { display: inline-block; margin: 0 8px 8px 0; }

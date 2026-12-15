@@ -261,7 +261,7 @@ class AMK_Video {
 			case 'vimeo':
 				return __( 'In Vimeo: Privacy → "Hide from Vimeo", "Embed: Specific domains" = amkenglishtutoring.co.uk, and turn downloads off.', 'amk-platform' );
 			case 'bunny':
-				return __( 'In Bunny Stream add amkenglishtutoring.co.uk to "Allowed domains" and switch on "Embed view token authentication" (paste the key in AMK → Settings).', 'amk-platform' );
+				return __( 'In Bunny Stream add amkenglishtutoring.co.uk to "Allowed domains" and switch on "Embed view token authentication" (paste the key in AMK Settings → Settings).', 'amk-platform' );
 		}
 		return '';
 	}

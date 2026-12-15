@@ -704,7 +704,7 @@ class AMK_UI {
 			return 'guest';
 		}
 		$uid = get_current_user_id();
-		if ( current_user_can( 'manage_options' ) || AMK_Access::is_student( $uid ) ) {
+		if ( AMK_Caps::is_staff( $uid ) || AMK_Access::is_student( $uid ) ) {
 			return 'student';
 		}
 		return AMK_Access::is_parent( $uid ) ? 'parent' : 'free';

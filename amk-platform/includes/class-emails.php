@@ -97,7 +97,7 @@ class AMK_Emails {
 		if ( ! $to ) {
 			return array(
 				'ok'    => false,
-				'error' => __( 'No recipient email address is set. Add one in AMK → Email delivery.', 'amk-platform' ),
+				'error' => __( 'No recipient email address is set. Add one in AMK Settings → Email delivery.', 'amk-platform' ),
 			);
 		}
 		self::$last_error = '';

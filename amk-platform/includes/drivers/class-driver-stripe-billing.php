@@ -48,7 +48,7 @@ class AMK_Driver_Stripe_Billing implements AMK_Subscription_Driver {
 	 * @return string
 	 */
 	public function missing_reason() {
-		return __( 'Add your Stripe secret key, webhook signing secret and recurring Price ID in AMK → Settings → Payments and subscriptions.', 'amk-platform' );
+		return __( 'Add your Stripe secret key, webhook signing secret and recurring Price ID in AMK Settings → Settings → Payments and subscriptions.', 'amk-platform' );
 	}
 
 	/**
@@ -404,6 +404,6 @@ class AMK_Driver_Stripe_Billing implements AMK_Subscription_Driver {
 	 * @param string $interval   Interval.
 	 */
 	public function setup_product( $product_id, $interval = 'month' ) {
-		update_post_meta( $product_id, '_amk_stripe_billing_note', __( 'With the Stripe Billing driver the price charged is the Stripe Price set in AMK → Settings.', 'amk-platform' ) );
+		update_post_meta( $product_id, '_amk_stripe_billing_note', __( 'With the Stripe Billing driver the price charged is the Stripe Price set in AMK Settings → Settings.', 'amk-platform' ) );
 	}
 }

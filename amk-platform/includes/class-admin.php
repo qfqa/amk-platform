@@ -18,6 +18,10 @@ class AMK_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ), 9 );
 		add_action( 'admin_menu', array( __CLASS__, 'order_menu' ), 999 );
+		// admin_menu runs before WordPress refuses unknown pages, so old links still redirect.
+		add_action( 'admin_menu', array( __CLASS__, 'legacy_redirects' ), 0 );
+		add_action( 'admin_init', array( __CLASS__, 'legacy_redirects' ), 0 );
+		add_action( 'current_screen', array( __CLASS__, 'seen_subscribers' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_amk_save_video_links', array( __CLASS__, 'save_video_links' ) );
 		add_action( 'admin_post_amk_video_csv_export', array( __CLASS__, 'video_csv_export' ) );
@@ -37,61 +41,206 @@ class AMK_Admin {
 	}
 
 	/**
-	 * Register the AMK menu.
+	 * The six AMK menus: slug => array( title, capability, icon, position ).
+	 *
+	 * @return array
 	 */
-	public static function menu() {
-		$cap = 'manage_options';
-		add_menu_page( __( 'AMK English Tutoring', 'amk-platform' ), __( 'AMK', 'amk-platform' ), 'edit_posts', 'amk', array( __CLASS__, 'render_overview' ), 'dashicons-welcome-learn-more', 3 );
-		add_submenu_page( 'amk', __( 'Overview', 'amk-platform' ), __( 'Overview', 'amk-platform' ), 'edit_posts', 'amk', array( __CLASS__, 'render_overview' ) );
-		add_submenu_page( 'amk', __( 'Full website setup', 'amk-platform' ), __( 'Setup', 'amk-platform' ), $cap, 'amk-setup', array( 'AMK_Setup', 'render_page' ) );
-		add_submenu_page( 'amk', __( 'Video links', 'amk-platform' ), __( 'Video links', 'amk-platform' ), 'edit_posts', 'amk-video-links', array( __CLASS__, 'render_video_links' ) );
-		$awaiting = AMK_Folders::count_awaiting();
-		$label    = __( 'Student folders', 'amk-platform' ) . ( $awaiting ? ' <span class="awaiting-mod">' . (int) $awaiting . '</span>' : '' );
-		add_submenu_page( 'amk', __( 'Student folders', 'amk-platform' ), $label, 'edit_posts', 'amk-folders', array( 'AMK_Folders', 'render_admin' ) );
-		add_submenu_page( 'amk', __( 'Settings', 'amk-platform' ), __( 'Settings', 'amk-platform' ), $cap, 'amk-settings', array( 'AMK_Settings', 'render_page' ) );
-		add_submenu_page( 'amk', __( 'Email delivery', 'amk-platform' ), __( 'Email delivery', 'amk-platform' ), $cap, 'amk-email', array( 'AMK_Submissions', 'render_email_delivery' ) );
-		add_submenu_page( 'amk', __( 'Troubleshooting', 'amk-platform' ), __( 'Troubleshooting', 'amk-platform' ), $cap, 'amk-troubleshooting', array( 'AMK_Settings', 'render_troubleshooting' ) );
-		add_submenu_page( 'amk', __( 'How to use', 'amk-platform' ), __( 'How to use', 'amk-platform' ), 'edit_posts', 'amk-help', array( __CLASS__, 'render_help' ) );
+	public static function top_menus() {
+		return array(
+			'edit.php?post_type=amk_course'      => array( __( 'AMK Learning', 'amk-platform' ), 'manage_amk_learning', 'dashicons-welcome-learn-more', '3.11' ),
+			'edit.php?post_type=amk_class_group' => array( __( 'AMK Classes', 'amk-platform' ), 'manage_amk_classes', 'dashicons-calendar-alt', '3.12' ),
+			'amk-students'                       => array( __( 'AMK Students', 'amk-platform' ), 'manage_amk_students', 'dashicons-groups', '3.13' ),
+			'edit.php?post_type=amk_testimonial' => array( __( 'AMK Content', 'amk-platform' ), 'manage_amk_content', 'dashicons-format-quote', '3.14' ),
+			'edit.php?post_type=amk_enquiry'     => array( __( 'AMK Inbox', 'amk-platform' ), 'manage_amk_inbox', 'dashicons-email-alt', '3.15' ),
+			'amk'                                => array( __( 'AMK Settings', 'amk-platform' ), 'manage_amk_settings', 'dashicons-admin-generic', '3.16' ),
+		);
 	}
 
 	/**
-	 * Put the sub-menu in a sensible order (post types are added by WordPress in between).
+	 * Menu parent of each AMK post type.
+	 *
+	 * @param string $post_type Post type.
+	 * @return string
+	 */
+	public static function parent_of( $post_type ) {
+		$map = array(
+			'amk_course'      => 'edit.php?post_type=amk_course',
+			'amk_lesson'      => 'edit.php?post_type=amk_course',
+			'amk_class_group' => 'edit.php?post_type=amk_class_group',
+			'amk_masterclass' => 'edit.php?post_type=amk_class_group',
+			'amk_testimonial' => 'edit.php?post_type=amk_testimonial',
+			'amk_faq'         => 'edit.php?post_type=amk_testimonial',
+			'amk_enquiry'     => 'edit.php?post_type=amk_enquiry',
+			'amk_subscriber'  => 'edit.php?post_type=amk_enquiry',
+		);
+		return isset( $map[ $post_type ] ) ? $map[ $post_type ] : 'amk';
+	}
+
+	/**
+	 * Unread items in the inbox.
+	 *
+	 * @param bool $fresh Skip the per-request cache.
+	 * @return array enquiries, subscribers
+	 */
+	public static function inbox_counts( $fresh = false ) {
+		static $cache = null;
+		if ( null !== $cache && ! $fresh ) {
+			return $cache;
+		}
+		$new_enq = get_posts(
+			array(
+				'post_type'      => 'amk_enquiry',
+				'post_status'    => 'any',
+				'posts_per_page' => 100,
+				'fields'         => 'ids',
+				'meta_key'       => '_amk_status', // phpcs:ignore WordPress.DB.SlowDBQuery
+				'meta_value'     => 'new', // phpcs:ignore WordPress.DB.SlowDBQuery
+				'no_found_rows'  => true,
+			)
+		);
+		$seen    = (int) get_user_meta( get_current_user_id(), 'amk_subscribers_seen', true );
+		$new_sub = get_posts(
+			array(
+				'post_type'      => 'amk_subscriber',
+				'post_status'    => 'any',
+				'posts_per_page' => 100,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				'date_query'     => array( array( 'after' => gmdate( 'Y-m-d H:i:s', $seen ), 'column' => 'post_date_gmt' ) ),
+			)
+		);
+		$cache = array(
+			'enquiries'   => count( $new_enq ),
+			'subscribers' => count( $new_sub ),
+		);
+		return $cache;
+	}
+
+	/**
+	 * A count bubble.
+	 *
+	 * @param int $n Count.
+	 * @return string
+	 */
+	private static function bubble( $n ) {
+		return $n ? ' <span class="awaiting-mod count-' . (int) $n . '"><span class="pending-count">' . (int) $n . '</span></span>' : '';
+	}
+
+	/**
+	 * Register the AMK menus.
+	 */
+	public static function menu() {
+		$inbox = self::inbox_counts();
+		foreach ( self::top_menus() as $slug => $m ) {
+			$label = $m[0];
+			$cb    = null;
+			if ( 'edit.php?post_type=amk_enquiry' === $slug ) {
+				$label .= self::bubble( $inbox['enquiries'] + $inbox['subscribers'] );
+			} elseif ( 'amk-students' === $slug ) {
+				$label .= self::bubble( AMK_Folders::count_awaiting() );
+				$cb     = array( 'AMK_Students', 'render_page' );
+			} elseif ( 'amk' === $slug ) {
+				$cb = array( __CLASS__, 'render_overview' );
+			}
+			add_menu_page( $m[0], $label, $m[1], $slug, $cb ? $cb : '', $m[2], $m[3] );
+		}
+		// Learning.
+		add_submenu_page( 'edit.php?post_type=amk_course', __( 'Video links', 'amk-platform' ), __( 'Video links', 'amk-platform' ), 'manage_amk_learning', 'amk-video-links', array( __CLASS__, 'render_video_links' ) );
+		// Classes.
+		add_submenu_page( 'edit.php?post_type=amk_class_group', __( 'Timetable', 'amk-platform' ), __( 'Timetable', 'amk-platform' ), 'manage_amk_classes', 'amk-timetable', array( __CLASS__, 'render_timetable' ) );
+		// Students.
+		add_submenu_page( 'amk-students', __( 'Students', 'amk-platform' ), __( 'Students', 'amk-platform' ), 'manage_amk_students', 'amk-students', array( 'AMK_Students', 'render_page' ) );
+		$awaiting = AMK_Folders::count_awaiting();
+		add_submenu_page( 'amk-students', __( 'Student folders', 'amk-platform' ), __( 'Student folders', 'amk-platform' ) . self::bubble( $awaiting ), 'manage_amk_students', 'amk-folders', array( 'AMK_Folders', 'render_admin' ) );
+		// Content.
+		add_submenu_page( 'edit.php?post_type=amk_testimonial', __( 'Legal text', 'amk-platform' ), __( 'Legal text', 'amk-platform' ), 'manage_amk_content', 'amk-legal', array( 'AMK_Legal', 'render_admin' ) );
+		// Settings.
+		add_submenu_page( 'amk', __( 'Overview', 'amk-platform' ), __( 'Overview', 'amk-platform' ), 'manage_amk_settings', 'amk', array( __CLASS__, 'render_overview' ) );
+		add_submenu_page( 'amk', __( 'Full website setup', 'amk-platform' ), __( 'Setup', 'amk-platform' ), 'manage_amk_settings', 'amk-setup', array( 'AMK_Setup', 'render_page' ) );
+		add_submenu_page( 'amk', __( 'Settings', 'amk-platform' ), __( 'Settings', 'amk-platform' ), 'manage_amk_settings', 'amk-settings', array( 'AMK_Settings', 'render_page' ) );
+		add_submenu_page( 'amk', __( 'Feature switches', 'amk-platform' ), __( 'Feature switches', 'amk-platform' ), 'manage_amk_settings', 'amk-features', array( 'AMK_Features', 'render_page' ) );
+		add_submenu_page( 'amk', __( 'Site Manager', 'amk-platform' ), __( 'Site Manager', 'amk-platform' ), 'manage_options', 'amk-site-manager', array( 'AMK_Caps', 'render_page' ) );
+		add_submenu_page( 'amk', __( 'Email delivery', 'amk-platform' ), __( 'Email delivery', 'amk-platform' ), 'amk_email_delivery', 'amk-email', array( 'AMK_Submissions', 'render_email_delivery' ) );
+		add_submenu_page( 'amk', __( 'Troubleshooting', 'amk-platform' ), __( 'Troubleshooting', 'amk-platform' ), 'manage_amk_settings', 'amk-troubleshooting', array( 'AMK_Settings', 'render_troubleshooting' ) );
+		add_submenu_page( 'amk', __( 'How to use', 'amk-platform' ), __( 'How to use', 'amk-platform' ), 'manage_amk_settings', 'amk-help', array( __CLASS__, 'render_help' ) );
+	}
+
+	/**
+	 * Order each AMK sub-menu (WordPress adds post types in between) and add the inbox bubbles.
 	 */
 	public static function order_menu() {
 		global $submenu;
-		if ( empty( $submenu['amk'] ) ) {
-			return;
-		}
-		$order = array(
-			'amk',
-			'amk-setup',
-			'edit.php?post_type=amk_course',
-			'edit.php?post_type=amk_lesson',
-			'amk-video-links',
-			'edit.php?post_type=amk_class_group',
-			'edit.php?post_type=amk_masterclass',
-			'amk-folders',
-			'edit.php?post_type=amk_testimonial',
-			'edit.php?post_type=amk_faq',
-			'edit.php?post_type=amk_enquiry',
-			'edit.php?post_type=amk_subscriber',
-			'amk-settings',
-			'amk-email',
-			'amk-troubleshooting',
-			'amk-help',
+		$orders = array(
+			'edit.php?post_type=amk_course'      => array( 'edit.php?post_type=amk_course', 'edit.php?post_type=amk_lesson', 'amk-video-links' ),
+			'edit.php?post_type=amk_class_group' => array( 'edit.php?post_type=amk_class_group', 'edit.php?post_type=amk_masterclass', 'amk-timetable' ),
+			'amk-students'                       => array( 'amk-students', 'amk-folders' ),
+			'edit.php?post_type=amk_testimonial' => array( 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'amk-legal' ),
+			'edit.php?post_type=amk_enquiry'     => array( 'edit.php?post_type=amk_enquiry', 'edit.php?post_type=amk_subscriber' ),
+			'amk'                                => array( 'amk', 'amk-setup', 'amk-settings', 'amk-features', 'amk-site-manager', 'amk-email', 'amk-troubleshooting', 'amk-help' ),
 		);
-		$items = $submenu['amk'];
-		usort(
-			$items,
-			function ( $a, $b ) use ( $order ) {
-				$ia = array_search( $a[2], $order, true );
-				$ib = array_search( $b[2], $order, true );
-				$ia = false === $ia ? 50 : $ia;
-				$ib = false === $ib ? 50 : $ib;
-				return $ia - $ib;
+		$inbox  = self::inbox_counts();
+		foreach ( $orders as $parent => $order ) {
+			if ( empty( $submenu[ $parent ] ) ) {
+				continue;
 			}
+			$items = $submenu[ $parent ];
+			foreach ( $items as $i => $item ) {
+				if ( 'edit.php?post_type=amk_enquiry' === $item[2] ) {
+					$items[ $i ][0] .= self::bubble( $inbox['enquiries'] );
+				} elseif ( 'edit.php?post_type=amk_subscriber' === $item[2] ) {
+					$items[ $i ][0] .= self::bubble( $inbox['subscribers'] );
+				}
+			}
+			usort(
+				$items,
+				function ( $a, $b ) use ( $order ) {
+					$ia = array_search( $a[2], $order, true );
+					$ib = array_search( $b[2], $order, true );
+					$ia = false === $ia ? 50 : $ia;
+					$ib = false === $ib ? 50 : $ib;
+					return $ia - $ib;
+				}
+			);
+			$submenu[ $parent ] = $items; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		}
+	}
+
+	/**
+	 * Old AMK admin links keep working: they go to the same screen in its new menu.
+	 */
+	public static function legacy_redirects() {
+		global $pagenow;
+		// phpcs:disable WordPress.Security.NonceVerification -- read-only redirect.
+		$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+		$map  = array(
+			'amk-overview'      => 'admin.php?page=amk',
+			'amk-video'         => 'admin.php?page=amk-video-links',
+			'amk-enquiries'     => 'edit.php?post_type=amk_enquiry',
+			'amk-subscribers'   => 'edit.php?post_type=amk_subscriber',
+			'amk-email-delivery' => 'admin.php?page=amk-email',
+			'amk-feature-switches' => 'admin.php?page=amk-features',
 		);
-		$submenu['amk'] = $items; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+		if ( 'admin.php' === $pagenow && isset( $map[ $page ] ) ) {
+			wp_safe_redirect( admin_url( $map[ $page ] ) );
+			exit;
+		}
+		// Settings tab links from before the Feature switches screen.
+		if ( 'admin.php' === $pagenow && 'amk-settings' === $page && isset( $_GET['tab'] ) && 'features' === $_GET['tab'] ) {
+			wp_safe_redirect( admin_url( 'admin.php?page=amk-features' ) );
+			exit;
+		}
+		// phpcs:enable
+	}
+
+	/**
+	 * Mark subscribers as seen when the list is opened.
+	 *
+	 * @param WP_Screen $screen Screen.
+	 */
+	public static function seen_subscribers( $screen ) {
+		if ( $screen && 'edit-amk_subscriber' === $screen->id ) {
+			update_user_meta( get_current_user_id(), 'amk_subscribers_seen', time() );
+		}
 	}
 
 	/**
@@ -142,10 +291,70 @@ class AMK_Admin {
 	 * ------------------------------------------------------------------- */
 
 	/**
-	 * Overview screen.
+	 * AMK Classes → Timetable: weekly groups and upcoming masterclasses.
+	 */
+	public static function render_timetable() {
+		if ( ! current_user_can( 'manage_amk_classes' ) ) {
+			wp_die( esc_html__( 'Sorry, you are not allowed to see this page.', 'amk-platform' ), 403 );
+		}
+		$days   = AMK_CPTs::options( 'day' );
+		$order  = array_flip( array_keys( $days ) );
+		$groups = AMK_LMS::class_groups();
+		usort(
+			$groups,
+			function ( $a, $b ) use ( $order ) {
+				$da = get_post_meta( $a->ID, '_amk_day', true );
+				$db = get_post_meta( $b->ID, '_amk_day', true );
+				$oa = isset( $order[ $da ] ) ? $order[ $da ] : 99;
+				$ob = isset( $order[ $db ] ) ? $order[ $db ] : 99;
+				return $oa === $ob ? strcmp( (string) get_post_meta( $a->ID, '_amk_start', true ), (string) get_post_meta( $b->ID, '_amk_start', true ) ) : $oa - $ob;
+			}
+		);
+		$status = array(
+			'open'    => __( 'Open', 'amk-platform' ),
+			'filling' => __( 'Filling up', 'amk-platform' ),
+			'full'    => __( 'Full', 'amk-platform' ),
+		);
+		echo '<div class="wrap amk-admin"><h1 class="wp-heading-inline">' . esc_html__( 'Timetable', 'amk-platform' ) . '</h1> <a class="page-title-action" href="' . esc_url( admin_url( 'post-new.php?post_type=amk_class_group' ) ) . '">' . esc_html__( 'Add class group', 'amk-platform' ) . '</a><hr class="wp-header-end">';
+		echo '<h2>' . esc_html__( 'Weekly class groups', 'amk-platform' ) . '</h2>';
+		echo '<table class="widefat striped amk-timetable"><thead><tr><th scope="col">' . esc_html__( 'When', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'Class group', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'Places', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'Students linked', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'Meeting link', 'amk-platform' ) . '</th></tr></thead><tbody>';
+		if ( ! $groups ) {
+			echo '<tr><td colspan="5">' . esc_html__( 'No class groups yet.', 'amk-platform' ) . '</td></tr>';
+		}
+		foreach ( $groups as $g ) {
+			$av  = AMK_LMS::class_availability( $g->ID );
+			$url = (string) get_post_meta( $g->ID, '_amk_meeting_url', true );
+			/* translators: 1: places left, 2: total, 3: status */
+			$places = $av['total'] ? sprintf( __( '%1$d of %2$d left · %3$s', 'amk-platform' ), $av['left'], $av['total'], $status[ $av['status'] ] ) : $status[ $av['status'] ];
+			echo '<tr><td>' . esc_html( AMK_LMS::class_when( $g->ID ) ) . '</td><td><a href="' . esc_url( get_edit_post_link( $g->ID ) ) . '">' . esc_html( get_the_title( $g ) ) . '</a></td><td>' . esc_html( $places ) . '</td><td>' . (int) AMK_Access::count_group_students( $g->ID ) . '</td><td>' . ( $url ? '✓ ' . esc_html__( 'Set', 'amk-platform' ) : '<span class="amk-warn">' . esc_html__( 'Missing', 'amk-platform' ) . '</span>' ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+
+		echo '<h2 style="margin-top:2em">' . esc_html__( 'Upcoming masterclasses', 'amk-platform' ) . ' <a class="page-title-action" href="' . esc_url( admin_url( 'post-new.php?post_type=amk_masterclass' ) ) . '">' . esc_html__( 'Add masterclass', 'amk-platform' ) . '</a></h2>';
+		echo '<table class="widefat striped amk-timetable"><thead><tr><th scope="col">' . esc_html__( 'When', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'Masterclass', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'Places left', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'Product', 'amk-platform' ) . '</th></tr></thead><tbody>';
+		$mcs = AMK_LMS::upcoming_masterclasses( 50 );
+		if ( ! $mcs ) {
+			echo '<tr><td colspan="4">' . esc_html__( 'No upcoming masterclasses.', 'amk-platform' ) . '</td></tr>';
+		}
+		foreach ( $mcs as $m ) {
+			$pid  = (int) get_post_meta( $m->ID, '_amk_product_id', true );
+			$prod = ( $pid && function_exists( 'wc_get_product' ) ) ? wc_get_product( $pid ) : null;
+			$cap  = (int) get_post_meta( $m->ID, '_amk_capacity', true );
+			if ( $prod && $prod->managing_stock() ) {
+				$left = (string) max( 0, (int) $prod->get_stock_quantity() );
+			} else {
+				$left = $cap > 0 ? (string) $cap : __( 'No limit', 'amk-platform' );
+			}
+			echo '<tr><td>' . esc_html( AMK_LMS::masterclass_when( $m->ID ) ) . '</td><td><a href="' . esc_url( get_edit_post_link( $m->ID ) ) . '">' . esc_html( get_the_title( $m ) ) . '</a></td><td>' . esc_html( $left ) . '</td><td>' . ( $prod ? '<a href="' . esc_url( get_edit_post_link( $pid ) ) . '">' . esc_html( $prod->get_name() ) . '</a>' : '—' ) . '</td></tr>';
+		}
+		echo '</tbody></table></div>';
+	}
+
+	/**
+	 * Overview. screen.
 	 */
 	public static function render_overview() {
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
 			return;
 		}
 		$enquiries = wp_count_posts( 'amk_enquiry' );
@@ -157,7 +366,7 @@ class AMK_Admin {
 		$setup     = AMK_Setup::is_done();
 
 		echo '<div class="wrap amk-admin"><h1>' . esc_html__( 'AMK English Tutoring', 'amk-platform' ) . '</h1>';
-		if ( ! $setup && current_user_can( 'manage_options' ) ) {
+		if ( ! $setup && current_user_can( 'manage_amk_settings' ) ) {
 			echo '<div class="amk-callout amk-callout--gold"><h2>' . esc_html__( 'Start here: build the whole website in one click', 'amk-platform' ) . '</h2><p>' . esc_html__( 'The setup creates every page, the menus, the courses and lessons, the resources shop, the class timetable, the student membership and the legal pages, ready for your own words and photos.', 'amk-platform' ) . '</p><p><a class="button button-primary button-hero" href="' . esc_url( admin_url( 'admin.php?page=amk-setup' ) ) . '">' . esc_html__( 'Open Full website setup', 'amk-platform' ) . '</a></p></div>';
 		}
 		echo '<div class="amk-cards">';
@@ -279,7 +488,7 @@ class AMK_Admin {
 	 * Video links screen.
 	 */
 	public static function render_video_links() {
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_amk_learning' ) ) {
 			return;
 		}
 		$errors = get_transient( 'amk_video_errors_' . get_current_user_id() );
@@ -317,7 +526,7 @@ class AMK_Admin {
 
 		$courses = self::lessons_by_course();
 		if ( ! $courses ) {
-			echo '<p>' . esc_html__( 'There are no lessons yet. Run AMK → Setup or add a course and lessons first.', 'amk-platform' ) . '</p></div>';
+			echo '<p>' . esc_html__( 'There are no lessons yet. Run AMK Settings → Setup or add a course and lessons first.', 'amk-platform' ) . '</p></div>';
 			return;
 		}
 
@@ -385,7 +594,7 @@ class AMK_Admin {
 	 * Handle "Save all".
 	 */
 	public static function save_video_links() {
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_amk_learning' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		check_admin_referer( 'amk_save_video_links', 'amk_nonce' );
@@ -429,7 +638,7 @@ class AMK_Admin {
 	 * CSV export.
 	 */
 	public static function video_csv_export() {
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_amk_learning' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		check_admin_referer( 'amk_video_csv_export' );
@@ -450,7 +659,7 @@ class AMK_Admin {
 	 * CSV import.
 	 */
 	public static function video_csv_import() {
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_amk_learning' ) ) {
 			wp_die( esc_html__( 'Sorry, you are not allowed to do that.', 'amk-platform' ), 403 );
 		}
 		check_admin_referer( 'amk_video_csv_import', 'amk_nonce' );
@@ -554,13 +763,16 @@ class AMK_Admin {
 	 * How to use screen.
 	 */
 	public static function render_help() {
+		if ( ! current_user_can( 'manage_amk_settings' ) ) {
+			return;
+		}
 		$sections = array(
 			'start'      => array(
 				__( 'First steps', 'amk-platform' ),
 				array(
-					__( 'Go to AMK → Setup and click "Build my website". It is safe to click again later: it only adds what is missing and never overwrites your changes.', 'amk-platform' ),
-					__( 'Work through the "What\'s left to do" list on AMK → Overview. Each item ticks itself when it is done.', 'amk-platform' ),
-					__( 'Check your business details in AMK → Settings (phone, email, reply time, term dates). Every page uses them, so you only change them once.', 'amk-platform' ),
+					__( 'Go to AMK Settings → Setup and click "Build my website". It is safe to click again later: it only adds what is missing and never overwrites your changes.', 'amk-platform' ),
+					__( 'Work through the "What\'s left to do" list on AMK Settings → Overview. Each item ticks itself when it is done.', 'amk-platform' ),
+					__( 'Check your business details in AMK Settings → Settings (phone, email, reply time, term dates). Every page uses them, so you only change them once.', 'amk-platform' ),
 				),
 			),
 			'pages'      => array(
@@ -571,14 +783,14 @@ class AMK_Admin {
 					__( 'Put *stars* around words in a heading to give them the gold highlight.', 'amk-platform' ),
 					__( 'Links can be a normal web address or a shortcut: amk:cta (discovery call), amk:join (membership checkout), amk:page:classes#timetable, amk:contact:discovery-call, amk:phone, amk:email.', 'amk-platform' ),
 					__( 'Each widget has an "Animations" switch in its Style tab. Visitors who ask their device for reduced motion never see animations.', 'amk-platform' ),
-					__( 'The header and footer on all other pages (shop, basket, checkout, account) come from AMK → Settings and Appearance → Menus.', 'amk-platform' ),
+					__( 'The header and footer on all other pages (shop, basket, checkout, account) come from AMK Settings → Settings and Appearance → Menus.', 'amk-platform' ),
 				),
 			),
 			'classes'    => array(
 				__( 'Classes, timetable and masterclasses', 'amk-platform' ),
 				array(
-					__( 'AMK → Class groups: day, time, places and the Google Meet link. "Places left" and "Filling fast / Full" update by themselves from the students you assign.', 'amk-platform' ),
-					__( 'AMK → Masterclasses: date, time, price and places. A WooCommerce product is created for each one so people can reserve a place; sold-out and past masterclasses hide themselves.', 'amk-platform' ),
+					__( 'AMK Classes → Class groups: day, time, places and the Google Meet link. "Places left" and "Filling fast / Full" update by themselves from the students you assign.', 'amk-platform' ),
+					__( 'AMK Classes → Masterclasses: date, time, price and places. A WooCommerce product is created for each one so people can reserve a place; sold-out and past masterclasses hide themselves.', 'amk-platform' ),
 					__( 'Students see the "Join class" button on their dashboard only for their own group, from a few minutes before the start time.', 'amk-platform' ),
 				),
 			),
@@ -594,8 +806,8 @@ class AMK_Admin {
 			'courses'    => array(
 				__( 'Courses, lessons and videos', 'amk-platform' ),
 				array(
-					__( 'AMK → Courses: "Who can watch" sets Public, Free account or Students. A single lesson can override this.', 'amk-platform' ),
-					__( 'AMK → Video links: paste all the Google Drive links on one screen and click "Save all".', 'amk-platform' ),
+					__( 'AMK Learning → Courses: "Who can watch" sets Public, Free account or Students. A single lesson can override this.', 'amk-platform' ),
+					__( 'AMK Learning → Video links: paste all the Google Drive links on one screen and click "Save all".', 'amk-platform' ),
 					__( 'Worksheets and view-only PDFs are added on the lesson screen. They are stored privately and only people who can watch the lesson can open them.', 'amk-platform' ),
 					__( 'Drag lessons on the course screen to change their order.', 'amk-platform' ),
 				),
@@ -603,7 +815,7 @@ class AMK_Admin {
 			'folders'    => array(
 				__( 'Private folders and feedback', 'amk-platform' ),
 				array(
-					__( 'Students upload work from their dashboard. You get an email, and the file appears in AMK → Student folders.', 'amk-platform' ),
+					__( 'Students upload work from their dashboard. You get an email, and the file appears in AMK Students → Student folders.', 'amk-platform' ),
 					__( 'Write feedback and set the status to "Marked". The student (and their parent, if linked) gets an email.', 'amk-platform' ),
 					__( 'Files are stored outside the public uploads area and are only sent to the student, their linked parents and you.', 'amk-platform' ),
 				),
@@ -627,10 +839,10 @@ class AMK_Admin {
 			'forms'      => array(
 				__( 'Enquiries, reviews and newsletter', 'amk-platform' ),
 				array(
-					__( 'Every enquiry is saved in AMK → Enquiries even if an email fails. Set where they are emailed in AMK → Email delivery and send a test email.', 'amk-platform' ),
+					__( 'Every enquiry is saved in AMK Inbox → Enquiries even if an email fails. Set where they are emailed in AMK Settings → Email delivery and send a test email.', 'amk-platform' ),
 					__( 'If emails do not arrive, install a free SMTP plugin (for example "WP Mail SMTP") and connect it to your email account.', 'amk-platform' ),
-					__( 'Reviews from the "Leave a review" form arrive as Pending in AMK → Testimonials. Only publish real reviews, in the reviewer\'s own words.', 'amk-platform' ),
-					__( 'Newsletter sign-ups are in AMK → Subscribers with the consent wording and date. Use "Export CSV" to copy them into your mailing tool.', 'amk-platform' ),
+					__( 'Reviews from the "Leave a review" form arrive as Pending in AMK Content → Testimonials. Only publish real reviews, in the reviewer\'s own words.', 'amk-platform' ),
+					__( 'Newsletter sign-ups are in AMK Inbox → Subscribers with the consent wording and date. Use "Export CSV" to copy them into your mailing tool.', 'amk-platform' ),
 				),
 			),
 			'legal'      => array(
@@ -643,9 +855,9 @@ class AMK_Admin {
 			'problems'   => array(
 				__( 'If something goes wrong', 'amk-platform' ),
 				array(
-					__( 'Elementor slow or freezing: AMK → Troubleshooting → switch off widget groups one by one.', 'amk-platform' ),
+					__( 'Elementor slow or freezing: AMK Settings → Troubleshooting → switch off widget groups one by one.', 'amk-platform' ),
 					__( 'Page looks unstyled after a change: Elementor → Tools → Regenerate CSS & Data.', 'amk-platform' ),
-					__( 'Plugin updates may improve the starter text. Only text you never changed is updated, and you can undo it in AMK → Troubleshooting.', 'amk-platform' ),
+					__( 'Plugin updates may improve the starter text. Only text you never changed is updated, and you can undo it in AMK Settings → Troubleshooting.', 'amk-platform' ),
 				),
 			),
 		);

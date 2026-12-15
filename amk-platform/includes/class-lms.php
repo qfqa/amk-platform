@@ -269,6 +269,10 @@ class AMK_LMS {
 	 */
 	public static function handle_progress() {
 		$ajax = wp_doing_ajax();
+		$feature = AMK_Features::lesson_feature( isset( $_POST['lesson'] ) ? absint( $_POST['lesson'] ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification -- nonce checked next.
+		if ( $feature ) {
+			AMK_Features::guard( $feature );
+		}
 		if ( ! is_user_logged_in() || ! check_ajax_referer( 'amk_lms', 'nonce', false ) ) {
 			$ajax ? wp_send_json_error( array( 'message' => __( 'Please log in again.', 'amk-platform' ) ), 403 ) : wp_die( esc_html__( 'Please log in again.', 'amk-platform' ), 403 );
 		}
@@ -342,6 +346,10 @@ class AMK_LMS {
 	 */
 	public static function handle_note() {
 		$ajax = wp_doing_ajax();
+		$feature = AMK_Features::lesson_feature( isset( $_POST['lesson'] ) ? absint( $_POST['lesson'] ) : 0 ); // phpcs:ignore WordPress.Security.NonceVerification -- nonce checked next.
+		if ( $feature ) {
+			AMK_Features::guard( $feature );
+		}
 		if ( ! is_user_logged_in() || ! check_ajax_referer( 'amk_lms', 'nonce', false ) ) {
 			$ajax ? wp_send_json_error( array( 'message' => __( 'Please log in again.', 'amk-platform' ) ), 403 ) : wp_die( esc_html__( 'Please log in again.', 'amk-platform' ), 403 );
 		}
@@ -615,7 +623,7 @@ class AMK_LMS {
 	 */
 	public static function ajax_order() {
 		check_ajax_referer( 'amk_lesson_order', 'nonce' );
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( 'manage_amk_learning' ) ) {
 			wp_send_json_error( null, 403 );
 		}
 		$ids = isset( $_POST['ids'] ) ? array_map( 'absint', (array) $_POST['ids'] ) : array();
