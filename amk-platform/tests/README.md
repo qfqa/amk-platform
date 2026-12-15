@@ -19,3 +19,15 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    `AMK_URL=... AMK_ADMIN_USER=<admin> AMK_ADMIN_PASS=<pw> AMK_SM_USER=amk-sm-test AMK_SM_PASS=<pw> AMK_STUDENT_USER=<student> AMK_STUDENT_PASS=<pw> node tests/browser/admin-roles.js`
    It switches features off and on again ("Launch everything" at the end) and creates one extra Site Manager user
    through the "Create Site Manager user" button: delete that user afterwards.
+
+5. Mobile audit (1.0.3, run on every version): every page in every state at 360, 375, 390, 414 and 768 px.
+   Needs WP-CLI for the test site, because it creates its own test data (free user, student, parent, courses,
+   lessons, resources, an order, folder files) and removes it again at the end:
+   `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" node tests/browser/mobile.js`
+   It fails on clipped content (overflow hidden, fixed height or aspect ratio), horizontal scroll, anything outside
+   the screen, buttons on top of text, text sticking out of its box, tap targets under 44×44 px, form fields under
+   16 px, oversized headings, tables not stacked on phones, text closer than 16 px to the screen edge, stretched
+   images, fixed bars covering the screen and a "coming soon" dialog that does not fit.
+   Options: `AMK_SHOTS=<folder>` saves a 390 px screenshot of every page and state, `AMK_WIDTHS=360,390` and
+   `AMK_ONLY=<name pattern>` check less. If it is stopped half way, remove the test data with
+   `wp eval-file tests/fixtures/mobile-states.php teardown`.

@@ -26,8 +26,11 @@
 - v1.0.2 (15 Dec 2026): admin menus by category (AMK Learning / Classes / Students / Content / Inbox / Settings, old URLs redirect), new Students, Timetable and Legal text screens, inbox unread bubble; AMK Site Manager role (Shop Manager caps + six manage_amk_* caps, every AMK screen on these caps, allow-list URL guard, hidden menus/notices, admin-only switches for Media, Pages/Elementor, testimonial approval, Email delivery, "Create Site Manager user"); feature switches (12 switches, "Coming soon" dialog with editable message + Contact us, server enforcement in every handler, staff bypass with admin-bar notice, "Launch everything"). Tests: server 388/388; browser run.js 64/64; new browser admin-roles.js 140/140 (main dev site), all on the dev site, the clean site upgraded 1.0.1 → 1.0.2 by ZIP upload, and a brand-new WordPress install with the one-click setup. ZIP: dist/amk-platform-v1.0.2.zip.
 - Not done in 1.0.2: "resource categories" and "Facebook link" from an earlier request — that request never reached the build session; waiting for details.
 
+- v1.0.3 (15 Dec 2026): mobile fixes and audit. Locked / "video coming soon" lesson box no longer fixed 16:9 (icon and buttons were cut off); lesson page and dashboard no longer wider than the phone screen; lesson page full width; "Course lessons" fold-out under the video on phones; dashboard sidebar as a top tab bar; fluid headings (clamp); 44 px tap targets everywhere; FAQ questions wrap; "coming soon" dialog buttons styled and the dialog scrolls inside; WooCommerce basket/order/notice fixes. New permanent test tests/browser/mobile.js (35 pages/states × 360/375/390/414/768 px): 1.0.2 = 355 problems, 1.0.3 = 0. Screenshots: docs/mobile-screenshots/ (before/after at 390 px). Other tests: server 388/388, run.js 64/64, admin-roles.js 140/140. ZIP: dist/amk-platform-v1.0.3.zip.
+
 ## In progress
-- Nothing. v1.0.2 complete.
+- Nothing. v1.0.3 complete.
+- Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes
 - GitHub push works from the session branch claude/sweet-cray-wh3d7b; releases cannot be created from this session type (ZIPs are kept in dist/).
