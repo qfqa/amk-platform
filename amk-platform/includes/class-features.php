@@ -534,6 +534,10 @@ class AMK_Features {
 			}
 		}
 		self::update( $value );
+		// Course access (not a launch switch: "Launch everything" leaves it as it is).
+		if ( ! $launch && isset( $_POST['amk_free_login_sent'] ) ) {
+			update_option( AMK_Access::SITE_OPTION, empty( $_POST['amk_free_login'] ) ? '0' : '1', true );
+		}
 		wp_safe_redirect( admin_url( 'admin.php?page=amk-features&saved=' . ( $launch ? 'launch' : '1' ) ) );
 		exit;
 	}
@@ -576,6 +580,12 @@ class AMK_Features {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
 		wp_nonce_field( 'amk_features_save' );
 		echo '<input type="hidden" name="action" value="amk_features_save">';
+		$req = AMK_Access::site_requires_login();
+		echo '<h2>' . esc_html__( 'Course access', 'amk-platform' ) . '</h2>';
+		echo '<table class="widefat striped amk-features amk-features--access"><tbody><tr><th scope="row"><label for="amk-free-login">' . esc_html__( 'Free courses require login', 'amk-platform' ) . '</label>';
+		echo '<p class="description">' . esc_html__( 'ON: visitors need a free account to watch free courses. OFF: anyone can watch free courses without logging in. A course can choose differently ("Login for this course"), and a lesson can choose differently again ("Access"). Paid courses are always for enrolled students only.', 'amk-platform' ) . '</p></th>';
+		echo '<td><input type="hidden" name="amk_free_login_sent" value="1"><input type="checkbox" class="amk-switch" id="amk-free-login" name="amk_free_login" value="1" ' . checked( $req, true, false ) . '> <span class="amk-switch-state">' . esc_html( $req ? __( 'On', 'amk-platform' ) : __( 'OFF', 'amk-platform' ) ) . '</span></td></tr></tbody></table>';
+		echo '<h2>' . esc_html__( 'Features', 'amk-platform' ) . '</h2>';
 		echo '<table class="widefat striped amk-features"><thead><tr><th scope="col">' . esc_html__( 'Feature', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'On', 'amk-platform' ) . '</th><th scope="col">' . esc_html__( 'Message when OFF', 'amk-platform' ) . '</th></tr></thead><tbody>';
 		foreach ( $defs as $k => $d ) {
 			$id  = 'amk-feature-' . $k;

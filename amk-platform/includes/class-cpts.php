@@ -21,13 +21,60 @@ class AMK_CPTs {
 		add_action( 'add_meta_boxes', array( __CLASS__, 'meta_boxes' ) );
 		add_action( 'save_post', array( __CLASS__, 'save' ), 10, 2 );
 		foreach ( array( 'amk_course', 'amk_lesson', 'amk_class_group', 'amk_masterclass', 'amk_testimonial', 'amk_faq' ) as $pt ) {
-			add_filter( "manage_{$pt}_posts_columns", array( __CLASS__, 'columns' ) );
+			// The post type comes from the hook: during Quick Edit's AJAX save the screen has none.
+			add_filter(
+				"manage_{$pt}_posts_columns",
+				static function ( $cols ) use ( $pt ) {
+					return self::columns( $cols, $pt );
+				}
+			);
 			add_action( "manage_{$pt}_posts_custom_column", array( __CLASS__, 'column' ), 10, 2 );
 		}
 		add_filter( 'enter_title_here', array( __CLASS__, 'title_placeholder' ), 10, 2 );
 		add_action( 'restrict_manage_posts', array( __CLASS__, 'lesson_filter' ) );
 		add_action( 'pre_get_posts', array( __CLASS__, 'admin_query' ) );
 		add_filter( 'display_post_states', array( __CLASS__, 'post_states' ), 10, 2 );
+		add_action( 'quick_edit_custom_box', array( __CLASS__, 'quick_edit_box' ), 10, 2 );
+		add_action( 'save_post_amk_course', array( __CLASS__, 'quick_edit_save' ), 10, 2 );
+	}
+
+	/**
+	 * Courses list → Quick Edit: "Login for this course".
+	 *
+	 * @param string $col Column.
+	 * @param string $pt  Post type.
+	 */
+	public static function quick_edit_box( $col, $pt ) {
+		if ( 'amk_course' !== $pt || 'amk_access' !== $col ) {
+			return;
+		}
+		wp_nonce_field( 'amk_quick_edit', 'amk_qe_nonce' );
+		echo '<fieldset class="inline-edit-col-right amk-qe"><div class="inline-edit-col"><label class="inline-edit-group"><span class="title">' . esc_html__( 'Login for this course', 'amk-platform' ) . '</span>';
+		echo '<select name="_amk_login" data-amk-qe-login>';
+		foreach ( AMK_Access::course_login_options() as $k => $l ) {
+			echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>';
+		}
+		echo '</select></label><p class="description" data-amk-qe-paid hidden>' . esc_html__( 'Paid course: students only. A lesson set to "No login needed" is a free preview.', 'amk-platform' ) . '</p></div></fieldset>';
+	}
+
+	/**
+	 * Save Quick Edit.
+	 *
+	 * @param int     $post_id Post.
+	 * @param WP_Post $post    Post.
+	 */
+	public static function quick_edit_save( $post_id, $post ) {
+		if ( ! isset( $_POST['amk_qe_nonce'], $_POST['_amk_login'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['amk_qe_nonce'] ) ), 'amk_quick_edit' ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+		$v = sanitize_key( wp_unslash( $_POST['_amk_login'] ) );
+		if ( ! array_key_exists( $v, AMK_Access::course_login_options() ) || ( 'none' === $v && ! AMK_Access::course_is_free( $post_id ) ) ) {
+			$v = '';
+		}
+		update_post_meta( $post_id, '_amk_login', $v );
 	}
 
 	/**
@@ -144,7 +191,11 @@ class AMK_CPTs {
 					'students'     => __( 'Students — enrolled students only (paid)', 'amk-platform' ),
 				);
 			case 'lesson_access':
-				return array( '' => __( 'Same as the course', 'amk-platform' ) ) + self::options( 'access' );
+				return AMK_Access::lesson_access_options();
+			case 'course_type':
+				return AMK_Access::course_types();
+			case 'course_login':
+				return AMK_Access::course_login_options();
 			case 'day':
 				return array(
 					'monday'    => __( 'Monday', 'amk-platform' ),
@@ -200,14 +251,15 @@ class AMK_CPTs {
 			case 'amk_course':
 				return array(
 					'_amk_subject'       => array( 'select', __( 'Subject', 'amk-platform' ), 'subject' ),
-					'_amk_access'        => array( 'select', __( 'Who can watch', 'amk-platform' ), 'access' ),
+					'_amk_access'        => array( 'select', __( 'Course type', 'amk-platform' ), 'course_type' ),
+					'_amk_login'         => array( 'select', __( 'Login for this course', 'amk-platform' ), 'course_login' ),
 					'_amk_preview_first' => array( 'checkbox', __( 'First lesson is a free preview for everyone', 'amk-platform' ) ),
 					'_amk_featured'      => array( 'checkbox', __( 'Featured course (shown first)', 'amk-platform' ) ),
 				);
 			case 'amk_lesson':
 				return array(
 					'_amk_course_id' => array( 'course', __( 'Course', 'amk-platform' ) ),
-					'_amk_access'    => array( 'select', __( 'Who can watch', 'amk-platform' ), 'lesson_access' ),
+					'_amk_access'    => array( 'select', __( 'Access', 'amk-platform' ), 'lesson_access' ),
 					'_amk_duration'  => array( 'text', __( 'Duration (e.g. 12:30)', 'amk-platform' ) ),
 					'_amk_gdoc_url'  => array( 'url', __( 'Live Google Doc link (optional)', 'amk-platform' ) ),
 					'_amk_edit_me'   => array( 'checkbox', __( '"Edit me" — title or summary still needs checking', 'amk-platform' ) ),
@@ -265,7 +317,7 @@ class AMK_CPTs {
 		$fields = self::fields( $post->post_type );
 		echo '<table class="form-table amk-meta" role="presentation">';
 		foreach ( $fields as $key => $def ) {
-			$val = get_post_meta( $post->ID, $key, true );
+			$val = self::display_value( $post, $key, get_post_meta( $post->ID, $key, true ) );
 			$id  = 'amk-f' . $key;
 			echo '<tr><th><label for="' . esc_attr( $id ) . '">' . esc_html( $def[1] ) . '</label></th><td>';
 			switch ( $def[0] ) {
@@ -275,6 +327,13 @@ class AMK_CPTs {
 						echo '<option value="' . esc_attr( $k ) . '" ' . selected( (string) $k, (string) $val, false ) . '>' . esc_html( $l ) . '</option>';
 					}
 					echo '</select>';
+					$help = self::help( $post->post_type, $key );
+					if ( $help ) {
+						echo '<p class="description">' . esc_html( $help ) . '</p>';
+					}
+					if ( '_amk_access' === $key || '_amk_login' === $key ) {
+						echo '<p class="amk-access-now" data-amk-access-now>' . esc_html__( 'Now:', 'amk-platform' ) . ' ' . wp_kses_post( AMK_Access::badge( $post ) ) . '</p>';
+					}
 					break;
 				case 'checkbox':
 					echo '<input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $key ) . '" value="1" ' . checked( '1', (string) $val, false ) . '>';
@@ -327,6 +386,52 @@ class AMK_CPTs {
 	}
 
 	/**
+	 * Value shown in the Details box (older values mapped to the 1.0.4 settings).
+	 *
+	 * @param WP_Post $post Post.
+	 * @param string  $key  Meta key.
+	 * @param mixed   $val  Stored value.
+	 * @return mixed
+	 */
+	public static function display_value( $post, $key, $val ) {
+		if ( 'amk_course' === $post->post_type && '_amk_access' === $key ) {
+			if ( in_array( $val, array( 'public', 'free_account' ), true ) ) {
+				return 'free';
+			}
+			// A saved course with no type was "students only": never show it as free by accident.
+			if ( '' === (string) $val && 'auto-draft' !== $post->post_status ) {
+				return 'students';
+			}
+		}
+		if ( 'amk_course' === $post->post_type && '_amk_login' === $key ) {
+			return AMK_Access::course_login( $post->ID );
+		}
+		return $val;
+	}
+
+	/**
+	 * Help text under a field.
+	 *
+	 * @param string $pt  Post type.
+	 * @param string $key Meta key.
+	 * @return string
+	 */
+	public static function help( $pt, $key ) {
+		if ( 'amk_course' === $pt && '_amk_access' === $key ) {
+			return __( 'Paid courses are for enrolled students only. To let everyone try a paid course, set one lesson to "No login needed (free preview)".', 'amk-platform' );
+		}
+		if ( 'amk_course' === $pt && '_amk_login' === $key ) {
+			$site = AMK_Access::site_requires_login() ? __( 'login required', 'amk-platform' ) : __( 'no login needed', 'amk-platform' );
+			/* translators: %s: login required / no login needed */
+			return sprintf( __( 'For free courses. "Use site setting" follows AMK Settings → Feature switches → "Free courses require login" (now: %s). Paid courses cannot be set to "No login needed".', 'amk-platform' ), $site );
+		}
+		if ( 'amk_lesson' === $pt && '_amk_access' === $key ) {
+			return __( 'The lesson setting wins over the course and site settings. In a paid course only "No login needed (free preview)" opens a lesson to more than enrolled students.', 'amk-platform' );
+		}
+		return '';
+	}
+
+	/**
 	 * Save meta.
 	 *
 	 * @param int     $post_id Post id.
@@ -365,6 +470,9 @@ class AMK_CPTs {
 				default:
 					$val = sanitize_text_field( $raw );
 			}
+			if ( '_amk_login' === $key && 'none' === $val && ! AMK_Access::course_is_free( $post_id ) ) {
+				$val = ''; // Paid courses stay "students only"; a lesson's "No login needed" makes a free preview.
+			}
 			update_post_meta( $post_id, $key, $val );
 		}
 		do_action( 'amk_meta_saved', $post_id, $post );
@@ -373,12 +481,15 @@ class AMK_CPTs {
 	/**
 	 * Admin list columns.
 	 *
-	 * @param array $cols Columns.
+	 * @param array  $cols Columns.
+	 * @param string $pt   Post type (default: the current screen's).
 	 * @return array
 	 */
-	public static function columns( $cols ) {
-		$screen = get_current_screen();
-		$pt     = $screen ? $screen->post_type : '';
+	public static function columns( $cols, $pt = '' ) {
+		if ( ! $pt ) {
+			$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+			$pt     = $screen ? $screen->post_type : '';
+		}
 		$date   = isset( $cols['date'] ) ? $cols['date'] : '';
 		unset( $cols['date'] );
 		switch ( $pt ) {
@@ -423,9 +534,11 @@ class AMK_CPTs {
 		$post = get_post( $post_id );
 		switch ( $col ) {
 			case 'amk_access':
-				$level = AMK_Access::level( $post );
-				$opts  = self::options( 'access' );
-				echo esc_html( isset( $opts[ $level ] ) ? strtok( $opts[ $level ], '—' ) : $level );
+				echo wp_kses_post( AMK_Access::badge( $post ) );
+				if ( 'amk_course' === $post->post_type ) {
+					// Values for Quick Edit.
+					echo '<span hidden class="amk-qe-data" data-login="' . esc_attr( AMK_Access::course_login( $post_id ) ) . '" data-paid="' . ( AMK_Access::course_is_free( $post_id ) ? '0' : '1' ) . '"></span>';
+				}
 				break;
 			case 'amk_lessons':
 				$n = count( AMK_LMS::lesson_ids( $post_id, false ) );

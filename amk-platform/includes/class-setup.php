@@ -558,7 +558,7 @@ class AMK_Setup {
 			'course-paper1'   => array(
 				'title'   => __( 'Language Paper 1: Getting Started', 'amk-platform' ),
 				'subject' => 'language',
-				'access'  => 'free_account',
+				'access'  => 'free',
 				'img'     => 'desk-flatlay.jpg',
 				'edit'    => false,
 				'lessons' => array( __( 'How Paper 1 works', 'amk-platform' ), __( 'Question 1: Finding information', 'amk-platform' ), __( 'Question 2: Language analysis', 'amk-platform' ), __( 'Question 3: Structure', 'amk-platform' ), __( 'Question 4: Evaluation', 'amk-platform' ), __( 'Question 5: Creative writing', 'amk-platform' ) ),
@@ -566,7 +566,7 @@ class AMK_Setup {
 			'course-poetry'   => array(
 				'title'   => __( 'Poetry Anthology Overview', 'amk-platform' ),
 				'subject' => 'literature',
-				'access'  => 'free_account',
+				'access'  => 'free',
 				'img'     => 'book-tabs.jpg',
 				'edit'    => true,
 				'lessons' => array( __( 'Introducing the Power and Conflict anthology', 'amk-platform' ), __( 'Poems about the power of nature', 'amk-platform' ), __( 'Poems about war and conflict', 'amk-platform' ), __( 'Poems about identity and memory', 'amk-platform' ), __( 'How to compare two poems', 'amk-platform' ) ),
@@ -574,7 +574,7 @@ class AMK_Setup {
 			'course-exam'     => array(
 				'title'   => __( 'Exam Technique Essentials', 'amk-platform' ),
 				'subject' => 'both',
-				'access'  => 'free_account',
+				'access'  => 'free',
 				'img'     => 'student-writing.jpg',
 				'edit'    => true,
 				'lessons' => array( __( 'Planning your time in the exam', 'amk-platform' ), __( 'Reading the question carefully', 'amk-platform' ), __( 'Writing clear, well-evidenced paragraphs', 'amk-platform' ), __( 'Checking and proofreading', 'amk-platform' ) ),

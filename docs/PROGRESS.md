@@ -28,8 +28,10 @@
 
 - v1.0.3 (15 Dec 2026): mobile fixes and audit. Locked / "video coming soon" lesson box no longer fixed 16:9 (icon and buttons were cut off); lesson page and dashboard no longer wider than the phone screen; lesson page full width; "Course lessons" fold-out under the video on phones; dashboard sidebar as a top tab bar; fluid headings (clamp); 44 px tap targets everywhere; FAQ questions wrap; "coming soon" dialog buttons styled and the dialog scrolls inside; WooCommerce basket/order/notice fixes. New permanent test tests/browser/mobile.js (35 pages/states × 360/375/390/414/768 px): 1.0.2 = 355 problems, 1.0.3 = 0. Screenshots: docs/mobile-screenshots/ (before/after at 390 px). Other tests: server 388/388, run.js 64/64, admin-roles.js 140/140. ZIP: dist/amk-platform-v1.0.3.zip.
 
+- v1.0.4 (16 Dec 2026): 3-level access control (site switch "Free courses require login" → course "Login for this course" → lesson "Access"), all through amk_user_has_access(); paid courses stay students only, only a lesson "No login needed" opens a free preview. Admin badges with the reason in Courses, Lessons and Video links (dropdown saved with Save all), Quick Edit for courses; website labels on course cards, lesson list and lesson heading; guest note "Log in to save your progress and notes"; Login OFF → "Opening soon". One-time upgrade of course values (option amk_access_v104). Fixed: AMK list columns vanished after Quick Edit. Tests: server 445/445 (incl. 128-combination access matrix with HTML checks), run.js 64/64, admin-roles.js 140/140, new access-admin.js 29/29, mobile audit 39/39 states, 0 problems; clean site upgraded 1.0.3 → 1.0.4 by ZIP: access of all 46 courses/lessons unchanged, server 445/445, access-admin 29/29, run.js 64/64. ZIP: dist/amk-platform-v1.0.4.zip.
+
 ## In progress
-- Nothing. v1.0.3 complete.
+- Nothing. v1.0.4 complete.
 - Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes

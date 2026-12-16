@@ -88,7 +88,8 @@ class AMK_Hub {
 		}
 		$excerpt = $c->post_excerpt;
 		$html    = '<article class="amk-card amk-course-card amk-lift amk-zoom" data-kind="' . ( $free ? 'free' : 'paid' ) . '">';
-		$html   .= '<div class="amk-card__media amk-card__media--169">' . self::course_img( $c->ID, $i ) . '<span class="amk-tag ' . ( $free ? 'amk-tag--free' : 'amk-tag--premium' ) . '">' . esc_html( $free ? __( 'FREE', 'amk-platform' ) : __( 'PAID', 'amk-platform' ) ) . '</span>';
+		$res     = AMK_Access::resolve( $c );
+		$html   .= '<div class="amk-card__media amk-card__media--169">' . self::course_img( $c->ID, $i ) . '<span class="amk-tag amk-tag--access amk-tag--' . esc_attr( $res['level'] ) . '">' . esc_html( AMK_Access::label( $res ) ) . '</span>';
 		if ( $lessons ) {
 			$html .= '<span class="amk-card__count">' . esc_html( self::lessons_label( count( $lessons ) ) ) . '</span>';
 		}
@@ -255,6 +256,8 @@ class AMK_Hub {
 		$html .= '<div class="amk-panel__head"><div>';
 		/* translators: 1 n 2 total */
 		$html .= '<span class="amk-muted">' . esc_html( sprintf( __( 'Lesson %1$d of %2$d', 'amk-platform' ), $pos + 1, count( $ids ) ) ) . '</span>';
+		$cres  = AMK_Access::resolve( $lesson );
+		$html .= '<span class="amk-alabel amk-alabel--' . esc_attr( $cres['preview'] ? 'preview' : $cres['level'] ) . '">' . esc_html( AMK_Access::label( $cres ) ) . '</span>';
 		$html .= '<h1 class="amk-panel__title">' . esc_html( get_the_title( $lesson ) ) . '</h1></div><div class="amk-panel__actions">';
 		if ( $uid && $access ) {
 			$is_done = in_array( $lesson, $done, true );
@@ -324,6 +327,8 @@ class AMK_Hub {
 			$html   .= '<li><a class="amk-lessons__item' . ( $is_cur ? ' is-current' : '' ) . ( $is_done ? ' is-done' : '' ) . ( $can ? '' : ' is-locked' ) . '" href="' . esc_url( get_permalink( $lid ) ) . '"' . ( $is_cur ? ' aria-current="page"' : '' ) . '>';
 			$html   .= '<span class="amk-lessons__num" aria-hidden="true">' . ( $can ? esc_html( $icon ) : AMK_Icons::get( 'lock', 14 ) ) . '</span>';
 			$html   .= '<span class="amk-lessons__text"><span class="amk-lessons__name">' . esc_html( get_the_title( $lid ) ) . '</span>';
+			$lres    = AMK_Access::resolve( $lid );
+			$html   .= '<span class="amk-alabel amk-alabel--' . esc_attr( $lres['preview'] ? 'preview' : $lres['level'] ) . '">' . esc_html( AMK_Access::label( $lres ) ) . '</span>';
 			$meta    = array();
 			if ( $dur && ! amk_has_placeholder( $dur ) ) {
 				$meta[] = $dur;
@@ -356,11 +361,16 @@ class AMK_Hub {
 	public static function video_area( $lesson, $course, $access, $o ) {
 		$bg = self::course_img( $course ? $course : $lesson, 0, 'amk-player__bg' );
 		if ( ! $access ) {
-			$free  = $course && AMK_LMS::is_free_course( $course );
+			// What this lesson needs (lesson → course → site), not just the course type.
+			$free  = 'free_account' === AMK_Access::level( $lesson );
 			$guest = ! is_user_logged_in();
 			// Locked and "coming soon" boxes grow with their content (no 16:9 box): only the real player is 16:9.
-			$html  = '<div class="amk-lockcard amk-player--locked">' . $bg . '<div class="amk-lockcard__in">' . AMK_Icons::get( 'lock', 28 );
-			if ( $guest && $free ) {
+			$html = '<div class="amk-lockcard amk-player--locked">' . $bg . '<div class="amk-lockcard__in">' . AMK_Icons::get( 'lock', 28 );
+			if ( $guest && AMK_Features::blocked( 'login' ) ) {
+				// Log in is switched off: say it is opening soon instead of offering a log in that cannot work.
+				$html .= '<strong>' . esc_html__( 'Opening soon', 'amk-platform' ) . '</strong><span>' . esc_html( AMK_Features::message( 'login' ) ) . '</span>';
+				$html .= '<div class="amk-btn-row">' . AMK_UI::btn( __( 'Contact us', 'amk-platform' ), AMK_Features::contact_url( 'login' ), 'gold' ) . '</div>';
+			} elseif ( $guest && $free ) {
 				$back  = get_permalink( $lesson );
 				$html .= '<strong>' . esc_html__( 'Free with an account', 'amk-platform' ) . '</strong><span>' . esc_html__( 'Create a free account (or log in) to watch this lesson.', 'amk-platform' ) . '</span>';
 				$html .= '<div class="amk-btn-row">' . AMK_UI::btn( __( 'Create free account', 'amk-platform' ), amk_page_url( 'login', '', array( 'tab' => 'signup', 'redirect_to' => rawurlencode( $back ) ) ), 'gold' ) . AMK_UI::btn( __( 'Log in', 'amk-platform' ), amk_page_url( 'login', '', array( 'redirect_to' => rawurlencode( $back ) ) ), 'white' ) . '</div>';
@@ -386,6 +396,10 @@ class AMK_Hub {
 			$html .= '<span class="amk-player__shield" aria-hidden="true"></span>';
 		}
 		$html .= '</div><p class="amk-player__note">' . AMK_Icons::get( 'lock', 14 ) . esc_html( $o['stream_note'] ) . '</p>';
+		if ( ! is_user_logged_in() ) {
+			$login = AMK_Features::blocked( 'login' ) ? '' : amk_page_url( 'login', '', array( 'redirect_to' => rawurlencode( get_permalink( $lesson ) ) ) );
+			$html .= '<p class="amk-guest-note">' . AMK_Icons::get( 'user', 16 ) . '<span>' . ( $login ? '<a href="' . esc_url( $login ) . '">' . esc_html__( 'Log in', 'amk-platform' ) . '</a> ' . esc_html__( 'to save your progress and notes.', 'amk-platform' ) : esc_html__( 'Your progress and notes are saved when you are logged in.', 'amk-platform' ) ) . '</span></p>';
+		}
 		return $html;
 	}
 

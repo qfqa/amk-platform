@@ -90,3 +90,16 @@
 #wpadminbar .amk-features-off > .ab-item { background: #B32D2E !important; color: #fff !important; }
 .amk-warn { color: #B32D2E; font-weight: 600; }
 .amk-inline-form { display: inline-block; margin: 0 8px 8px 0; }
+
+/* Course and lesson access badges (1.0.4) */
+.amk-access { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; white-space: nowrap; }
+.amk-access--public { background: #D7F2EE; color: #0B5F58; }
+.amk-access--free_account { background: #DEE7F7; color: #12233F; }
+.amk-access--students { background: #FDF1D8; color: #7A4A00; }
+.amk-access-why { display: inline-block; font-size: 12px; color: #646970; }
+.amk-access-now { margin: 6px 0 0; }
+.amk-video-table .amk-col-access { width: 210px; }
+.amk-video-table select[name^="access"] { max-width: 100%; }
+.amk-video-table .amk-access-now { margin-top: 6px; }
+.amk-features--access { margin-bottom: 8px; }
+.amk-qe .inline-edit-group select { max-width: 100%; }

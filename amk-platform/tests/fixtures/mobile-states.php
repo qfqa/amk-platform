@@ -78,16 +78,17 @@ if ( 'setup' === $cmd ) {
 	}
 	AMK_Access::link_parent( $parent['id'], $student['id'] );
 
-	$free_course   = $post( array( 'post_type' => 'amk_course', 'post_title' => 'Mobile test: free course', 'post_excerpt' => 'A free course used by the mobile audit.' ), array( '_amk_access' => 'free_account' ) );
+	$free_course   = $post( array( 'post_type' => 'amk_course', 'post_title' => 'Mobile test: free course', 'post_excerpt' => 'A free course used by the mobile audit.' ), array( '_amk_access' => 'free', '_amk_login' => '' ) );
 	$member_course = $post( array( 'post_type' => 'amk_course', 'post_title' => 'Mobile test: member course', 'post_excerpt' => 'A member course used by the mobile audit.' ), array( '_amk_access' => 'students' ) );
-	$public_course = $post( array( 'post_type' => 'amk_course', 'post_title' => 'Mobile test: open course', 'post_excerpt' => 'An open course used by the mobile audit.' ), array( '_amk_access' => 'public' ) );
+	$public_course = $post( array( 'post_type' => 'amk_course', 'post_title' => 'Mobile test: open course', 'post_excerpt' => 'An open course used by the mobile audit.' ), array( '_amk_access' => 'free', '_amk_login' => 'none' ) );
 	$body          = "In this lesson we look at how the paper is structured and how to plan your time.\n\nTake notes as you watch.";
 	$l_free        = $post( array( 'post_type' => 'amk_lesson', 'post_title' => 'How Paper 1 works', 'post_content' => $body, 'menu_order' => 1 ), array( '_amk_course_id' => $free_course ) );
 	$l_member      = $post( array( 'post_type' => 'amk_lesson', 'post_title' => 'Planning a Grade 9 answer', 'post_content' => $body, 'menu_order' => 1 ), array( '_amk_course_id' => $member_course ) );
 	$l_member2     = $post( array( 'post_type' => 'amk_lesson', 'post_title' => 'Writing the conclusion', 'post_content' => $body, 'menu_order' => 2 ), array( '_amk_course_id' => $member_course ) );
 	$l_soon        = $post( array( 'post_type' => 'amk_lesson', 'post_title' => 'Model answers explained', 'post_content' => $body, 'menu_order' => 3 ), array( '_amk_course_id' => $member_course ) );
+	$l_preview     = $post( array( 'post_type' => 'amk_lesson', 'post_title' => 'Free preview: what examiners look for', 'post_content' => $body, 'menu_order' => 4 ), array( '_amk_course_id' => $member_course, '_amk_access' => 'public' ) );
 	$l_public      = $post( array( 'post_type' => 'amk_lesson', 'post_title' => 'Welcome to the course', 'post_content' => $body, 'menu_order' => 1 ), array( '_amk_course_id' => $public_course ) );
-	foreach ( array( $l_free, $l_member, $l_member2, $l_public ) as $l ) {
+	foreach ( array( $l_free, $l_member, $l_member2, $l_public, $l_preview ) as $l ) {
 		AMK_Video::save( $l, 'drive', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view' );
 	}
 
@@ -132,6 +133,7 @@ if ( 'setup' === $cmd ) {
 			'lesson_member' => get_permalink( $l_member ),
 			'lesson_soon'   => get_permalink( $l_soon ),
 			'lesson_public' => get_permalink( $l_public ),
+			'lesson_preview' => get_permalink( $l_preview ),
 			'order_received' => isset( $made['order'] ) ? wc_get_order( $made['order'] )->get_checkout_order_received_url() : '',
 			'product'       => $ids ? (int) $ids[0] : 0,
 			'basket'        => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : '',

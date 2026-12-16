@@ -31,3 +31,8 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    Options: `AMK_SHOTS=<folder>` saves a 390 px screenshot of every page and state, `AMK_WIDTHS=360,390` and
    `AMK_ONLY=<name pattern>` check less. If it is stopped half way, remove the test data with
    `wp eval-file tests/fixtures/mobile-states.php teardown`.
+
+6. Access control (1.0.4), admin screens and what a visitor sees, with a real administrator log in:
+   `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" AMK_ADMIN_USER=<admin> AMK_ADMIN_PASS=<pw> node tests/browser/access-admin.js`
+   It creates two courses and two lessons and removes them at the end, and puts "Free courses require login" back
+   as it was. The full access matrix (128 combinations) is in the server tests (step 2).

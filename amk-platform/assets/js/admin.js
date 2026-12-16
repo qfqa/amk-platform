@@ -117,10 +117,56 @@
 		} );
 	}
 
+	/* Course access: paid courses cannot be "No login needed" (edit screen and Quick Edit). */
+	function lockNone( select, paid ) {
+		var none = select.querySelector( 'option[value="none"]' );
+		if ( ! none ) {
+			return;
+		}
+		none.disabled = !! paid;
+		if ( paid && select.value === 'none' ) {
+			select.value = '';
+		}
+	}
+	function initAccess() {
+		var type = document.getElementById( 'amk-f_amk_access' );
+		var login = document.getElementById( 'amk-f_amk_login' );
+		if ( type && login ) {
+			var sync = function () {
+				lockNone( login, type.value === 'students' );
+			};
+			type.addEventListener( 'change', sync );
+			sync();
+		}
+		// Quick Edit on the Courses list (WordPress's inline editor uses jQuery).
+		if ( window.inlineEditPost && window.inlineEditPost.edit ) {
+			var orig = window.inlineEditPost.edit;
+			window.inlineEditPost.edit = function ( id ) {
+				orig.apply( this, arguments );
+				var postId = typeof id === 'object' ? parseInt( this.getId( id ), 10 ) : parseInt( id, 10 );
+				var row = document.getElementById( 'post-' + postId );
+				var data = row && row.querySelector( '.amk-qe-data' );
+				var edit = document.getElementById( 'edit-' + postId );
+				var sel = edit && edit.querySelector( '[data-amk-qe-login]' );
+				if ( ! data || ! sel ) {
+					return;
+				}
+				var paid = data.getAttribute( 'data-paid' ) === '1';
+				sel.value = data.getAttribute( 'data-login' ) || '';
+				lockNone( sel, paid );
+				var note = edit.querySelector( '[data-amk-qe-paid]' );
+				if ( note ) {
+					note.hidden = ! paid;
+				}
+			};
+		}
+	}
+
 	function init() {
 		initMedia();
 		initSortable();
 		initConfirm();
+		initAccess();
 	}
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', init );

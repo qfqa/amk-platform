@@ -28,6 +28,18 @@ class AMK_Access {
 		add_filter( 'show_admin_bar', array( __CLASS__, 'admin_bar' ) );
 		add_filter( 'manage_users_columns', array( __CLASS__, 'user_columns' ) );
 		add_filter( 'manage_users_custom_column', array( __CLASS__, 'user_column' ), 10, 3 );
+		add_action( 'init', array( __CLASS__, 'maybe_migrate' ), 20 );
+	}
+
+	/**
+	 * Run the 1.0.4 course access migration once (after the post types exist).
+	 */
+	public static function maybe_migrate() {
+		if ( '1' === get_option( 'amk_access_v104' ) ) {
+			return;
+		}
+		self::migrate_course_access();
+		update_option( 'amk_access_v104', '1', true );
 	}
 
 	/**
@@ -66,6 +78,154 @@ class AMK_Access {
 		return $u && in_array( 'amk_parent', (array) $u->roles, true );
 	}
 
+	/** Option: do free courses need a log in? ('1' = yes, the default; '0' = no). */
+	const SITE_OPTION = 'amk_free_login';
+
+	/**
+	 * Site level: "Free courses require login" (AMK Settings → Feature switches). Default ON.
+	 *
+	 * @return bool
+	 */
+	public static function site_requires_login() {
+		return '0' !== (string) get_option( self::SITE_OPTION, '1' );
+	}
+
+	/**
+	 * Course types.
+	 *
+	 * @return array
+	 */
+	public static function course_types() {
+		return array(
+			'free'     => __( 'Free course', 'amk-platform' ),
+			'students' => __( 'Paid course — students only', 'amk-platform' ),
+		);
+	}
+
+	/**
+	 * Course level: "Login for this course".
+	 *
+	 * @return array
+	 */
+	public static function course_login_options() {
+		return array(
+			''         => __( 'Use site setting', 'amk-platform' ),
+			'required' => __( 'Login required', 'amk-platform' ),
+			'none'     => __( 'No login needed', 'amk-platform' ),
+		);
+	}
+
+	/**
+	 * Lesson level: "Access".
+	 *
+	 * @return array
+	 */
+	public static function lesson_access_options() {
+		return array(
+			''             => __( 'Use course setting', 'amk-platform' ),
+			'public'       => __( 'No login needed (free preview)', 'amk-platform' ),
+			'free_account' => __( 'Login required', 'amk-platform' ),
+			'students'     => __( 'Students only', 'amk-platform' ),
+		);
+	}
+
+	/**
+	 * Is the course free (not "students only")? Old values public/free_account count as free;
+	 * a course with no type saved stays students only (never opened by accident).
+	 *
+	 * @param int $course_id Course.
+	 * @return bool
+	 */
+	public static function course_is_free( $course_id ) {
+		return in_array( get_post_meta( $course_id, '_amk_access', true ), array( 'free', 'public', 'free_account' ), true );
+	}
+
+	/**
+	 * The course's own login setting: ''|required|none ('' = use the site setting).
+	 *
+	 * @param int $course_id Course.
+	 * @return string
+	 */
+	public static function course_login( $course_id ) {
+		$v = (string) get_post_meta( $course_id, '_amk_login', true );
+		if ( in_array( $v, array( 'required', 'none' ), true ) ) {
+			return $v;
+		}
+		// Before 1.0.4 "Public" was a course access value.
+		if ( '' === $v && 'public' === get_post_meta( $course_id, '_amk_access', true ) && ! metadata_exists( 'post', $course_id, '_amk_login' ) ) {
+			return 'none';
+		}
+		return '';
+	}
+
+	/**
+	 * Effective access of a course or lesson, and where it comes from.
+	 *
+	 * Priority: lesson setting → course setting → site setting. In a paid course only an
+	 * explicit lesson "No login needed" (free preview) opens a lesson to more than students.
+	 *
+	 * @param WP_Post|int $post Course or lesson.
+	 * @return array level (public|free_account|students), from (lesson|course|site|preview), preview (bool)
+	 */
+	public static function resolve( $post ) {
+		$post = get_post( $post );
+		$out  = array(
+			'level'   => 'students',
+			'from'    => 'course',
+			'preview' => false,
+		);
+		if ( ! $post ) {
+			return $out;
+		}
+		if ( 'amk_lesson' === $post->post_type ) {
+			$course_id = (int) get_post_meta( $post->ID, '_amk_course_id', true );
+			$course    = $course_id ? self::resolve( $course_id ) : $out;
+			$paid      = 'students' === $course['level'];
+			$own       = (string) get_post_meta( $post->ID, '_amk_access', true );
+			if ( 'public' === $own ) {
+				return array(
+					'level'   => 'public',
+					'from'    => 'lesson',
+					'preview' => 'public' !== $course['level'],
+				);
+			}
+			if ( 'students' === $own || ( 'free_account' === $own && ! $paid ) ) {
+				return array(
+					'level'   => $own,
+					'from'    => 'lesson',
+					'preview' => false,
+				);
+			}
+			// "Use course setting" (or "Login required" in a paid course, where the paid rule wins).
+			if ( '' === $own && $course_id && get_post_meta( $course_id, '_amk_preview_first', true ) && 'public' !== $course['level'] ) {
+				$ids = AMK_LMS::lesson_ids( $course_id );
+				if ( $ids && (int) $ids[0] === (int) $post->ID ) {
+					return array(
+						'level'   => 'public',
+						'from'    => 'preview',
+						'preview' => true,
+					);
+				}
+			}
+			$course['from']    = 'site' === $course['from'] ? 'site' : 'course';
+			$course['preview'] = false;
+			return $course;
+		}
+		if ( 'amk_course' !== $post->post_type || ! self::course_is_free( $post->ID ) ) {
+			return $out;
+		}
+		$login = self::course_login( $post->ID );
+		if ( 'required' === $login ) {
+			$out['level'] = 'free_account';
+		} elseif ( 'none' === $login ) {
+			$out['level'] = 'public';
+		} else {
+			$out['level'] = self::site_requires_login() ? 'free_account' : 'public';
+			$out['from']  = 'site';
+		}
+		return $out;
+	}
+
 	/**
 	 * Effective access level of a course or lesson.
 	 *
@@ -73,28 +233,82 @@ class AMK_Access {
 	 * @return string public|free_account|students
 	 */
 	public static function level( $post ) {
+		$r = self::resolve( $post );
+		return $r['level'];
+	}
+
+	/**
+	 * Visitor-facing label of an access result.
+	 *
+	 * @param array $r Result of resolve().
+	 * @return string
+	 */
+	public static function label( $r ) {
+		if ( 'public' === $r['level'] ) {
+			return $r['preview'] ? __( 'Free preview', 'amk-platform' ) : __( 'Free – no login', 'amk-platform' );
+		}
+		return 'free_account' === $r['level'] ? __( 'Free with account', 'amk-platform' ) : __( 'Students', 'amk-platform' );
+	}
+
+	/**
+	 * Admin badge: coloured level ("Public", "Login", "Students") and why.
+	 *
+	 * @param WP_Post|int $post Course or lesson.
+	 * @return string HTML.
+	 */
+	public static function badge( $post ) {
 		$post = get_post( $post );
-		if ( ! $post ) {
-			return 'students';
+		$r    = self::resolve( $post );
+		$name = array(
+			'public'       => __( 'Public', 'amk-platform' ),
+			'free_account' => __( 'Login', 'amk-platform' ),
+			'students'     => __( 'Students', 'amk-platform' ),
+		);
+		$why  = array(
+			'lesson'  => __( 'set on lesson', 'amk-platform' ),
+			'course'  => $post && 'amk_lesson' === $post->post_type ? __( 'from course', 'amk-platform' ) : __( 'set on course', 'amk-platform' ),
+			'site'    => __( 'from site', 'amk-platform' ),
+			'preview' => __( 'first lesson preview', 'amk-platform' ),
+		);
+		$html = '<span class="amk-access amk-access--' . esc_attr( $r['level'] ) . '">' . esc_html( $name[ $r['level'] ] ) . '</span>';
+		$note = $why[ $r['from'] ];
+		if ( $r['preview'] && 'lesson' === $r['from'] ) {
+			$note = __( 'free preview, set on lesson', 'amk-platform' );
 		}
-		$valid = array( 'public', 'free_account', 'students' );
-		if ( 'amk_lesson' === $post->post_type ) {
-			$course_id = (int) get_post_meta( $post->ID, '_amk_course_id', true );
-			// Preview lesson: the first lesson is free to everyone.
-			if ( $course_id && get_post_meta( $course_id, '_amk_preview_first', true ) ) {
-				$ids = AMK_LMS::lesson_ids( $course_id );
-				if ( $ids && (int) $ids[0] === (int) $post->ID ) {
-					return 'public';
-				}
+		return $html . ' <span class="amk-access-why">' . esc_html( $note ) . '</span>';
+	}
+
+	/**
+	 * 1.0.4: course access values → course type + "Login for this course".
+	 * public → free + no login needed; free_account → free + use site setting (same result while
+	 * "Free courses require login" is ON, which is the default). Safe to run again.
+	 */
+	public static function migrate_course_access() {
+		$ids = get_posts(
+			array(
+				'post_type'      => 'amk_course',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- one-off upgrade.
+					array(
+						'key'     => '_amk_access',
+						'value'   => array( 'public', 'free_account' ),
+						'compare' => 'IN',
+					),
+				),
+			)
+		);
+		foreach ( $ids as $id ) {
+			$old = get_post_meta( $id, '_amk_access', true );
+			if ( 'public' === $old ) {
+				update_post_meta( $id, '_amk_login', 'none' );
+			} elseif ( ! metadata_exists( 'post', $id, '_amk_login' ) ) {
+				update_post_meta( $id, '_amk_login', '' );
 			}
-			$own = get_post_meta( $post->ID, '_amk_access', true );
-			if ( in_array( $own, $valid, true ) ) {
-				return $own;
-			}
-			return $course_id ? self::level( get_post( $course_id ) ) : 'students';
+			update_post_meta( $id, '_amk_access', 'free' );
 		}
-		$lvl = get_post_meta( $post->ID, '_amk_access', true );
-		return in_array( $lvl, $valid, true ) ? $lvl : 'students';
+		return count( $ids );
 	}
 
 	/**

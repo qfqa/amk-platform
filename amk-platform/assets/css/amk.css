@@ -229,6 +229,18 @@ html:not(.amk-js) .amk .amk-tabs__panel[hidden] { display: block !important; }
 .amk .amk-tag--soft { background: var(--amk-soft); color: var(--amk-navy); margin-bottom: 14px; }
 .amk .amk-tag--free { background: var(--amk-teal-soft); color: var(--amk-teal-text); }
 .amk .amk-tag--premium { background: var(--amk-cream); color: var(--amk-brown); }
+/* Access labels (1.0.4): course cards and lesson lists. */
+.amk .amk-tag--public { background: var(--amk-teal-soft); color: var(--amk-teal-text); }
+.amk .amk-tag--free_account { background: #fff; color: var(--amk-navy); }
+.amk .amk-tag--students { background: var(--amk-cream); color: var(--amk-brown); }
+.amk .amk-alabel { justify-self: start; display: inline-flex; align-items: center; margin-top: 3px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; line-height: 1.6; white-space: nowrap; background: var(--amk-soft); color: var(--amk-navy); }
+.amk .amk-alabel--public { background: var(--amk-teal-soft); color: var(--amk-teal-text); }
+.amk .amk-alabel--preview { background: var(--amk-gold); color: var(--amk-navy); }
+.amk .amk-alabel--students { background: var(--amk-cream); color: var(--amk-brown); }
+.amk .amk-panel__head .amk-alabel { margin: 0 0 0 8px; vertical-align: 1px; }
+.amk .amk-guest-note { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 16px; border-radius: var(--amk-r); background: var(--amk-soft); color: var(--amk-navy); font-size: 14px; line-height: 1.45; }
+.amk .amk-guest-note .amk-icon { color: var(--amk-gold-text); }
+.amk .amk-guest-note a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; margin: -12px 0; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
 .amk .amk-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--amk-soft); color: var(--amk-navy); }
 .amk .amk-pill--open, .amk .amk-pill--feedback { background: var(--amk-teal-soft); color: var(--amk-teal-text); }
