@@ -32,8 +32,17 @@
 
 - v1.0.5 (16 Dec 2026): lesson player. 16:9 box with padding-top fallback; iframe fills it exactly, sizing also inline (a stripped or overridden player CSS made 1.0.4's iframe 300×150 top-left — reproduced, fixed); Drive pop-out cover 56×56 top-right, transparent, new setting "Hide Drive pop-out button" (computers only by default / all / never); YouTube via youtube-nocookie with rel=0, modestbranding=1, playsinline=1, every link format; provider auto-detected from the pasted link (server + live "Detected: …" label); lesson pages use viewport-fit=cover + env(safe-area-inset-*). Live site checked (1.0.4, no optimiser plugins; iframe fills the box in Chromium and WebKit). New tests/browser/player.js on desktop Chromium, Android Chromium and iPhone 15 WebKit with the real Drive and YouTube players (89/89) and stand-ins (89/89); screenshots in docs/mobile-screenshots/player/. Video streams (googlevideo.com) cannot be reached from the test machine.
 
+- v1.0.6 (16 Dec 2026): Google Drive player.
+  - Drive iframe is written with `data-src` and no `src`. amk.js sets `src` only once the box has a real width (above 0 and the same on two animation frames; ResizeObserver, with a poll fallback). If the width later changes by more than 80 px, Drive loads again once, after a 0.4 s pause, but never after someone has clicked into it and never in full screen.
+  - Drive's player is never shorter than 300 px (measured), so on phones (box about 200 px) the bottom was cut off. In boxes under 300 px the frame is built at a 16:9 size 300 px tall and scaled down (Drive's buttons look about two thirds of their size on an iPhone).
+  - Sizing is inline on the iframe (`inset:0`, 100%) and on the box (16:9). `loading="lazy"` removed; `data-no-lazy`, `data-skip-lazy`, `skip-lazy` and `no-lazyload` added. `<noscript>` fallback. YouTube unchanged apart from lazy.
+  - Live site checked: LiteSpeed server with no LiteSpeed Cache headers and no lazy-load/optimiser markers (no `data-lazy-src`, `data-litespeed-src`, WP Rocket, Jetpack, Autoptimize); only Elementor's background lazyload.
+  - New tests/browser/player-visual.js measures pixels with the stylesheet 2 s late and the player in a hidden or 0 px container, on desktop 1440, Android and iPhone 15: real Drive 1.0.5 30/36 (phones cut off), 1.0.6 36/36; stand-in 1.0.5 18/36, 1.0.6 36/36. Live page with the 1.0.6 player swapped in: all pass (screenshots in docs/mobile-screenshots/player-visual/).
+  - Other tests: server 492/492, player.js real 108/108 and stand-in 108/108, run.js 64/64, admin-roles.js 140/140, access-admin.js 35/35, mobile 39/39 states. Clean site upgraded 1.0.5 → 1.0.6 by ZIP: server 492/492, player-visual (real) 36/36, run.js 64/64.
+  - ZIP: dist/amk-platform-v1.0.6.zip.
+
 ## In progress
-- Nothing. v1.0.5 complete.
+- Nothing. v1.0.6 complete.
 - Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes

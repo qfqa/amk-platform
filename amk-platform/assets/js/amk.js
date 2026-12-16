@@ -863,6 +863,137 @@
 		} );
 	}
 
+	/* ------------------------------------------------------------------
+	 * Lesson player
+	 * Google Drive builds its player at the size its frame has when it loads. So the Drive frame gets its
+	 * address only once the box has a real width (not while a stylesheet, tab or accordion still hides or
+	 * squeezes it), and loads again once, after a pause, if the width later changes a lot. Drive also never
+	 * makes its player shorter than 300 px: in a shorter box (phones) the bottom of the video would be cut
+	 * off, so the frame is built at a 16:9 size that is 300 px tall and scaled down to fit the box exactly.
+	 * ---------------------------------------------------------------- */
+	var DRIVE_MIN_H = 300;
+	var RELOAD_PX = 80;
+	var RELOAD_WAIT = 400;
+
+	function fitDrive( box, frame ) {
+		var r = box.getBoundingClientRect();
+		var w = r.width;
+		var h = r.height || ( w * 9 ) / 16;
+		var st = frame.style;
+		if ( w > 0 && h > 0 && h < DRIVE_MIN_H ) {
+			var k = DRIVE_MIN_H / h;
+			st.setProperty( 'width', ( w * k ) + 'px', 'important' );
+			st.setProperty( 'height', DRIVE_MIN_H + 'px', 'important' );
+			st.setProperty( 'max-width', 'none', 'important' );
+			st.setProperty( 'max-height', 'none', 'important' );
+			st.setProperty( 'right', 'auto', 'important' );
+			st.setProperty( 'bottom', 'auto', 'important' );
+			st.setProperty( 'transform-origin', '0 0', 'important' );
+			st.setProperty( 'transform', 'scale(' + ( 1 / k ) + ')', 'important' );
+			box.setAttribute( 'data-amk-fit', String( Math.round( k * 1000 ) / 1000 ) );
+		} else if ( box.hasAttribute( 'data-amk-fit' ) ) {
+			[ 'max-width', 'max-height', 'right', 'bottom', 'transform-origin', 'transform' ].forEach( function ( prop ) {
+				st.removeProperty( prop );
+			} );
+			st.setProperty( 'width', '100%' );
+			st.setProperty( 'height', '100%' );
+			st.setProperty( 'right', '0' );
+			st.setProperty( 'bottom', '0' );
+			box.removeAttribute( 'data-amk-fit' );
+		}
+	}
+
+	function initPlayer( root ) {
+		qsa( root, '[data-amk-player]' ).forEach( function ( box ) {
+			var frame = box.querySelector( 'iframe[data-amk-frame]' );
+			var url = frame ? frame.getAttribute( 'data-src' ) : '';
+			if ( ! url || ! once( box, 'Player' ) ) {
+				return;
+			}
+			var loadedAt = 0;
+			var last = -1;
+			var engaged = false;
+			var timer = 0;
+			var queued = false;
+			var reloads = 0;
+
+			function width() {
+				return Math.round( box.getBoundingClientRect().width );
+			}
+			function fullscreen() {
+				return !! ( doc.fullscreenElement || doc.webkitFullscreenElement );
+			}
+			function load( w ) {
+				fitDrive( box, frame );
+				frame.setAttribute( 'src', url );
+				loadedAt = w;
+				box.setAttribute( 'data-amk-loaded', String( w ) );
+			}
+			function reload() {
+				var w = width();
+				if ( w > 0 && Math.abs( w - loadedAt ) > RELOAD_PX && ! engaged && ! fullscreen() ) {
+					reloads++;
+					box.setAttribute( 'data-amk-reloads', String( reloads ) );
+					load( w );
+				}
+			}
+			function check() {
+				queued = false;
+				var w = width();
+				if ( ! loadedAt ) {
+					// Load only when the width is above 0 and the same on two frames in a row.
+					if ( w > 0 && w === last ) {
+						load( w );
+						return;
+					}
+					last = w;
+					if ( w > 0 ) {
+						queue();
+					}
+					return;
+				}
+				if ( w > 0 ) {
+					fitDrive( box, frame );
+				}
+				if ( w > 0 && Math.abs( w - loadedAt ) > RELOAD_PX ) {
+					clearTimeout( timer );
+					timer = setTimeout( reload, RELOAD_WAIT );
+				}
+			}
+			function queue() {
+				if ( ! queued ) {
+					queued = true;
+					( window.requestAnimationFrame || function ( fn ) {
+						return setTimeout( fn, 16 );
+					} )( check );
+				}
+			}
+
+			// Once someone has clicked into the player, never reload it: that would stop their video.
+			window.addEventListener( 'blur', function () {
+				setTimeout( function () {
+					if ( doc.activeElement === frame ) {
+						engaged = true;
+					}
+				}, 0 );
+			} );
+			if ( 'ResizeObserver' in window ) {
+				new window.ResizeObserver( queue ).observe( box );
+			} else {
+				var poll = setInterval( function () {
+					if ( loadedAt ) {
+						clearInterval( poll );
+					}
+					queue();
+				}, 250 );
+			}
+			window.addEventListener( 'resize', queue );
+			window.addEventListener( 'orientationchange', queue );
+			window.addEventListener( 'load', queue );
+			queue();
+		} );
+	}
+
 	function initLesson( root ) {
 		qsa( root, 'form[data-amk-progress]' ).forEach( function ( form ) {
 			if ( ! once( form, 'Progress' ) ) {
@@ -1091,7 +1222,7 @@
 		if ( root === doc ) {
 			initFeatures();
 		}
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initPlayer, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {

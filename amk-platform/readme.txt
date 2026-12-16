@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,7 +34,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.5.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.6.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -55,6 +55,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 1.0.6 =
+Google Drive lesson videos now always fill the player box: Drive is given its address only once the box has its real width, it loads again by itself if the box changes size a lot before anyone presses play, and on phones the whole video shows (nothing cut off at the bottom). The lesson player is no longer lazy-loaded. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 1.0.5 =
 Lesson player fixes for Google Drive and YouTube on computers, Android and iPhone; YouTube links in any format, with the provider detected from the pasted link. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -71,6 +74,14 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.6 =
+* Lesson player (Google Drive): Drive builds its player at the size its frame has when it loads. The Drive frame is now written with its address in `data-src` and no `src`; amk.js sets `src` only once the player box has a real width (above 0 and the same on two frames in a row, watched with ResizeObserver and requestAnimationFrame). A stylesheet that arrives late, or a player that starts inside a hidden or zero-width tab, accordion or container, can no longer make Drive build its player at the wrong size.
+* Lesson player (Google Drive): if the box later changes width by more than 80 px (phone turned, window resized, a closed tab or accordion opened), Drive is loaded again once, after a 0.4 second pause. It is never reloaded once someone has clicked or tapped into the player, or while it is full screen, so a playing video is never stopped.
+* Lesson player (Google Drive) on phones: Drive never makes its player shorter than 300 px, so in a phone's 16:9 box (about 200 px tall) the bottom of the video was cut off and the play button sat low. In a box under 300 px tall the Drive frame is now built at a 16:9 size 300 px tall and scaled down to fit the box exactly, so the whole video shows, centred. Drive's own buttons look a little smaller there (about two thirds of their size on an iPhone). Full screen is not scaled.
+* Lesson player: the size is written on the iframe itself (`position:absolute; inset:0; width:100%; height:100%; border:0`) and on its box (16:9), so it is right at the first paint with no stylesheet.
+* Lesson player: `loading="lazy"` removed from the main player; the iframe has `data-no-lazy="1"`, `data-skip-lazy` and the `skip-lazy` / `no-lazyload` classes, so LiteSpeed Cache, WP Rocket, Jetpack, Autoptimize and hosting lazy-loaders leave it alone. Without JavaScript a `<noscript>` copy of the Drive player loads straight away. YouTube keeps loading straight away (it resizes itself).
+* Tests: new tests/browser/player-visual.js checks what Drive actually draws, from screenshot pixels, on desktop Chromium (1440 px), Android Chromium and iPhone 15 WebKit, with the plugin's stylesheet delayed by 2 seconds and the player starting inside a hidden or zero-width container: Drive's pop-out button must be within 80 px of the box's top-right corner, the thumbnail/video must cover at least 90% of the box, and the bottom edge of Drive's player must be visible (nothing cut off). tests/browser/player.js also checks the reload rules and full screen.
 
 = 1.0.5 =
 * Lesson player: the video box is a 16:9 frame (with a padding-top fallback for old browsers) and the video fills it exactly, edge to edge, centred, with no gaps inside the rounded box. The sizing is now also written on the player itself, so a theme rule, a speed/cache plugin that removes "unused" CSS, or a lazy-load plugin can no longer shrink the video to the browser's default 300 × 150 in the top-left corner (tested: with 1.0.4 and the player CSS removed the video was 300 × 150; with 1.0.5 it fills the box).

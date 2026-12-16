@@ -623,8 +623,14 @@ AMK_Test::ok( false !== strpos( $h, '<iframe' ) && false !== strpos( $h, $vid . 
 AMK_Test::ok( false !== strpos( $h, 'amk-player__shield' ), 'Cover over Drive\'s pop-out button is in place' );
 // 1.0.5: the player box and iframe sizing survive themes and speed plugins (inline too), right attributes.
 AMK_Test::ok( (bool) preg_match( '#<div class="amk-player amk-player--drive amk-player--shield-desktop" data-amk-player style="[^"]*aspect-ratio:16/9#', $h ), 'Player box: 16:9, sizing written on the element' );
-AMK_Test::ok( (bool) preg_match( '#<iframe class="amk-player__frame" [^>]*style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0#', $h ), 'Iframe fills the box (absolute, 100% × 100%, no border), written on the element' );
-AMK_Test::ok( false !== strpos( $h, 'allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"' ), 'Iframe: allow autoplay/fullscreen/picture-in-picture/encrypted-media, allowfullscreen, lazy, referrer policy' );
+// 1.0.6: Drive gets its address from amk.js only once the box has its real width; never lazy-loaded.
+AMK_Test::ok( (bool) preg_match( '#<iframe data-src="https://drive\.google\.com/file/d/' . $vid . '/preview" class="amk-player__frame skip-lazy no-lazyload" [^>]*data-amk-frame></iframe>#', $h ), 'Drive: the address is in data-src, for amk.js to set once the box has its width' );
+AMK_Test::ok( ! preg_match( '#<iframe(?![^>]*data-src)[^>]*data-amk-frame#', $h ) && 1 === preg_match_all( '#<iframe src="#', $h ), 'Drive: the main iframe has no src; only the <noscript> copy does' );
+AMK_Test::ok( (bool) preg_match( '#<noscript><iframe src="https://drive\.google\.com/file/d/' . $vid . '/preview" class="amk-player__frame skip-lazy no-lazyload"[^>]*></iframe></noscript>#', $h ), 'Without JavaScript the <noscript> player loads straight away' );
+AMK_Test::ok( 2 === preg_match_all( '#<iframe [^>]*style="position:absolute;inset:0;top:0;left:0;width:100%;height:100%;border:0#', $h ), 'Iframe fills the box (absolute, inset 0, 100% × 100%, no border), written on the element' );
+AMK_Test::ok( false !== strpos( $h, 'style="position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;background:#000"' ), 'Player box: 16:9 written on the element' );
+AMK_Test::ok( false !== strpos( $h, 'allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" data-no-lazy="1" data-skip-lazy="1"' ), 'Iframe: allow autoplay/fullscreen/picture-in-picture/encrypted-media, allowfullscreen, referrer policy, data-no-lazy, data-skip-lazy' );
+AMK_Test::ok( false === stripos( $h, 'loading=' ) && false === strpos( $h, 'data-lazy' ) && false === strpos( $h, ' lazyload' ), 'Main player is never lazy-loaded (no loading attribute, no lazy-load markers)' );
 AMK_Test::ok( ! preg_match( '#<iframe[^>]* (width|height)="#', $h ), 'Iframe has no width/height attributes' );
 AMK_Test::ok( false !== strpos( $h, '<span class="amk-player__shield" aria-hidden="true" style="display:none"></span>' ), 'Pop-out cover is hidden unless the stylesheet shows it' );
 AMK_Test::ok( false === strpos( $h, 'amk-player__bg' ), 'No poster or tint layer over a playing video' );
@@ -635,6 +641,12 @@ AMK_Test::settings( array( 'drive_popout' => 'all' ) );
 $h = $player( $st );
 AMK_Test::ok( false !== strpos( $h, 'amk-player--shield-all' ), 'Setting "On all devices": cover class for every screen' );
 AMK_Test::settings( array( 'drive_popout' => 'desktop' ) );
+AMK_Video::save( $l_stu, 'youtube', 'https://youtu.be/aqz-KE-bpKQ' );
+$h = $player( $st );
+AMK_Test::ok( (bool) preg_match( '#<iframe src="https://www\.youtube-nocookie\.com/embed/aqz-KE-bpKQ\?rel=0&(amp;|\#038;)modestbranding=1&(amp;|\#038;)playsinline=1" class="amk-player__frame skip-lazy no-lazyload"[^>]*data-no-lazy="1" data-skip-lazy="1" style="position:absolute;inset:0;#', $h ) && false === strpos( $h, 'data-src' ) && false === strpos( $h, 'noscript' ), 'YouTube: src straight away (it resizes itself), not lazy, skip-lazy markers' );
+AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view?usp=sharing' );
+$js = file_get_contents( AMK_DIR . 'assets/js/amk.js' );
+AMK_Test::ok( false !== strpos( $js, "frame.setAttribute( 'src', url )" ) && false !== strpos( $js, 'var DRIVE_MIN_H = 300;' ) && false !== strpos( $js, 'var RELOAD_PX = 80;' ) && false !== strpos( $js, "new window.ResizeObserver( queue ).observe( box )" ), 'amk.js: sets the Drive address after the width check, fits Drive\'s 300 px minimum, reloads after an 80 px change' );
 $css = file_get_contents( AMK_DIR . 'assets/css/amk.css' );
 AMK_Test::ok( (bool) preg_match( '#\.amk \.amk-player__shield \{[^}]*width: 56px; height: 56px;[^}]*background: transparent#', $css ), 'Stylesheet: the cover is 56 × 56 px and transparent' );
 AMK_Test::ok( false !== strpos( $css, '@media (hover: hover) and (pointer: fine) { .amk .amk-player--shield-desktop .amk-player__shield { display: block !important; } }' ), 'Stylesheet: "computers only" shows the cover only with a mouse' );
