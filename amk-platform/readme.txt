@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,7 +34,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.4.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.5.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -55,6 +55,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 1.0.5 =
+Lesson player fixes for Google Drive and YouTube on computers, Android and iPhone; YouTube links in any format, with the provider detected from the pasted link. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 1.0.4 =
 Course access now has three levels: a site switch "Free courses require login" (AMK Settings → Feature switches, ON by default), "Login for this course" on each course and "Access" on each lesson. Your courses are converted automatically and nobody gains or loses access. One rule change: in a paid course, a lesson set to "Login required" now stays students only; to open a lesson of a paid course to everyone, set it to "No login needed (free preview)". Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -68,6 +71,15 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.5 =
+* Lesson player: the video box is a 16:9 frame (with a padding-top fallback for old browsers) and the video fills it exactly, edge to edge, centred, with no gaps inside the rounded box. The sizing is now also written on the player itself, so a theme rule, a speed/cache plugin that removes "unused" CSS, or a lazy-load plugin can no longer shrink the video to the browser's default 300 × 150 in the top-left corner (tested: with 1.0.4 and the player CSS removed the video was 300 × 150; with 1.0.5 it fills the box).
+* Lesson player: no tint, poster or fade over a playing video; the player background is black. The iframe allows autoplay, full screen, picture-in-picture and encrypted media, and has allowfullscreen, loading="lazy" and referrerpolicy="strict-origin-when-cross-origin".
+* Google Drive pop-out cover: it now covers only the pop-out button (top right, 56 × 56 px, fully transparent) and never the play button, the progress bar or full screen. New setting AMK Settings → Settings → "Hide Drive pop-out button": On computers only (default) / On computers, tablets and phones / Never. On phones Drive's own mobile player puts its progress bar along the top, so the cover is off there by default.
+* YouTube (recommended for free courses): plays from youtube-nocookie.com with rel=0, modestbranding=1 and playsinline=1 (plays inside the page on iPhone). Any YouTube link works: watch (also with extra parameters and on m.youtube.com), youtu.be, Shorts, embed, live and youtube-nocookie.com.
+* Video links screen and lesson edit screen: the provider is detected from the pasted link (Google Drive, YouTube, Vimeo or Bunny) — the dropdown switches by itself and "Detected: YouTube" is shown under the link; the server does the same, so a YouTube link saved with "Google Drive" selected is stored as YouTube. The status column shows the saved provider.
+* Lesson page on iPhone: the page now reaches the screen's safe area (viewport-fit=cover, lesson pages only) and keeps its content clear of the rounded corners and of Safari's bottom bar with env(safe-area-inset-*) padding.
+* Tests: new browser test `tests/browser/player.js` — desktop Chromium, Android (Pixel 7, Chromium) and iPhone 15 (WebKit, Safari's engine), with the real Drive and YouTube players or with an offline stand-in. It checks 16:9, that the iframe fills the box exactly, that the player inside sees the same size, no tint or cover over the video, that taps on the centre and on the full-screen corner reach the player, the pop-out cover per setting, and the safe area; screenshots before and after play are in docs/mobile-screenshots/player/ in the source repository. Server tests cover every YouTube link format, provider detection and the player markup.
 
 = 1.0.4 =
 * New: three-level access control for courses and lessons, all decided by `amk_user_has_access()`. Priority: lesson setting → course setting → site setting.

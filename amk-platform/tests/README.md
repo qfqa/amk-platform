@@ -36,3 +36,11 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" AMK_ADMIN_USER=<admin> AMK_ADMIN_PASS=<pw> node tests/browser/access-admin.js`
    It creates two courses and two lessons and removes them at the end, and puts "Free courses require login" back
    as it was. The full access matrix (128 combinations) is in the server tests (step 2).
+
+7. Lesson player (1.0.5): Google Drive and YouTube on desktop Chromium, Android (Pixel 7) and iPhone 15 (WebKit):
+   `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" node tests/browser/player.js`
+   Without internet access to Drive/YouTube it uses a stand-in player with the same button positions. For the real
+   players add `AMK_REAL=1 AMK_DRIVE_VIDEO=<public Drive video link> AMK_YOUTUBE_VIDEO=<YouTube link>`.
+   `AMK_SHOTS=<folder>` saves screenshots before and after play. WebKit must be installed for Playwright
+   (`npx playwright install webkit` and, on Linux, `npx playwright install-deps webkit`); without it the iPhone
+   part is skipped and says so.

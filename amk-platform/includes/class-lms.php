@@ -456,14 +456,14 @@ class AMK_LMS {
 			echo '<div class="notice notice-error inline"><p>' . esc_html( $error ) . '</p></div>';
 			delete_transient( 'amk_video_error_' . $post->ID );
 		}
-		echo '<p><label for="amk_video_provider"><strong>' . esc_html__( 'Video provider', 'amk-platform' ) . '</strong></label><br><select id="amk_video_provider" name="amk_video_provider">';
+		echo '<p><label for="amk_video_provider"><strong>' . esc_html__( 'Video provider', 'amk-platform' ) . '</strong></label><br><select id="amk_video_provider" name="amk_video_provider" data-amk-video-provider>';
 		foreach ( AMK_Video::providers() as $k => $l ) {
 			echo '<option value="' . esc_attr( $k ) . '" ' . selected( $k, $provider, false ) . '>' . esc_html( $l ) . '</option>';
 		}
 		echo '</select></p>';
-		echo '<p><label for="amk_video_input"><strong>' . esc_html__( 'Video link', 'amk-platform' ) . '</strong> ' . esc_html__( '(for Google Drive: paste the "Copy link" link)', 'amk-platform' ) . '</label><br><input type="text" class="large-text" id="amk_video_input" name="amk_video_input" value="' . esc_attr( $input ) . '" placeholder="https://drive.google.com/file/d/…/view?usp=sharing"></p>';
+		echo '<p><label for="amk_video_input"><strong>' . esc_html__( 'Video link', 'amk-platform' ) . '</strong> ' . esc_html__( '(for Google Drive: paste the "Copy link" link)', 'amk-platform' ) . '</label><br><input type="text" class="large-text" id="amk_video_input" name="amk_video_input" value="' . esc_attr( $input ) . '" placeholder="https://drive.google.com/file/d/…/view?usp=sharing" data-amk-video-input><span class="amk-detected" data-amk-detected aria-live="polite"></span></p>';
 		echo '<p class="description">' . esc_html( AMK_Video::provider_note( $provider ) ) . '</p>';
-		echo '<p>' . ( AMK_Video::has_video( $post->ID ) ? '<span class="amk-ok">✓ ' . esc_html__( 'Video set', 'amk-platform' ) . '</span>' : '<span class="amk-no">✗ ' . esc_html__( 'No video yet — students see "Video coming soon".', 'amk-platform' ) . '</span>' ) . ' · <a href="' . esc_url( admin_url( 'admin.php?page=amk-video-links' ) ) . '">' . esc_html__( 'Paste all Drive links on one screen', 'amk-platform' ) . '</a></p>';
+		echo '<p>' . ( AMK_Video::has_video( $post->ID ) ? '<span class="amk-ok">✓ ' . esc_html( sprintf( /* translators: %s provider name */ __( 'Video set · %s', 'amk-platform' ), AMK_Video::provider_label( $post->ID ) ) ) . '</span>' : '<span class="amk-no">✗ ' . esc_html__( 'No video yet — students see "Video coming soon".', 'amk-platform' ) . '</span>' ) . ' · <a href="' . esc_url( admin_url( 'admin.php?page=amk-video-links' ) ) . '">' . esc_html__( 'Paste all video links on one screen', 'amk-platform' ) . '</a></p>';
 	}
 
 	/**

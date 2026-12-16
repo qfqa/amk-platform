@@ -21,10 +21,43 @@ class AMK_Video {
 	public static function providers() {
 		return array(
 			'drive'   => __( 'Google Drive', 'amk-platform' ),
-			'youtube' => __( 'YouTube (unlisted)', 'amk-platform' ),
+			'youtube' => __( 'YouTube', 'amk-platform' ),
 			'vimeo'   => __( 'Vimeo', 'amk-platform' ),
 			'bunny'   => __( 'Bunny Stream', 'amk-platform' ),
 		);
+	}
+
+	/**
+	 * Which provider a pasted link belongs to, from its address. '' for a bare id or an unknown link
+	 * (then the provider chosen in the dropdown is used).
+	 *
+	 * @param string $input Link.
+	 * @return string drive|youtube|vimeo|bunny|''
+	 */
+	public static function detect( $input ) {
+		$input = trim( (string) $input );
+		if ( '' === $input ) {
+			return '';
+		}
+		$url  = preg_match( '#^[a-z][a-z0-9+.-]*://#i', $input ) ? $input : 'https://' . $input;
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( ! $host || false === strpos( $host, '.' ) ) {
+			return '';
+		}
+		$host = preg_replace( '/^(www\.|m\.)/', '', $host );
+		if ( preg_match( '/(^|\.)(drive|docs)\.google\.com$/', $host ) ) {
+			return 'drive';
+		}
+		if ( preg_match( '/^(youtu\.be|(music\.)?youtube\.com|youtube-nocookie\.com)$/', $host ) ) {
+			return 'youtube';
+		}
+		if ( preg_match( '/(^|\.)vimeo\.com$/', $host ) ) {
+			return 'vimeo';
+		}
+		if ( preg_match( '/(^|\.)mediadelivery\.net$/', $host ) ) {
+			return 'bunny';
+		}
+		return '';
 	}
 
 	/**
@@ -86,7 +119,8 @@ class AMK_Video {
 		if ( preg_match( '#^[A-Za-z0-9_-]{11}$#', $input ) ) {
 			return $input;
 		}
-		if ( preg_match( '#(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))([A-Za-z0-9_-]{11})#', $input, $m ) ) {
+		// watch?v=, youtu.be/, shorts/, embed/, live/, v/, e/ — on www., m., music. or youtube-nocookie.com.
+		if ( preg_match( '#(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch/?\?(?:.*&)?v=|watch/|embed/|shorts/|live/|v/|e/))([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])#i', $input, $m ) ) {
 			return $m[1];
 		}
 		return '';
@@ -172,7 +206,12 @@ class AMK_Video {
 	 */
 	public static function save( $lesson_id, $provider, $input ) {
 		$provider = array_key_exists( $provider, self::providers() ) ? $provider : 'drive';
-		$r        = self::normalise( $provider, $input );
+		// A full link decides the provider by itself (a YouTube link saved under "Google Drive" just works).
+		$detected = self::detect( $input );
+		if ( $detected ) {
+			$provider = $detected;
+		}
+		$r = self::normalise( $provider, $input );
 		if ( $r['error'] ) {
 			return $r['error'];
 		}
@@ -190,6 +229,18 @@ class AMK_Video {
 	 */
 	public static function has_video( $lesson_id ) {
 		return '' !== (string) get_post_meta( $lesson_id, '_amk_video', true );
+	}
+
+	/**
+	 * Provider name of a lesson, for screens.
+	 *
+	 * @param int $lesson_id Lesson.
+	 * @return string
+	 */
+	public static function provider_label( $lesson_id ) {
+		$all = self::providers();
+		$p   = self::provider( $lesson_id );
+		return isset( $all[ $p ] ) ? $all[ $p ] : $p;
 	}
 
 	/**
@@ -218,7 +269,8 @@ class AMK_Video {
 			case 'drive':
 				return 'https://drive.google.com/file/d/' . rawurlencode( $value ) . '/preview';
 			case 'youtube':
-				return 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $value ) . '?rel=0&modestbranding=1';
+				// playsinline=1: plays inside the page on iPhone instead of jumping to full screen.
+				return 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $value ) . '?rel=0&modestbranding=1&playsinline=1';
 			case 'vimeo':
 				$parts = explode( '/', $value );
 				$url   = 'https://player.vimeo.com/video/' . rawurlencode( $parts[0] ) . '?dnt=1&title=0&byline=0&portrait=0';

@@ -30,8 +30,10 @@
 
 - v1.0.4 (16 Dec 2026): 3-level access control (site switch "Free courses require login" → course "Login for this course" → lesson "Access"), all through amk_user_has_access(); paid courses stay students only, only a lesson "No login needed" opens a free preview. Admin badges with the reason in Courses, Lessons and Video links (dropdown saved with Save all), Quick Edit for courses; website labels on course cards, lesson list and lesson heading; guest note "Log in to save your progress and notes"; Login OFF → "Opening soon". One-time upgrade of course values (option amk_access_v104). Fixed: AMK list columns vanished after Quick Edit. Tests: server 445/445 (incl. 128-combination access matrix with HTML checks), run.js 64/64, admin-roles.js 140/140, new access-admin.js 29/29, mobile audit 39/39 states, 0 problems; clean site upgraded 1.0.3 → 1.0.4 by ZIP: access of all 46 courses/lessons unchanged, server 445/445, access-admin 29/29, run.js 64/64. ZIP: dist/amk-platform-v1.0.4.zip.
 
+- v1.0.5 (16 Dec 2026): lesson player. 16:9 box with padding-top fallback; iframe fills it exactly, sizing also inline (a stripped or overridden player CSS made 1.0.4's iframe 300×150 top-left — reproduced, fixed); Drive pop-out cover 56×56 top-right, transparent, new setting "Hide Drive pop-out button" (computers only by default / all / never); YouTube via youtube-nocookie with rel=0, modestbranding=1, playsinline=1, every link format; provider auto-detected from the pasted link (server + live "Detected: …" label); lesson pages use viewport-fit=cover + env(safe-area-inset-*). Live site checked (1.0.4, no optimiser plugins; iframe fills the box in Chromium and WebKit). New tests/browser/player.js on desktop Chromium, Android Chromium and iPhone 15 WebKit with the real Drive and YouTube players (89/89) and stand-ins (89/89); screenshots in docs/mobile-screenshots/player/. Video streams (googlevideo.com) cannot be reached from the test machine.
+
 ## In progress
-- Nothing. v1.0.4 complete.
+- Nothing. v1.0.5 complete.
 - Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes
