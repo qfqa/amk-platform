@@ -1,5 +1,5 @@
 /**
- * AMK lesson player test (1.0.5): Google Drive and YouTube on desktop Chromium,
+ * AMK lesson player test (1.0.5, updated 1.0.6): Google Drive and YouTube on desktop Chromium,
  * Android Chromium (Pixel 7) and iPhone 15 (WebKit, Safari's engine).
  *
  * Run on a TEST site (it creates one course with two public lessons and removes them at the end):
@@ -125,6 +125,7 @@ const DEVICES = [
 				const g = await page.evaluate( () => {
 					const b = document.querySelector( '.amk-player' );
 					const f = b.querySelector( 'iframe' );
+					const fit = parseFloat( b.getAttribute( 'data-amk-fit' ) || '1' );
 					const r = b.getBoundingClientRect();
 					const q = f.getBoundingClientRect();
 					// The video's column: the main column on wide screens; on phones that column is
@@ -160,6 +161,10 @@ const DEVICES = [
 						cornerOut: at( r.right - 70, r.top + 28 ),
 						shield: sr && sr.width ? [ Math.round( sr.width ), Math.round( sr.height ), getComputedStyle( shield ).backgroundColor ] : null,
 						cover: document.documentElement.classList.contains( 'amk-cover' ),
+						fit,
+						lazy: f.getAttribute( 'loading' ),
+						src: f.getAttribute( 'src' ),
+						loaded: parseInt( b.getAttribute( 'data-amk-loaded' ) || '0', 10 ),
 						viewport: ( document.querySelector( 'meta[name="viewport"]' ) || {} ).content || '',
 					};
 				} );
@@ -173,7 +178,28 @@ const DEVICES = [
 				ok( !! frame, 'Player frame loaded: ' + ( frame ? frame.url().replace( /\?.*/, '' ).slice( 0, 70 ) : 'none' ) );
 				if ( frame ) {
 					const inner = await frame.evaluate( () => [ window.innerWidth, window.innerHeight ] ).catch( () => null );
-					ok( inner && near( inner[ 0 ], g.box[ 2 ], 1 ) && near( inner[ 1 ], g.box[ 3 ], 1 ), `The player inside sees the same size (${ inner ? inner.join( '×' ) : '?' }), so it centres its video` );
+					if ( g.fit > 1 ) {
+						// Drive never makes its player shorter than 300 px: in a shorter box it is built at a
+						// 16:9 size 300 px tall and scaled down to the box (1.0.6).
+						ok( prov === 'drive' && inner && near( inner[ 1 ], 300, 1 ) && near( inner[ 0 ], g.box[ 2 ] * g.fit, 2 ) && near( inner[ 0 ] / inner[ 1 ], g.box[ 2 ] / g.box[ 3 ], 0.02 ), `Drive is built at ${ inner ? inner.join( '×' ) : '?' } (300 px tall, same 16:9 shape) and scaled ×${ ( 1 / g.fit ).toFixed( 3 ) } to fit the box` );
+					} else {
+						ok( inner && near( inner[ 0 ], g.box[ 2 ], 1 ) && near( inner[ 1 ], g.box[ 3 ], 1 ), `The player inside sees the same size (${ inner ? inner.join( '×' ) : '?' }), so it centres its video` );
+					}
+				}
+				if ( prov === 'drive' ) {
+					ok( g.lazy === null && g.src && g.loaded > 0, `Drive: no loading="lazy"; src set by amk.js once the box was ${ g.loaded } px wide` );
+					ok( phone ? g.fit > 1 : g.fit === 1, phone ? `Phone: box is under 300 px tall, so Drive is fitted (×${ g.fit })` : 'Computer: box is 300 px or taller, no fitting needed' );
+					// Width changes by more than 80 px: Drive loads again once (after a pause), while untouched.
+					const vp = page.viewportSize();
+					await page.setViewportSize( { width: phone ? vp.height : 760, height: phone ? vp.width : vp.height } );
+					await page.waitForTimeout( REAL ? 2500 : 900 );
+					const r1 = await page.evaluate( () => [ document.querySelector( '.amk-player' ).getAttribute( 'data-amk-reloads' ), Math.round( document.querySelector( '.amk-player' ).getBoundingClientRect().width ) ] );
+					ok( r1[ 0 ] === '1', `${ phone ? 'Turned sideways' : 'Window made narrower' } (box ${ g.loaded } → ${ r1[ 1 ] } px): Drive reloaded once (${ r1[ 0 ] || 0 })` );
+					await page.setViewportSize( vp );
+					await page.waitForTimeout( REAL ? 2500 : 900 );
+					const r2 = await page.evaluate( () => document.querySelector( '.amk-player' ).getAttribute( 'data-amk-reloads' ) );
+					ok( r2 === '2', `Back to the first size: reloaded once more (${ r2 })` );
+					await page.waitForTimeout( REAL ? 3000 : 300 );
 				}
 				ok( ! g.dim, 'No tint or fading over the video' + ( g.dim ? ' (' + g.dim + ')' : '' ) );
 				ok( g.centre === 'iframe', 'Centre (play) reaches the iframe: ' + g.centre );
@@ -200,14 +226,28 @@ const DEVICES = [
 					await page.mouse.click( cx, cy );
 				}
 				await page.waitForTimeout( REAL ? 3000 : 400 );
-				let taps = frame ? await frame.evaluate( () => window.__amkTaps || [] ).catch( () => [] ) : [];
-				const hit = taps.find( ( t ) => near( t.x, r.width / 2, 3 ) && near( t.y, r.height / 2, 3 ) );
+				const k = g.fit || 1; // taps land in the player's own (unscaled) pixels
+				// Taps are read from every frame inside the player: Drive puts its video in a YouTube frame of its
+				// own, at 0,0 and the same size, so a tap on the video lands there, not in Drive's page.
+				const allTaps = async () => ( await Promise.all( page.frames().filter( ( f ) => f !== page.mainFrame() ).map( ( f ) => f.evaluate( () => window.__amkTaps || [] ).catch( () => [] ) ) ) ).flat();
+				let taps = await allTaps();
+				const hit = taps.find( ( t ) => near( t.x, ( r.width / 2 ) * k, 3 * k ) && near( t.y, ( r.height / 2 ) * k, 3 * k ) );
 				ok( !! hit, `${ phone ? 'Tap' : 'Click' } on the centre arrives inside the player (${ taps.map( ( t ) => t.type ).join( ',' ) || 'nothing' })` );
 				await shot( '2-after-play' );
-				const before = taps.length;
+				if ( prov === 'drive' ) {
+					// After someone has used the player, a size change must not reload it (that would stop the video).
+					const vp = page.viewportSize();
+					await page.setViewportSize( { width: phone ? vp.height : 760, height: phone ? vp.width : vp.height } );
+					await page.waitForTimeout( 900 );
+					const r3 = await page.evaluate( () => document.querySelector( '.amk-player' ).getAttribute( 'data-amk-reloads' ) );
+					ok( r3 === '2', `After play, a size change does not reload the player (${ r3 })` );
+					await page.setViewportSize( vp );
+					await page.waitForTimeout( 600 );
+				}
 				// Full screen corner: only check the event arrives (do not leave full screen open).
 				await page.evaluate( () => {
-					document.addEventListener( 'fullscreenchange', () => document.fullscreenElement && document.exitFullscreen() );
+					window.__amkFsExit = () => document.fullscreenElement && document.exitFullscreen();
+					document.addEventListener( 'fullscreenchange', window.__amkFsExit );
 				} );
 				if ( phone ) {
 					await page.touchscreen.tap( r.x + r.width - 22, r.y + r.height - 22 );
@@ -215,8 +255,33 @@ const DEVICES = [
 					await page.mouse.click( r.x + r.width - 22, r.y + r.height - 22 );
 				}
 				await page.waitForTimeout( 400 );
-				taps = frame ? await frame.evaluate( () => window.__amkTaps || [] ).catch( () => [] ) : [];
-				ok( taps.slice( before ).some( ( t ) => near( t.x, r.width - 22, 3 ) && near( t.y, r.height - 22, 3 ) ), `${ phone ? 'Tap' : 'Click' } on the full-screen corner arrives inside the player` );
+				taps = await allTaps();
+				const cornerHit = taps.some( ( t ) => near( t.x, ( r.width - 22 ) * k, 3 * k ) && near( t.y, ( r.height - 22 ) * k, 3 * k ) );
+				ok( cornerHit, `${ phone ? 'Tap' : 'Click' } on the full-screen corner arrives inside the player` + ( cornerHit ? '' : ' (taps seen: ' + taps.map( ( t ) => t.type + '@' + t.x + ',' + t.y ).join( ' ' ) + '; at the corner: ' + await page.evaluate( ( [ x, y ] ) => { const e = document.elementFromPoint( x, y ); return e ? e.tagName + '.' + e.className : 'none'; }, [ r.x + r.width - 22 - ( await page.evaluate( () => window.scrollX ) ), r.y + r.height - 22 - ( await page.evaluate( () => window.scrollY ) ) ] ) + ')' ) );
+				// Full screen of the frame itself: the browser must show it over the whole screen, unscaled.
+				const fsr = await page.evaluate( async () => {
+					document.removeEventListener( 'fullscreenchange', window.__amkFsExit );
+					const f = document.querySelector( '.amk-player iframe' );
+					if ( ! f.requestFullscreen ) {
+						return 'no element full screen in this browser';
+					}
+					try {
+						await f.requestFullscreen();
+					} catch ( e ) {
+						return 'refused: ' + e.message;
+					}
+					await new Promise( ( res ) => setTimeout( res, 400 ) );
+					const q = f.getBoundingClientRect();
+					const out = [ Math.round( q.width ), Math.round( q.height ), window.innerWidth, window.innerHeight, getComputedStyle( f ).transform ];
+					await document.exitFullscreen();
+					await new Promise( ( res ) => setTimeout( res, 300 ) );
+					return out;
+				} );
+				if ( Array.isArray( fsr ) ) {
+					ok( near( fsr[ 0 ], fsr[ 2 ], 1 ) && near( fsr[ 1 ], fsr[ 3 ], 1 ) && fsr[ 4 ] === 'none', `Full screen fills the screen, unscaled (${ fsr[ 0 ] }×${ fsr[ 1 ] } of ${ fsr[ 2 ] }×${ fsr[ 3 ] }, transform ${ fsr[ 4 ] })` );
+				} else {
+					notes.push( `${ dname } ${ prov }: full screen of the frame not checked — ${ fsr }` );
+				}
 				await ctx.close();
 			}
 			await browser.close();

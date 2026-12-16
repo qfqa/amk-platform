@@ -44,3 +44,16 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    `AMK_SHOTS=<folder>` saves screenshots before and after play. WebKit must be installed for Playwright
    (`npx playwright install webkit` and, on Linux, `npx playwright install-deps webkit`); without it the iPhone
    part is skipped and says so.
+
+8. Lesson player, visual (1.0.6): what Google Drive actually draws, measured from screenshot pixels, on desktop
+   Chromium (1440 px), Android (Pixel 7) and iPhone 15 (WebKit):
+   `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" [AMK_REAL=1 AMK_DRIVE_VIDEO=<public Drive video link>] node tests/browser/player-visual.js`
+   Each device is loaded three ways: normally; with the plugin's stylesheet held back 2 seconds and the player
+   inside a hidden container that opens 2.5 seconds later; and the same with a 0 px wide container. After play the
+   test draws a green square where Drive laid out its pop-out button, paints Drive's empty background magenta and the bottom edge of Drive's
+   player cyan, takes a screenshot of the box and counts pixels: the pop-out must be within 80 px of the box's
+   top-right corner, the thumbnail/video must cover at least 90% of the box, and the bottom edge must be visible.
+   Without `AMK_REAL=1` Drive is replaced by a stand-in that lays its player out once, at the size its frame has
+   when it loads (the reported bug), and never below 300 px tall (like Drive). `AMK_SHOTS=<folder>` keeps the
+   screenshots; `AMK_LABEL=<word>` adds a word to their names; `AMK_JSON=<file>` writes the measurements.
+   The real player also needs apis.google.com and play.google.com reachable, or Drive shows "Unable to load video".
