@@ -535,9 +535,9 @@ class AMK_Admin {
 		echo '<input type="hidden" name="action" value="amk_save_video_links">';
 		foreach ( $courses as $cid => $c ) {
 			echo '<h2 class="amk-course-title">' . esc_html( $c['title'] ) . ( 'publish' !== $c['status'] ? ' <em>(' . esc_html( $c['status'] ) . ')</em>' : '' ) . '</h2>';
-			echo '<table class="widefat striped amk-video-table"><thead><tr><th class="amk-col-lesson">' . esc_html__( 'Lesson', 'amk-platform' ) . '</th><th class="amk-col-provider">' . esc_html__( 'Provider', 'amk-platform' ) . '</th><th>' . esc_html__( 'Video link', 'amk-platform' ) . '</th><th class="amk-col-status">' . esc_html__( 'Status', 'amk-platform' ) . '</th></tr></thead><tbody>';
+			echo '<table class="widefat striped amk-video-table"><thead><tr><th class="amk-col-lesson">' . esc_html__( 'Lesson', 'amk-platform' ) . '</th><th class="amk-col-provider">' . esc_html__( 'Provider', 'amk-platform' ) . '</th><th>' . esc_html__( 'Video link', 'amk-platform' ) . '</th><th class="amk-col-access">' . esc_html__( 'Access', 'amk-platform' ) . '</th><th class="amk-col-status">' . esc_html__( 'Status', 'amk-platform' ) . '</th></tr></thead><tbody>';
 			if ( ! $c['lessons'] ) {
-				echo '<tr><td colspan="4">' . esc_html__( 'No lessons in this course yet.', 'amk-platform' ) . '</td></tr>';
+				echo '<tr><td colspan="5">' . esc_html__( 'No lessons in this course yet.', 'amk-platform' ) . '</td></tr>';
 			}
 			foreach ( $c['lessons'] as $l ) {
 				$err      = isset( $errors[ $l->ID ] ) ? $errors[ $l->ID ] : null;
@@ -555,6 +555,12 @@ class AMK_Admin {
 				if ( $err ) {
 					echo '<p class="amk-field-error" role="alert">' . esc_html( $err['error'] ) . '</p>';
 				}
+				$acc = (string) get_post_meta( $l->ID, '_amk_access', true );
+				echo '</td><td><select name="access[' . esc_attr( $l->ID ) . ']" aria-label="' . esc_attr( sprintf( /* translators: %s lesson title */ __( 'Access for %s', 'amk-platform' ), $l->post_title ) ) . '">';
+				foreach ( AMK_Access::lesson_access_options() as $k => $lab ) {
+					echo '<option value="' . esc_attr( $k ) . '" ' . selected( $k, $acc, false ) . '>' . esc_html( $lab ) . '</option>';
+				}
+				echo '</select><input type="hidden" name="was_access[' . esc_attr( $l->ID ) . ']" value="' . esc_attr( $acc ) . '"><div class="amk-access-now">' . wp_kses_post( AMK_Access::badge( $l ) ) . '</div>';
 				echo '</td><td>' . ( AMK_Video::has_video( $l->ID ) ? '<span class="amk-ok">✓ ' . esc_html__( 'Video set', 'amk-platform' ) . '</span>' : '<span class="amk-no">✗ ' . esc_html__( 'Video coming soon', 'amk-platform' ) . '</span>' ) . '</td></tr>';
 			}
 			echo '</tbody></table>';
@@ -603,7 +609,7 @@ class AMK_Admin {
 		$was       = isset( $_POST['was'] ) ? (array) wp_unslash( $_POST['was'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$was_prov  = isset( $_POST['was_provider'] ) ? (array) wp_unslash( $_POST['was_provider'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		$errors    = array();
-		$saved     = 0;
+		$done      = array();
 		foreach ( $videos as $id => $input ) {
 			$id       = absint( $id );
 			$input    = sanitize_text_field( (string) $input );
@@ -624,9 +630,27 @@ class AMK_Admin {
 					'error'    => $err,
 				);
 			} else {
-				++$saved;
+				$done[ $id ] = true;
 			}
 		}
+		// Lesson access (Use course setting / No login needed / Login required / Students only).
+		$access     = isset( $_POST['access'] ) ? (array) wp_unslash( $_POST['access'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$was_access = isset( $_POST['was_access'] ) ? (array) wp_unslash( $_POST['was_access'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$opts       = AMK_Access::lesson_access_options();
+		foreach ( $access as $id => $val ) {
+			$id  = absint( $id );
+			$val = sanitize_key( (string) $val );
+			if ( ! $id || 'amk_lesson' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) || ! array_key_exists( $val, $opts ) ) {
+				continue;
+			}
+			$old = isset( $was_access[ $id ] ) ? sanitize_key( (string) $was_access[ $id ] ) : null;
+			if ( $old === $val && (string) get_post_meta( $id, '_amk_access', true ) === $val ) {
+				continue;
+			}
+			update_post_meta( $id, '_amk_access', $val );
+			$done[ $id ] = true;
+		}
+		$saved = count( $done );
 		if ( $errors ) {
 			set_transient( 'amk_video_errors_' . get_current_user_id(), $errors, 10 * MINUTE_IN_SECONDS );
 		}

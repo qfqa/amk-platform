@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -34,7 +34,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.3.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.4.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -55,6 +55,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 1.0.4 =
+Course access now has three levels: a site switch "Free courses require login" (AMK Settings → Feature switches, ON by default), "Login for this course" on each course and "Access" on each lesson. Your courses are converted automatically and nobody gains or loses access. One rule change: in a paid course, a lesson set to "Login required" now stays students only; to open a lesson of a paid course to everyone, set it to "No login needed (free preview)". Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 1.0.3 =
 Mobile fixes: the locked lesson box no longer cuts off its lock icon and buttons, the dashboard and lesson pages no longer scroll sideways on phones, and every page was checked at 360, 375, 390, 414 and 768 px. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -65,6 +68,19 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.4 =
+* New: three-level access control for courses and lessons, all decided by `amk_user_has_access()`. Priority: lesson setting → course setting → site setting.
+* Site level (AMK Settings → Feature switches → Course access): "Free courses require login", ON by default. "Launch everything" does not change it.
+* Course level: "Course type" (Free course / Paid course — students only) and "Login for this course" (Use site setting / Login required / No login needed) on the course edit screen, plus an Access column and Quick Edit in the Courses list. A paid course stays students only and cannot be set to "No login needed" (the option is disabled, and the server refuses it too).
+* Lesson level: "Access" (Use course setting / No login needed (free preview) / Login required / Students only) on the lesson edit screen and as a dropdown column in AMK Learning → Video links, saved with "Save all". In a paid course only "No login needed" opens a lesson to more than students (a free preview); "Login required" there stays students only.
+* Admin: the Courses, Lessons and Video links screens show the effective access of every item as a coloured badge ("Public", "Login", "Students") with the reason ("set on lesson", "from course", "set on course", "from site", "first lesson preview", "free preview, set on lesson"). The edit screens show it under the access fields.
+* Website: course cards show "Free – no login", "Free with account" or "Students"; the lesson list and the lesson heading show "Free – no login", "Free with account", "Students" or "Free preview".
+* Visitors watching a lesson that needs no login see the video and a small note "Log in to save your progress and notes". Mark complete and notes still need a log in (and the server still refuses them without one).
+* The feature switches still apply on top: with Login switched OFF, visitors see "Opening soon" with your message and a Contact us button on lessons that need a log in, instead of a log-in button that cannot work. A free preview counts under the "Free courses" switch.
+* Upgrade: existing courses are converted once — old "Public" → free course with "No login needed"; old "Free account" → free course with "Use site setting" (the same result while the site switch is ON). A course with no type saved stays students only.
+* Fixed: after a Quick Edit in an AMK admin list (Courses, Lessons, Class groups…), the row lost its AMK columns until the page was reloaded.
+* Tests: server tests now include an access matrix of 128 combinations (site ON/OFF × 4 course settings × 4 lesson settings × visitor / free user / student / admin), checking the rule, the label and the "why", and that a locked lesson's HTML never contains the video address; plus saving, Quick Edit, Video links, the site switch and the upgrade. New browser test `tests/browser/access-admin.js` (admin screens and what a visitor sees). The mobile audit has 4 new states (free preview as visitor and free user, Login OFF "Opening soon", Login OFF public lesson) and now also checks that the access labels are visible.
 
 = 1.0.3 =
 * Lesson page, locked and "video coming soon" states: the box no longer has a fixed 16:9 shape, so the lock icon (top) and the buttons (bottom) are no longer cut off on phones. The box grows with its text; icon, text and buttons are stacked, and the buttons are full width, at least 48 px tall, 12 px apart. Only the real video player keeps 16:9.

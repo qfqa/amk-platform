@@ -167,9 +167,11 @@ foreach ( $matrix as $m ) {
 }
 AMK_Test::ok( in_array( 'amk_student', get_userdata( $u_stu )->roles, true ), 'Manual enrolment gives the student role' );
 
-// Lesson override inside a students-only course.
+// Lesson override inside a students-only (paid) course: "Login required" keeps the paid rule; only "No login needed" (free preview) opens it.
 update_post_meta( $l_stu, '_amk_access', 'free_account' );
-AMK_Test::eq( amk_user_has_access( $u_free, $l_stu ), true, 'Lesson-level access overrides the course level' );
+AMK_Test::eq( amk_user_has_access( $u_free, $l_stu ), false, 'Paid course: lesson "Login required" stays students-only' );
+update_post_meta( $l_stu, '_amk_access', 'public' );
+AMK_Test::eq( amk_user_has_access( 0, $l_stu ), true, 'Paid course: lesson "No login needed" is a free preview' );
 delete_post_meta( $l_stu, '_amk_access' );
 
 // Folders.
@@ -586,6 +588,312 @@ amk_test_as( $admin_id );
 $routes = array_keys( rest_get_server()->get_routes() );
 AMK_Test::ok( ! preg_grep( '#/amk_lesson|/amk_course#', $routes ), 'Lessons and courses have no REST routes' );
 AMK_Test::ok( is_protected_meta( '_amk_video', 'post' ), 'Video address is protected post meta' );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( '3-level access: site × course × lesson × viewer' );
+$site_backup = get_option( AMK_Access::SITE_OPTION, null );
+AMK_Test::eq( AMK_Access::site_requires_login(), null === $site_backup || '0' !== (string) $site_backup, 'Site switch reads the stored value (default ON)' );
+delete_option( AMK_Access::SITE_OPTION );
+AMK_Test::eq( AMK_Access::site_requires_login(), true, '"Free courses require login" is ON by default' );
+
+$mx_users = array(
+	'guest'     => 0,
+	'free user' => AMK_Test::user( 'amk_free' ),
+	'student'   => AMK_Test::user( 'amk_free' ),
+	'admin'     => AMK_Test::user( 'administrator' ),
+);
+update_user_meta( $mx_users['student'], 'amk_manual_enrolled', '1' );
+update_user_meta( $mx_users['student'], 'amk_manual_end', wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ) );
+AMK_Access::sync_user( $mx_users['student'] );
+AMK_Test::ok( AMK_Access::is_student( $mx_users['student'] ) && ! AMK_Access::is_student( $mx_users['free user'] ), 'Matrix viewers: one student, one free account' );
+
+// Courses: paid, and free with each "Login for this course" value.
+$mx_courses = array(
+	'paid'               => array( 'students', '' ),
+	'free/use site'      => array( 'free', '' ),
+	'free/login'         => array( 'free', 'required' ),
+	'free/no login'      => array( 'free', 'none' ),
+);
+$mx_lessons = array( '' => 'use course', 'public' => 'no login (preview)', 'free_account' => 'login required', 'students' => 'students only' );
+$mx         = array();
+$n          = 0;
+foreach ( $mx_courses as $ck => $cv ) {
+	$cid = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'MX ' . $ck ), array( '_amk_access' => $cv[0], '_amk_login' => $cv[1] ) );
+	$ord = 0;
+	foreach ( $mx_lessons as $lk => $ll ) {
+		++$n;
+		$vid = 'MXvid' . str_pad( (string) $n, 28, '0', STR_PAD_LEFT );
+		$lid = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'MX ' . $ck . ' / ' . $ll, 'menu_order' => ++$ord ), array( '_amk_course_id' => $cid, '_amk_access' => $lk ) );
+		AMK_Video::save( $lid, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view' );
+		$mx[] = array( 'course' => $ck, 'cid' => $cid, 'paid' => 'students' === $cv[0], 'login' => $cv[1], 'lesson' => $lk, 'lid' => $lid, 'vid' => $vid );
+	}
+}
+
+// The rule, written out from the spec (not from the code under test).
+$expect = function ( $c, $site_on ) {
+	if ( $c['paid'] ) {
+		$course = 'students';
+	} elseif ( 'required' === $c['login'] ) {
+		$course = 'free_account';
+	} elseif ( 'none' === $c['login'] ) {
+		$course = 'public';
+	} else {
+		$course = $site_on ? 'free_account' : 'public';
+	}
+	$from = $c['paid'] ? 'course' : ( '' === $c['login'] ? 'site' : 'course' );
+	switch ( $c['lesson'] ) {
+		case 'public':
+			$level = 'public';
+			$from  = 'lesson';
+			break;
+		case 'students':
+			$level = 'students';
+			$from  = 'lesson';
+			break;
+		case 'free_account':
+			$level = $c['paid'] ? 'students' : 'free_account';
+			$from  = $c['paid'] ? 'course' : 'lesson';
+			break;
+		default:
+			$level = $course;
+	}
+	if ( 'public' === $level ) {
+		$label = ( 'lesson' === $from && 'public' !== $course ) ? 'Free preview' : 'Free – no login';
+	} else {
+		$label = 'free_account' === $level ? 'Free with account' : 'Students';
+	}
+	return array( $level, $from, $label );
+};
+$can = function ( $level, $who ) {
+	if ( 'admin' === $who || 'public' === $level ) {
+		return true;
+	}
+	return 'free_account' === $level ? 'guest' !== $who : 'student' === $who;
+};
+
+$render = function ( $uid, $lid ) {
+	amk_test_as( $uid );
+	$GLOBALS['post'] = get_post( $lid );
+	return AMK_Hub::lesson_player( $lid );
+};
+
+$bad_rule = $bad_html = $bad_label = array();
+$checked  = 0;
+foreach ( array( 'ON' => '1', 'OFF' => '0' ) as $sk => $sv ) {
+	update_option( AMK_Access::SITE_OPTION, $sv );
+	foreach ( $mx as $c ) {
+		list( $level, $from, $label ) = $expect( $c, '1' === $sv );
+		$r    = AMK_Access::resolve( $c['lid'] );
+		$name = "site {$sk} · {$c['course']} · lesson " . $mx_lessons[ $c['lesson'] ];
+		if ( $r['level'] !== $level || $r['from'] !== $from || AMK_Access::label( $r ) !== $label ) {
+			$bad_label[] = "{$name}: got {$r['level']}/{$r['from']}/" . AMK_Access::label( $r ) . ", expected {$level}/{$from}/{$label}";
+		}
+		foreach ( $mx_users as $who => $uid ) {
+			$want = $can( $level, $who );
+			$got  = amk_user_has_access( $uid, $c['lid'] );
+			if ( $got !== $want ) {
+				$bad_rule[] = "{$name} · {$who}: got " . var_export( $got, true );
+			}
+			$h      = $render( $uid, $c['lid'] );
+			$has_v  = false !== strpos( $h, $c['vid'] );
+			$iframe = false !== strpos( $h, '<iframe' );
+			if ( $want ) {
+				$ok = $has_v && $iframe && false === strpos( $h, 'amk-player--locked' );
+				if ( $ok && 'guest' === $who ) {
+					$ok = false !== strpos( $h, 'amk-guest-note' ) && false !== strpos( $h, 'to save your progress and notes.' ) && false === strpos( $h, 'data-amk-progress' ) && false === strpos( $h, 'data-amk-note' );
+				} elseif ( $ok ) {
+					$ok = false === strpos( $h, 'amk-guest-note' ) && false !== strpos( $h, 'data-amk-progress' ) && false !== strpos( $h, 'data-amk-note' );
+				}
+			} else {
+				$ok = ! $has_v && ! $iframe && false !== strpos( $h, 'amk-player--locked' ) && false === strpos( $h, 'drive.google.com/file' );
+			}
+			if ( ! $ok ) {
+				$bad_html[] = "{$name} · {$who}";
+			}
+			$checked++;
+		}
+	}
+}
+amk_test_as( $admin_id );
+AMK_Test::eq( $checked, 128, 'Matrix covers 2 site × 4 course × 4 lesson × 4 viewers = 128 combinations' );
+AMK_Test::eq( implode( ' | ', $bad_rule ), '', 'amk_user_has_access() matches the rule in all 128 combinations' );
+AMK_Test::eq( implode( ' | ', $bad_label ), '', 'Effective level, "why" and website label are right for all 32 lessons' );
+AMK_Test::eq( implode( ' | ', $bad_html ), '', 'Player HTML: locked = no video address and no iframe; open = video; guests get the log-in note and no Mark complete / notes' );
+
+// Spot checks that read clearly in the report.
+update_option( AMK_Access::SITE_OPTION, '1' );
+$find = function ( $course, $lesson ) use ( $mx ) {
+	foreach ( $mx as $c ) {
+		if ( $c['course'] === $course && $c['lesson'] === $lesson ) {
+			return $c['lid'];
+		}
+	}
+	return 0;
+};
+AMK_Test::eq( amk_user_has_access( $mx_users['free user'], $find( 'paid', 'free_account' ) ), false, 'Paid course + lesson "Login required": still students only' );
+AMK_Test::eq( amk_user_has_access( 0, $find( 'paid', 'public' ) ), true, 'Paid course + lesson "No login needed": guests can watch (free preview)' );
+AMK_Test::eq( amk_user_has_access( 0, $find( 'free/no login', 'students' ) ), false, 'Public course + lesson "Students only": guests locked out' );
+AMK_Test::eq( amk_user_has_access( 0, $find( 'free/use site', '' ) ), false, 'Site ON: free course lesson needs an account' );
+update_option( AMK_Access::SITE_OPTION, '0' );
+AMK_Test::eq( amk_user_has_access( 0, $find( 'free/use site', '' ) ), true, 'Site OFF: the same lesson opens without login' );
+AMK_Test::eq( amk_user_has_access( 0, $find( 'free/login', '' ) ), false, 'Site OFF + course "Login required": course setting wins' );
+update_option( AMK_Access::SITE_OPTION, '1' );
+AMK_Test::eq( amk_user_has_access( 0, $find( 'free/no login', '' ) ), true, 'Site ON + course "No login needed": course setting wins' );
+
+// Admin badges.
+$b = AMK_Access::badge( $find( 'free/use site', '' ) );
+AMK_Test::ok( false !== strpos( $b, 'amk-access--free_account">Login<' ) && false !== strpos( $b, 'from site' ), 'Badge: "Login · from site"' );
+$b = AMK_Access::badge( $find( 'paid', '' ) );
+AMK_Test::ok( false !== strpos( $b, 'amk-access--students">Students<' ) && false !== strpos( $b, 'from course' ), 'Badge: "Students · from course"' );
+$b = AMK_Access::badge( $find( 'paid', 'public' ) );
+AMK_Test::ok( false !== strpos( $b, 'amk-access--public">Public<' ) && false !== strpos( $b, 'free preview, set on lesson' ), 'Badge: "Public · free preview, set on lesson"' );
+$b = AMK_Access::badge( $mx[4]['cid'] );
+AMK_Test::ok( false !== strpos( $b, 'Login' ) && false !== strpos( $b, 'from site' ), 'Course badge: free course using the site setting' );
+$b = AMK_Access::badge( $mx[12]['cid'] );
+AMK_Test::ok( false !== strpos( $b, 'Public' ) && false !== strpos( $b, 'set on course' ), 'Course badge: "Public · set on course"' );
+
+// Lesson list labels and course cards on the website.
+$h = $render( 0, $find( 'paid', 'public' ) );
+AMK_Test::ok( false !== strpos( $h, 'amk-alabel--preview">Free preview<' ) && false !== strpos( $h, 'amk-alabel--students">Students<' ), 'Lesson list shows "Free preview" and "Students"' );
+$h = $render( 0, $find( 'free/use site', 'public' ) );
+AMK_Test::ok( false !== strpos( $h, 'amk-alabel--free_account">Free with account<' ) && false !== strpos( $h, 'Free preview' ), 'Lesson list in a free course: "Free with account" and "Free preview"' );
+$h = $render( 0, $find( 'free/no login', '' ) );
+AMK_Test::ok( false !== strpos( $h, 'amk-alabel--public">Free – no login<' ), 'Lesson list in a public course: "Free – no login"' );
+amk_test_as( 0 );
+$o     = array( 'continue_label' => 'Continue', 'start_label' => 'Start', 'unlock_label' => 'Unlock', 'unlock_link' => 'amk:page:classes' );
+$cards = array();
+foreach ( array( 0, 4, 8, 12 ) as $i ) {
+	$cards[] = AMK_Hub::course_card( get_post( $mx[ $i ]['cid'] ), 0, $o );
+}
+AMK_Test::ok( false !== strpos( $cards[0], 'amk-tag--students">Students<' ), 'Course card: paid course → "Students"' );
+AMK_Test::ok( false !== strpos( $cards[1], 'amk-tag--free_account">Free with account<' ), 'Course card: free course, site ON → "Free with account"' );
+AMK_Test::ok( false !== strpos( $cards[2], 'amk-tag--free_account">Free with account<' ), 'Course card: course "Login required" → "Free with account"' );
+AMK_Test::ok( false !== strpos( $cards[3], 'amk-tag--public">Free – no login<' ), 'Course card: course "No login needed" → "Free – no login"' );
+update_option( AMK_Access::SITE_OPTION, '0' );
+AMK_Test::ok( false !== strpos( AMK_Hub::course_card( get_post( $mx[4]['cid'] ), 0, $o ), 'Free – no login' ), 'Course card: free course, site OFF → "Free – no login"' );
+update_option( AMK_Access::SITE_OPTION, '1' );
+
+// First lesson preview (course checkbox) still works and loses to an explicit lesson setting.
+$pv_c  = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'MX preview' ), array( '_amk_access' => 'students', '_amk_preview_first' => '1' ) );
+$pv_l1 = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'MX pv 1', 'menu_order' => 1 ), array( '_amk_course_id' => $pv_c ) );
+$pv_l2 = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'MX pv 2', 'menu_order' => 2 ), array( '_amk_course_id' => $pv_c ) );
+$r     = AMK_Access::resolve( $pv_l1 );
+AMK_Test::ok( 'public' === $r['level'] && 'preview' === $r['from'] && $r['preview'], '"Preview first lesson": lesson 1 is a free preview' );
+AMK_Test::eq( AMK_Access::level( $pv_l2 ), 'students', '"Preview first lesson": lesson 2 stays students only' );
+update_post_meta( $pv_l1, '_amk_access', 'students' );
+AMK_Test::eq( AMK_Access::level( $pv_l1 ), 'students', 'A lesson\'s own setting beats "Preview first lesson"' );
+
+// Feature switches still apply on top.
+update_option( AMK_Features::OPTION, array( 'on' => array( 'login' => false ), 'msg' => array() ) );
+$h = $render( 0, $find( 'free/login', '' ) );
+AMK_Test::ok( false !== strpos( $h, 'Opening soon' ) && false === strpos( $h, $mx[8]['vid'] ) && false === strpos( $h, 'Create free account' ), 'Login OFF: a login-required lesson shows "Opening soon" to guests, no video' );
+$h = $render( 0, $find( 'free/no login', '' ) );
+AMK_Test::ok( false !== strpos( $h, $mx[12]['vid'] ) && false !== strpos( $h, 'Your progress and notes are saved when you are logged in.' ), 'Login OFF: public lessons still play (the note has no log-in link)' );
+$h = $render( 0, $find( 'paid', '' ) );
+AMK_Test::ok( false !== strpos( $h, 'Opening soon' ) && false === strpos( $h, $mx[0]['vid'] ), 'Login OFF: paid lesson shows "Opening soon" to guests, no video' );
+delete_option( AMK_Features::OPTION );
+AMK_Test::eq( AMK_Features::lesson_feature( $find( 'paid', 'public' ) ), 'free_courses', 'A free preview counts under the "Free courses" switch' );
+AMK_Test::eq( AMK_Features::lesson_feature( $find( 'paid', 'free_account' ) ), 'paid_courses', 'A paid lesson counts under the "Paid courses" switch' );
+amk_test_as( $admin_id );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( '3-level access: saving (edit screen, quick edit, Video links, switch) and the 1.0.4 upgrade' );
+// Edit screen: a paid course cannot be "No login needed".
+$fields = array_fill_keys( array_keys( AMK_CPTs::fields( 'amk_course' ) ), '' );
+$save   = function ( $id, $vals ) use ( $fields ) {
+	$_POST = array_merge( $fields, $vals, array( 'amk_meta_nonce' => wp_create_nonce( 'amk_save_meta' ) ) );
+	AMK_CPTs::save( $id, get_post( $id ) );
+	$_POST = array();
+};
+$sv_c = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'MX save' ), array( '_amk_access' => 'free' ) );
+$save( $sv_c, array( '_amk_access' => 'students', '_amk_login' => 'none' ) );
+AMK_Test::eq( get_post_meta( $sv_c, '_amk_login', true ), '', 'Edit screen: paid course + "No login needed" is saved as "Use site setting"' );
+AMK_Test::eq( AMK_Access::level( $sv_c ), 'students', 'Edit screen: the paid course stays students only' );
+$save( $sv_c, array( '_amk_access' => 'free', '_amk_login' => 'none' ) );
+AMK_Test::eq( get_post_meta( $sv_c, '_amk_login', true ), 'none', 'Edit screen: free course + "No login needed" is saved' );
+$save( $sv_c, array( '_amk_access' => 'free', '_amk_login' => 'bogus' ) );
+AMK_Test::eq( get_post_meta( $sv_c, '_amk_login', true ), '', 'Edit screen: unknown values are refused' );
+
+// Quick edit.
+$qe = function ( $id, $val, $nonce = true ) {
+	$_POST = array( '_amk_login' => $val, 'amk_qe_nonce' => $nonce ? wp_create_nonce( 'amk_quick_edit' ) : 'x' );
+	AMK_CPTs::quick_edit_save( $id, get_post( $id ) );
+	$_POST = array();
+};
+$qe( $sv_c, 'required' );
+AMK_Test::eq( get_post_meta( $sv_c, '_amk_login', true ), 'required', 'Quick edit: "Login required" saved' );
+$qe( $sv_c, 'none', false );
+AMK_Test::eq( get_post_meta( $sv_c, '_amk_login', true ), 'required', 'Quick edit: refused without a valid nonce' );
+update_post_meta( $sv_c, '_amk_access', 'students' );
+$qe( $sv_c, 'none' );
+AMK_Test::eq( get_post_meta( $sv_c, '_amk_login', true ), '', 'Quick edit: paid course cannot be "No login needed"' );
+amk_test_as( $mx_users['free user'] );
+$qe( $sv_c, 'required' );
+AMK_Test::eq( get_post_meta( $sv_c, '_amk_login', true ), '', 'Quick edit: refused for a user who cannot edit the course' );
+amk_test_as( $admin_id );
+$list_html = '';
+ob_start();
+AMK_CPTs::column( 'amk_access', $sv_c );
+$list_html = ob_get_clean();
+AMK_Test::ok( false !== strpos( $list_html, 'amk-access--students' ) && false !== strpos( $list_html, 'data-paid="1"' ), 'Courses list: badge plus quick-edit data' );
+
+// Video links → Save all: the Access column.
+$vl = $find( 'free/use site', '' );
+$vr = function ( $post ) {
+	$_POST    = array_merge( $post, array( 'amk_nonce' => wp_create_nonce( 'amk_save_video_links' ), 'action' => 'amk_save_video_links' ) );
+	$_REQUEST = $_POST;
+	$r        = amk_test_run( array( 'AMK_Admin', 'save_video_links' ) );
+	$_POST    = $_REQUEST = array();
+	return $r;
+};
+$r = $vr( array( 'access' => array( $vl => 'students' ), 'was_access' => array( $vl => '' ) ) );
+AMK_Test::ok( false !== strpos( $r, 'saved=1' ) && 'students' === get_post_meta( $vl, '_amk_access', true ), 'Video links: Save all stores a lesson\'s Access (1 lesson updated)' );
+$r = $vr( array( 'access' => array( $vl => 'nonsense' ), 'was_access' => array( $vl => 'students' ) ) );
+AMK_Test::eq( get_post_meta( $vl, '_amk_access', true ), 'students', 'Video links: unknown Access values are refused' );
+$r = $vr( array( 'access' => array( $vl => '' ), 'was_access' => array( $vl => 'students' ) ) );
+AMK_Test::eq( get_post_meta( $vl, '_amk_access', true ), '', 'Video links: back to "Use course setting"' );
+amk_test_as( $mx_users['free user'] );
+$_POST    = array( 'access' => array( $vl => 'public' ), 'amk_nonce' => wp_create_nonce( 'amk_save_video_links' ) );
+$_REQUEST = $_POST;
+$r        = amk_test_run( array( 'AMK_Admin', 'save_video_links' ) );
+$_POST    = $_REQUEST = array();
+AMK_Test::ok( '' === get_post_meta( $vl, '_amk_access', true ), 'Video links: members cannot change lesson access' );
+amk_test_as( $admin_id );
+
+// Site switch on the Feature switches page.
+$fs = function ( $post ) {
+	$_POST    = array_merge( $post, array( '_wpnonce' => wp_create_nonce( 'amk_features_save' ) ) );
+	$_REQUEST = $_POST;
+	$r        = amk_test_run( array( 'AMK_Features', 'save' ) );
+	$_POST    = $_REQUEST = array();
+	return $r;
+};
+$all_on = array_fill_keys( array_keys( AMK_Features::defs() ), '1' );
+$fs( array( 'on' => $all_on, 'amk_free_login_sent' => '1' ) );
+AMK_Test::eq( AMK_Access::site_requires_login(), false, 'Feature switches: "Free courses require login" can be turned OFF' );
+$fs( array( 'launch' => '1' ) );
+AMK_Test::eq( AMK_Access::site_requires_login(), false, '"Launch everything" leaves the course access switch alone' );
+$fs( array( 'on' => $all_on, 'amk_free_login_sent' => '1', 'amk_free_login' => '1' ) );
+AMK_Test::eq( AMK_Access::site_requires_login(), true, 'Feature switches: turned back ON' );
+delete_option( AMK_Features::OPTION );
+
+// 1.0.4 upgrade of old course values.
+$old_pub  = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'MX old public' ), array( '_amk_access' => 'public' ) );
+$old_free = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'MX old free' ), array( '_amk_access' => 'free_account' ) );
+$old_none = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'MX old none' ) );
+$before   = array( AMK_Access::level( $old_pub ), AMK_Access::level( $old_free ), AMK_Access::level( $old_none ) );
+AMK_Test::eq( $before, array( 'public', 'free_account', 'students' ), 'Old values read correctly before the upgrade' );
+AMK_Access::migrate_course_access();
+AMK_Test::eq( array( get_post_meta( $old_pub, '_amk_access', true ), get_post_meta( $old_pub, '_amk_login', true ) ), array( 'free', 'none' ), 'Upgrade: old "Public" → free course, "No login needed"' );
+AMK_Test::eq( array( get_post_meta( $old_free, '_amk_access', true ), get_post_meta( $old_free, '_amk_login', true ) ), array( 'free', '' ), 'Upgrade: old "Free account" → free course, "Use site setting"' );
+AMK_Test::eq( array( AMK_Access::level( $old_pub ), AMK_Access::level( $old_free ), AMK_Access::level( $old_none ) ), $before, 'Upgrade: nobody gains or loses access (site switch ON)' );
+AMK_Test::eq( AMK_Access::migrate_course_access(), 0, 'Upgrade is safe to run again' );
+
+if ( null === $site_backup ) {
+	delete_option( AMK_Access::SITE_OPTION );
+} else {
+	update_option( AMK_Access::SITE_OPTION, $site_backup );
+}
 
 /* ------------------------------------------------------------------ */
 AMK_Test::section( 'wp-admin blocked for students and parents; log in limit' );

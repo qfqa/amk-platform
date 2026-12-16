@@ -272,15 +272,19 @@ function audit( opts ) {
 	const F = wp( 'setup' );
 	const rel = ( u ) => ( u || '' ).replace( BASE, '' );
 	const scenarios = [
-		// [ name, path, user, state, action ]
+		// [ name, path, user, state, action, selectors that must be visible ]
 		[ 'home', '/', null ],
 		[ 'home-menu-open', '/', null, null, 'menu' ],
 		[ 'about', '/about/', null ],
 		[ 'classes', '/classes/', null ],
-		[ 'courses', '/courses/', null ],
+		[ 'courses', '/courses/', null, null, null, [ '.amk-tag--students', '.amk-tag--free_account', '.amk-tag--public' ] ],
 		[ 'course-page', rel( F.course_member ), null ],
-		[ 'lesson-guest-open', rel( F.lesson_public ), null ],
-		[ 'lesson-guest-free-locked', rel( F.lesson_free ), null ],
+		[ 'lesson-guest-open', rel( F.lesson_public ), null, null, 'open-lessons', [ '.amk-player iframe', '.amk-guest-note a', '.amk-alabel--public' ] ],
+		[ 'lesson-guest-free-preview', rel( F.lesson_preview ), null, null, 'open-lessons', [ '.amk-player iframe', '.amk-guest-note', '.amk-alabel--preview', '.amk-alabel--students' ] ],
+		[ 'lesson-free-user-free-preview', rel( F.lesson_preview ), 'free', null, 'open-lessons', [ '.amk-player iframe', '[data-amk-progress] button', '.amk-alabel--preview' ] ],
+		[ 'lesson-guest-login-off-opening-soon', rel( F.lesson_free ), null, 'feature-off', null, [ '.amk-player--locked', '.amk-lockcard .amk-btn' ] ],
+		[ 'lesson-guest-login-off-public', rel( F.lesson_public ), null, 'feature-off', null, [ '.amk-player iframe', '.amk-guest-note' ] ],
+		[ 'lesson-guest-free-locked', rel( F.lesson_free ), null, null, 'open-lessons', [ '.amk-player--locked', '.amk-alabel--free_account' ] ],
 		[ 'lesson-guest-student-locked', rel( F.lesson_member ), null ],
 		[ 'lesson-free-user-student-locked', rel( F.lesson_member ), 'free' ],
 		[ 'lesson-student-unlocked', rel( F.lesson_member ), 'student' ],
@@ -345,7 +349,7 @@ function audit( opts ) {
 				wp( 'state ' + state + ' on' );
 			}
 			for ( const width of WIDTHS ) {
-				for ( const [ name, url, who, , action ] of group ) {
+				for ( const [ name, url, who, , action, expect ] of group ) {
 					const ctx = await ctxFor( width, who );
 					const page = await ctx.newPage();
 					const errors = [];
@@ -362,6 +366,13 @@ function audit( opts ) {
 								await t.click();
 								await page.waitForTimeout( 400 );
 							}
+						} else if ( action === 'open-lessons' ) {
+							// The lesson list is folded on phones: open it so its labels are checked too.
+							const d = page.locator( 'details.amk-lessons__fold' ).first();
+							if ( ! ( await d.evaluate( ( e ) => e.open ) ) ) {
+								await page.locator( '.amk-lessons__title' ).first().click();
+								await page.waitForTimeout( 300 );
+							}
 						} else if ( action === 'terms-tab' ) {
 							await page.locator( '[role="tab"][data-tab="terms"]' ).first().click();
 							await page.waitForTimeout( 300 );
@@ -371,6 +382,12 @@ function audit( opts ) {
 						await page.addStyleTag( { content: '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}' } );
 						await page.waitForTimeout( 100 );
 						const issues = await page.evaluate( audit, { width, height: 800 } );
+						// Things this page must show (e.g. the access labels).
+						for ( const want of expect || [] ) {
+							if ( ! ( await page.locator( want ).first().isVisible().catch( () => false ) ) ) {
+								issues.push( { type: 'missing', where: want, detail: 'expected on this page but not visible' } );
+							}
+						}
 						for ( const e of errors ) {
 							issues.push( { type: 'js-error', where: 'page', detail: e.slice( 0, 120 ) } );
 						}
