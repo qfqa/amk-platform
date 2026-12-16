@@ -134,6 +134,47 @@ AMK_Test::eq( isset( $r['error'] ) ? $r['error'] : '', 'folder', 'Folder links a
 $r = AMK_Video::parse_drive( 'https://www.youtube.com/watch?v=abc' );
 AMK_Test::eq( isset( $r['error'] ) ? $r['error'] : '', 'not_drive', 'Non-Drive links are refused' );
 
+// 1.0.5: YouTube in every link format, and the provider detected from the link.
+$yt = 'dQw4w9WgXcQ';
+foreach ( array(
+	'https://www.youtube.com/watch?v=' . $yt,
+	'https://www.youtube.com/watch?feature=share&v=' . $yt . '&t=42s',
+	'https://m.youtube.com/watch?v=' . $yt,
+	'https://youtu.be/' . $yt . '?si=AbCdEf',
+	'https://www.youtube.com/shorts/' . $yt,
+	'https://youtube.com/shorts/' . $yt . '?feature=share',
+	'https://www.youtube.com/embed/' . $yt . '?rel=0',
+	'https://www.youtube-nocookie.com/embed/' . $yt,
+	'https://www.youtube.com/live/' . $yt,
+	'youtu.be/' . $yt,
+	$yt,
+) as $in ) {
+	AMK_Test::eq( AMK_Video::parse_youtube( $in ), $yt, 'YouTube id from ' . $in );
+}
+AMK_Test::eq( AMK_Video::parse_youtube( 'https://www.youtube.com/watch?v=' . $yt . 'X' ), '', 'A 12-character "id" is refused' );
+AMK_Test::eq( AMK_Video::parse_youtube( 'https://example.com/watch?v=' . $yt ), '', 'Other sites are refused' );
+foreach ( array(
+	'https://drive.google.com/file/d/' . $fid . '/view?usp=sharing' => 'drive',
+	'https://docs.google.com/uc?export=download&id=' . $fid      => 'drive',
+	'https://youtu.be/' . $yt                                    => 'youtube',
+	'https://www.youtube.com/shorts/' . $yt                      => 'youtube',
+	'www.youtube.com/watch?v=' . $yt                             => 'youtube',
+	'https://vimeo.com/123456789'                                => 'vimeo',
+	'https://iframe.mediadelivery.net/embed/1/0b5a2c3d-1111-2222-3333-444455556666' => 'bunny',
+	$fid                                                         => '',
+	'https://example.com/video.mp4'                              => '',
+) as $in => $want ) {
+	AMK_Test::eq( AMK_Video::detect( $in ), $want, 'Provider detected from ' . substr( $in, 0, 50 ) . ': "' . $want . '"' );
+}
+$vl_test = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'Detect test' ) );
+AMK_Test::eq( AMK_Video::save( $vl_test, 'drive', 'https://youtu.be/' . $yt ), '', 'A YouTube link saved with "Google Drive" chosen is accepted' );
+AMK_Test::eq( AMK_Video::provider( $vl_test ), 'youtube', '… and stored as YouTube (detected from the link)' );
+AMK_Test::eq( AMK_Video::embed_url( $vl_test ), 'https://www.youtube-nocookie.com/embed/' . $yt . '?rel=0&modestbranding=1&playsinline=1', 'YouTube embed: youtube-nocookie.com with rel=0, modestbranding=1, playsinline=1' );
+AMK_Test::eq( AMK_Video::save( $vl_test, 'youtube', 'https://drive.google.com/file/d/' . $fid . '/view' ), '', 'A Drive link saved with "YouTube" chosen is accepted' );
+AMK_Test::eq( AMK_Video::provider( $vl_test ), 'drive', '… and stored as Google Drive' );
+AMK_Test::eq( AMK_Video::save( $vl_test, 'youtube', $yt ), '', 'A bare id uses the chosen provider' );
+AMK_Test::eq( AMK_Video::provider( $vl_test ), 'youtube', '… YouTube' );
+
 /* ------------------------------------------------------------------ */
 AMK_Test::section( 'Access rules' );
 $c_pub  = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'T public' ), array( '_amk_access' => 'public' ) );
@@ -580,6 +621,24 @@ $player = function ( $uid ) use ( $l_stu ) {
 $h = $player( $st );
 AMK_Test::ok( false !== strpos( $h, '<iframe' ) && false !== strpos( $h, $vid . '/preview' ), 'Enrolled student gets the video' );
 AMK_Test::ok( false !== strpos( $h, 'amk-player__shield' ), 'Cover over Drive\'s pop-out button is in place' );
+// 1.0.5: the player box and iframe sizing survive themes and speed plugins (inline too), right attributes.
+AMK_Test::ok( (bool) preg_match( '#<div class="amk-player amk-player--drive amk-player--shield-desktop" data-amk-player style="[^"]*aspect-ratio:16/9#', $h ), 'Player box: 16:9, sizing written on the element' );
+AMK_Test::ok( (bool) preg_match( '#<iframe class="amk-player__frame" [^>]*style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0#', $h ), 'Iframe fills the box (absolute, 100% × 100%, no border), written on the element' );
+AMK_Test::ok( false !== strpos( $h, 'allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"' ), 'Iframe: allow autoplay/fullscreen/picture-in-picture/encrypted-media, allowfullscreen, lazy, referrer policy' );
+AMK_Test::ok( ! preg_match( '#<iframe[^>]* (width|height)="#', $h ), 'Iframe has no width/height attributes' );
+AMK_Test::ok( false !== strpos( $h, '<span class="amk-player__shield" aria-hidden="true" style="display:none"></span>' ), 'Pop-out cover is hidden unless the stylesheet shows it' );
+AMK_Test::ok( false === strpos( $h, 'amk-player__bg' ), 'No poster or tint layer over a playing video' );
+AMK_Test::settings( array( 'drive_popout' => 'off' ) );
+$h = $player( $st );
+AMK_Test::ok( false === strpos( $h, 'amk-player__shield' ) && false !== strpos( $h, '<iframe' ), 'Setting "Never": no cover at all' );
+AMK_Test::settings( array( 'drive_popout' => 'all' ) );
+$h = $player( $st );
+AMK_Test::ok( false !== strpos( $h, 'amk-player--shield-all' ), 'Setting "On all devices": cover class for every screen' );
+AMK_Test::settings( array( 'drive_popout' => 'desktop' ) );
+$css = file_get_contents( AMK_DIR . 'assets/css/amk.css' );
+AMK_Test::ok( (bool) preg_match( '#\.amk \.amk-player__shield \{[^}]*width: 56px; height: 56px;[^}]*background: transparent#', $css ), 'Stylesheet: the cover is 56 × 56 px and transparent' );
+AMK_Test::ok( false !== strpos( $css, '@media (hover: hover) and (pointer: fine) { .amk .amk-player--shield-desktop .amk-player__shield { display: block !important; } }' ), 'Stylesheet: "computers only" shows the cover only with a mouse' );
+AMK_Test::ok( false !== strpos( $css, '@supports not (aspect-ratio: 16 / 9)' ) && false !== strpos( $css, 'padding-top: 56.25%' ), 'Stylesheet: padding-top fallback for old browsers' );
 foreach ( array( 'visitor' => 0, 'free account' => $u_free, 'parent' => $pa ) as $who => $uid ) {
 	$h = $player( $uid );
 	AMK_Test::ok( false !== strpos( $h, 'amk-player--locked' ) && false === strpos( $h, $vid ) && false === strpos( $h, '<iframe' ), "Locked for {$who}: no video address in the HTML" );

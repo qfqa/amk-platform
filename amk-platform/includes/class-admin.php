@@ -278,6 +278,9 @@ class AMK_Admin {
 				'saved'  => __( 'Order saved', 'amk-platform' ),
 				'error'  => __( 'Could not save — please reload the page.', 'amk-platform' ),
 				'sure'   => __( 'Are you sure?', 'amk-platform' ),
+				/* translators: %s provider name, e.g. YouTube */
+				'detected'  => __( 'Detected: %s', 'amk-platform' ),
+				'providers' => AMK_Video::providers(),
 			)
 		);
 		$screen = get_current_screen();
@@ -522,7 +525,8 @@ class AMK_Admin {
 			. '<li>' . esc_html__( 'Right-click it → Share → under "General access" choose "Anyone with the link" and role "Viewer".', 'amk-platform' ) . '</li>'
 			. '<li>' . esc_html__( 'Click the ⚙ (settings) in the Share box and untick "Viewers and commenters can see the option to download, print and copy".', 'amk-platform' ) . '</li>'
 			. '<li>' . esc_html__( 'Click "Copy link" and paste it next to the lesson below. Any Drive link format works — it is turned into a player link automatically.', 'amk-platform' ) . '</li></ol>'
-			. '<p class="amk-warn"><strong>' . esc_html__( 'Please note:', 'amk-platform' ) . '</strong> ' . esc_html__( 'Videos are only shown to people who are allowed to watch the lesson, and a cover hides Drive\'s pop-out button. But anyone who gets hold of a Drive link can still share it — the cover does not prevent that. For paid lessons, Bunny Stream (with token security) or a paid Vimeo plan with domain privacy is safer; you can change the provider per lesson.', 'amk-platform' ) . '</p></div>';
+			. '<p>' . esc_html__( 'YouTube (recommended for free courses): upload the video as "Unlisted" and paste any YouTube link — watch, youtu.be, Shorts or embed. The provider is detected from the link you paste and shown next to it.', 'amk-platform' ) . '</p>'
+			. '<p class="amk-warn"><strong>' . esc_html__( 'Please note:', 'amk-platform' ) . '</strong> ' . esc_html__( 'Videos are only shown to people who are allowed to watch the lesson, and on computers a transparent cover hides Drive\'s pop-out button (AMK Settings → Settings → "Hide Drive pop-out button"). But anyone who gets hold of a Drive link can still share it — the cover does not prevent that. For paid lessons, Bunny Stream (with token security) or a paid Vimeo plan with domain privacy is safer; you can change the provider per lesson.', 'amk-platform' ) . '</p></div>';
 
 		$courses = self::lessons_by_course();
 		if ( ! $courses ) {
@@ -545,12 +549,12 @@ class AMK_Admin {
 				$value    = $err ? $err['input'] : (string) get_post_meta( $l->ID, '_amk_video_input', true );
 				$id       = 'amk-video-' . $l->ID;
 				echo '<tr id="lesson-' . esc_attr( $l->ID ) . '"><td><label for="' . esc_attr( $id ) . '"><a href="' . esc_url( get_edit_post_link( $l->ID ) ) . '">' . esc_html( $l->post_title ) . '</a></label>' . ( 'publish' !== $l->post_status ? ' <em>(' . esc_html( $l->post_status ) . ')</em>' : '' ) . '</td>';
-				echo '<td><select name="provider[' . esc_attr( $l->ID ) . ']" aria-label="' . esc_attr__( 'Video provider', 'amk-platform' ) . '">';
+				echo '<td><select name="provider[' . esc_attr( $l->ID ) . ']" aria-label="' . esc_attr__( 'Video provider', 'amk-platform' ) . '" data-amk-video-provider>';
 				foreach ( AMK_Video::providers() as $k => $lab ) {
 					echo '<option value="' . esc_attr( $k ) . '" ' . selected( $k, $provider, false ) . '>' . esc_html( $lab ) . '</option>';
 				}
 				echo '</select></td>';
-				echo '<td><input type="text" class="large-text" id="' . esc_attr( $id ) . '" name="video[' . esc_attr( $l->ID ) . ']" value="' . esc_attr( $value ) . '" placeholder="https://drive.google.com/file/d/…/view?usp=sharing">';
+				echo '<td><input type="text" class="large-text" id="' . esc_attr( $id ) . '" name="video[' . esc_attr( $l->ID ) . ']" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr__( 'Paste a Google Drive or YouTube link', 'amk-platform' ) . '" data-amk-video-input><span class="amk-detected" data-amk-detected aria-live="polite"></span>';
 				echo '<input type="hidden" name="was[' . esc_attr( $l->ID ) . ']" value="' . esc_attr( $err ? '' : $value ) . '"><input type="hidden" name="was_provider[' . esc_attr( $l->ID ) . ']" value="' . esc_attr( $err ? '' : $provider ) . '">';
 				if ( $err ) {
 					echo '<p class="amk-field-error" role="alert">' . esc_html( $err['error'] ) . '</p>';
@@ -561,7 +565,7 @@ class AMK_Admin {
 					echo '<option value="' . esc_attr( $k ) . '" ' . selected( $k, $acc, false ) . '>' . esc_html( $lab ) . '</option>';
 				}
 				echo '</select><input type="hidden" name="was_access[' . esc_attr( $l->ID ) . ']" value="' . esc_attr( $acc ) . '"><div class="amk-access-now">' . wp_kses_post( AMK_Access::badge( $l ) ) . '</div>';
-				echo '</td><td>' . ( AMK_Video::has_video( $l->ID ) ? '<span class="amk-ok">✓ ' . esc_html__( 'Video set', 'amk-platform' ) . '</span>' : '<span class="amk-no">✗ ' . esc_html__( 'Video coming soon', 'amk-platform' ) . '</span>' ) . '</td></tr>';
+				echo '</td><td>' . ( AMK_Video::has_video( $l->ID ) ? '<span class="amk-ok">✓ ' . esc_html__( 'Video set', 'amk-platform' ) . '</span><br><span class="amk-provider">' . esc_html( AMK_Video::provider_label( $l->ID ) ) . '</span>' : '<span class="amk-no">✗ ' . esc_html__( 'Video coming soon', 'amk-platform' ) . '</span>' ) . '</td></tr>';
 			}
 			echo '</tbody></table>';
 		}

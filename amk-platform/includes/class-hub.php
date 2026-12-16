@@ -389,11 +389,16 @@ class AMK_Hub {
 		}
 		$provider = AMK_Video::provider( $lesson );
 		$src      = AMK_Video::embed_url( $lesson );
-		$html     = '<div class="amk-player amk-player--' . esc_attr( $provider ) . '">';
-		$html    .= '<iframe src="' . esc_url( $src ) . '" title="' . esc_attr( get_the_title( $lesson ) ) . '" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-		if ( 'drive' === $provider ) {
-			// Covers Google Drive's pop-out button. This does not stop anyone sharing the link.
-			$html .= '<span class="amk-player__shield" aria-hidden="true"></span>';
+		$shield   = 'drive' === $provider ? (string) amk_setting( 'drive_popout' ) : 'off';
+		$shield   = in_array( $shield, array( 'desktop', 'all', 'off' ), true ) ? $shield : 'desktop';
+		// The sizing is also written on the elements themselves, so a theme or a speed plugin that removes
+		// or overrides "unused" CSS cannot shrink the video to the browser's 300 × 150 default.
+		$html  = '<div class="amk-player amk-player--' . esc_attr( $provider ) . ( 'off' !== $shield ? ' amk-player--shield-' . esc_attr( $shield ) : '' ) . '" data-amk-player style="position:relative;display:block;width:100%;aspect-ratio:16/9;overflow:hidden">';
+		$html .= '<iframe class="amk-player__frame" src="' . esc_url( $src ) . '" title="' . esc_attr( get_the_title( $lesson ) ) . '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;margin:0;padding:0"></iframe>';
+		if ( 'off' !== $shield ) {
+			// Covers only Drive's pop-out button (top right, 56 × 56 px), fully transparent. Hidden by the
+			// stylesheet where it is not wanted; if the stylesheet is missing it stays hidden.
+			$html .= '<span class="amk-player__shield" aria-hidden="true" style="display:none"></span>';
 		}
 		$html .= '</div><p class="amk-player__note">' . AMK_Icons::get( 'lock', 14 ) . esc_html( $o['stream_note'] ) . '</p>';
 		if ( ! is_user_logged_in() ) {

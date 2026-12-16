@@ -162,8 +162,60 @@
 		}
 	}
 
+	// Video links: work out the provider from the pasted link (same rules as AMK_Video::detect()).
+	function detectProvider( value ) {
+		var v = String( value || '' ).trim();
+		var host;
+		if ( ! v ) {
+			return '';
+		}
+		try {
+			host = new URL( /^[a-z][a-z0-9+.-]*:\/\//i.test( v ) ? v : 'https://' + v ).hostname.toLowerCase();
+		} catch ( e ) {
+			return '';
+		}
+		if ( host.indexOf( '.' ) === -1 ) {
+			return '';
+		}
+		host = host.replace( /^(www\.|m\.)/, '' );
+		if ( /(^|\.)(drive|docs)\.google\.com$/.test( host ) ) {
+			return 'drive';
+		}
+		if ( /^(youtu\.be|(music\.)?youtube\.com|youtube-nocookie\.com)$/.test( host ) ) {
+			return 'youtube';
+		}
+		if ( /(^|\.)vimeo\.com$/.test( host ) ) {
+			return 'vimeo';
+		}
+		if ( /(^|\.)mediadelivery\.net$/.test( host ) ) {
+			return 'bunny';
+		}
+		return '';
+	}
+	function initVideoDetect() {
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-amk-video-input]' ), function ( input ) {
+			var scope = input.closest( 'tr' ) || input.closest( '.inside' ) || input.parentNode;
+			var select = scope.querySelector( '[data-amk-video-provider]' );
+			var out = input.parentNode.querySelector( '[data-amk-detected]' );
+			var names = cfg.providers || {};
+			var run = function () {
+				var p = detectProvider( input.value );
+				if ( p && select ) {
+					select.value = p;
+				}
+				if ( out ) {
+					out.textContent = p ? ( cfg.detected || 'Detected: %s' ).replace( '%s', names[ p ] || p ) : '';
+				}
+			};
+			input.addEventListener( 'input', run );
+			input.addEventListener( 'change', run );
+			run();
+		} );
+	}
+
 	function init() {
 		initMedia();
+		initVideoDetect();
 		initSortable();
 		initConfirm();
 		initAccess();

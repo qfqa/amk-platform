@@ -11,6 +11,16 @@
 	var doc = document;
 	doc.documentElement.classList.add( 'amk-js' );
 
+	// Lesson pages: let the page reach the iPhone's rounded corners and bottom bar, so the stylesheet's
+	// env(safe-area-inset-*) padding keeps "Mark complete" and "Next lesson" clear of Safari's bar.
+	( function () {
+		var meta = doc.querySelector( 'meta[name="viewport"]' );
+		if ( meta && doc.querySelector( '.amk-player-page' ) !== null && ! /viewport-fit/.test( meta.content ) ) {
+			meta.content = meta.content + ', viewport-fit=cover';
+			doc.documentElement.classList.add( 'amk-cover' );
+		}
+	}() );
+
 	function t( key, fallback ) {
 		return T[ key ] || fallback;
 	}

@@ -132,6 +132,23 @@ function wp( code ) {
 		ok( h.includes( VP ) && h.includes( 'Free preview' ), 'Visitor: the paid course\'s preview lesson plays and is labelled "Free preview"' );
 		ok( ! h.includes( 'data-amk-progress' ) && ! h.includes( 'data-amk-note' ), 'Visitor: no Mark complete and no notes (log in needed)' );
 
+		console.log( '\nVideo links: provider detected from the pasted link (1.0.5)' );
+		const vin = 'input[name="video[' + ids.lp + ']"]';
+		const vsel = 'select[name="provider[' + ids.lp + ']"]';
+		const vdet = '#lesson-' + ids.lp + ' [data-amk-detected]';
+		await ap.fill( vin, 'https://youtu.be/aqz-KE-bpKQ' );
+		ok( await ap.locator( vsel ).inputValue() === 'youtube', 'Pasting a youtu.be link switches the provider to YouTube' );
+		ok( ( await ap.locator( vdet ).innerText() ).trim() === 'Detected: YouTube', 'It says "Detected: YouTube" under the link' );
+		await ap.fill( vin, 'https://www.youtube.com/shorts/aqz-KE-bpKQ' );
+		ok( await ap.locator( vsel ).inputValue() === 'youtube', 'A Shorts link is YouTube too' );
+		await ap.fill( vin, 'https://drive.google.com/file/d/1iKIcn_gEK9tABW4n_4X_rtjvyQaOsSSl/view?usp=sharing' );
+		ok( await ap.locator( vsel ).inputValue() === 'drive' && /Detected: Google Drive/.test( await ap.locator( vdet ).innerText() ), 'A Drive link switches back to "Google Drive"' );
+		await ap.fill( vin, 'https://youtu.be/aqz-KE-bpKQ' );
+		await ap.selectOption( vsel, 'drive' );
+		await Promise.all( [ ap.waitForNavigation( { waitUntil: 'load' } ), ap.locator( '#submit' ).first().click() ] );
+		ok( wp( `echo AMK_Video::provider( ${ ids.lp } ) . ' ' . AMK_Video::embed_url( ${ ids.lp } );` ) === 'youtube https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0&modestbranding=1&playsinline=1', 'Saved with "Google Drive" chosen by hand: the server still stores YouTube (from the link)' );
+		ok( /YouTube/.test( await ap.locator( '#lesson-' + ids.lp + ' .amk-provider' ).innerText() ), 'Status column shows the saved provider: YouTube' );
+
 		console.log( '\nSite switch: "Free courses require login"' );
 		wp( `update_post_meta( ${ ids.free }, '_amk_login', '' );` );
 		h = await guestSees( ids.lf_url );

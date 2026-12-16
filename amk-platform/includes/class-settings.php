@@ -76,6 +76,7 @@ class AMK_Settings {
 			'join_minutes_before'  => 15,
 			// Learning.
 			'free_resource_mode'   => 'checkout',
+			'drive_popout'         => 'desktop',
 			'bunny_token_key'      => '',
 			'bunny_library_id'     => '',
 			'folder_types'         => 'docx,pdf,jpg,png',
@@ -209,6 +210,16 @@ class AMK_Settings {
 						array(
 							'checkout' => __( 'Quick £0 checkout with email only (works for everyone, no account needed)', 'amk-platform' ),
 							'direct'   => __( 'Direct download for logged-in free accounts (others use the quick checkout)', 'amk-platform' ),
+						),
+					),
+					'drive_popout'        => array(
+						'select',
+						__( 'Hide Drive pop-out button', 'amk-platform' ),
+						__( 'A transparent cover over the small pop-out button in the top-right corner of Google Drive videos. It covers nothing else: play, the progress bar and full screen always work. It does not stop anyone sharing a Drive link.', 'amk-platform' ),
+						array(
+							'desktop' => __( 'On computers only (recommended: phones show Drive\'s own mobile player)', 'amk-platform' ),
+							'all'     => __( 'On computers, tablets and phones', 'amk-platform' ),
+							'off'     => __( 'Never', 'amk-platform' ),
 						),
 					),
 					'bunny_library_id'    => array( 'text', __( 'Bunny Stream library ID (optional)', 'amk-platform' ) ),

@@ -103,3 +103,8 @@
 .amk-video-table .amk-access-now { margin-top: 6px; }
 .amk-features--access { margin-bottom: 8px; }
 .amk-qe .inline-edit-group select { max-width: 100%; }
+
+/* 1.0.5: video provider detected from the pasted link. */
+.amk-detected { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: #0B5B55; }
+.amk-detected:empty { display: none; }
+.amk-video-table .amk-provider { font-size: 12px; color: #50575e; }
