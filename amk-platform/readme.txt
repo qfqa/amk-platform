@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -25,7 +25,8 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 * **Student hub:** log in / create account (with parent or guardian email and consent for under-18s), dashboard, video courses with progress and notes, private folder for uploads with tutor feedback, parent accounts.
 * **Access in one place:** free account, enrolled student (monthly membership or manual enrolment with an end date), admin.
 * **Payments:** WooCommerce with Stripe (card, Apple Pay, Google Pay, Klarna for one-off purchases) and PayPal. Monthly membership with Subscriptions for WooCommerce (WP Swings) or built-in Stripe Billing.
-* **Video links screen:** paste Google Drive links in any format for all 40 lessons, CSV import/export.
+* **Video links screen:** paste Google Drive or YouTube links in any format for all 40 lessons, CSV import/export, and see which player each lesson uses.
+* **AMK video player:** Google Drive (with a Google Drive API key) and YouTube lessons play in one AMK-styled player (Plyr, bundled) with play, progress, time, volume, speed and full screen. If a video cannot play there, the lesson switches to the Drive / YouTube player by itself and the reason is listed in AMK → Troubleshooting.
 * **Forms:** enquiries (saved with status New / Replied / Closed), newsletter (CSV export), reviews (always held for approval). Spam protection without CAPTCHAs.
 * **Branded emails** and an Email delivery page with a test button.
 * **Testimonials** are hidden everywhere until you approve a real one. No invented reviews, ratings or statistics.
@@ -34,7 +35,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.6.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.7.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -45,7 +46,13 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 AMK Settings → Settings. Every page reads from there.
 
 = How do I add lesson videos? =
-AMK Learning → Video links. Paste the Google Drive share link of each video (sharing: "Anyone with the link – Viewer").
+AMK Learning → Video links. Paste the Google Drive share link of each video (sharing: "Anyone with the link – Viewer"), or a YouTube link.
+
+= How do I get the AMK player for Google Drive videos? =
+AMK Settings → Video: create a Google Drive API key (the steps are on that screen), paste it, save and press "Test key". The video files must allow viewers to download them; files with downloading switched off keep using the Drive player. Without a key, Drive videos use the Drive player as before.
+
+= Does the plugin contact other services? =
+Only when you use them: lesson videos load from Google Drive (drive.google.com, and with an API key the Google Drive API at www.googleapis.com) or YouTube (youtube-nocookie.com; the AMK player also loads YouTube's player script from www.youtube.com). The "Test key" button and the Video links check ask the Google Drive API from your server. Payments use Stripe and PayPal through WooCommerce.
 
 = How do I remove the sample content? =
 AMK Settings → Setup → "Sample content" → **Delete sample content**. It moves only the samples you never edited to the bin.
@@ -54,6 +61,9 @@ AMK Settings → Setup → "Sample content" → **Delete sample content**. It mo
 No. Text you changed in Elementor is never replaced. Only untouched default text can be refreshed, and you can undo that.
 
 == Upgrade Notice ==
+
+= 1.0.7 =
+New AMK video player for Google Drive (with a Google Drive API key, AMK Settings → Video) and YouTube, with an automatic switch to the Drive / YouTube player when a video cannot play there. YouTube lessons use the AMK player straight away; Drive lessons only once you add a key. The "Hide Drive pop-out button" and Bunny Stream settings moved to AMK Settings → Video. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 = 1.0.6 =
 Google Drive lesson videos now always fill the player box: Drive is given its address only once the box has its real width, it loads again by itself if the box changes size a lot before anyone presses play, and on phones the whole video shows (nothing cut off at the bottom). The lesson player is no longer lazy-loaded. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
@@ -74,6 +84,17 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.7 =
+* New video provider "Google Drive (custom player)": with a Google Drive API key, Drive lessons play in an HTML5 video (`https://www.googleapis.com/drive/v3/files/{FILE_ID}?alt=media&key=…`, with `&resourceKey=` when the link has a resource key) in the AMK player. The poster is Drive's thumbnail of the video. `playsinline`, `controlsList="nodownload"`, and the right-click menu is switched off on the video. As before, the video address (and so the key) is printed only for people who may watch the lesson.
+* AMK player: Plyr 3.8.5 (MIT), bundled in the plugin (no CDN): play, progress, current time and length, mute and volume, speed (0.5× to 2×) and full screen, in AMK navy and gold. Plyr's icons and blank video are loaded from the plugin, and its YouTube title lookup on noembed.com is replaced by the lesson title, so the player makes no requests of its own to other sites. On iPhone, full screen uses iOS's own video player.
+* YouTube lessons use the same AMK player (Plyr, privacy-enhanced youtube-nocookie.com), so every lesson looks the same. This loads YouTube's player script from www.youtube.com.
+* Automatic fallback: if the video reports an error (Google refused it: quota, key, sharing or downloads switched off; or a file type the browser cannot play), does not load within 8 seconds, or does not start within 8 seconds of pressing play — or YouTube reports an error or is not ready within 8 seconds — the lesson switches by itself to the Drive / YouTube player it used before. The reason and the device ("iPhone · Safari") are listed in AMK → Troubleshooting → "Video player" (last 100; no names or IP addresses; nonce, 20 reports an hour per visitor, access checked). If the player script is blocked, Drive videos still play with the browser's own controls.
+* Touch screens: the control bar no longer disappears straight after a tap (Chrome sends "mouseleave" after a tap); it hides after 3 seconds.
+* AMK Settings → Video (new tab): "AMK video player" On (recommended) / Off, "Google Drive API key" (administrators only, never shown again after saving) with step-by-step instructions to create the key in Google Cloud Console (enable the Drive API, create a key, restrict it to your website and to the Drive API only) and a "Test key" button that checks one lesson's video with Google. "Hide Drive pop-out button" and the Bunny Stream settings moved here.
+* Video links: each lesson shows "Drive – custom player ✓", "Drive – fallback player" (with the reason) or "YouTube – AMK player ✓" after a quick check with Google (kept for 12 hours, "Check again" to repeat), and warns when a Drive file is not an MP4. A file that cannot use the AMK player for a lasting reason (downloads switched off, not shared, not a video, key problem) goes straight to the Drive player without trying.
+* Theme button styles (for example Hello Elementor's crimson hover) no longer reach the player's buttons and menu.
+* Tests: new tests/browser/custom-player.js on desktop Chromium, Android Chromium and iPhone 15 WebKit with a 20-second H.264/AAC MP4 served at the Drive API address (with byte ranges): the AMK player shows, plays, seeks by tapping the bar, changes speed, goes full screen, and falls back on a forced error (also with Google's real answer to an invalid key), on no answer after 8 seconds and on YouTube errors, each logged. Server tests cover the markup, settings, the log endpoint and the Google checks with mocked answers. Screenshots in docs/mobile-screenshots/player/ (custom-…) in the source repository.
 
 = 1.0.6 =
 * Lesson player (Google Drive): Drive builds its player at the size its frame has when it loads. The Drive frame is now written with its address in `data-src` and no `src`; amk.js sets `src` only once the player box has a real width (above 0 and the same on two frames in a row, watched with ResizeObserver and requestAnimationFrame). A stylesheet that arrives late, or a player that starts inside a hidden or zero-width tab, accordion or container, can no longer make Drive build its player at the wrong size.

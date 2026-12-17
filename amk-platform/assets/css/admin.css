@@ -108,3 +108,16 @@
 .amk-detected { display: block; margin-top: 4px; font-size: 12px; font-weight: 600; color: #0B5B55; }
 .amk-detected:empty { display: none; }
 .amk-video-table .amk-provider { font-size: 12px; color: #50575e; }
+
+/* 1.0.7 — AMK player (Drive custom player) status and the "Test key" box. */
+.amk-muted { color: #646970; }
+.amk-player-check { margin-top: 6px; }
+.amk-player-status { display: inline-block; }
+.amk-player-warn { display: inline-block; margin-top: 2px; color: #8A5300; font-weight: 600; }
+.amk-player-check .button-link { margin-left: 4px; }
+.amk-key-test { margin: 16px 0; padding: 12px 16px; background: #fff; border: 1px solid #c3c4c7; border-left: 4px solid #F2B035; max-width: 760px; }
+.amk-key-test select { max-width: 100%; }
+.amk-key-test__result:empty { display: none; }
+.amk-key-test__result { margin-top: 8px; }
+.amk-key-help li { margin-bottom: 6px; }
+.amk-key-note { margin: 12px 0 0; padding: 10px 14px; background: #FFF8E8; border-left: 4px solid #F2B035; color: #1d2327; max-width: 960px; }

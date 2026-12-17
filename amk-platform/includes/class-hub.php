@@ -387,34 +387,8 @@ class AMK_Hub {
 			}
 			return $html . '</div></div>';
 		}
-		$provider = AMK_Video::provider( $lesson );
-		$src      = AMK_Video::embed_url( $lesson );
-		$shield   = 'drive' === $provider ? (string) amk_setting( 'drive_popout' ) : 'off';
-		$shield   = in_array( $shield, array( 'desktop', 'all', 'off' ), true ) ? $shield : 'desktop';
-		// The sizing is also written on the elements themselves, so a theme or a speed plugin that removes,
-		// delays or overrides "unused" CSS cannot shrink the video to the browser's 300 × 150 default.
-		$box   = 'position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;background:#000';
-		$fill  = 'position:absolute;inset:0;top:0;left:0;width:100%;height:100%;border:0;margin:0;padding:0';
-		$title = get_the_title( $lesson );
-		// The lesson's main player is never lazy-loaded: these attributes and classes tell LiteSpeed Cache,
-		// WP Rocket, Jetpack, Autoptimize and hosting optimisers to leave the iframe alone.
-		$attrs = ' class="amk-player__frame skip-lazy no-lazyload" title="' . esc_attr( $title ) . '" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" data-no-lazy="1" data-skip-lazy="1" style="' . $fill . '"';
-		$html  = '<div class="amk-player amk-player--' . esc_attr( $provider ) . ( 'off' !== $shield ? ' amk-player--shield-' . esc_attr( $shield ) : '' ) . '" data-amk-player style="' . $box . '">';
-		if ( 'drive' === $provider ) {
-			// Drive builds its player at the size its frame has when it loads, and does not always build it
-			// again. So the address is only given to the frame by amk.js once the box has its real width.
-			// Without JavaScript, the <noscript> copy loads straight away.
-			$html .= '<iframe data-src="' . esc_url( $src ) . '"' . $attrs . ' data-amk-frame></iframe>';
-			$html .= '<noscript><iframe src="' . esc_url( $src ) . '"' . $attrs . '></iframe></noscript>';
-		} else {
-			$html .= '<iframe src="' . esc_url( $src ) . '"' . $attrs . '></iframe>';
-		}
-		if ( 'off' !== $shield ) {
-			// Covers only Drive's pop-out button (top right, 56 × 56 px), fully transparent. Hidden by the
-			// stylesheet where it is not wanted; if the stylesheet is missing it stays hidden.
-			$html .= '<span class="amk-player__shield" aria-hidden="true" style="display:none"></span>';
-		}
-		$html .= '</div><p class="amk-player__note">' . AMK_Icons::get( 'lock', 14 ) . esc_html( $o['stream_note'] ) . '</p>';
+		$html = AMK_Player::box( $lesson );
+		$html .= '<p class="amk-player__note">' . AMK_Icons::get( 'lock', 14 ) . esc_html( $o['stream_note'] ) . '</p>';
 		if ( ! is_user_logged_in() ) {
 			$login = AMK_Features::blocked( 'login' ) ? '' : amk_page_url( 'login', '', array( 'redirect_to' => rawurlencode( get_permalink( $lesson ) ) ) );
 			$html .= '<p class="amk-guest-note">' . AMK_Icons::get( 'user', 16 ) . '<span>' . ( $login ? '<a href="' . esc_url( $login ) . '">' . esc_html__( 'Log in', 'amk-platform' ) . '</a> ' . esc_html__( 'to save your progress and notes.', 'amk-platform' ) : esc_html__( 'Your progress and notes are saved when you are logged in.', 'amk-platform' ) ) . '</span></p>';

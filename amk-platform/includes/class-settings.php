@@ -77,6 +77,8 @@ class AMK_Settings {
 			// Learning.
 			'free_resource_mode'   => 'checkout',
 			'drive_popout'         => 'desktop',
+			'custom_player'        => 'on',
+			'drive_api_key'        => '',
 			'bunny_token_key'      => '',
 			'bunny_library_id'     => '',
 			'folder_types'         => 'docx,pdf,jpg,png',
@@ -212,6 +214,24 @@ class AMK_Settings {
 							'direct'   => __( 'Direct download for logged-in free accounts (others use the quick checkout)', 'amk-platform' ),
 						),
 					),
+					'folder_types'        => array( 'text', __( 'Private folder: allowed file types', 'amk-platform' ), __( 'Comma separated. Supported: docx, doc, pdf, jpg, jpeg, png, pptx, txt.', 'amk-platform' ) ),
+					'folder_max_mb'       => array( 'number', __( 'Private folder: maximum file size (MB)', 'amk-platform' ) ),
+					'folder_path_outside' => array( 'text', __( 'Private folder: storage path outside the web root (optional, advanced)', 'amk-platform' ), __( 'Example: /home/account/amk-private. Leave empty to use wp-content/uploads/amk-private (protected by .htaccess and index.php — see readme for the Nginx rule).', 'amk-platform' ) ),
+				),
+			),
+			'video'         => array(
+				'title'  => __( 'Video', 'amk-platform' ),
+				'fields' => array(
+					'custom_player'       => array(
+						'select',
+						__( 'AMK video player', 'amk-platform' ),
+						__( 'One player for every lesson, in AMK colours: play, progress bar, time, volume, speed and full screen. Google Drive videos need the API key below; YouTube videos need nothing. If a video cannot play in the AMK player, the lesson switches to the Drive or YouTube player by itself and the reason is listed in AMK → Troubleshooting.', 'amk-platform' ),
+						array(
+							'on'  => __( 'On (recommended)', 'amk-platform' ),
+							'off' => __( 'Off: always use the Drive / YouTube player', 'amk-platform' ),
+						),
+					),
+					'drive_api_key'       => array( 'password', __( 'Google Drive API key', 'amk-platform' ), __( 'Without a key, Google Drive videos keep using the Drive player. How to create the key: see the steps below.', 'amk-platform' ) ),
 					'drive_popout'        => array(
 						'select',
 						__( 'Hide Drive pop-out button', 'amk-platform' ),
@@ -224,9 +244,6 @@ class AMK_Settings {
 					),
 					'bunny_library_id'    => array( 'text', __( 'Bunny Stream library ID (optional)', 'amk-platform' ) ),
 					'bunny_token_key'     => array( 'password', __( 'Bunny Stream token authentication key (optional, enables signed video links)', 'amk-platform' ) ),
-					'folder_types'        => array( 'text', __( 'Private folder: allowed file types', 'amk-platform' ), __( 'Comma separated. Supported: docx, doc, pdf, jpg, jpeg, png, pptx, txt.', 'amk-platform' ) ),
-					'folder_max_mb'       => array( 'number', __( 'Private folder: maximum file size (MB)', 'amk-platform' ) ),
-					'folder_path_outside' => array( 'text', __( 'Private folder: storage path outside the web root (optional, advanced)', 'amk-platform' ), __( 'Example: /home/account/amk-private. Leave empty to use wp-content/uploads/amk-private (protected by .htaccess and index.php — see readme for the Nginx rule).', 'amk-platform' ) ),
 				),
 			),
 			'payments'      => array(
@@ -406,7 +423,47 @@ class AMK_Settings {
 		}
 		echo '</table>';
 		submit_button();
-		echo '</form></div>';
+		echo '</form>';
+		if ( 'video' === $tab ) {
+			self::render_video_help();
+		}
+		echo '</div>';
+	}
+
+	/**
+	 * AMK Settings → Video: how to create the Google Drive API key, and the "Test key" box.
+	 */
+	private static function render_video_help() {
+		$host = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		echo '<div class="amk-callout amk-key-help"><h2>' . esc_html__( 'How to create the Google Drive API key (about 5 minutes)', 'amk-platform' ) . '</h2><ol>';
+		$steps = array(
+			__( 'Open console.cloud.google.com and sign in with a Google account (the one that owns the videos is easiest).', 'amk-platform' ),
+			__( 'Create a project: click the project list at the top → "New project" → name it, for example, "AMK website" → Create. Make sure the new project is selected.', 'amk-platform' ),
+			__( 'Switch on the Drive API: menu → "APIs & Services" → "Library" → search for "Google Drive API" → open it → "Enable".', 'amk-platform' ),
+			__( 'Create the key: "APIs & Services" → "Credentials" → "Create credentials" → "API key". Copy the key that appears (it starts with AIza).', 'amk-platform' ),
+			/* translators: %s website host, e.g. amkenglishtutoring.co.uk */
+			sprintf( __( 'Restrict the key (click the key\'s name, or "Edit API key"): under "Application restrictions" choose "Websites" and add %1$s/* and www.%1$s/*. Under "API restrictions" choose "Restrict key" and tick only "Google Drive API". Save. Changes can take up to 5 minutes.', 'amk-platform' ), $host ),
+			__( 'Paste the key in the "Google Drive API key" field above, click "Save Changes", then press "Test key" below.', 'amk-platform' ),
+			__( 'In Google Drive, every lesson video must be shared as "Anyone with the link – Viewer", and viewers must be allowed to download it (Share → ⚙ → tick "Viewers and commenters can see the option to download, print and copy"). Videos with downloading switched off keep using the Drive player.', 'amk-platform' ),
+		);
+		foreach ( $steps as $step ) {
+			echo '<li>' . esc_html( $step ) . '</li>';
+		}
+		echo '</ol><p class="amk-key-note"><strong>' . esc_html__( 'Good to know:', 'amk-platform' ) . '</strong> ' . esc_html__( 'The key is part of the video address in the lesson page, so anyone who can watch a lesson can see it. That is normal for this kind of key: the website and API restrictions above stop it being used elsewhere. Anyone who can watch a lesson can also save the video file from the AMK player, as with most web videos, so for paid lessons Bunny Stream with token security is safer. Google also limits how often one file can be streamed: if a video gets very many plays in a short time, Google stops serving it for a while and the lesson switches to the Drive player by itself. MP4 files (H.264 video, AAC sound) play in every browser.', 'amk-platform' ) . '</p></div>';
+
+		echo '<h2 id="amk-test-key">' . esc_html__( 'Test key', 'amk-platform' ) . '</h2>';
+		$lessons = AMK_Player::drive_lessons();
+		if ( ! $lessons ) {
+			echo '<p>' . esc_html__( 'Add a Google Drive video to a lesson first (Courses → Video links); the test checks one lesson\'s video.', 'amk-platform' ) . '</p>';
+			return;
+		}
+		echo '<div class="amk-key-test" data-amk-key-test data-nonce="' . esc_attr( wp_create_nonce( 'amk_drive_test' ) ) . '"><p><label for="amk-key-test-lesson">' . esc_html__( 'Check the video of this lesson:', 'amk-platform' ) . '</label> <select id="amk-key-test-lesson">';
+		foreach ( $lessons as $l ) {
+			echo '<option value="' . (int) $l->ID . '">' . esc_html( $l->post_title ) . '</option>';
+		}
+		echo '</select> <button type="button" class="button button-secondary" data-amk-key-test-run>' . esc_html__( 'Test key', 'amk-platform' ) . '</button></p>';
+		echo '<p class="description">' . esc_html__( 'Uses the key typed in the field above, or the saved key when the field is empty.', 'amk-platform' ) . '</p>';
+		echo '<div class="amk-key-test__result" data-amk-key-test-result aria-live="polite"></div></div>';
 	}
 
 	/**
@@ -506,6 +563,7 @@ class AMK_Settings {
 		submit_button();
 		echo '</form>';
 		AMK_Content_Updates::render_admin_box();
+		AMK_Player::render_log();
 		echo '<h2>' . esc_html__( 'System check', 'amk-platform' ) . '</h2><table class="widefat striped" style="max-width:760px"><tbody>';
 		$checks = array(
 			'WordPress'              => get_bloginfo( 'version' ),

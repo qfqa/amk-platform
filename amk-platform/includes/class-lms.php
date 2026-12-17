@@ -515,6 +515,8 @@ class AMK_LMS {
 			update_post_meta( $post_id, '_amk_video_provider', $provider );
 			delete_post_meta( $post_id, '_amk_video' );
 			delete_post_meta( $post_id, '_amk_video_input' );
+			delete_post_meta( $post_id, '_amk_video_rkey' );
+			delete_post_meta( $post_id, '_amk_drive_check' );
 		} else {
 			$err = AMK_Video::save( $post_id, $provider, $input );
 			if ( $err ) {

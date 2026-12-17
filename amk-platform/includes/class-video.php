@@ -93,6 +93,19 @@ class AMK_Video {
 	}
 
 	/**
+	 * The resource key of an older Drive share link (…?resourcekey=0-…), or ''.
+	 *
+	 * @param string $input Link.
+	 * @return string
+	 */
+	public static function parse_drive_rkey( $input ) {
+		if ( preg_match( '#[?&]resourcekey=([A-Za-z0-9_-]{4,100})#i', (string) $input, $m ) ) {
+			return $m[1];
+		}
+		return '';
+	}
+
+	/**
 	 * Human error for a Drive parse error.
 	 *
 	 * @param string $code Code.
@@ -217,6 +230,14 @@ class AMK_Video {
 		}
 		update_post_meta( $lesson_id, '_amk_video_provider', $provider );
 		update_post_meta( $lesson_id, '_amk_video', $r['value'] );
+		$rkey = 'drive' === $provider ? self::parse_drive_rkey( $input ) : '';
+		if ( $rkey ) {
+			update_post_meta( $lesson_id, '_amk_video_rkey', $rkey );
+		} else {
+			delete_post_meta( $lesson_id, '_amk_video_rkey' );
+		}
+		// A new link needs a new check for the AMK player (Video links screen).
+		delete_post_meta( $lesson_id, '_amk_drive_check' );
 		update_post_meta( $lesson_id, '_amk_video_input', esc_url_raw( $input ) ? esc_url_raw( $input ) : sanitize_text_field( $input ) );
 		return '';
 	}
@@ -267,7 +288,8 @@ class AMK_Video {
 		}
 		switch ( self::provider( $lesson_id ) ) {
 			case 'drive':
-				return 'https://drive.google.com/file/d/' . rawurlencode( $value ) . '/preview';
+				$rkey = (string) get_post_meta( $lesson_id, '_amk_video_rkey', true );
+				return 'https://drive.google.com/file/d/' . rawurlencode( $value ) . '/preview' . ( $rkey ? '?resourcekey=' . rawurlencode( $rkey ) : '' );
 			case 'youtube':
 				// playsinline=1: plays inside the page on iPhone instead of jumping to full screen.
 				return 'https://www.youtube-nocookie.com/embed/' . rawurlencode( $value ) . '?rel=0&modestbranding=1&playsinline=1';
@@ -313,7 +335,7 @@ class AMK_Video {
 			case 'vimeo':
 				return __( 'In Vimeo: Privacy → "Hide from Vimeo", "Embed: Specific domains" = amkenglishtutoring.co.uk, and turn downloads off.', 'amk-platform' );
 			case 'bunny':
-				return __( 'In Bunny Stream add amkenglishtutoring.co.uk to "Allowed domains" and switch on "Embed view token authentication" (paste the key in AMK Settings → Settings).', 'amk-platform' );
+				return __( 'In Bunny Stream add amkenglishtutoring.co.uk to "Allowed domains" and switch on "Embed view token authentication" (paste the key in AMK Settings → Video).', 'amk-platform' );
 		}
 		return '';
 	}

@@ -640,10 +640,11 @@ AMK_Test::ok( false === strpos( $h, 'amk-player__shield' ) && false !== strpos( 
 AMK_Test::settings( array( 'drive_popout' => 'all' ) );
 $h = $player( $st );
 AMK_Test::ok( false !== strpos( $h, 'amk-player--shield-all' ), 'Setting "On all devices": cover class for every screen' );
-AMK_Test::settings( array( 'drive_popout' => 'desktop' ) );
+AMK_Test::settings( array( 'drive_popout' => 'desktop', 'custom_player' => 'off' ) );
 AMK_Video::save( $l_stu, 'youtube', 'https://youtu.be/aqz-KE-bpKQ' );
 $h = $player( $st );
 AMK_Test::ok( (bool) preg_match( '#<iframe src="https://www\.youtube-nocookie\.com/embed/aqz-KE-bpKQ\?rel=0&(amp;|\#038;)modestbranding=1&(amp;|\#038;)playsinline=1" class="amk-player__frame skip-lazy no-lazyload"[^>]*data-no-lazy="1" data-skip-lazy="1" style="position:absolute;inset:0;#', $h ) && false === strpos( $h, 'data-src' ) && false === strpos( $h, 'noscript' ), 'YouTube: src straight away (it resizes itself), not lazy, skip-lazy markers' );
+AMK_Test::settings( array( 'custom_player' => 'on' ) );
 AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view?usp=sharing' );
 $js = file_get_contents( AMK_DIR . 'assets/js/amk.js' );
 AMK_Test::ok( false !== strpos( $js, "frame.setAttribute( 'src', url )" ) && false !== strpos( $js, 'var DRIVE_MIN_H = 300;' ) && false !== strpos( $js, 'var RELOAD_PX = 80;' ) && false !== strpos( $js, "new window.ResizeObserver( queue ).observe( box )" ), 'amk.js: sets the Drive address after the width check, fits Drive\'s 300 px minimum, reloads after an 80 px change' );
@@ -659,6 +660,268 @@ amk_test_as( $admin_id );
 $routes = array_keys( rest_get_server()->get_routes() );
 AMK_Test::ok( ! preg_grep( '#/amk_lesson|/amk_course#', $routes ), 'Lessons and courses have no REST routes' );
 AMK_Test::ok( is_protected_meta( '_amk_video', 'post' ), 'Video address is protected post meta' );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'AMK player 1.0.7: Drive custom player (API key), YouTube in Plyr, fallback log, checks' );
+$pk_key  = 'AIzaTestKey_0123456789-abcdefghijklmnop';
+$pk_rkey = '0-AbCdEf123_xyz';
+$amp     = '(?:&|&amp;|&\#038;)';
+AMK_Test::settings( array( 'custom_player' => 'on', 'drive_api_key' => '' ) );
+do_action( 'wp_enqueue_scripts' ); // Register the front-end scripts, as on a real page.
+AMK_Test::eq( AMK_Settings::defaults()['custom_player'], 'on', 'AMK player is on by default' );
+AMK_Test::eq( AMK_Settings::defaults()['drive_api_key'], '', 'No API key by default' );
+AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view?usp=sharing&resourcekey=' . $pk_rkey );
+AMK_Test::eq( get_post_meta( $l_stu, '_amk_video_rkey', true ), $pk_rkey, 'Resource key read from the Drive link and saved' );
+AMK_Test::ok( false !== strpos( AMK_Video::embed_url( $l_stu ), '/preview?resourcekey=' . $pk_rkey ), 'Drive iframe address carries the resource key' );
+$h = $player( $st );
+AMK_Test::ok( false === strpos( $h, 'googleapis' ) && false === strpos( $h, '<video' ) && false !== strpos( $h, 'data-amk-frame' ), 'No API key: the Drive iframe player as before' );
+
+AMK_Test::settings( array( 'drive_api_key' => $pk_key ) );
+$h = $player( $st );
+AMK_Test::ok( false !== strpos( $h, 'amk-player--custom' ) && false !== strpos( $h, 'data-amk-custom="drive"' ), 'API key set: Drive lessons get the AMK player' );
+AMK_Test::ok( (bool) preg_match( '#<video class="amk-player__video" src="https://www\.googleapis\.com/drive/v3/files/' . $vid . '\?alt=media' . $amp . 'key=' . preg_quote( $pk_key, '#' ) . $amp . 'supportsAllDrives=true' . $amp . 'resourceKey=' . preg_quote( $pk_rkey, '#' ) . '"#', $h ), 'Video src = Drive API files/ID?alt=media&key=…&resourceKey=…' );
+AMK_Test::ok( (bool) preg_match( '#poster="https://drive\.google\.com/thumbnail\?id=' . $vid . $amp . 'sz=w1280' . $amp . 'resourcekey=' . preg_quote( $pk_rkey, '#' ) . '"#', $h ), 'Poster = Drive thumbnail (with resource key)' );
+AMK_Test::ok( (bool) preg_match( '#<video [^>]*preload="metadata" playsinline webkit-playsinline controls controlslist="nodownload"#', $h ), 'Video: preload metadata, playsinline, controlslist="nodownload"' );
+AMK_Test::ok( (bool) preg_match( '#<template data-amk-fallback><iframe data-src="https://drive\.google\.com/file/d/' . $vid . '/preview\?resourcekey=' . preg_quote( $pk_rkey, '#' ) . '"[^>]*data-amk-frame></iframe><span class="amk-player__shield"#', $h ), 'The Drive iframe player waits in a <template> for the fallback' );
+AMK_Test::ok( (bool) preg_match( '#<noscript><iframe src="https://drive\.google\.com/file/d/' . $vid . '/preview#', $h ), 'Without JavaScript the Drive player is used' );
+preg_match( '#data-amk-nonce="([^"]+)"#', $h, $m );
+AMK_Test::ok( ! empty( $m[1] ) && wp_verify_nonce( $m[1], 'amk_player' ), 'Player carries a valid nonce for the fallback report' );
+AMK_Test::ok( false !== strpos( $h, 'data-amk-lesson="' . $l_stu . '"' ) && false !== strpos( $h, 'style="position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;background:#000"' ), 'Same 16:9 box as before, with the lesson id' );
+AMK_Test::ok( wp_script_is( 'amk-plyr', 'enqueued' ) && wp_style_is( 'amk-plyr', 'enqueued' ), 'Plyr (bundled) is loaded with the player' );
+AMK_Test::ok( 0 === strpos( wp_scripts()->registered['amk-plyr']->src, AMK_URL . 'assets/vendor/plyr/' ) && 0 === strpos( wp_styles()->registered['amk-plyr']->src, AMK_URL . 'assets/vendor/plyr/' ), 'Plyr comes from the plugin folder (no CDN)' );
+$inline = implode( '', (array) wp_scripts()->get_data( 'amk-front', 'before' ) );
+AMK_Test::ok( false !== strpos( $inline, 'window.AMK_PLAYER' ) && false !== strpos( $inline, '"wait":8000' ) && false !== strpos( $inline, 'plyr.svg' ) && false !== strpos( $inline, 'blank.mp4' ), 'Player settings: 8-second wait, local icons and blank video' );
+foreach ( array( 'visitor' => 0, 'free account' => $u_free, 'parent' => $pa ) as $who => $uid ) {
+	$h = $player( $uid );
+	AMK_Test::ok( false === strpos( $h, $pk_key ) && false === strpos( $h, 'googleapis' ) && false === strpos( $h, $vid ) && false === strpos( $h, '<video' ), "AMK player locked for {$who}: no video address and no API key in the HTML" );
+}
+// Saved check results decide the player without asking Google while the page is built.
+$pk_hash = substr( hash( 'sha256', $pk_key ), 0, 12 );
+$pk_set  = function ( $code, $status = 'fallback', $age = 0, $hash = null ) use ( $l_stu, $pk_hash ) {
+	update_post_meta( $l_stu, AMK_Player::CHECK_META, array( 'status' => $status, 'code' => $code, 'message' => 'x', 'mime' => 'video/mp4', 'warn' => '', 'time' => time() - $age, 'key' => null === $hash ? $pk_hash : $hash ) );
+};
+$pk_set( 'no_download' );
+AMK_Test::eq( AMK_Player::mode( $l_stu ), '', 'A file that cannot be streamed (downloads off): straight to the Drive player' );
+AMK_Test::ok( false === strpos( $player( $st ), '<video' ), '… and the page has no <video>' );
+$pk_set( 'quota_file' );
+AMK_Test::eq( AMK_Player::mode( $l_stu ), 'drive', 'A passing problem (download limit): the AMK player is still tried' );
+$pk_set( 'no_download', 'fallback', 13 * HOUR_IN_SECONDS );
+AMK_Test::eq( AMK_Player::mode( $l_stu ), 'drive', 'Checks older than 12 hours are ignored' );
+$pk_set( 'no_download', 'fallback', 0, 'otherkeyhash' );
+AMK_Test::eq( AMK_Player::mode( $l_stu ), 'drive', 'Checks made with another key are ignored' );
+delete_post_meta( $l_stu, AMK_Player::CHECK_META );
+AMK_Test::settings( array( 'custom_player' => 'off' ) );
+AMK_Test::ok( false === strpos( $player( $st ), '<video' ) && '' === AMK_Player::mode( $l_stu ), 'AMK player switched off: the Drive player even with a key' );
+AMK_Test::settings( array( 'custom_player' => 'on' ) );
+// YouTube in the same player.
+AMK_Video::save( $l_stu, 'youtube', 'https://youtu.be/aqz-KE-bpKQ' );
+AMK_Test::eq( get_post_meta( $l_stu, '_amk_video_rkey', true ), '', 'Changing to YouTube removes the Drive resource key' );
+$h = $player( $st );
+AMK_Test::ok( false !== strpos( $h, 'data-amk-custom="youtube"' ) && false !== strpos( $h, '<div class="amk-player__yt" data-plyr-provider="youtube" data-plyr-embed-id="aqz-KE-bpKQ"' ), 'YouTube: the AMK player (Plyr) with the video id' );
+AMK_Test::ok( (bool) preg_match( '#<template data-amk-fallback><iframe src="https://www\.youtube-nocookie\.com/embed/aqz-KE-bpKQ#', $h ) && (bool) preg_match( '#<noscript><iframe src="https://www\.youtube-nocookie\.com/embed/aqz-KE-bpKQ#', $h ), 'YouTube: the YouTube iframe waits in a <template> for the fallback, and is used without JavaScript' );
+AMK_Test::settings( array( 'drive_api_key' => '' ) );
+AMK_Test::ok( false !== strpos( $player( $st ), 'data-amk-custom="youtube"' ), 'YouTube uses the AMK player without a Drive key too' );
+AMK_Test::settings( array( 'drive_api_key' => $pk_key ) );
+AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view?usp=sharing&resourcekey=' . $pk_rkey );
+
+// Settings: the key is an administrator-only secret; an empty field keeps it.
+amk_test_as( $admin_id );
+$san = AMK_Settings::sanitize( array( '_amk_tab' => 'video', 'custom_player' => 'sideways', 'drive_api_key' => '' ) );
+AMK_Test::ok( $pk_key === $san['drive_api_key'] && 'on' === $san['custom_player'], 'Settings: empty key field keeps the saved key; unknown player value ignored' );
+$san = AMK_Settings::sanitize( array( '_amk_tab' => 'video', 'custom_player' => 'off', 'drive_api_key' => ' AIzaNEW <b>x</b> ' ) );
+AMK_Test::ok( 'AIzaNEW x' === $san['drive_api_key'] && 'off' === $san['custom_player'], 'Settings: new key saved as plain text; player can be switched off' );
+$san = AMK_Settings::sanitize( array( '_amk_tab' => 'video', 'custom_player' => 'on', 'drive_api_key' => '', 'drive_api_key_clear' => '1' ) );
+AMK_Test::eq( $san['drive_api_key'], '', 'Settings: "Remove saved value" clears the key' );
+$pk_sm = AMK_Test::user( 'amk_site_manager' );
+amk_test_as( $pk_sm );
+$san = AMK_Settings::sanitize( array( '_amk_tab' => 'video', 'custom_player' => 'on', 'drive_api_key' => 'AIzaFROMSM' ) );
+AMK_Test::eq( $san['drive_api_key'], $pk_key, 'Settings: a Site Manager cannot change the key' );
+$fields = AMK_Settings::fields();
+AMK_Test::ok( isset( $fields['video']['fields']['drive_api_key'], $fields['video']['fields']['custom_player'], $fields['video']['fields']['drive_popout'] ) && 'password' === $fields['video']['fields']['drive_api_key'][0], 'Settings: Video tab holds the key (password field), the player switch and the Drive pop-out setting' );
+amk_test_as( $admin_id );
+ob_start();
+$_GET['tab'] = 'video';
+AMK_Settings::render_page();
+$pg = ob_get_clean();
+unset( $_GET['tab'] );
+$host = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+AMK_Test::ok( false !== strpos( $pg, 'Google Drive API' ) && false !== strpos( $pg, $host . '/*' ) && false !== strpos( $pg, 'data-amk-key-test-run' ) && false === strpos( $pg, $pk_key ), 'Video tab: step-by-step key guide (referrer ' . $host . '/*), Test key button, saved key never printed' );
+
+// Fallback log endpoint (amk.js reports why it switched).
+$pk_ajax = function ( $fn, $post ) {
+	$_POST = $_REQUEST = $post;
+	$cb    = function () {
+		return function ( $m ) {
+			throw new AMK_Test_Stop( 'die' );
+		};
+	};
+	add_filter( 'wp_die_ajax_handler', $cb, PHP_INT_MAX );
+	add_filter( 'wp_doing_ajax', '__return_true' );
+	ob_start();
+	amk_test_run( $fn );
+	$out = ob_get_clean();
+	remove_filter( 'wp_doing_ajax', '__return_true' );
+	remove_filter( 'wp_die_ajax_handler', $cb, PHP_INT_MAX );
+	$_POST = $_REQUEST = array();
+	return json_decode( $out, true );
+};
+delete_option( AMK_Player::LOG_OPTION );
+$ip_backup              = $_SERVER['REMOTE_ADDR'];
+$_SERVER['REMOTE_ADDR'] = '198.51.100.' . wp_rand( 1, 250 );
+$ua_backup              = isset( $_SERVER['HTTP_USER_AGENT'] ) ? $_SERVER['HTTP_USER_AGENT'] : null;
+$_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+amk_test_as( $st );
+$pk_nonce = wp_create_nonce( 'amk_player' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => 'bad', 'lesson' => $l_stu, 'kind' => 'drive', 'reason' => 'error-4' ) );
+AMK_Test::ok( isset( $j['data']['code'] ) && 'nonce' === $j['data']['code'], 'Log: wrong nonce refused' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'drive', 'reason' => '<script>' ) );
+AMK_Test::ok( isset( $j['data']['code'] ) && 'invalid' === $j['data']['code'], 'Log: unknown reason refused' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'vimeo', 'reason' => 'error-4' ) );
+AMK_Test::ok( isset( $j['data']['code'] ) && 'invalid' === $j['data']['code'], 'Log: unknown video kind refused' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => amk_page_id( 'dashboard' ), 'kind' => 'drive', 'reason' => 'error-4' ) );
+AMK_Test::ok( isset( $j['data']['code'] ) && 'invalid' === $j['data']['code'], 'Log: only lessons' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'drive', 'reason' => 'error-4' ) );
+$log = get_option( AMK_Player::LOG_OPTION );
+AMK_Test::ok( ! empty( $j['success'] ) && is_array( $log ) && 1 === count( $log ) && $l_stu === $log[0]['lesson'] && 'error-4' === $log[0]['reason'] && 'iPhone · Safari' === $log[0]['device'], 'Log: a student\'s report is saved (lesson, reason, "iPhone · Safari")' );
+AMK_Test::eq( array_keys( $log[0] ), array( 'time', 'lesson', 'kind', 'reason', 'device' ), 'Log: no IP address, user or name kept' );
+global $wpdb;
+AMK_Test::ok( in_array( $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", AMK_Player::LOG_OPTION ) ), array( 'no', 'off' ), true ), 'Log: not autoloaded' );
+amk_test_as( $u_free );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => wp_create_nonce( 'amk_player' ), 'lesson' => $l_stu, 'kind' => 'drive', 'reason' => 'error-4' ) );
+AMK_Test::ok( isset( $j['data']['code'] ) && 'access' === $j['data']['code'] && 1 === count( get_option( AMK_Player::LOG_OPTION ) ), 'Log: someone without access to the lesson cannot add to it' );
+amk_test_as( $st );
+for ( $i = 0; $i < 25; $i++ ) {
+	$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'youtube', 'reason' => 'yt-error-150' ) );
+}
+AMK_Test::ok( isset( $j['data']['code'] ) && 'rate' === $j['data']['code'] && count( get_option( AMK_Player::LOG_OPTION ) ) <= 20, 'Log: at most 20 reports an hour from one address' );
+for ( $i = 0; $i < 105; $i++ ) {
+	AMK_Player::log( $l_stu, 'drive', 'timeout-load', 'Windows · Chrome' );
+}
+AMK_Test::eq( count( get_option( AMK_Player::LOG_OPTION ) ), 100, 'Log: keeps the last 100' );
+$_SERVER['REMOTE_ADDR'] = $ip_backup;
+if ( null === $ua_backup ) {
+	unset( $_SERVER['HTTP_USER_AGENT'] );
+} else {
+	$_SERVER['HTTP_USER_AGENT'] = $ua_backup;
+}
+amk_test_as( $admin_id );
+ob_start();
+AMK_Player::render_log();
+$pg = ob_get_clean();
+AMK_Test::ok( false !== strpos( $pg, 'id="amk-player-log"' ) && false !== strpos( $pg, 'The video did not load within 8 seconds.' ) && false !== strpos( $pg, 'amk_player_log_clear' ), 'Troubleshooting: the log lists the reason in words, with a Clear button' );
+AMK_Test::eq( AMK_Player::device( 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36' ), 'Android · Chrome', 'Log: device label for Android Chrome' );
+AMK_Test::ok( AMK_Player::valid_reason( 'timeout-play' ) && AMK_Player::valid_reason( 'yt-error-101' ) && ! AMK_Player::valid_reason( 'error-9' ) && ! AMK_Player::valid_reason( 'x' ), 'Log: fixed list of reason codes' );
+amk_test_as( $st );
+$r = amk_test_run( array( 'AMK_Player', 'clear_log' ) );
+AMK_Test::ok( 0 === strpos( $r, 'die:' ) && count( get_option( AMK_Player::LOG_OPTION ) ) === 100, 'Log: a student cannot clear it' );
+amk_test_as( $admin_id );
+$_POST = array( 'amk_nonce' => wp_create_nonce( 'amk_player_log_clear' ) );
+$r = amk_test_run( array( 'AMK_Player', 'clear_log' ) );
+$_POST = array();
+AMK_Test::ok( 0 === strpos( $r, 'redirect:' ) && false === get_option( AMK_Player::LOG_OPTION ), 'Log: an administrator can clear it' );
+
+// Checks with Google (mocked answers: no request leaves this test).
+$pk_reqs = array();
+$pk_mock = array();
+$pk_http = function ( $pre, $args, $url ) use ( &$pk_reqs, &$pk_mock ) {
+	if ( false === strpos( $url, 'googleapis.com/drive/v3/files/' ) ) {
+		return $pre;
+	}
+	$pk_reqs[] = array( 'url' => $url, 'headers' => $args['headers'] );
+	$which     = false !== strpos( $url, 'alt=media' ) ? 'media' : 'meta';
+	$r         = $pk_mock[ $which ];
+	if ( is_wp_error( $r ) ) {
+		return $r;
+	}
+	return array( 'headers' => array(), 'body' => is_string( $r[1] ) ? $r[1] : wp_json_encode( $r[1] ), 'response' => array( 'code' => $r[0], 'message' => '' ), 'cookies' => array(), 'filename' => null );
+};
+add_filter( 'pre_http_request', $pk_http, 10, 3 );
+$gerr = function ( $code, $reason, $msg = 'x', $style = 'errors' ) {
+	$e = array( 'code' => $code, 'message' => $msg );
+	if ( 'details' === $style ) {
+		$e['details'] = array( array( '@type' => 'type.googleapis.com/google.rpc.ErrorInfo', 'reason' => $reason ) );
+	} else {
+		$e['errors'] = array( array( 'reason' => $reason, 'message' => $msg ) );
+	}
+	return array( $code, array( 'error' => $e ) );
+};
+$okmeta = array( 200, array( 'id' => $vid, 'name' => 'Lesson 1.mp4', 'mimeType' => 'video/mp4', 'size' => '1234567', 'copyRequiresWriterPermission' => false, 'capabilities' => array( 'canDownload' => true ) ) );
+$pk_mock = array( 'meta' => $okmeta, 'media' => array( 206, 'xxxx' ) );
+$c = AMK_Player::check( $l_stu );
+AMK_Test::ok( 'custom' === $c['status'] && 'ok' === $c['code'] && '' === $c['warn'] && 'video/mp4' === $c['mime'], 'Check: MP4 that Google streams → custom player ✓' );
+AMK_Test::ok( 2 === count( $pk_reqs ) && home_url( '/' ) === $pk_reqs[0]['headers']['Referer'] && $vid . '/' . $pk_rkey === $pk_reqs[0]['headers']['X-Goog-Drive-Resource-Keys'] && 'bytes=0-63' === $pk_reqs[1]['headers']['Range'], 'Check: sends the website as Referer, the resource key, and asks for only 64 bytes of video' );
+AMK_Test::ok( false !== strpos( $pk_reqs[0]['url'], 'fields=id%2Cname%2CmimeType' ) && false !== strpos( $pk_reqs[0]['url'], 'key=' . rawurlencode( $pk_key ) ), 'Check: asks for the file details with the key' );
+$cc = AMK_Player::cached_check( $l_stu );
+AMK_Test::ok( $cc && 'custom' === $cc['status'] && $pk_hash === $cc['key'], 'Check: result saved for 12 hours, tied to the key' );
+$sh = AMK_Player::status_html( $l_stu );
+AMK_Test::ok( false !== strpos( $sh, 'Drive – custom player ✓' ) && false !== strpos( $sh, 'data-amk-drivecheck-again' ), 'Video links: "Drive – custom player ✓" with Check again' );
+$pk_mock = array( 'meta' => array( 200, array_merge( $okmeta[1], array( 'mimeType' => 'video/quicktime' ) ) ), 'media' => array( 206, 'xxxx' ) );
+$c  = AMK_Player::check( $l_stu );
+$sh = AMK_Player::status_html( $l_stu );
+AMK_Test::ok( 'custom' === $c['status'] && 'not_mp4' === $c['warn'] && false !== strpos( $sh, 'Not an MP4 file (video/quicktime)' ), 'Check: a .mov file → custom player with a "not MP4" warning' );
+$pk_mock = array( 'meta' => array( 200, array_merge( $okmeta[1], array( 'mimeType' => 'application/pdf' ) ) ), 'media' => array( 206, 'x' ) );
+$c = AMK_Player::check( $l_stu );
+AMK_Test::ok( 'fallback' === $c['status'] && 'not_video' === $c['code'] && '' === AMK_Player::mode( $l_stu ), 'Check: not a video → Drive player' );
+$cases = array(
+	'downloads off (cannotDownloadFile)'       => array( $okmeta, $gerr( 403, 'cannotDownloadFile', 'The user does not have sufficient permissions for file x.' ), 'no_download', false ),
+	'downloads off (seen in the file details)' => array( array( 200, array_merge( $okmeta[1], array( 'capabilities' => array( 'canDownload' => false ) ) ) ), array( 403, '<html>Forbidden</html>' ), 'no_download', false ),
+	'key not valid'                            => array( $gerr( 400, 'API_KEY_INVALID', 'API key not valid. Please pass a valid API key.', 'details' ), null, 'key_invalid', false ),
+	'website restriction'                      => array( $gerr( 403, 'API_KEY_HTTP_REFERRER_BLOCKED', 'Requests from referer https://example.test/ are blocked.', 'details' ), null, 'referrer_blocked', false ),
+	'key limited to other APIs'                => array( $gerr( 403, 'API_KEY_SERVICE_BLOCKED', 'Requests to this API drive.googleapis.com method are blocked.', 'details' ), null, 'api_blocked', false ),
+	'Drive API not enabled'                    => array( $gerr( 403, 'SERVICE_DISABLED', 'Google Drive API has not been used in project 1 before or it is disabled.', 'details' ), null, 'api_disabled', false ),
+	'file download limit'                      => array( $okmeta, $gerr( 403, 'downloadQuotaExceeded', 'The download quota for this file has been exceeded.' ), 'quota_file', true ),
+	'key request limit'                        => array( $gerr( 429, 'rateLimitExceeded', 'Rate Limit Exceeded' ), null, 'quota', true ),
+	'file not shared'                          => array( $gerr( 404, 'notFound', 'File not found: x.' ), null, 'not_found', false ),
+	'network'                                  => array( new WP_Error( 'http_request_failed', 'cURL error 28' ), null, 'network', true ),
+);
+foreach ( $cases as $label => $cs ) {
+	$pk_mock = array( 'meta' => $cs[0], 'media' => null === $cs[1] ? array( 500, '' ) : $cs[1] );
+	$c       = AMK_Player::check( $l_stu );
+	$mode    = AMK_Player::mode( $l_stu );
+	AMK_Test::ok( 'fallback' === $c['status'] && $cs[2] === $c['code'] && '' !== $c['message'] && ( $cs[3] ? 'drive' === $mode : '' === $mode ), "Check: {$label} → {$cs[2]}, " . ( $cs[3] ? 'AMK player still tried' : 'Drive player' ) );
+}
+AMK_Test::ok( false !== strpos( AMK_Player::google_error( array( 'response' => array( 'code' => 403 ), 'body' => wp_json_encode( $gerr( 403, 'API_KEY_HTTP_REFERRER_BLOCKED', 'x', 'details' )[1] ) ) )[1], $host . '/*' ), 'Check: the referrer message names the website to add' );
+$sh = AMK_Player::status_html( $l_stu );
+AMK_Test::ok( false !== strpos( $sh, 'Drive – fallback player' ) && false !== strpos( $sh, 'Could not reach Google' ), 'Video links: "Drive – fallback player" with the reason' );
+delete_post_meta( $l_stu, AMK_Player::CHECK_META );
+AMK_Test::ok( false !== strpos( AMK_Player::status_html( $l_stu ), 'data-amk-drivecheck="' . $l_stu . '"' ), 'Video links: unchecked lessons are checked from the page (no wait while it loads)' );
+AMK_Test::settings( array( 'drive_api_key' => '' ) );
+AMK_Test::ok( false !== strpos( AMK_Player::status_html( $l_stu ), 'No Google Drive API key yet' ), 'Video links: no key → fallback player, says why' );
+AMK_Test::settings( array( 'drive_api_key' => $pk_key ) );
+// The admin AJAX: capability checks, and "Test key" with a typed key.
+$pk_mock = array( 'meta' => $okmeta, 'media' => array( 206, 'xxxx' ) );
+amk_test_as( $st );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_check' ), array( 'nonce' => wp_create_nonce( 'amk_drive_check' ), 'lesson' => $l_stu ) );
+AMK_Test::ok( empty( $j['success'] ), 'Video links check: refused for a student' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_test' ), array( 'nonce' => wp_create_nonce( 'amk_drive_test' ), 'lesson' => $l_stu ) );
+AMK_Test::ok( empty( $j['success'] ), 'Test key: refused for a student' );
+amk_test_as( $admin_id );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_check' ), array( 'nonce' => 'bad', 'lesson' => $l_stu ) );
+AMK_Test::ok( null === $j || empty( $j['success'] ), 'Video links check: wrong nonce refused' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_check' ), array( 'nonce' => wp_create_nonce( 'amk_drive_check' ), 'lesson' => $l_stu ) );
+AMK_Test::ok( ! empty( $j['success'] ) && false !== strpos( $j['data']['html'], 'Drive – custom player ✓' ), 'Video links check: an administrator gets the status' );
+$pk_reqs = array();
+$pk_mock = array( 'meta' => $gerr( 400, 'API_KEY_INVALID', 'API key not valid. Please pass a valid API key.', 'details' ), 'media' => array( 500, '' ) );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_test' ), array( 'nonce' => wp_create_nonce( 'amk_drive_test' ), 'lesson' => $l_stu, 'key' => 'AIzaTYPEDKEY' ) );
+AMK_Test::ok( ! empty( $j['success'] ) && false !== strpos( $j['data']['html'], 'not valid' ) && false !== strpos( $pk_reqs[0]['url'], 'key=AIzaTYPEDKEY' ), 'Test key: a typed key is tested and the problem explained' );
+AMK_Test::ok( 'custom' === AMK_Player::cached_check( $l_stu )['status'], 'Test key: a typed (unsaved) key does not change the saved result' );
+$pk_mock = array( 'meta' => $okmeta, 'media' => array( 206, 'xxxx' ) );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_test' ), array( 'nonce' => wp_create_nonce( 'amk_drive_test' ), 'lesson' => $l_stu ) );
+AMK_Test::ok( ! empty( $j['success'] ) && false !== strpos( $j['data']['html'], 'The key works.' ), 'Test key: the saved key works with this lesson' );
+remove_filter( 'pre_http_request', $pk_http, 10 );
+// Changing or removing the link forgets the old check.
+AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view?usp=sharing' );
+AMK_Test::ok( '' === get_post_meta( $l_stu, AMK_Player::CHECK_META, true ) && '' === get_post_meta( $l_stu, '_amk_video_rkey', true ), 'A new video link clears the saved check and the old resource key' );
+// The browser side and the bundled player.
+$js  = file_get_contents( AMK_DIR . 'assets/js/amk.js' );
+$pjs = file_get_contents( AMK_DIR . 'assets/vendor/plyr/plyr.min.js' );
+AMK_Test::ok( false !== strpos( $js, "fallback( 'timeout-load' )" ) && false !== strpos( $js, "fallback( 'timeout-play' )" ) && false !== strpos( $js, "fallback( 'yt-timeout' )" ) && false !== strpos( $js, "fallback( errReason() )" ) && false !== strpos( $js, "'amk_player_log'" ), 'amk.js: falls back on error, on 8-second load/start timeouts and on YouTube errors, and reports it' );
+AMK_Test::ok( false !== strpos( $js, 'iconUrl: P.icons' ) && false !== strpos( $js, 'blankVideo: P.blank' ) && false !== strpos( $js, "'data:application/json,'" ) && false !== strpos( $js, "'contextmenu'" ), 'amk.js: Plyr uses local icons and blank video, no title lookup on noembed.com, right-click menu off' );
+AMK_Test::ok( false !== strpos( $js, "'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen'" ) && false !== strpos( $js, "settings: [ 'speed' ]" ), 'amk.js: controls play, progress, time, volume, speed, fullscreen' );
+AMK_Test::ok( file_exists( AMK_DIR . 'assets/vendor/plyr/LICENSE.md' ) && false !== strpos( file_get_contents( AMK_DIR . 'assets/vendor/plyr/LICENSE.md' ), 'MIT' ) && file_exists( AMK_DIR . 'assets/vendor/plyr/plyr.svg' ) && file_exists( AMK_DIR . 'assets/vendor/plyr/blank.mp4' ), 'Plyr: MIT licence, icons and blank video bundled' );
+AMK_Test::ok( false === strpos( $pjs, 'sourceMappingURL' ) && false === strpos( $pjs, 'eval(' ) && false !== strpos( $pjs, 'Plyr' ), 'Plyr: no source map line, no eval' );
+$css = file_get_contents( AMK_DIR . 'assets/css/amk.css' );
+AMK_Test::ok( false !== strpos( $css, '--plyr-color-main: #F2B035' ) && false !== strpos( $css, '.amk .amk-player--custom > .plyr' ), 'Stylesheet: AMK gold/navy player that fills the 16:9 box' );
 
 /* ------------------------------------------------------------------ */
 AMK_Test::section( '3-level access: site × course × lesson × viewer' );
