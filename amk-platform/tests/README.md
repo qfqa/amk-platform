@@ -57,3 +57,20 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    when it loads (the reported bug), and never below 300 px tall (like Drive). `AMK_SHOTS=<folder>` keeps the
    screenshots; `AMK_LABEL=<word>` adds a word to their names; `AMK_JSON=<file>` writes the measurements.
    The real player also needs apis.google.com and play.google.com reachable, or Drive shows "Unable to load video".
+   (Steps 7 and 8 test the Drive / YouTube iframe players, which are also the AMK player's fallback; they switch the
+   AMK player off while they run and put the setting back afterwards.)
+
+9. AMK player (1.0.7): Google Drive (with an API key) and YouTube in Plyr, on desktop Chromium, Android (Pixel 7)
+   and iPhone 15 (WebKit):
+   `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" [AMK_REAL=1 AMK_DRIVE_VIDEO=<public Drive video link>] [AMK_ADMIN_USER=<admin> AMK_ADMIN_PASS=<pw>] [AMK_SHOTS=<folder>] node tests/browser/custom-player.js`
+   Needs ffmpeg (it makes a 20-second H.264/AAC MP4 at the start), or `AMK_MP4=<file>`. It saves a test API key
+   (not a real key) and five public test lessons, answers the browser's Drive API requests for the test file with
+   that MP4 (byte ranges included), and puts everything back at the end. Checks: the AMK player shows with the
+   Drive address, poster, playsinline and controlsList="nodownload"; it fills the 16:9 box; the controls are there in
+   navy and gold; it plays; tapping the middle of the bar seeks to about 10 s and keeps playing; speed 1.5×; full
+   screen (on the iPhone emulation, the request to iOS's own full-screen player); the right-click menu is off; a
+   forced error and "no answer for 8 seconds" switch to the Drive player; YouTube errors or an unreachable YouTube
+   switch to YouTube's player; every switch is in the Troubleshooting log with the device; no request to noembed.com
+   or a CDN. `AMK_REAL=1` adds the real Drive API (Google's own answer to the invalid test key triggers the
+   fallback to the real Drive player of `AMK_DRIVE_VIDEO`) and the real YouTube player; with the admin login it
+   also checks the Troubleshooting log, the Video links status (Google asked from the server) and "Test key".

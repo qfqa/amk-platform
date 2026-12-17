@@ -213,9 +213,112 @@
 		} );
 	}
 
+	/* Small POST helper for admin-ajax (JSON answer). */
+	function post( data, done ) {
+		var body = new FormData();
+		Object.keys( data ).forEach( function ( k ) {
+			body.append( k, data[ k ] );
+		} );
+		fetch( cfg.ajax, { method: 'POST', credentials: 'same-origin', body: body } )
+			.then( function ( r ) {
+				return r.json();
+			} )
+			.then( function ( j ) {
+				done( j && j.data ? j.data : null, j && j.success );
+			} )
+			.catch( function () {
+				done( null, false );
+			} );
+	}
+
+	/* AMK Settings → Video → "Test key". */
+	function initKeyTest() {
+		var box = document.querySelector( '[data-amk-key-test]' );
+		if ( ! box ) {
+			return;
+		}
+		var btn = box.querySelector( '[data-amk-key-test-run]' );
+		var out = box.querySelector( '[data-amk-key-test-result]' );
+		var sel = document.getElementById( 'amk-key-test-lesson' );
+		btn.addEventListener( 'click', function () {
+			var input = document.getElementById( 'amk-drive_api_key' );
+			btn.disabled = true;
+			out.textContent = cfg.checking || 'Checking…';
+			post(
+				{
+					action: 'amk_drive_test',
+					nonce: box.getAttribute( 'data-nonce' ),
+					lesson: sel ? sel.value : '',
+					key: input ? input.value : ''
+				},
+				function ( data ) {
+					btn.disabled = false;
+					// The HTML is built and escaped on the server.
+					out.innerHTML = data && data.html ? data.html : '';
+					if ( ! out.innerHTML ) {
+						out.textContent = cfg.checkFail || 'The check did not finish.';
+					}
+				}
+			);
+		} );
+	}
+
+	/* Video links: quick AMK player check per lesson, two at a time. */
+	function initPlayerChecks() {
+		var queue = [];
+		var busy = 0;
+		function run( el, force ) {
+			var cell = el.closest( '[data-amk-player-check]' );
+			if ( ! cell ) {
+				return;
+			}
+			busy++;
+			el.textContent = cfg.checking || 'Checking…';
+			post(
+				{
+					action: 'amk_drive_check',
+					nonce: cfg.driveCheck,
+					lesson: cell.getAttribute( 'data-amk-player-check' ),
+					force: force ? '1' : ''
+				},
+				function ( data ) {
+					busy--;
+					if ( data && data.html ) {
+						cell.innerHTML = data.html;
+						bind( cell );
+					} else {
+						el.textContent = cfg.checkFail || 'The check did not finish.';
+					}
+					next();
+				}
+			);
+		}
+		function next() {
+			while ( busy < 2 && queue.length ) {
+				run( queue.shift(), false );
+			}
+		}
+		function bind( scope ) {
+			scope.querySelectorAll( '[data-amk-drivecheck-again]' ).forEach( function ( b ) {
+				b.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					b.disabled = true;
+					run( b, true );
+				} );
+			} );
+		}
+		document.querySelectorAll( '[data-amk-drivecheck]' ).forEach( function ( el ) {
+			queue.push( el );
+		} );
+		bind( document );
+		next();
+	}
+
 	function init() {
 		initMedia();
 		initVideoDetect();
+		initKeyTest();
+		initPlayerChecks();
 		initSortable();
 		initConfirm();
 		initAccess();

@@ -73,6 +73,7 @@ final class AMK_Plugin {
 		AMK_Access::init();
 		AMK_Subscriptions::init();
 		AMK_LMS::init();
+		AMK_Player::init();
 		AMK_Auth::init();
 		AMK_Folders::init();
 		AMK_Woo::init();

@@ -3,7 +3,7 @@
  * Plugin Name:       AMK English Tutoring Platform
  * Plugin URI:        https://amkenglishtutoring.co.uk
  * Description:       Complete website platform for AMK English Tutoring: Elementor widgets for every page of the approved design, live-class timetable, masterclasses, a lightweight LMS (courses, lessons, Google Drive / Vimeo / Bunny video, progress), WooCommerce resources shop, student subscriptions, private student folders, enquiries, newsletter and one-click website setup.
- * Version:           1.0.6
+ * Version:           1.0.7
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            OROGO ADVERTISING
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AMK_VERSION', '1.0.6' );
+define( 'AMK_VERSION', '1.0.7' );
 define( 'AMK_FILE', __FILE__ );
 define( 'AMK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AMK_URL', plugin_dir_url( __FILE__ ) );
@@ -42,6 +42,7 @@ require_once AMK_DIR . 'includes/drivers/class-driver-wps.php';
 require_once AMK_DIR . 'includes/drivers/class-driver-stripe-billing.php';
 require_once AMK_DIR . 'includes/class-subscriptions.php';
 require_once AMK_DIR . 'includes/class-video.php';
+require_once AMK_DIR . 'includes/class-player.php';
 require_once AMK_DIR . 'includes/class-lms.php';
 require_once AMK_DIR . 'includes/class-auth.php';
 require_once AMK_DIR . 'includes/class-folders.php';

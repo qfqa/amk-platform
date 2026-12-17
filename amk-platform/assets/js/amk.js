@@ -994,6 +994,228 @@
 		} );
 	}
 
+	/* ------------------------------------------------------------------
+	 * AMK player (1.0.7): Google Drive files as an HTML5 video, and YouTube, both in Plyr (bundled, MIT).
+	 * If the video reports an error, or does not load / start within 8 seconds, the provider's own
+	 * player (kept in a <template>) takes its place, and the reason is sent to AMK → Troubleshooting.
+	 * ---------------------------------------------------------------- */
+	function playerConfig( box, kind ) {
+		var P = window.AMK_PLAYER || {};
+		var title = box.getAttribute( 'data-amk-title' ) || '';
+		var opts = {
+			controls: [ 'play-large', 'play', 'progress', 'current-time', 'duration', 'mute', 'volume', 'settings', 'fullscreen' ],
+			settings: [ 'speed' ],
+			speed: { selected: 1, options: [ 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2 ] },
+			title: title,
+			iconUrl: P.icons,
+			blankVideo: P.blank,
+			i18n: P.i18n || {},
+			ratio: '16:9',
+			invertTime: false,
+			disableContextMenu: true,
+			keyboard: { focused: true, global: false },
+			tooltips: { controls: false, seek: true },
+			fullscreen: { enabled: true, fallback: true, iosNative: true },
+			storage: { enabled: false },
+			ads: { enabled: false },
+			previewThumbnails: { enabled: false },
+			youtube: { noCookie: true, rel: 0, showinfo: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1 }
+		};
+		if ( 'youtube' === kind ) {
+			// Plyr would ask noembed.com for the title: give it the title from this page instead.
+			opts.urls = {
+				youtube: {
+					sdk: 'https://www.youtube.com/iframe_api',
+					api: 'data:application/json,' + encodeURIComponent( JSON.stringify( { title: title, width: 16, height: 9 } ) )
+				}
+			};
+		}
+		return opts;
+	}
+
+	function initCustomPlayer( root ) {
+		qsa( root, '[data-amk-custom]' ).forEach( function ( box ) {
+			if ( ! once( box, 'Custom' ) ) {
+				return;
+			}
+			var P = window.AMK_PLAYER || {};
+			var WAIT = P.wait || 8000;
+			var kind = box.getAttribute( 'data-amk-custom' );
+			var video = box.querySelector( 'video.amk-player__video' );
+			var plyr = null;
+			var done = false;
+			var loadTimer = 0;
+			var playTimer = 0;
+			var readyTimer = 0;
+			var started = false;
+
+			function report( reason ) {
+				var body = new FormData();
+				body.append( 'action', 'amk_player_log' );
+				body.append( 'nonce', box.getAttribute( 'data-amk-nonce' ) || '' );
+				body.append( 'lesson', box.getAttribute( 'data-amk-lesson' ) || '' );
+				body.append( 'kind', kind );
+				body.append( 'reason', reason );
+				try {
+					fetch( CFG.ajax, { method: 'POST', credentials: 'same-origin', body: body, keepalive: true } ).catch( function () {} );
+				} catch ( e ) {}
+			}
+
+			function fallback( reason ) {
+				if ( done ) {
+					return;
+				}
+				done = true;
+				clearTimeout( loadTimer );
+				clearTimeout( playTimer );
+				clearTimeout( readyTimer );
+				var tpl = box.querySelector( 'template[data-amk-fallback]' );
+				if ( video ) {
+					// Stop the download before the element goes.
+					try {
+						video.pause();
+						video.removeAttribute( 'src' );
+						video.load();
+					} catch ( e ) {}
+				}
+				if ( plyr ) {
+					try {
+						plyr.destroy();
+					} catch ( e ) {}
+				}
+				box.innerHTML = tpl ? tpl.innerHTML : '';
+				box.classList.remove( 'amk-player--custom' );
+				box.removeAttribute( 'data-amk-ready' );
+				box.setAttribute( 'data-amk-fallback', reason );
+				initPlayer( box.parentNode || doc );
+				report( reason );
+			}
+
+			box.addEventListener( 'contextmenu', function ( e ) {
+				if ( ! done ) {
+					e.preventDefault();
+				}
+			} );
+
+			if ( video ) {
+				var errReason = function () {
+					var code = video.error && video.error.code;
+					return code >= 1 && code <= 4 ? 'error-' + code : 'error';
+				};
+				if ( video.error ) {
+					fallback( errReason() );
+					return;
+				}
+				var armLoad = function () {
+					clearTimeout( loadTimer );
+					loadTimer = setTimeout( function () {
+						// Only when the browser is still trying: some (iPhone) do not load before play is pressed.
+						if ( video.readyState < 1 && 2 === video.networkState ) {
+							fallback( 'timeout-load' );
+						}
+					}, WAIT );
+				};
+				video.addEventListener( 'error', function () {
+					fallback( errReason() );
+				} );
+				video.addEventListener( 'loadstart', armLoad );
+				video.addEventListener( 'loadedmetadata', function () {
+					clearTimeout( loadTimer );
+				} );
+				video.addEventListener( 'suspend', function () {
+					if ( video.readyState < 1 ) {
+						clearTimeout( loadTimer );
+					}
+				} );
+				video.addEventListener( 'play', function () {
+					if ( started ) {
+						return;
+					}
+					clearTimeout( playTimer );
+					playTimer = setTimeout( function () {
+						if ( ! started && ! video.paused ) {
+							fallback( 'timeout-play' );
+						}
+					}, WAIT );
+				} );
+				video.addEventListener( 'pause', function () {
+					clearTimeout( playTimer );
+				} );
+				video.addEventListener( 'playing', function () {
+					started = true;
+					clearTimeout( playTimer );
+					box.setAttribute( 'data-amk-started', '1' );
+				} );
+				if ( video.readyState < 1 && 2 === video.networkState ) {
+					armLoad();
+				}
+			}
+
+			function start() {
+				if ( done ) {
+					return;
+				}
+				if ( typeof window.Plyr !== 'function' ) {
+					if ( video ) {
+						// The browser's own controls still play the same file.
+						box.setAttribute( 'data-amk-ready', 'native' );
+						return;
+					}
+					fallback( 'no-plyr' );
+					return;
+				}
+				try {
+					plyr = new window.Plyr( video || box.querySelector( '.amk-player__yt' ), playerConfig( box, kind ) );
+				} catch ( e ) {
+					if ( video ) {
+						box.setAttribute( 'data-amk-ready', 'native' );
+						return;
+					}
+					fallback( 'no-plyr' );
+					return;
+				}
+				box.amkPlyr = plyr;
+				// Touch screens: Chrome sends "mouseleave" just after a tap, which made Plyr hide the control bar
+				// at once. There the bar hides on its own timer (3 s) instead.
+				var ctn = plyr.elements && plyr.elements.container;
+				if ( plyr.touch && ctn ) {
+					ctn.addEventListener( 'mouseleave', function ( e ) {
+						e.stopImmediatePropagation();
+					}, true );
+				}
+				if ( 'youtube' === kind ) {
+					readyTimer = setTimeout( function () {
+						fallback( 'yt-timeout' );
+					}, WAIT );
+					var ytError = function () {
+						var code = plyr.media && plyr.media.error && plyr.media.error.code;
+						fallback( code ? 'yt-error-' + parseInt( code, 10 ) : 'yt-error-0' );
+					};
+					plyr.on( 'ready', function () {
+						clearTimeout( readyTimer );
+						// YouTube can report an error (missing video, embedding not allowed) before Plyr is
+						// ready, and Plyr does not pass that one on: look for it here.
+						if ( plyr.media && plyr.media.error && plyr.media.error.code ) {
+							ytError();
+							return;
+						}
+						box.setAttribute( 'data-amk-ready', 'plyr' );
+					} );
+					plyr.on( 'error', ytError );
+				} else {
+					box.setAttribute( 'data-amk-ready', 'plyr' );
+				}
+			}
+
+			if ( typeof window.Plyr === 'function' || 'complete' === doc.readyState ) {
+				start();
+			} else {
+				// The player script may arrive late (a speed plugin can move it): wait for the page to load.
+				window.addEventListener( 'load', start );
+			}
+		} );
+	}
+
 	function initLesson( root ) {
 		qsa( root, 'form[data-amk-progress]' ).forEach( function ( form ) {
 			if ( ! once( form, 'Progress' ) ) {
@@ -1222,7 +1444,7 @@
 		if ( root === doc ) {
 			initFeatures();
 		}
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initPlayer, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initPlayer, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {

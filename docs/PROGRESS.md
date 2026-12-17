@@ -41,8 +41,18 @@
   - Other tests: server 492/492, player.js real 108/108 and stand-in 108/108, run.js 64/64, admin-roles.js 140/140, access-admin.js 35/35, mobile 39/39 states. Clean site upgraded 1.0.5 → 1.0.6 by ZIP: server 492/492, player-visual (real) 36/36, run.js 64/64.
   - ZIP: dist/amk-platform-v1.0.6.zip.
 
+- v1.0.7 (17 Dec 2026): AMK video player.
+  - Google Drive with an API key (AMK Settings → Video): HTML5 video from the Drive API (`files/ID?alt=media&key=…`, `&resourceKey=` when the link has one), Drive thumbnail as poster, playsinline, controlsList="nodownload", right-click off. YouTube in the same player. Plyr 3.8.5 (MIT) bundled; icons, blank video and the YouTube title are local (no CDN, no noembed.com). YouTube's iframe_api script still loads from www.youtube.com.
+  - Fallback to the Drive / YouTube iframe player on a video error, no metadata within 8 s, no start within 8 s of play, YouTube error or YouTube not ready within 8 s; Drive without Plyr keeps native controls. Each switch is logged (AMK → Troubleshooting, last 100, device only).
+  - Settings → Video tab: player on/off, key (admin only), step-by-step key guide, "Test key". Video links: per-lesson "Drive – custom player ✓" / "Drive – fallback player" + reason / "YouTube – AMK player ✓", not-MP4 warning, 12 h cache, "Check again".
+  - Fixed while testing: Chrome's mouseleave after a tap hid Plyr's control bar on touch screens; YouTube errors before "ready" were not passed on by Plyr; Hello Elementor's crimson button hover reached Plyr's menu.
+  - Tests: server 577/577; custom-player.js stand-in 83/83 and real 99/99; player.js 108/108; player-visual.js 36/36; run.js 64/64; admin-roles.js 140/140; access-admin.js 35/35; mobile 39/39.
+  - Clean site upgraded 1.0.6 → 1.0.7 by ZIP upload: server 577/577, run.js 64/64, custom-player.js 83/83.
+  - Not testable here: a real API key, Google's real quotas, real iPhone full screen (iOS player) and whether iOS Safari sends the Referer on video requests.
+  - ZIP: dist/amk-platform-v1.0.7.zip.
+
 ## In progress
-- Nothing. v1.0.6 complete.
+- Nothing. v1.0.7 complete.
 - Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes

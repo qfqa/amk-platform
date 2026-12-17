@@ -69,6 +69,10 @@ const DEVICES = [
 		console.log( 'Missing AMK_WP — see the top of this file.' );
 		process.exit( 2 );
 	}
+	// 1.0.7: this test checks the Drive / YouTube iframe players (now also the AMK player's fallback), so the
+	// AMK player (AMK Settings → Video) is switched off while it runs and put back afterwards.
+	const amkPlayer = wp( "$s = get_option( AMK_Settings::OPTION, array() ); echo isset( $s['custom_player'] ) ? $s['custom_player'] : 'on';" );
+	wp( "$s = get_option( AMK_Settings::OPTION, array() ); $s['custom_player'] = 'off'; update_option( AMK_Settings::OPTION, $s );" );
 	const setting = wp( "$s = get_option( AMK_Settings::OPTION, array() ); echo isset( $s['drive_popout'] ) ? $s['drive_popout'] : 'desktop';" );
 	const ids = JSON.parse( wp( `
 		$c = wp_insert_post( array( 'post_type' => 'amk_course', 'post_status' => 'publish', 'post_title' => 'Player test course' ) );
@@ -287,6 +291,7 @@ const DEVICES = [
 			await browser.close();
 		}
 	} finally {
+		wp( `$s = get_option( AMK_Settings::OPTION, array() ); $s['custom_player'] = ${ JSON.stringify( amkPlayer ) }; update_option( AMK_Settings::OPTION, $s );` );
 		wp( `foreach ( array( ${ ids.course }, ${ ids.drive.id }, ${ ids.youtube.id } ) as $i ) { wp_delete_post( $i, true ); }` );
 	}
 	for ( const n of notes ) {
