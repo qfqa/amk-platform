@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.10.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.11.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -64,6 +64,9 @@ AMK Settings → Setup → "Sample content" → **Delete sample content**. It mo
 No. Text you changed in Elementor is never replaced. Only untouched default text can be refreshed, and you can undo that.
 
 == Upgrade Notice ==
+
+= 1.0.11 =
+Fix for the Drive theatre on phones in landscape: Drive's controls now sit in one row at the bottom with the seek bar just above them, like a normal video player, and the video is no longer dimmed all over when the controls show. Portrait is unchanged. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 = 1.0.10 =
 Fix for the Drive theatre on phones in landscape: turning the phone no longer restarts the video or makes the page look as if it reloaded. The same Drive player is kept and only resized, and if the phone leaves full screen while turning, a Full screen button brings it back. Portrait is unchanged. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
@@ -96,6 +99,11 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.11 =
+* Drive theatre on phones, landscape: Drive's controls were scattered: the seek bar ran along the top of the video, the play button sat in the middle of the bottom, the other buttons floated on the right, and the whole video went dark while the controls showed (reported with photos from an Android phone). Cause: Drive chooses its controls from the height of its own frame. On a touch screen a frame up to 480 px tall gets Drive's phone-landscape layout, and the theatre built the landscape frame 420 px tall. From 481 px Drive uses its normal layout: one row of buttons at the bottom (play, ±10 seconds, time, volume, captions, speed, settings, full screen), the seek bar just above it, and only the bottom strip shaded. The landscape frame is now built at least 484 px tall and scaled down to fit the screen. This also applies when the phone is turned while a video is open (the player is still not loaded again).
+* Portrait is unchanged (its frame is already taller than 481 px).
+* Tests: tests/browser/theatre.js now checks, in landscape, that Drive's buttons are in one row at the bottom, the seek bar is at the bottom and only the bottom strip is shaded. With the real Drive player these checks fail on 1.0.10 (seek bar at 22 of 420 px, the whole 420 px shaded) and pass on 1.0.11 (seek bar at 382 of 484 px, 110 px shaded).
 
 = 1.0.10 =
 * Drive theatre on phones, turning to landscape: the video restarted and the screen looked as if the page had reloaded (reported on an Android phone). Cause: since 1.0.8 the theatre loaded Drive's player again at the new size whenever the phone was turned, which started the video from the beginning and also ended full screen. Drive's player is now kept and only resized when the phone turns, so the video carries on where it was; Drive lays out its own controls again for the new shape.

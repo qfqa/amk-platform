@@ -1021,6 +1021,12 @@
 	var THEATRE_BAR = 64; // Portrait: the top bar for ✕, the title and the rotate hint.
 	var THEATRE_SIDE = 64; // Landscape: the strip on the left for ✕.
 	var THEATRE_MIN_H = 420; // Drive's landscape controls need a frame at least this tall.
+	// Landscape (1.0.11): Drive chooses its controls from its frame's height. Up to 480 px on a touch screen it
+	// uses its phone-landscape layout (seek bar at the top, play button in the middle of the bottom, the other
+	// buttons floating on the right, the whole video dimmed). From 481 px it uses its normal layout: one row
+	// of buttons at the bottom with the seek bar just above it, and only the bottom strip shaded. So the
+	// landscape frame is built at least 484 px tall and scaled down to the screen.
+	var THEATRE_LAND_H = 484;
 
 	function theatreWanted() {
 		return !! ( window.matchMedia && window.matchMedia( THEATRE_MQ ).matches );
@@ -1130,7 +1136,7 @@
 				lastShape = shape;
 				updateFs();
 				if ( iframe ) {
-					fitDrive( holder, iframe, THEATRE_MIN_H );
+					fitDrive( holder, iframe, portrait ? THEATRE_MIN_H : THEATRE_LAND_H );
 					layer.setAttribute( 'data-amk-size', w + 'x' + h );
 				}
 				return w + 'x' + h;
@@ -1152,8 +1158,8 @@
 				iframe.setAttribute( 'data-amk-theatre-frame', '' );
 				iframe.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;margin:0;padding:0;border-radius:0;background:#000';
 				holder.appendChild( iframe );
-				// Sized (and scaled when the space is less than 420 px tall) before Drive loads.
-				fitDrive( holder, iframe, THEATRE_MIN_H );
+				// Sized (and scaled when the space is shorter than Drive needs) before Drive loads.
+				fitDrive( holder, iframe, layer.classList.contains( 'is-landscape' ) ? THEATRE_LAND_H : THEATRE_MIN_H );
 				iframe.setAttribute( 'src', url );
 				builtFor = key;
 				layer.setAttribute( 'data-amk-built', key );
