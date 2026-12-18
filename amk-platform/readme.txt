@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.9.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.10.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -65,6 +65,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 1.0.10 =
+Fix for the Drive theatre on phones in landscape: turning the phone no longer restarts the video or makes the page look as if it reloaded. The same Drive player is kept and only resized, and if the phone leaves full screen while turning, a Full screen button brings it back. Portrait is unchanged. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 1.0.9 =
 Fix for the Drive theatre on phones: in portrait, Drive's play button and time row were cut off below the video. Drive now gets a full-height portrait frame and shows its own phone controls in full; in landscape it gets the room its controls need. Computers are unchanged. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -93,6 +96,12 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.10 =
+* Drive theatre on phones, turning to landscape: the video restarted and the screen looked as if the page had reloaded (reported on an Android phone). Cause: since 1.0.8 the theatre loaded Drive's player again at the new size whenever the phone was turned, which started the video from the beginning and also ended full screen. Drive's player is now kept and only resized when the phone turns, so the video carries on where it was; Drive lays out its own controls again for the new shape.
+* Android: Chrome can leave full screen while the phone turns. The theatre no longer closes then: it stays open and, in landscape only, shows a round Full screen button (48 px) under ✕ that brings full screen back. Leaving full screen without turning the phone (for example with the Back gesture) still closes the theatre, as before. iPhone has no full screen for web pages, so the button never shows there.
+* Portrait is unchanged: the portrait screenshots of 1.0.9 and 1.0.10 (poster, open, Drive's controls, playing) were compared pixel by pixel on Android and iPhone, with no layout difference. Computers are unchanged (desktop 1440 px compared pixel by pixel again).
+* Text updates: the newest pending version is now found by version order, so the 1.0.10 text updates count as newer than 1.0.9 (a plain string comparison would have put 1.0.9 first).
 
 = 1.0.9 =
 * Drive theatre on phones, portrait: Drive's play button, ±10 seconds and time row were cut off below the video (reported on an Android phone). Cause: in 1.0.8 the portrait video was a 16:9 box only about 230 px tall. Drive chooses its controls from the shape of its own frame: a wide frame gets the landscape layout (seek bar at the top, play row at the bottom), which needs 420 px of height, so in that box the play row fell below the frame. Drive's player is now given the whole screen below a 64 px top bar that holds ✕, the lesson title and the rotate hint. A tall frame gets Drive's own phone layout (big play button, ±10 seconds, time, then volume, captions, speed and settings), and all of it fits. While the video is paused, Drive's picture fills the frame; while it plays, Drive draws the video itself.

@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T18:50:45+00:00\n"
-"Project-Id-Version: AMK English Tutoring Platform 1.0.9\n"
+"POT-Creation-Date: 2026-12-18T19:51:20+00:00\n"
+"Project-Id-Version: AMK English Tutoring Platform 1.0.10\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/amk-platform\n"
 "X-Domain: amk-platform\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -468,7 +468,7 @@ msgid "No limit"
 msgstr ""
 
 #: includes/class-admin.php:374
-#: includes/class-plugin.php:161
+#: includes/class-plugin.php:162
 msgid "AMK English Tutoring"
 msgstr ""
 
@@ -722,7 +722,7 @@ msgstr ""
 #: includes/class-admin.php:614
 #: includes/class-admin.php:676
 #: includes/class-admin.php:697
-#: includes/class-content-updates.php:211
+#: includes/class-content-updates.php:227
 #: includes/class-features.php:518
 #: includes/class-folders.php:477
 #: includes/class-legal.php:88
@@ -1194,48 +1194,48 @@ msgid "Site Manager created. WordPress has emailed them a link to set their pass
 msgstr ""
 
 #. translators: 1 changes 2 pages
-#: includes/class-content-updates.php:219
+#: includes/class-content-updates.php:235
 #, php-format
 msgid "Content update applied: %1$d texts changed on %2$d pages."
 msgstr ""
 
-#: includes/class-content-updates.php:221
+#: includes/class-content-updates.php:237
 msgid "The last content update was undone."
 msgstr ""
 
-#: includes/class-content-updates.php:221
+#: includes/class-content-updates.php:237
 msgid "There is nothing to undo."
 msgstr ""
 
-#: includes/class-content-updates.php:236
+#: includes/class-content-updates.php:252
 msgid "Content updates"
 msgstr ""
 
-#: includes/class-content-updates.php:237
+#: includes/class-content-updates.php:253
 msgid "Plugin updates can bring improved default texts. They are only applied where a text is still exactly the original default — anything you edited stays as it is. A backup is kept so you can undo the last update."
 msgstr ""
 
 #. translators: %s version
-#: includes/class-content-updates.php:239
+#: includes/class-content-updates.php:255
 #, php-format
 msgid "Content version on this site: %s"
 msgstr ""
 
 #. translators: 1 changes 2 pages 3 date
-#: includes/class-content-updates.php:242
+#: includes/class-content-updates.php:258
 #, php-format
 msgid "Last update: %1$d texts on %2$d pages (%3$s)."
 msgstr ""
 
-#: includes/class-content-updates.php:247
+#: includes/class-content-updates.php:263
 msgid "Apply content update now"
 msgstr ""
 
-#: includes/class-content-updates.php:247
+#: includes/class-content-updates.php:263
 msgid "No content update waiting"
 msgstr ""
 
-#: includes/class-content-updates.php:248
+#: includes/class-content-updates.php:264
 msgid "Undo last content update"
 msgstr ""
 
@@ -3493,6 +3493,7 @@ msgid "Unmute"
 msgstr ""
 
 #: includes/class-player.php:240
+#: includes/class-plugin.php:133
 msgid "Full screen"
 msgstr ""
 
@@ -3796,26 +3797,26 @@ msgid "Rotate your phone for full screen"
 msgstr ""
 
 #. translators: %s lesson title
-#: includes/class-plugin.php:134
+#: includes/class-plugin.php:135
 #, php-format
 msgid "Video: %s"
 msgstr ""
 
-#: includes/class-plugin.php:207
+#: includes/class-plugin.php:208
 msgid "AMK English Tutoring Platform: please install and activate the free Elementor plugin to edit the website pages."
 msgstr ""
 
 #. translators: %s version
-#: includes/class-plugin.php:210
+#: includes/class-plugin.php:211
 #, php-format
 msgid "AMK English Tutoring Platform needs Elementor %s or newer. Please update Elementor."
 msgstr ""
 
-#: includes/class-plugin.php:213
+#: includes/class-plugin.php:214
 msgid "AMK English Tutoring Platform: please install and activate WooCommerce for resources, masterclass bookings and the student membership."
 msgstr ""
 
-#: includes/class-plugin.php:218
+#: includes/class-plugin.php:219
 msgid "AMK: the WordPress Address and Site Address do not both use https (Settings → General). This can break logins, forms and payments — set both to https://."
 msgstr ""
 

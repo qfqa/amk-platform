@@ -77,7 +77,7 @@ class AMK_Content_Updates {
 			return;
 		}
 		$undone = (string) get_option( 'amk_content_undone', '' );
-		if ( $undone && version_compare( (string) max( array_keys( $pending ) ), $undone, '<=' ) ) {
+		if ( $undone && version_compare( self::newest( array_keys( $pending ) ), $undone, '<=' ) ) {
 			return; // The client undid this update: only a manual "Apply" brings it back.
 		}
 		self::apply();
@@ -125,6 +125,22 @@ class AMK_Content_Updates {
 	}
 
 	/**
+	 * Newest of a list of version numbers, by version order (max() compares
+	 * strings, so it would put 1.0.9 above 1.0.10).
+	 *
+	 * @param array $versions Version numbers.
+	 * @return string
+	 */
+	public static function newest( $versions ) {
+		$versions = array_map( 'strval', (array) $versions );
+		if ( ! $versions ) {
+			return '0';
+		}
+		usort( $versions, 'version_compare' );
+		return (string) end( $versions );
+	}
+
+	/**
 	 * Apply all pending versions.
 	 *
 	 * @return array result: changed (int), pages (int), version
@@ -142,7 +158,7 @@ class AMK_Content_Updates {
 				}
 			}
 		}
-		$last    = (string) max( array_keys( $pending ) );
+		$last    = self::newest( array_keys( $pending ) );
 		$changed = 0;
 		$pages   = 0;
 		$backup  = array();

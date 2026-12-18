@@ -979,11 +979,15 @@ AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/
 AMK_Test::settings( array( 'custom_player' => 'on' ) );
 // Strings, script and stylesheet.
 $th_data = (string) wp_scripts()->get_data( 'amk-front', 'data' );
+AMK_Test::ok( false !== strpos( $th_data, '"thFull":"Full screen"' ), 'Translatable string for the theatre\'s Full screen button' );
 AMK_Test::ok( false !== strpos( $th_data, 'Close video' ) && false !== strpos( $th_data, 'Rotate your phone for full screen' ) && false !== strpos( $th_data, 'Video: %s' ), 'Translatable strings for ✕, the rotate hint and the dialog name' );
 $js = file_get_contents( AMK_DIR . 'assets/js/amk.js' );
 AMK_Test::ok( false !== strpos( $js, "'(max-width: 1024px) and (pointer: coarse)'" ) && false !== strpos( $js, 'initCustomPlayer, initTheatre, initPlayer' ) && false !== strpos( $js, "initTheatre( box.parentNode || doc );\n\t\t\t\tinitPlayer( box.parentNode || doc );" ), 'amk.js: theatre only for a touch screen (pointer: coarse) up to 1024 px, set up before the inline player and after a fallback' );
 AMK_Test::ok( false !== strpos( $js, "'role', 'dialog'" ) && false !== strpos( $js, "'aria-modal', 'true'" ) && false !== strpos( $js, "setAttribute( 'inert', '' )" ) && false !== strpos( $js, "'Escape' === e.key" ) && false !== strpos( $js, 'history.pushState( { amkTheatre: 1 }' ) && false !== strpos( $js, "addEventListener( 'popstate', onPop )" ), 'amk.js: dialog, aria-modal, inert page, Esc, Back button (history state)' );
-AMK_Test::ok( false !== strpos( $js, 'layer.requestFullscreen' ) && false !== strpos( $js, '! isIphone()' ) && false !== strpos( $js, 'THEATRE_WAIT = 300' ) && false !== strpos( $js, "iframe.setAttribute( 'src', 'about:blank' )" ) && false !== strpos( $js, 'whenSettled( build )' ), 'amk.js: full screen (not on iPhone), frame built after the layer settles, 300 ms reload on turning, frame removed on close' );
+AMK_Test::ok( false !== strpos( $js, 'layer.requestFullscreen' ) && false !== strpos( $js, '! isIphone()' ) && false !== strpos( $js, 'THEATRE_WAIT = 300' ) && false !== strpos( $js, "iframe.setAttribute( 'src', 'about:blank' )" ) && false !== strpos( $js, "whenSettled( function () {\n\t\t\t\t\t\t\tbuild();" ), 'amk.js: full screen (not on iPhone), frame built after the layer settles, 300 ms settle on turning, frame removed on close' );
+// 1.0.10: turning the phone never loads Drive again (that restarted the video); full screen comes back with a button in landscape.
+AMK_Test::ok( false === strpos( $js, 'layout() !== builtFor' ) && false !== strpos( $js, 'THEATRE_TURN = 1500' ) && false !== strpos( $js, "Date.now() - lastTurn < THEATRE_TURN" ) && false !== strpos( $js, "layer.classList.contains( 'is-landscape' )" ) && false !== strpos( $js, "fsBtn.className = 'amk-theatre__fs'" ), 'amk.js 1.0.10: turning only resizes the Drive frame (no reload); a full-screen exit while turning keeps the video open and shows a Full screen button (landscape only)' );
+AMK_Test::ok( false !== strpos( $css, '.amk-theatre button.amk-theatre__fs[hidden], .amk-theatre.is-portrait button.amk-theatre__fs { display: none; }' ) && false !== strpos( $css, 'position: absolute; top: 66px; left: 10px; z-index: 3; width: 48px;' ), 'Stylesheet 1.0.10: Full screen button 48 px in the landscape ✕ strip, never in portrait' );
 $css = file_get_contents( AMK_DIR . 'assets/css/amk.css' );
 AMK_Test::ok( false !== strpos( $css, 'height: 100dvh' ) && false !== strpos( $css, 'env(safe-area-inset-top, 0px)' ) && false !== strpos( $css, 'z-index: 2147483000' ) && false !== strpos( $css, 'min-width: 72px' ) && false !== strpos( $css, 'min-width: 48px' ) && false !== strpos( $css, '.amk-theatre { animation: none; }' ), 'Stylesheet: 100dvh layer in the safe area above everything, 72 px play and 48 px ✕ buttons, reduced motion' );
 // 1.0.9: Drive's own phone controls must fit (1.0.8 cut off Drive's play row in portrait).
@@ -1474,6 +1478,8 @@ amk_test_as( $admin_id );
 
 /* ------------------------------------------------------------------ */
 AMK_Test::section( 'Content updates' );
+AMK_Test::ok( '1.0.10' === AMK_Content_Updates::newest( array( '1.0.9', '1.0.10', '1.0.2' ) ), 'Newest text update is found by version order: 1.0.10 is newer than 1.0.9 (1.0.10)' );
+AMK_Test::ok( '0' === AMK_Content_Updates::newest( array() ), 'No versions: newest is 0' );
 $home = amk_page_id( 'home' );
 $raw  = $home ? get_post_meta( $home, '_elementor_data', true ) : '';
 if ( $raw && false !== strpos( $raw, "This term's classes" ) ) {

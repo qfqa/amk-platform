@@ -44,7 +44,7 @@ Pixel 7 emulation in Chromium, iPhone 15 emulation in WebKit).
 - `custom-admin-…`: AMK → Troubleshooting log, the Video links status and "Test key" (Google's real answer to the
   test key), and the key instructions on AMK Settings → Video.
 
-# Mobile theatre screenshots (v1.0.8, layout v1.0.9): `theatre/`
+# Mobile theatre screenshots (v1.0.8, layout v1.0.9, turning v1.0.10): `theatre/`
 
 Made by `amk-platform/tests/browser/theatre.js` on the test site: Pixel 7 emulation in Chromium and iPhone 15
 emulation in WebKit, each in portrait and landscape.
@@ -62,8 +62,12 @@ emulation in WebKit, each in portrait and landscape.
      so the real Drive player stops at its loading spinner; the player, its size and its buttons are real.
   4. `-4-markers`: the pixel check. Drive's page is painted magenta, its pop-out button green and the bottom edge
      of its player cyan, then counted from the screenshot.
-  5. `-5-turned`: the phone turned while the video is open (Drive reloaded once at the new size).
-     `-5b-turned-controls`: Drive's controls after turning.
+  5. `-5-turned`: the phone turned while the video is open. Since 1.0.10 the same Drive player is kept and only
+     resized (it used to be loaded again, which restarted the video). `-5b-turned-controls`: Drive's controls
+     after turning.
+  5c. `-5c-fullscreen-button` (Android, since 1.0.10): in landscape, when the phone has left full screen (Chrome
+     can do this while turning), the layer stays open and a round Full screen button appears under ✕. It is never
+     shown in portrait, so the portrait layout is the same as 1.0.9.
   6. `-6-closed`: after ✕, back on the lesson, with "Next lesson" in view.
 - `theatre-desktop-1440-before.png` (1.0.7) and `theatre-desktop-1440-after.png` (1.0.9): the same lesson on a
   1440 × 900 desktop, before and after this version, with the `.json` beside each (box and frame size, classes,
