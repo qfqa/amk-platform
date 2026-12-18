@@ -1,0 +1,13 @@
+{
+ "coarse": false,
+ "poster": 0,
+ "layer": 0,
+ "frame": "https://drive.google.com/file/d/1iKIcn_gEK9tABW4n_4X_rtjvyQaOsSSl/preview",
+ "frameAttr": true,
+ "box": "64,24,948,533",
+ "frameBox": "64,24,948,533",
+ "fit": "",
+ "loaded": "948",
+ "shield": true,
+ "cls": "amk-player amk-player--drive amk-player--shield-all"
+}

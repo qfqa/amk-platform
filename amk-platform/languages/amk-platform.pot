@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-17T22:44:56+00:00\n"
-"Project-Id-Version: AMK English Tutoring Platform 1.0.7\n"
+"POT-Creation-Date: 2026-12-18T00:28:55+00:00\n"
+"Project-Id-Version: AMK English Tutoring Platform 1.0.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/amk-platform\n"
 "X-Domain: amk-platform\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -137,7 +137,7 @@ msgstr ""
 
 #: includes/class-access.php:633
 #: includes/class-access.php:732
-#: includes/class-hub.php:558
+#: includes/class-hub.php:576
 #: includes/class-students.php:202
 msgid "Free account"
 msgstr ""
@@ -227,7 +227,7 @@ msgstr ""
 #: includes/class-folders.php:158
 #: includes/class-folders.php:403
 #: includes/class-forms.php:484
-#: includes/class-hub.php:474
+#: includes/class-hub.php:492
 #: includes/class-students.php:213
 #: includes/class-ui.php:466
 msgid "Student"
@@ -263,7 +263,7 @@ msgid "AMK Inbox"
 msgstr ""
 
 #: includes/class-admin.php:55
-#: includes/class-settings.php:406
+#: includes/class-settings.php:416
 msgid "AMK Settings"
 msgstr ""
 
@@ -291,7 +291,7 @@ msgid "Legal text"
 msgstr ""
 
 #: includes/class-admin.php:158
-#: includes/class-hub.php:276
+#: includes/class-hub.php:294
 msgid "Overview"
 msgstr ""
 
@@ -301,7 +301,7 @@ msgid "Full website setup"
 msgstr ""
 
 #: includes/class-admin.php:160
-#: includes/class-player.php:207
+#: includes/class-player.php:242
 #: includes/class-submissions.php:485
 msgid "Settings"
 msgstr ""
@@ -331,7 +331,7 @@ msgid "How to use"
 msgstr ""
 
 #: includes/class-admin.php:276
-#: includes/class-settings.php:509
+#: includes/class-settings.php:519
 msgid "Choose image"
 msgstr ""
 
@@ -374,8 +374,8 @@ msgstr ""
 
 #: includes/class-admin.php:320
 #: includes/class-cpts.php:219
-#: includes/class-hub.php:297
-#: includes/class-hub.php:301
+#: includes/class-hub.php:315
+#: includes/class-hub.php:319
 msgid "Open"
 msgstr ""
 
@@ -399,7 +399,7 @@ msgstr ""
 #: includes/class-admin.php:340
 #: includes/class-cpts.php:507
 #: includes/class-cpts.php:511
-#: includes/class-player.php:418
+#: includes/class-player.php:456
 msgid "When"
 msgstr ""
 
@@ -468,7 +468,7 @@ msgid "No limit"
 msgstr ""
 
 #: includes/class-admin.php:374
-#: includes/class-plugin.php:157
+#: includes/class-plugin.php:161
 msgid "AMK English Tutoring"
 msgstr ""
 
@@ -635,7 +635,7 @@ msgstr ""
 
 #: includes/class-admin.php:546
 #: includes/class-cpts.php:145
-#: includes/class-player.php:418
+#: includes/class-player.php:456
 msgid "Lesson"
 msgstr ""
 
@@ -690,7 +690,7 @@ msgid "Video set"
 msgstr ""
 
 #: includes/class-admin.php:572
-#: includes/class-hub.php:384
+#: includes/class-hub.php:402
 msgid "Video coming soon"
 msgstr ""
 
@@ -726,9 +726,9 @@ msgstr ""
 #: includes/class-features.php:518
 #: includes/class-folders.php:477
 #: includes/class-legal.php:88
-#: includes/class-player.php:396
-#: includes/class-player.php:687
-#: includes/class-player.php:706
+#: includes/class-player.php:434
+#: includes/class-player.php:725
+#: includes/class-player.php:744
 #: includes/class-setup.php:167
 #: includes/class-setup.php:1481
 #: includes/class-setup.php:1665
@@ -785,7 +785,7 @@ msgid "The header and footer on all other pages (shop, basket, checkout, account
 msgstr ""
 
 #: includes/class-admin.php:824
-#: includes/class-settings.php:150
+#: includes/class-settings.php:151
 msgid "Classes, timetable and masterclasses"
 msgstr ""
 
@@ -858,8 +858,8 @@ msgid "Files are stored outside the public uploads area and are only sent to the
 msgstr ""
 
 #: includes/class-admin.php:858
-#: includes/class-hub.php:543
-#: includes/class-settings.php:152
+#: includes/class-hub.php:561
+#: includes/class-settings.php:153
 #: includes/class-setup.php:1057
 msgid "Resources shop"
 msgstr ""
@@ -1044,7 +1044,7 @@ msgstr ""
 #: includes/class-forms.php:314
 #: includes/class-forms.php:316
 #: includes/class-forms.php:416
-#: includes/class-hub.php:472
+#: includes/class-hub.php:490
 #: includes/class-students.php:256
 #: includes/class-submissions.php:281
 #: includes/class-submissions.php:302
@@ -1056,7 +1056,7 @@ msgstr ""
 
 #: includes/class-auth.php:350
 #: includes/class-cpts.php:270
-#: includes/class-hub.php:476
+#: includes/class-hub.php:494
 #: includes/class-ui.php:573
 #: includes/class-ui.php:588
 #: includes/class-ui.php:598
@@ -1290,7 +1290,7 @@ msgstr ""
 
 #: includes/class-cpts.php:133
 #: includes/class-cpts.php:228
-#: includes/class-hub.php:210
+#: includes/class-hub.php:228
 #: includes/class-layout.php:120
 #: includes/class-layout.php:137
 #: includes/class-setup.php:1028
@@ -1391,13 +1391,13 @@ msgid "Sunday"
 msgstr ""
 
 #: includes/class-cpts.php:211
-#: includes/class-hub.php:476
+#: includes/class-hub.php:494
 #: includes/class-ui.php:400
 msgid "Year 10"
 msgstr ""
 
 #: includes/class-cpts.php:212
-#: includes/class-hub.php:476
+#: includes/class-hub.php:494
 #: includes/class-ui.php:400
 msgid "Year 11"
 msgstr ""
@@ -1407,7 +1407,7 @@ msgid "Year 10 & 11"
 msgstr ""
 
 #: includes/class-cpts.php:214
-#: includes/class-hub.php:476
+#: includes/class-hub.php:494
 #: includes/class-ui.php:400
 msgid "Other"
 msgstr ""
@@ -1597,8 +1597,8 @@ msgid "Students started"
 msgstr ""
 
 #: includes/class-cpts.php:504
-#: includes/class-player.php:418
-#: includes/class-settings.php:223
+#: includes/class-player.php:456
+#: includes/class-settings.php:224
 msgid "Video"
 msgstr ""
 
@@ -1636,7 +1636,7 @@ msgid "Question"
 msgstr ""
 
 #: includes/class-cpts.php:627
-#: includes/class-hub.php:122
+#: includes/class-hub.php:140
 #: includes/widgets/learning.php:40
 msgid "All courses"
 msgstr ""
@@ -1798,7 +1798,7 @@ msgid "Coming soon"
 msgstr ""
 
 #: includes/class-features.php:440
-#: includes/class-hub.php:372
+#: includes/class-hub.php:390
 msgid "Contact us"
 msgstr ""
 
@@ -1854,7 +1854,7 @@ msgstr ""
 #: includes/class-features.php:587
 #: includes/class-features.php:589
 #: includes/class-features.php:594
-#: includes/class-settings.php:559
+#: includes/class-settings.php:569
 #: includes/widgets/class-widget-base.php:184
 msgid "On"
 msgstr ""
@@ -2058,7 +2058,7 @@ msgid "Upload files to this student"
 msgstr ""
 
 #: includes/class-folders.php:450
-#: includes/class-hub.php:724
+#: includes/class-hub.php:742
 msgid "Upload"
 msgstr ""
 
@@ -2361,19 +2361,19 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d percent
-#: includes/class-hub.php:102
-#: includes/class-hub.php:247
-#: includes/class-hub.php:650
+#: includes/class-hub.php:120
+#: includes/class-hub.php:265
+#: includes/class-hub.php:668
 #: includes/class-plugin.php:129
 #, php-format
 msgid "%d%% complete"
 msgstr ""
 
-#: includes/class-hub.php:105
+#: includes/class-hub.php:123
 msgid "Included for enrolled students"
 msgstr ""
 
-#: includes/class-hub.php:123
+#: includes/class-hub.php:141
 #: includes/class-setup.php:752
 #: includes/class-woo.php:400
 #: includes/helpers.php:298
@@ -2383,103 +2383,103 @@ msgstr ""
 msgid "Free"
 msgstr ""
 
-#: includes/class-hub.php:124
+#: includes/class-hub.php:142
 #: includes/widgets/learning.php:42
 msgid "Paid"
 msgstr ""
 
-#: includes/class-hub.php:125
+#: includes/class-hub.php:143
 #: includes/widgets/learning.php:43
 msgid "Start course"
 msgstr ""
 
-#: includes/class-hub.php:126
+#: includes/class-hub.php:144
 #: includes/widgets/learning.php:44
 msgid "Continue"
 msgstr ""
 
-#: includes/class-hub.php:127
+#: includes/class-hub.php:145
 #: includes/widgets/learning.php:45
 msgid "Unlock with enrolment"
 msgstr ""
 
-#: includes/class-hub.php:148
+#: includes/class-hub.php:166
 msgid "New courses are on their way. Check back soon."
 msgstr ""
 
 #. translators: %d count
-#: includes/class-hub.php:153
-#: includes/class-hub.php:158
+#: includes/class-hub.php:171
+#: includes/class-hub.php:176
 #, php-format
 msgid "%d course"
 msgid_plural "%d courses"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-hub.php:154
+#: includes/class-hub.php:172
 msgid "Filter courses"
 msgstr ""
 
-#: includes/class-hub.php:158
+#: includes/class-hub.php:176
 #, php-format
 msgid "%d courses"
 msgstr ""
 
-#: includes/class-hub.php:211
+#: includes/class-hub.php:229
 #: includes/widgets/learning.php:90
 msgid "Course lessons"
 msgstr ""
 
-#: includes/class-hub.php:212
+#: includes/class-hub.php:230
 #: includes/widgets/learning.php:91
 msgid "Want the full library?"
 msgstr ""
 
-#: includes/class-hub.php:213
+#: includes/class-hub.php:231
 #: includes/widgets/learning.php:92
 msgid "Enrolled students unlock every paid course."
 msgstr ""
 
-#: includes/class-hub.php:215
+#: includes/class-hub.php:233
 #: includes/widgets/learning.php:93
 msgid "See classes →"
 msgstr ""
 
-#: includes/class-hub.php:216
+#: includes/class-hub.php:234
 msgid "Streaming only · no downloads"
 msgstr ""
 
-#: includes/class-hub.php:221
+#: includes/class-hub.php:239
 msgid "Lesson player: it shows the lesson or course from the page address. On this page there is no lesson to show — open a course to see it working."
 msgstr ""
 
-#: includes/class-hub.php:223
+#: includes/class-hub.php:241
 msgid "This lesson could not be found."
 msgstr ""
 
-#: includes/class-hub.php:223
+#: includes/class-hub.php:241
 msgid "Browse the course library"
 msgstr ""
 
 #. translators: 1 n 2 total
-#: includes/class-hub.php:258
+#: includes/class-hub.php:276
 #, php-format
 msgid "Lesson %1$d of %2$d"
 msgstr ""
 
-#: includes/class-hub.php:267
+#: includes/class-hub.php:285
 msgid "✓ Completed"
 msgstr ""
 
-#: includes/class-hub.php:267
+#: includes/class-hub.php:285
 msgid "Mark complete"
 msgstr ""
 
-#: includes/class-hub.php:270
+#: includes/class-hub.php:288
 msgid "Next lesson →"
 msgstr ""
 
-#: includes/class-hub.php:277
+#: includes/class-hub.php:295
 #: includes/class-layout.php:121
 #: includes/class-layout.php:138
 #: includes/class-setup.php:1049
@@ -2490,92 +2490,92 @@ msgstr ""
 msgid "Resources"
 msgstr ""
 
-#: includes/class-hub.php:280
+#: includes/class-hub.php:298
 msgid "My notes"
 msgstr ""
 
-#: includes/class-hub.php:283
+#: includes/class-hub.php:301
 msgid "Lesson sections"
 msgstr ""
 
-#: includes/class-hub.php:291
+#: includes/class-hub.php:309
 msgid "Watch the video above, then mark the lesson complete."
 msgstr ""
 
-#: includes/class-hub.php:297
+#: includes/class-hub.php:315
 msgid "(view only)"
 msgstr ""
 
-#: includes/class-hub.php:297
-#: includes/class-hub.php:678
+#: includes/class-hub.php:315
+#: includes/class-hub.php:696
 #: includes/class-woo.php:368
 #: includes/class-woo.php:373
 msgid "Download"
 msgstr ""
 
-#: includes/class-hub.php:301
+#: includes/class-hub.php:319
 msgid "Lesson document"
 msgstr ""
 
-#: includes/class-hub.php:303
+#: includes/class-hub.php:321
 msgid "There are no extra resources for this lesson."
 msgstr ""
 
-#: includes/class-hub.php:308
+#: includes/class-hub.php:326
 msgid "My notes for this lesson"
 msgstr ""
 
-#: includes/class-hub.php:308
+#: includes/class-hub.php:326
 msgid "Type your notes…"
 msgstr ""
 
-#: includes/class-hub.php:309
+#: includes/class-hub.php:327
 msgid "Notes are private to you and save automatically."
 msgstr ""
 
-#: includes/class-hub.php:309
+#: includes/class-hub.php:327
 msgid "Save notes"
 msgstr ""
 
 #. translators: 1: lesson number, 2: number of lessons
-#: includes/class-hub.php:320
+#: includes/class-hub.php:338
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: includes/class-hub.php:337
+#: includes/class-hub.php:355
 msgid "Completed"
 msgstr ""
 
-#: includes/class-hub.php:339
+#: includes/class-hub.php:357
 msgid "Locked"
 msgstr ""
 
-#: includes/class-hub.php:371
+#: includes/class-hub.php:389
 msgid "Opening soon"
 msgstr ""
 
-#: includes/class-hub.php:375
+#: includes/class-hub.php:393
 msgid "Free with an account"
 msgstr ""
 
-#: includes/class-hub.php:375
+#: includes/class-hub.php:393
 msgid "Create a free account (or log in) to watch this lesson."
 msgstr ""
 
-#: includes/class-hub.php:376
-#: includes/class-hub.php:419
+#: includes/class-hub.php:394
+#: includes/class-hub.php:437
 #: includes/class-layout.php:143
 #: includes/class-setup.php:1357
 #: includes/widgets/learning.php:201
 msgid "Create free account"
 msgstr ""
 
-#: includes/class-hub.php:376
-#: includes/class-hub.php:379
 #: includes/class-hub.php:394
-#: includes/class-hub.php:418
-#: includes/class-hub.php:512
+#: includes/class-hub.php:397
+#: includes/class-hub.php:412
+#: includes/class-hub.php:436
+#: includes/class-hub.php:530
 #: includes/class-layout.php:142
 #: includes/class-setup.php:1122
 #: includes/class-setup.php:1356
@@ -2583,170 +2583,170 @@ msgstr ""
 msgid "Log in"
 msgstr ""
 
-#: includes/class-hub.php:378
+#: includes/class-hub.php:396
 msgid "For enrolled students"
 msgstr ""
 
-#: includes/class-hub.php:378
+#: includes/class-hub.php:396
 msgid "This lesson is part of a paid course. It unlocks when you join a class."
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:379
-#: includes/class-hub.php:503
-#: includes/class-hub.php:703
+#: includes/class-hub.php:397
+#: includes/class-hub.php:521
+#: includes/class-hub.php:721
 #: includes/widgets/learning.php:140
 #: includes/widgets/pages.php:429
 msgid "See classes"
 msgstr ""
 
-#: includes/class-hub.php:384
+#: includes/class-hub.php:402
 msgid "This lesson's video is being added. Please check back soon."
 msgstr ""
 
-#: includes/class-hub.php:386
+#: includes/class-hub.php:404
 msgid "Add the Drive link"
 msgstr ""
 
-#: includes/class-hub.php:394
+#: includes/class-hub.php:412
 msgid "to save your progress and notes."
 msgstr ""
 
-#: includes/class-hub.php:394
+#: includes/class-hub.php:412
 msgid "Your progress and notes are saved when you are logged in."
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:414
-#: includes/class-hub.php:562
+#: includes/class-hub.php:432
+#: includes/class-hub.php:580
 #: includes/widgets/home.php:335
 #: includes/widgets/learning.php:202
 msgid "Welcome back"
 msgstr ""
 
-#: includes/class-hub.php:415
+#: includes/class-hub.php:433
 #: includes/widgets/learning.php:203
 msgid "Log in to your student hub."
 msgstr ""
 
-#: includes/class-hub.php:416
+#: includes/class-hub.php:434
 #: includes/widgets/learning.php:204
 msgid "Create your free account"
 msgstr ""
 
-#: includes/class-hub.php:417
+#: includes/class-hub.php:435
 #: includes/widgets/learning.php:205
 msgid "Get instant access to free courses and resources."
 msgstr ""
 
-#: includes/class-hub.php:420
+#: includes/class-hub.php:438
 msgid "← Back to website"
 msgstr ""
 
-#: includes/class-hub.php:421
+#: includes/class-hub.php:439
 msgid "By continuing you agree to our {terms} and {privacy}."
 msgstr ""
 
-#: includes/class-hub.php:426
+#: includes/class-hub.php:444
 msgid "You're logged in"
 msgstr ""
 
-#: includes/class-hub.php:428
+#: includes/class-hub.php:446
 #, php-format
 msgid "Logged in as %s."
 msgstr ""
 
-#: includes/class-hub.php:429
+#: includes/class-hub.php:447
 #: includes/widgets/home.php:327
 msgid "Go to my dashboard"
 msgstr ""
 
-#: includes/class-hub.php:429
-#: includes/class-hub.php:547
+#: includes/class-hub.php:447
+#: includes/class-hub.php:565
 #: includes/class-layout.php:245
 msgid "Log out"
 msgstr ""
 
-#: includes/class-hub.php:439
+#: includes/class-hub.php:457
 msgid "Check your email: we have sent you a link to choose a new password."
 msgstr ""
 
-#: includes/class-hub.php:452
+#: includes/class-hub.php:470
 msgid "Log in or create an account"
 msgstr ""
 
-#: includes/class-hub.php:462
+#: includes/class-hub.php:480
 msgid "Email or username"
 msgstr ""
 
-#: includes/class-hub.php:463
-#: includes/class-hub.php:473
+#: includes/class-hub.php:481
+#: includes/class-hub.php:491
 msgid "Password"
 msgstr ""
 
-#: includes/class-hub.php:463
+#: includes/class-hub.php:481
 msgid "Forgot password?"
 msgstr ""
 
-#: includes/class-hub.php:464
+#: includes/class-hub.php:482
 msgid "Keep me logged in on this device"
 msgstr ""
 
-#: includes/class-hub.php:471
+#: includes/class-hub.php:489
 msgid "Full name"
 msgstr ""
 
-#: includes/class-hub.php:473
+#: includes/class-hub.php:491
 msgid "At least 8 characters."
 msgstr ""
 
-#: includes/class-hub.php:474
+#: includes/class-hub.php:492
 #: includes/class-ui.php:455
 msgid "I am a…"
 msgstr ""
 
-#: includes/class-hub.php:474
+#: includes/class-hub.php:492
 #: includes/class-students.php:320
 msgid "Parent or guardian"
 msgstr ""
 
-#: includes/class-hub.php:476
+#: includes/class-hub.php:494
 #: includes/class-ui.php:400
 msgid "Choose…"
 msgstr ""
 
-#: includes/class-hub.php:477
+#: includes/class-hub.php:495
 msgid "Parent or guardian's email"
 msgstr ""
 
-#: includes/class-hub.php:477
+#: includes/class-hub.php:495
 msgid "Students are under 18, so we let a parent or guardian know about the account."
 msgstr ""
 
-#: includes/class-hub.php:480
+#: includes/class-hub.php:498
 #: includes/class-ui.php:375
 #: includes/widgets/forms.php:41
 #: includes/widgets/forms.php:70
 msgid "I agree to the {terms} and {privacy}."
 msgstr ""
 
-#: includes/class-hub.php:500
+#: includes/class-hub.php:518
 #: includes/widgets/home.php:334
 #: includes/widgets/learning.php:137
 msgid "AMK Hub"
 msgstr ""
 
-#: includes/class-hub.php:501
+#: includes/class-hub.php:519
 #: includes/widgets/learning.php:138
 msgid "Unlock every paid course"
 msgstr ""
 
-#: includes/class-hub.php:502
+#: includes/class-hub.php:520
 #: includes/widgets/learning.php:139
 msgid "Join a class to get live weekly lessons, every paid course and your own private folder."
 msgstr ""
 
-#: includes/class-hub.php:504
+#: includes/class-hub.php:522
 #: includes/widgets/classes.php:51
 #: includes/widgets/classes.php:55
 #: includes/widgets/classes.php:56
@@ -2754,192 +2754,192 @@ msgstr ""
 msgid "Join now"
 msgstr ""
 
-#: includes/class-hub.php:510
+#: includes/class-hub.php:528
 msgid "Student dashboard: visitors who are not logged in are sent to the Log in page. Log in as a student to see the dashboard."
 msgstr ""
 
-#: includes/class-hub.php:512
+#: includes/class-hub.php:530
 msgid "Please log in to see your dashboard."
 msgstr ""
 
-#: includes/class-hub.php:530
-#: includes/class-hub.php:531
+#: includes/class-hub.php:548
+#: includes/class-hub.php:549
 #: includes/widgets/home.php:334
 msgid "Dashboard"
 msgstr ""
 
-#: includes/class-hub.php:533
-#: includes/class-hub.php:564
+#: includes/class-hub.php:551
+#: includes/class-hub.php:582
 msgid "My private folder"
 msgstr ""
 
 #. translators: %s child name
 #. translators: %s name
-#: includes/class-hub.php:539
-#: includes/class-hub.php:564
+#: includes/class-hub.php:557
+#: includes/class-hub.php:582
 #, php-format
 msgid "%s's folder"
 msgstr ""
 
-#: includes/class-hub.php:542
+#: includes/class-hub.php:560
 #: includes/widgets/learning.php:20
 msgid "Course library"
 msgstr ""
 
-#: includes/class-hub.php:545
+#: includes/class-hub.php:563
 msgid "Orders & membership"
 msgstr ""
 
 #. translators: %s name
-#: includes/class-hub.php:552
+#: includes/class-hub.php:570
 #: includes/widgets/home.php:335
 msgid "Enrolled"
 msgstr ""
 
-#: includes/class-hub.php:555
+#: includes/class-hub.php:573
 #: includes/widgets/pages.php:92
 msgid "Parent account"
 msgstr ""
 
-#: includes/class-hub.php:562
+#: includes/class-hub.php:580
 msgid "Read only"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:562
+#: includes/class-hub.php:580
 #: includes/widgets/home.php:338
 #, php-format
 msgid "Only you & %s"
 msgstr ""
 
 #. translators: %s name
-#: includes/class-hub.php:564
+#: includes/class-hub.php:582
 #: includes/widgets/home.php:335
 #, php-format
 msgid "Hi, %s"
 msgstr ""
 
-#: includes/class-hub.php:595
+#: includes/class-hub.php:613
 #: includes/widgets/home.php:337
 msgid "Next live class"
 msgstr ""
 
-#: includes/class-hub.php:598
+#: includes/class-hub.php:616
 msgid "Join class"
 msgstr ""
 
-#: includes/class-hub.php:602
+#: includes/class-hub.php:620
 #, php-format
 msgid "The Join button appears %d minutes before class."
 msgstr ""
 
-#: includes/class-hub.php:624
+#: includes/class-hub.php:642
 msgid "Continue learning"
 msgstr ""
 
-#: includes/class-hub.php:624
+#: includes/class-hub.php:642
 msgid "Start a course"
 msgstr ""
 
 #. translators: 1 percent 2 lesson number
-#: includes/class-hub.php:631
+#: includes/class-hub.php:649
 #, php-format
 msgid "%1$d%% · Continue lesson %2$d"
 msgstr ""
 
-#: includes/class-hub.php:631
+#: includes/class-hub.php:649
 #, php-format
 msgid "Start lesson %d"
 msgstr ""
 
-#: includes/class-hub.php:640
+#: includes/class-hub.php:658
 msgid "Link your child's account"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:640
+#: includes/class-hub.php:658
 #, php-format
 msgid "When your child signs up with your email as their parent email, their account is linked to yours automatically. Otherwise, ask %s to link it for you."
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:640
+#: includes/class-hub.php:658
 msgid "Send a message"
 msgstr ""
 
-#: includes/class-hub.php:653
+#: includes/class-hub.php:671
 msgid "No courses started yet."
 msgstr ""
 
-#: includes/class-hub.php:657
+#: includes/class-hub.php:675
 msgid "Open folder (read only) →"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:666
+#: includes/class-hub.php:684
 #, php-format
 msgid "Latest feedback from %s"
 msgstr ""
 
-#: includes/class-hub.php:670
+#: includes/class-hub.php:688
 msgid "Upload your work to your private folder to get feedback."
 msgstr ""
 
-#: includes/class-hub.php:672
+#: includes/class-hub.php:690
 msgid "Open my folder →"
 msgstr ""
 
-#: includes/class-hub.php:680
+#: includes/class-hub.php:698
 msgid "My purchased resources"
 msgstr ""
 
-#: includes/class-hub.php:680
+#: includes/class-hub.php:698
 msgid "Resources you buy or download appear here."
 msgstr ""
 
-#: includes/class-hub.php:680
+#: includes/class-hub.php:698
 msgid "Browse resources →"
 msgstr ""
 
-#: includes/class-hub.php:703
+#: includes/class-hub.php:721
 msgid "Your private folder opens when you join a class"
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:703
+#: includes/class-hub.php:721
 #, php-format
 msgid "Enrolled students get a private folder that only they and %s can see."
 msgstr ""
 
 #. translators: %s tutor
-#: includes/class-hub.php:707
+#: includes/class-hub.php:725
 msgid "You are viewing your child's folder. Only you, your child and their tutor can see these files."
 msgstr ""
 
-#: includes/class-hub.php:707
+#: includes/class-hub.php:725
 #, php-format
 msgid "This folder is private. Only you and %s can see these files."
 msgstr ""
 
-#: includes/class-hub.php:712
+#: includes/class-hub.php:730
 msgid "Uploaded. Your tutor has been told."
 msgstr ""
 
-#: includes/class-hub.php:712
+#: includes/class-hub.php:730
 msgid "The upload did not work. Please try again."
 msgstr ""
 
-#: includes/class-hub.php:720
+#: includes/class-hub.php:738
 msgid "Drop files here to upload"
 msgstr ""
 
 #. translators: 1 types 2 MB
-#: includes/class-hub.php:722
+#: includes/class-hub.php:740
 #, php-format
 msgid "%1$s · up to %2$d MB each · or"
 msgstr ""
 
-#: includes/class-hub.php:723
+#: includes/class-hub.php:741
 msgid "Choose files"
 msgstr ""
 
@@ -3446,306 +3446,316 @@ msgstr ""
 msgid "+ Add a lesson to this course"
 msgstr ""
 
-#: includes/class-player.php:196
+#. translators: %s lesson title
+#: includes/class-player.php:183
+#, php-format
+msgid "Play video: %s"
+msgstr ""
+
+#: includes/class-player.php:188
+msgid "Tap to watch"
+msgstr ""
+
+#: includes/class-player.php:231
 msgid "Play"
 msgstr ""
 
-#: includes/class-player.php:197
+#: includes/class-player.php:232
 msgid "Pause"
 msgstr ""
 
-#: includes/class-player.php:198
+#: includes/class-player.php:233
 msgid "Played"
 msgstr ""
 
-#: includes/class-player.php:199
+#: includes/class-player.php:234
 msgid "Loaded"
 msgstr ""
 
-#: includes/class-player.php:200
+#: includes/class-player.php:235
 msgid "Current time"
 msgstr ""
 
-#: includes/class-player.php:201
+#: includes/class-player.php:236
 msgid "Length"
 msgstr ""
 
-#: includes/class-player.php:202
+#: includes/class-player.php:237
 msgid "Volume"
 msgstr ""
 
-#: includes/class-player.php:203
+#: includes/class-player.php:238
 msgid "Mute"
 msgstr ""
 
-#: includes/class-player.php:204
+#: includes/class-player.php:239
 msgid "Unmute"
 msgstr ""
 
-#: includes/class-player.php:205
+#: includes/class-player.php:240
 msgid "Full screen"
 msgstr ""
 
-#: includes/class-player.php:206
+#: includes/class-player.php:241
 msgid "Exit full screen"
 msgstr ""
 
-#: includes/class-player.php:208
+#: includes/class-player.php:243
 msgid "Back"
 msgstr ""
 
-#: includes/class-player.php:209
+#: includes/class-player.php:244
 msgid "Speed"
 msgstr ""
 
-#: includes/class-player.php:210
+#: includes/class-player.php:245
 msgid "Normal"
 msgstr ""
 
-#: includes/class-player.php:211
+#: includes/class-player.php:246
 msgid "Seek"
 msgstr ""
 
 #. translators: Plyr placeholders, keep {currentTime} and {duration}
-#: includes/class-player.php:213
+#: includes/class-player.php:248
 msgid "{currentTime} of {duration}"
 msgstr ""
 
 #. translators: Plyr placeholder, keep {title}
-#: includes/class-player.php:215
+#: includes/class-player.php:250
 msgid "Player for {title}"
 msgstr ""
 
-#: includes/class-player.php:283
+#: includes/class-player.php:321
 msgid "The browser stopped loading the video."
 msgstr ""
 
-#: includes/class-player.php:284
+#: includes/class-player.php:322
 msgid "Network error while loading the video."
 msgstr ""
 
-#: includes/class-player.php:285
+#: includes/class-player.php:323
 msgid "The video could not be decoded (file format or a damaged file)."
 msgstr ""
 
-#: includes/class-player.php:286
+#: includes/class-player.php:324
 msgid "The video could not be loaded: Google refused the request (API key, sharing, downloads switched off for viewers, or a request limit) or the browser cannot play this file type."
 msgstr ""
 
-#: includes/class-player.php:287
+#: includes/class-player.php:325
 msgid "The video reported an error."
 msgstr ""
 
-#: includes/class-player.php:288
+#: includes/class-player.php:326
 msgid "The video did not load within 8 seconds."
 msgstr ""
 
-#: includes/class-player.php:289
+#: includes/class-player.php:327
 msgid "The video did not start within 8 seconds of pressing play."
 msgstr ""
 
-#: includes/class-player.php:290
+#: includes/class-player.php:328
 msgid "The player script did not load (blocked by a browser extension or a speed/optimisation plugin)."
 msgstr ""
 
-#: includes/class-player.php:291
+#: includes/class-player.php:329
 msgid "The YouTube player was not ready within 8 seconds."
 msgstr ""
 
-#: includes/class-player.php:292
+#: includes/class-player.php:330
 msgid "YouTube: the video link is not valid."
 msgstr ""
 
-#: includes/class-player.php:293
+#: includes/class-player.php:331
 msgid "YouTube: the video cannot play in this browser."
 msgstr ""
 
-#: includes/class-player.php:294
+#: includes/class-player.php:332
 msgid "YouTube: the video was not found, or it is private."
 msgstr ""
 
-#: includes/class-player.php:295
-#: includes/class-player.php:296
+#: includes/class-player.php:333
+#: includes/class-player.php:334
 msgid "YouTube: the owner does not allow this video to be embedded."
 msgstr ""
 
-#: includes/class-player.php:302
+#: includes/class-player.php:340
 msgid "YouTube reported an error."
 msgstr ""
 
-#: includes/class-player.php:409
+#: includes/class-player.php:447
 msgid "Video player: switches to the Drive / YouTube player"
 msgstr ""
 
-#: includes/class-player.php:410
+#: includes/class-player.php:448
 msgid "When the AMK video player cannot play a lesson video, the lesson switches to the provider's own player by itself and the reason is listed here (newest first, last 100). No names or IP addresses are kept."
 msgstr ""
 
-#: includes/class-player.php:412
+#: includes/class-player.php:450
 msgid "The list was cleared."
 msgstr ""
 
-#: includes/class-player.php:415
+#: includes/class-player.php:453
 msgid "Nothing to show: no video has needed to switch."
 msgstr ""
 
-#: includes/class-player.php:418
+#: includes/class-player.php:456
 msgid "Reason"
 msgstr ""
 
-#: includes/class-player.php:418
+#: includes/class-player.php:456
 msgid "Device"
 msgstr ""
 
-#: includes/class-player.php:430
+#: includes/class-player.php:468
 msgid "Clear the list"
 msgstr ""
 
 #. translators: %s technical error
-#: includes/class-player.php:464
+#: includes/class-player.php:502
 #, php-format
 msgid "Could not reach Google from this website (%s). Try again in a minute."
 msgstr ""
 
-#: includes/class-player.php:489
+#: includes/class-player.php:527
 msgid "Google says this API key is not valid. Copy the key again from Google Cloud Console → APIs & Services → Credentials and paste it in AMK Settings → Video."
 msgstr ""
 
-#: includes/class-player.php:492
+#: includes/class-player.php:530
 msgid "No API key was sent. Paste the key in AMK Settings → Video and save."
 msgstr ""
 
 #. translators: 1: website address, 2: host
-#: includes/class-player.php:496
+#: includes/class-player.php:534
 #, php-format
 msgid "The key's website restriction does not allow this website (%1$s). In Google Cloud Console open the key, and under \"Website restrictions\" add %2$s/* and www.%2$s/*."
 msgstr ""
 
-#: includes/class-player.php:499
+#: includes/class-player.php:537
 msgid "The key is limited to other APIs. In Google Cloud Console open the key, and under \"API restrictions\" tick \"Google Drive API\"."
 msgstr ""
 
-#: includes/class-player.php:502
+#: includes/class-player.php:540
 msgid "The Google Drive API is not switched on for this Google Cloud project. Open APIs & Services → Library → \"Google Drive API\" → Enable, wait a few minutes and test again."
 msgstr ""
 
-#: includes/class-player.php:508
+#: includes/class-player.php:546
 msgid "Google's download limit for this file has been reached (too many plays in a short time). The Drive player is used until the limit resets, usually within 24 hours."
 msgstr ""
 
-#: includes/class-player.php:511
+#: includes/class-player.php:549
 msgid "Google's request limit for this API key has been reached. The Drive player is used until it resets."
 msgstr ""
 
-#: includes/class-player.php:514
+#: includes/class-player.php:552
 msgid "Google cannot find this file with this key. In Drive, open the file → Share → under \"General access\" choose \"Anyone with the link\" (files shared only with named people cannot use the AMK player)."
 msgstr ""
 
 #. translators: 1: HTTP status, 2: Google's message
-#: includes/class-player.php:517
+#: includes/class-player.php:555
 #, php-format
 msgid "Google answered with error %1$d: %2$s"
 msgstr ""
 
-#: includes/class-player.php:517
+#: includes/class-player.php:555
 msgid "no details"
 msgstr ""
 
-#: includes/class-player.php:526
+#: includes/class-player.php:564
 msgid "Downloading is switched off for viewers of this file, so Google does not let the AMK player stream it: the Drive player is used instead. To use the AMK player, in Drive open Share → ⚙ and tick \"Viewers and commenters can see the option to download, print and copy\". Note that anyone with the link can then download the video."
 msgstr ""
 
-#: includes/class-player.php:553
+#: includes/class-player.php:591
 msgid "No Google Drive API key is saved (AMK Settings → Video)."
 msgstr ""
 
-#: includes/class-player.php:558
+#: includes/class-player.php:596
 msgid "This lesson has no Google Drive video."
 msgstr ""
 
 #. translators: %s file type, e.g. application/pdf
-#: includes/class-player.php:585
+#: includes/class-player.php:623
 #, php-format
 msgid "This Drive file is not a video (%s)."
 msgstr ""
 
-#: includes/class-player.php:601
+#: includes/class-player.php:639
 msgid "The AMK player can stream this video."
 msgstr ""
 
-#: includes/class-player.php:653
+#: includes/class-player.php:691
 msgid "YouTube – AMK player ✓"
 msgstr ""
 
-#: includes/class-player.php:658
+#: includes/class-player.php:696
 msgid "Drive – fallback player"
 msgstr ""
 
-#: includes/class-player.php:660
+#: includes/class-player.php:698
 msgid "The AMK player is switched off (AMK Settings → Video)."
 msgstr ""
 
-#: includes/class-player.php:663
+#: includes/class-player.php:701
 msgid "No Google Drive API key yet (AMK Settings → Video)."
 msgstr ""
 
-#: includes/class-player.php:667
+#: includes/class-player.php:705
 msgid "Checking the AMK player…"
 msgstr ""
 
-#: includes/class-player.php:669
+#: includes/class-player.php:707
 msgid "Check again"
 msgstr ""
 
-#: includes/class-player.php:671
+#: includes/class-player.php:709
 msgid "Drive – custom player ✓"
 msgstr ""
 
 #. translators: %s file type, e.g. video/quicktime
-#: includes/class-player.php:674
+#: includes/class-player.php:712
 #, php-format
 msgid "Not an MP4 file (%s): it may not play in every browser. Where it does not, the Drive player takes over by itself. For the best result upload an MP4 (H.264)."
 msgstr ""
 
-#: includes/class-player.php:691
+#: includes/class-player.php:729
 msgid "Lesson not found."
 msgstr ""
 
-#: includes/class-player.php:712
+#: includes/class-player.php:750
 msgid "Paste the API key first (or save it), then test."
 msgstr ""
 
-#: includes/class-player.php:715
+#: includes/class-player.php:753
 msgid "Choose a lesson that has a Google Drive video."
 msgstr ""
 
-#: includes/class-player.php:720
+#: includes/class-player.php:758
 msgid "The key works."
 msgstr ""
 
 #. translators: 1: file name, 2: file type
-#: includes/class-player.php:723
+#: includes/class-player.php:761
 #, php-format
 msgid "Google let the AMK player read \"%1$s\" (%2$s), so this lesson will use the AMK player."
 msgstr ""
 
-#: includes/class-player.php:729
+#: includes/class-player.php:767
 msgid "This file is not an MP4: it may not play in every browser. Where it does not, the Drive player takes over by itself."
 msgstr ""
 
-#: includes/class-player.php:732
+#: includes/class-player.php:770
 msgid "Now save the settings so the website uses this key."
 msgstr ""
 
-#: includes/class-player.php:736
+#: includes/class-player.php:774
 msgid "The key does not work yet."
 msgstr ""
 
-#: includes/class-player.php:736
+#: includes/class-player.php:774
 msgid "The key works, but this video cannot use the AMK player."
 msgstr ""
 
-#: includes/class-player.php:738
+#: includes/class-player.php:776
 msgid "Visitors still see the video: the Drive player is used for it."
 msgstr ""
 
@@ -3777,21 +3787,35 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-#: includes/class-plugin.php:203
+#: includes/class-plugin.php:131
+msgid "Close video"
+msgstr ""
+
+#: includes/class-plugin.php:132
+msgid "Rotate your phone for full screen"
+msgstr ""
+
+#. translators: %s lesson title
+#: includes/class-plugin.php:134
+#, php-format
+msgid "Video: %s"
+msgstr ""
+
+#: includes/class-plugin.php:207
 msgid "AMK English Tutoring Platform: please install and activate the free Elementor plugin to edit the website pages."
 msgstr ""
 
 #. translators: %s version
-#: includes/class-plugin.php:206
+#: includes/class-plugin.php:210
 #, php-format
 msgid "AMK English Tutoring Platform needs Elementor %s or newer. Please update Elementor."
 msgstr ""
 
-#: includes/class-plugin.php:209
+#: includes/class-plugin.php:213
 msgid "AMK English Tutoring Platform: please install and activate WooCommerce for resources, masterclass bookings and the student membership."
 msgstr ""
 
-#: includes/class-plugin.php:214
+#: includes/class-plugin.php:218
 msgid "AMK: the WordPress Address and Site Address do not both use https (Settings → General). This can break logins, forms and payments — set both to https://."
 msgstr ""
 
@@ -3799,460 +3823,473 @@ msgstr ""
 msgid "Leave this field empty"
 msgstr ""
 
-#: includes/class-settings.php:147
+#: includes/class-settings.php:148
 msgid "Header and Footer"
 msgstr ""
 
-#: includes/class-settings.php:148
+#: includes/class-settings.php:149
 msgid "Home page widgets"
 msgstr ""
 
-#: includes/class-settings.php:149
+#: includes/class-settings.php:150
 msgid "Page widgets (heroes, cards, banners)"
 msgstr ""
 
-#: includes/class-settings.php:151
+#: includes/class-settings.php:152
 msgid "Courses, lesson player and dashboard"
 msgstr ""
 
-#: includes/class-settings.php:153
+#: includes/class-settings.php:154
 msgid "Forms, login, newsletter, reviews and booking"
 msgstr ""
 
-#: includes/class-settings.php:154
+#: includes/class-settings.php:155
 msgid "Legal documents and help tabs"
 msgstr ""
 
-#: includes/class-settings.php:165
+#: includes/class-settings.php:166
 msgid "Subscriptions for WooCommerce by WP Swings (free plugin) — recommended"
 msgstr ""
 
-#: includes/class-settings.php:166
+#: includes/class-settings.php:167
 msgid "Built-in Stripe Billing (no extra plugin, Stripe Billing fee per payment)"
 msgstr ""
 
-#: includes/class-settings.php:170
+#: includes/class-settings.php:171
 msgid "Business details"
 msgstr ""
 
-#: includes/class-settings.php:172
+#: includes/class-settings.php:173
 msgid "Business name"
 msgstr ""
 
-#: includes/class-settings.php:173
+#: includes/class-settings.php:174
 msgid "Tutor first name (used in texts such as \"Only you & Andrea\")"
 msgstr ""
 
-#: includes/class-settings.php:174
+#: includes/class-settings.php:175
 msgid "Website address"
 msgstr ""
 
-#: includes/class-settings.php:175
+#: includes/class-settings.php:176
 msgid "Phone (shown as typed; links dial +44 automatically)"
 msgstr ""
 
-#: includes/class-settings.php:176
+#: includes/class-settings.php:177
 msgid "Public email"
 msgstr ""
 
-#: includes/class-settings.php:176
+#: includes/class-settings.php:177
 msgid "Please confirm this address: Gmail addresses normally end in @gmail.com."
 msgstr ""
 
-#: includes/class-settings.php:177
+#: includes/class-settings.php:178
 msgid "Reply time (Contact page)"
 msgstr ""
 
-#: includes/class-settings.php:178
+#: includes/class-settings.php:179
 msgid "Main call to action label"
 msgstr ""
 
-#: includes/class-settings.php:179
+#: includes/class-settings.php:180
 msgid "Booking link (Calendly / Microsoft Bookings)"
 msgstr ""
 
-#: includes/class-settings.php:179
+#: includes/class-settings.php:180
 msgid "Leave empty: discovery-call buttons open the Contact form with \"Free discovery call\" selected."
 msgstr ""
 
-#: includes/class-settings.php:180
+#: includes/class-settings.php:181
 msgid "Google review link"
 msgstr ""
 
-#: includes/class-settings.php:180
+#: includes/class-settings.php:181
 msgid "Leave empty to hide the \"Review us on Google\" button."
 msgstr ""
 
-#: includes/class-settings.php:181
+#: includes/class-settings.php:182
 msgid "Instagram link"
 msgstr ""
 
-#: includes/class-settings.php:182
+#: includes/class-settings.php:183
 msgid "Facebook link"
 msgstr ""
 
-#: includes/class-settings.php:183
+#: includes/class-settings.php:184
 msgid "LinkedIn link"
 msgstr ""
 
-#: includes/class-settings.php:183
+#: includes/class-settings.php:184
 msgid "Icons with an empty link are hidden from visitors."
 msgstr ""
 
-#: includes/class-settings.php:187
+#: includes/class-settings.php:188
 msgid "Header and footer"
 msgstr ""
 
-#: includes/class-settings.php:189
+#: includes/class-settings.php:190
 msgid "Show the top announcement bar"
 msgstr ""
 
-#: includes/class-settings.php:190
+#: includes/class-settings.php:191
 msgid "Announcement label"
 msgstr ""
 
-#: includes/class-settings.php:191
+#: includes/class-settings.php:192
 msgid "Announcement text"
 msgstr ""
 
-#: includes/class-settings.php:192
+#: includes/class-settings.php:193
 msgid "Announcement link"
 msgstr ""
 
-#: includes/class-settings.php:192
+#: includes/class-settings.php:193
 msgid "A full link, or amk:page:classes#masterclasses to link to a site page."
 msgstr ""
 
-#: includes/class-settings.php:193
+#: includes/class-settings.php:194
 msgid "Logo image (optional — the \"A\" monogram is used when empty)"
 msgstr ""
 
-#: includes/class-settings.php:194
+#: includes/class-settings.php:195
 msgid "Footer about text"
 msgstr ""
 
-#: includes/class-settings.php:195
+#: includes/class-settings.php:196
 msgid "Copyright text (the year is added automatically)"
 msgstr ""
 
-#: includes/class-settings.php:196
+#: includes/class-settings.php:197
 #: includes/widgets/layout.php:145
 msgid "Show \"Designed & developed by OROGO ADVERTISING\""
 msgstr ""
 
-#: includes/class-settings.php:197
+#: includes/class-settings.php:198
 msgid "Use AMK header and footer on all non-Elementor pages (basket, checkout, my account, courses, lessons, 404, search)"
 msgstr ""
 
-#: includes/class-settings.php:201
+#: includes/class-settings.php:202
 msgid "Classes and learning"
 msgstr ""
 
-#: includes/class-settings.php:203
+#: includes/class-settings.php:204
 msgid "Term name"
 msgstr ""
 
-#: includes/class-settings.php:204
+#: includes/class-settings.php:205
 msgid "Term start"
 msgstr ""
 
-#: includes/class-settings.php:205
+#: includes/class-settings.php:206
 msgid "Term end"
 msgstr ""
 
-#: includes/class-settings.php:206
+#: includes/class-settings.php:207
 msgid "Session length"
 msgstr ""
 
-#: includes/class-settings.php:207
+#: includes/class-settings.php:208
 msgid "\"Join class\" button appears this many minutes before the start"
 msgstr ""
 
-#: includes/class-settings.php:210
+#: includes/class-settings.php:211
 msgid "Free resources"
 msgstr ""
 
-#: includes/class-settings.php:213
+#: includes/class-settings.php:214
 msgid "Quick £0 checkout with email only (works for everyone, no account needed)"
 msgstr ""
 
-#: includes/class-settings.php:214
+#: includes/class-settings.php:215
 msgid "Direct download for logged-in free accounts (others use the quick checkout)"
 msgstr ""
 
-#: includes/class-settings.php:217
+#: includes/class-settings.php:218
 msgid "Private folder: allowed file types"
 msgstr ""
 
-#: includes/class-settings.php:217
+#: includes/class-settings.php:218
 msgid "Comma separated. Supported: docx, doc, pdf, jpg, jpeg, png, pptx, txt."
 msgstr ""
 
-#: includes/class-settings.php:218
+#: includes/class-settings.php:219
 msgid "Private folder: maximum file size (MB)"
 msgstr ""
 
-#: includes/class-settings.php:219
+#: includes/class-settings.php:220
 msgid "Private folder: storage path outside the web root (optional, advanced)"
 msgstr ""
 
-#: includes/class-settings.php:219
+#: includes/class-settings.php:220
 msgid "Example: /home/account/amk-private. Leave empty to use wp-content/uploads/amk-private (protected by .htaccess and index.php — see readme for the Nginx rule)."
 msgstr ""
 
-#: includes/class-settings.php:227
+#: includes/class-settings.php:228
 msgid "AMK video player"
 msgstr ""
 
-#: includes/class-settings.php:228
+#: includes/class-settings.php:229
 msgid "One player for every lesson, in AMK colours: play, progress bar, time, volume, speed and full screen. Google Drive videos need the API key below; YouTube videos need nothing. If a video cannot play in the AMK player, the lesson switches to the Drive or YouTube player by itself and the reason is listed in AMK → Troubleshooting."
 msgstr ""
 
-#: includes/class-settings.php:230
+#: includes/class-settings.php:231
+#: includes/class-settings.php:251
 msgid "On (recommended)"
 msgstr ""
 
-#: includes/class-settings.php:231
+#: includes/class-settings.php:232
 msgid "Off: always use the Drive / YouTube player"
 msgstr ""
 
-#: includes/class-settings.php:234
+#: includes/class-settings.php:235
 msgid "Google Drive API key"
 msgstr ""
 
-#: includes/class-settings.php:234
+#: includes/class-settings.php:235
 msgid "Without a key, Google Drive videos keep using the Drive player. How to create the key: see the steps below."
 msgstr ""
 
-#: includes/class-settings.php:237
+#: includes/class-settings.php:238
 msgid "Hide Drive pop-out button"
 msgstr ""
 
-#: includes/class-settings.php:238
+#: includes/class-settings.php:239
 msgid "A transparent cover over the small pop-out button in the top-right corner of Google Drive videos. It covers nothing else: play, the progress bar and full screen always work. It does not stop anyone sharing a Drive link."
 msgstr ""
 
-#: includes/class-settings.php:240
+#: includes/class-settings.php:241
 msgid "On computers only (recommended: phones show Drive's own mobile player)"
 msgstr ""
 
-#: includes/class-settings.php:241
+#: includes/class-settings.php:242
 msgid "On computers, tablets and phones"
 msgstr ""
 
-#: includes/class-settings.php:242
+#: includes/class-settings.php:243
 msgid "Never"
 msgstr ""
 
-#: includes/class-settings.php:245
-msgid "Bunny Stream library ID (optional)"
+#: includes/class-settings.php:248
+msgid "Mobile theatre mode for Drive"
 msgstr ""
 
-#: includes/class-settings.php:246
-msgid "Bunny Stream token authentication key (optional, enables signed video links)"
-msgstr ""
-
-#: includes/class-settings.php:250
-msgid "Payments and subscriptions"
+#: includes/class-settings.php:249
+msgid "On phones and tablets (a touch screen up to 1024 px wide) a Drive lesson shows a picture with a large play button. A tap opens the video on a black full-screen layer, where Google's own Drive player is built at full size. ✕, the phone's Back button or Esc closes it. Computers, touch-screen laptops and desktop windows of any width keep the Drive player on the page, unchanged. YouTube and the AMK player are not affected."
 msgstr ""
 
 #: includes/class-settings.php:252
-msgid "Subscription system"
-msgstr ""
-
-#: includes/class-settings.php:253
-msgid "Grace period after a failed or cancelled subscription (days)"
-msgstr ""
-
-#: includes/class-settings.php:254
-msgid "The business is VAT registered (prices entered including VAT)"
+msgid "Off: show the Drive player on the page on every device"
 msgstr ""
 
 #: includes/class-settings.php:255
-msgid "Stripe Billing only: secret key (sk_test_… / sk_live_…)"
+msgid "Bunny Stream library ID (optional)"
 msgstr ""
 
 #: includes/class-settings.php:256
+msgid "Bunny Stream token authentication key (optional, enables signed video links)"
+msgstr ""
+
+#: includes/class-settings.php:260
+msgid "Payments and subscriptions"
+msgstr ""
+
+#: includes/class-settings.php:262
+msgid "Subscription system"
+msgstr ""
+
+#: includes/class-settings.php:263
+msgid "Grace period after a failed or cancelled subscription (days)"
+msgstr ""
+
+#: includes/class-settings.php:264
+msgid "The business is VAT registered (prices entered including VAT)"
+msgstr ""
+
+#: includes/class-settings.php:265
+msgid "Stripe Billing only: secret key (sk_test_… / sk_live_…)"
+msgstr ""
+
+#: includes/class-settings.php:266
 msgid "Stripe Billing only: webhook signing secret (whsec_…)"
 msgstr ""
 
 #. translators: %s webhook URL
-#: includes/class-settings.php:256
+#: includes/class-settings.php:266
 #, php-format
 msgid "Webhook URL: %s"
 msgstr ""
 
 #. translators: %s webhook URL
-#: includes/class-settings.php:257
+#: includes/class-settings.php:267
 msgid "Stripe Billing only: recurring Price ID (price_…)"
 msgstr ""
 
-#: includes/class-settings.php:261
+#: includes/class-settings.php:271
 msgid "Notifications"
 msgstr ""
 
-#: includes/class-settings.php:263
+#: includes/class-settings.php:273
 msgid "Send an automatic reply to people who send an enquiry"
 msgstr ""
 
-#: includes/class-settings.php:264
+#: includes/class-settings.php:274
 msgid "Email me for each new newsletter subscriber"
 msgstr ""
 
-#: includes/class-settings.php:265
+#: includes/class-settings.php:275
 msgid "Email me when a student uploads a file"
 msgstr ""
 
-#: includes/class-settings.php:266
+#: includes/class-settings.php:276
 msgid "Email the student when I add feedback"
 msgstr ""
 
-#: includes/class-settings.php:267
+#: includes/class-settings.php:277
 msgid "Email the student when I add a file to their folder"
 msgstr ""
 
-#: includes/class-settings.php:268
+#: includes/class-settings.php:278
 msgid "Also email linked parents when I add feedback"
 msgstr ""
 
-#: includes/class-settings.php:269
+#: includes/class-settings.php:279
 msgid "Email the parent/guardian when a student registers"
 msgstr ""
 
-#: includes/class-settings.php:270
+#: includes/class-settings.php:280
 msgid "Use AMK colours in WooCommerce emails"
 msgstr ""
 
-#: includes/class-settings.php:271
+#: includes/class-settings.php:281
 msgid "Delete saved enquiries after this many days"
 msgstr ""
 
-#: includes/class-settings.php:438
+#: includes/class-settings.php:448
 msgid "How to create the Google Drive API key (about 5 minutes)"
 msgstr ""
 
-#: includes/class-settings.php:440
+#: includes/class-settings.php:450
 msgid "Open console.cloud.google.com and sign in with a Google account (the one that owns the videos is easiest)."
 msgstr ""
 
-#: includes/class-settings.php:441
+#: includes/class-settings.php:451
 msgid "Create a project: click the project list at the top → \"New project\" → name it, for example, \"AMK website\" → Create. Make sure the new project is selected."
 msgstr ""
 
-#: includes/class-settings.php:442
+#: includes/class-settings.php:452
 msgid "Switch on the Drive API: menu → \"APIs & Services\" → \"Library\" → search for \"Google Drive API\" → open it → \"Enable\"."
 msgstr ""
 
-#: includes/class-settings.php:443
+#: includes/class-settings.php:453
 msgid "Create the key: \"APIs & Services\" → \"Credentials\" → \"Create credentials\" → \"API key\". Copy the key that appears (it starts with AIza)."
 msgstr ""
 
 #. translators: %s website host, e.g. amkenglishtutoring.co.uk
-#: includes/class-settings.php:445
+#: includes/class-settings.php:455
 #, php-format
 msgid "Restrict the key (click the key's name, or \"Edit API key\"): under \"Application restrictions\" choose \"Websites\" and add %1$s/* and www.%1$s/*. Under \"API restrictions\" choose \"Restrict key\" and tick only \"Google Drive API\". Save. Changes can take up to 5 minutes."
 msgstr ""
 
-#: includes/class-settings.php:446
+#: includes/class-settings.php:456
 msgid "Paste the key in the \"Google Drive API key\" field above, click \"Save Changes\", then press \"Test key\" below."
 msgstr ""
 
-#: includes/class-settings.php:447
+#: includes/class-settings.php:457
 msgid "In Google Drive, every lesson video must be shared as \"Anyone with the link – Viewer\", and viewers must be allowed to download it (Share → ⚙ → tick \"Viewers and commenters can see the option to download, print and copy\"). Videos with downloading switched off keep using the Drive player."
 msgstr ""
 
-#: includes/class-settings.php:452
+#: includes/class-settings.php:462
 msgid "Good to know:"
 msgstr ""
 
-#: includes/class-settings.php:452
+#: includes/class-settings.php:462
 msgid "The key is part of the video address in the lesson page, so anyone who can watch a lesson can see it. That is normal for this kind of key: the website and API restrictions above stop it being used elsewhere. Anyone who can watch a lesson can also save the video file from the AMK player, as with most web videos, so for paid lessons Bunny Stream with token security is safer. Google also limits how often one file can be streamed: if a video gets very many plays in a short time, Google stops serving it for a while and the lesson switches to the Drive player by itself. MP4 files (H.264 video, AAC sound) play in every browser."
 msgstr ""
 
-#: includes/class-settings.php:454
 #: includes/class-settings.php:464
+#: includes/class-settings.php:474
 msgid "Test key"
 msgstr ""
 
-#: includes/class-settings.php:457
+#: includes/class-settings.php:467
 msgid "Add a Google Drive video to a lesson first (Courses → Video links); the test checks one lesson's video."
 msgstr ""
 
-#: includes/class-settings.php:460
+#: includes/class-settings.php:470
 msgid "Check the video of this lesson:"
 msgstr ""
 
-#: includes/class-settings.php:465
+#: includes/class-settings.php:475
 msgid "Uses the key typed in the field above, or the saved key when the field is empty."
 msgstr ""
 
-#: includes/class-settings.php:499
+#: includes/class-settings.php:509
 msgid "Saved. Only an administrator can see or change this."
 msgstr ""
 
-#: includes/class-settings.php:499
+#: includes/class-settings.php:509
 msgid "Not set. Only an administrator can set this."
 msgstr ""
 
-#: includes/class-settings.php:502
+#: includes/class-settings.php:512
 msgid "Saved — leave empty to keep"
 msgstr ""
 
-#: includes/class-settings.php:504
+#: includes/class-settings.php:514
 msgid "Remove saved value"
 msgstr ""
 
-#: includes/class-settings.php:532
+#: includes/class-settings.php:542
 msgid "AMK Troubleshooting"
 msgstr ""
 
-#: includes/class-settings.php:534
+#: includes/class-settings.php:544
 msgid "If the Elementor editor becomes slow or freezes, switch off widget groups here one by one to find the cause — no need to deactivate the plugin. Switched-off widgets disappear from the editor and render nothing on the site."
 msgstr ""
 
-#: includes/class-settings.php:538
+#: includes/class-settings.php:548
 msgid "Switch off widget groups"
 msgstr ""
 
-#: includes/class-settings.php:549
+#: includes/class-settings.php:559
 msgid "Load AMK front-end styles inside the Elementor editor"
 msgstr ""
 
-#: includes/class-settings.php:550
+#: includes/class-settings.php:560
 msgid "Load Fraunces and Inter from Google Fonts (switch off if your theme loads them)"
 msgstr ""
 
-#: includes/class-settings.php:551
+#: includes/class-settings.php:561
 msgid "Automatic content updates after a plugin update (only changes text you never edited)"
 msgstr ""
 
-#: includes/class-settings.php:567
+#: includes/class-settings.php:577
 msgid "System check"
 msgstr ""
 
-#: includes/class-settings.php:571
-#: includes/class-settings.php:572
+#: includes/class-settings.php:581
+#: includes/class-settings.php:582
 #: includes/class-setup.php:109
 msgid "Not active"
 msgstr ""
 
-#: includes/class-settings.php:573
+#: includes/class-settings.php:583
 msgid "not available"
 msgstr ""
 
-#: includes/class-settings.php:574
+#: includes/class-settings.php:584
 msgid "Protected"
 msgstr ""
 
-#: includes/class-settings.php:574
+#: includes/class-settings.php:584
 msgid "Check: protection files missing"
 msgstr ""
 
-#: includes/class-settings.php:575
+#: includes/class-settings.php:585
 msgid "Scheduled"
 msgstr ""
 
-#: includes/class-settings.php:575
+#: includes/class-settings.php:585
 msgid "Not scheduled"
 msgstr ""
 

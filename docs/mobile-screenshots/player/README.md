@@ -43,3 +43,32 @@ Pixel 7 emulation in Chromium, iPhone 15 emulation in WebKit).
 - `custom-<device>-youtube-real.png`: a YouTube lesson in the same AMK player (real YouTube, youtube-nocookie.com).
 - `custom-admin-…`: AMK → Troubleshooting log, the Video links status and "Test key" (Google's real answer to the
   test key), and the key instructions on AMK Settings → Video.
+
+# Mobile theatre screenshots (v1.0.8): `theatre/`
+
+Made by `amk-platform/tests/browser/theatre.js` on the test site: Pixel 7 emulation in Chromium and iPhone 15
+emulation in WebKit, each in portrait and landscape.
+
+- `theatre/theatre-<device>-<orientation>-….png`: the real Google Drive player (`AMK_REAL=1`, the public
+  free-preview video). `theatre/standin/`: the same run with Drive replaced by the local stand-in ("TEST STAND-IN"
+  stripes; its thumbnail is a test picture).
+  1. `-1-poster`: the lesson page with the poster (Drive's thumbnail, gold play button, "Tap to watch · 12:30").
+  2. `-2-open`: straight after the tap: black layer, ✕, title, the Drive player at full size (in portrait the
+     rotate hint, which goes after 3 seconds).
+  3. `-3-playing`: after pressing play inside Drive. The test machine cannot reach Google's video stream servers,
+     so the real Drive player stops at its loading spinner; the player, its size and its buttons are real.
+  4. `-4-markers`: the pixel check. Drive's page is painted magenta, its pop-out button green and the bottom edge
+     of its player cyan, then counted from the screenshot.
+  5. `-5-turned`: the phone turned while the video is open (Drive reloaded once at the new size).
+  6. `-6-closed`: after ✕, back on the lesson, with "Next lesson" in view.
+- `theatre-desktop-1440-before.png` (1.0.7) and `theatre-desktop-1440-after.png` (1.0.8): the same lesson on a
+  1440 × 900 desktop, before and after this version, with the `.json` beside each (box and frame size, classes,
+  loading). The test compares them pixel by pixel: with the stand-in (`standin/`) no pixel may differ; with the
+  real Drive player, under 1 % (Drive's own loading animation). The theatre is only for a touch screen up to
+  1024 px wide, so computers, touch-screen laptops and narrow desktop windows do not change.
+- `theatre-android-pixel7-poster-course-picture.png`: no Drive thumbnail, so the course picture is used.
+
+In portrait, Drive is built 300 px tall and scaled down to the 16:9 space (about 74 % on an iPhone 15). Drive
+never lays itself out shorter than 300 px, so its buttons are drawn slightly smaller there; in landscape
+they are full size. Emulation is not a real phone: Safari's toolbars, the iPhone's notch area and Android's
+real Back gesture still need a check on real phones.

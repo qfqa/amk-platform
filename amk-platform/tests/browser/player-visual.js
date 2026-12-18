@@ -185,7 +185,10 @@ async function paintMarkers( page, frame ) {
 	// 1.0.7: this test checks Drive's iframe player (now also the AMK player's fallback), so the AMK player
 	// (AMK Settings → Video) is switched off while it runs and put back afterwards.
 	const amkPlayer = wp( "$s = get_option( AMK_Settings::OPTION, array() ); echo isset( $s['custom_player'] ) ? $s['custom_player'] : 'on';" );
-	wp( "$s = get_option( AMK_Settings::OPTION, array() ); $s['custom_player'] = 'off'; update_option( AMK_Settings::OPTION, $s );" );
+	// 1.0.8: phones would get the mobile theatre (a poster) instead of the Drive player on the page; that has
+	// its own test (theatre.js), so it is switched off here as well.
+	const amkTheatre = wp( "$s = get_option( AMK_Settings::OPTION, array() ); echo isset( $s['drive_theatre'] ) ? $s['drive_theatre'] : 'on';" );
+	wp( "$s = get_option( AMK_Settings::OPTION, array() ); $s['custom_player'] = 'off'; $s['drive_theatre'] = 'off'; update_option( AMK_Settings::OPTION, $s );" );
 	const ids = JSON.parse( wp( `
 		$c = wp_insert_post( array( 'post_type' => 'amk_course', 'post_status' => 'publish', 'post_title' => 'Player visual test course' ) );
 		update_post_meta( $c, '_amk_access', 'free' ); update_post_meta( $c, '_amk_login', 'none' );
@@ -269,7 +272,7 @@ async function paintMarkers( page, frame ) {
 			await browser.close();
 		}
 	} finally {
-		wp( `$s = get_option( AMK_Settings::OPTION, array() ); $s['custom_player'] = ${ JSON.stringify( amkPlayer ) }; update_option( AMK_Settings::OPTION, $s );` );
+		wp( `$s = get_option( AMK_Settings::OPTION, array() ); $s['custom_player'] = ${ JSON.stringify( amkPlayer ) }; $s['drive_theatre'] = ${ JSON.stringify( amkTheatre ) }; update_option( AMK_Settings::OPTION, $s );` );
 		wp( `wp_delete_post( ${ ids.lesson }, true ); wp_delete_post( ${ ids.course }, true );` );
 	}
 	if ( ENV.AMK_JSON ) {

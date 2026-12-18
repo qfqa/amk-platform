@@ -78,6 +78,7 @@ class AMK_Settings {
 			'free_resource_mode'   => 'checkout',
 			'drive_popout'         => 'desktop',
 			'custom_player'        => 'on',
+			'drive_theatre'        => 'on',
 			'drive_api_key'        => '',
 			'bunny_token_key'      => '',
 			'bunny_library_id'     => '',
@@ -240,6 +241,15 @@ class AMK_Settings {
 							'desktop' => __( 'On computers only (recommended: phones show Drive\'s own mobile player)', 'amk-platform' ),
 							'all'     => __( 'On computers, tablets and phones', 'amk-platform' ),
 							'off'     => __( 'Never', 'amk-platform' ),
+						),
+					),
+					'drive_theatre'       => array(
+						'select',
+						__( 'Mobile theatre mode for Drive', 'amk-platform' ),
+						__( 'On phones and tablets (a touch screen up to 1024 px wide) a Drive lesson shows a picture with a large play button. A tap opens the video on a black full-screen layer, where Google\'s own Drive player is built at full size. ✕, the phone\'s Back button or Esc closes it. Computers, touch-screen laptops and desktop windows of any width keep the Drive player on the page, unchanged. YouTube and the AMK player are not affected.', 'amk-platform' ),
+						array(
+							'on'  => __( 'On (recommended)', 'amk-platform' ),
+							'off' => __( 'Off: show the Drive player on the page on every device', 'amk-platform' ),
 						),
 					),
 					'bunny_library_id'    => array( 'text', __( 'Bunny Stream library ID (optional)', 'amk-platform' ) ),

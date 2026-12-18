@@ -995,6 +995,451 @@
 	}
 
 	/* ------------------------------------------------------------------
+	 * Mobile theatre for Google Drive (1.0.8). On phones and tablets the Drive frame is not put on the page:
+	 * a poster with a play button is shown instead. A tap opens a black layer over the whole screen, and the
+	 * Drive frame is created only once that layer has its final size, so Drive builds its player at full
+	 * size. Portrait: the largest 16:9 that fits; landscape: the whole safe area. Closing (✕, Back, Esc)
+	 * removes the frame, which stops the video. Computers keep the Drive player on the page.
+	 * ---------------------------------------------------------------- */
+	// Phones and tablets only: BOTH a screen up to 1024 px wide AND a touch screen as the main pointer.
+	// Computers, touch-screen laptops (their main pointer is the trackpad or mouse) and narrow desktop
+	// windows keep the Drive player on the page.
+	var THEATRE_MQ = '(max-width: 1024px) and (pointer: coarse)';
+	var THEATRE_WAIT = 300;
+
+	function theatreWanted() {
+		return !! ( window.matchMedia && window.matchMedia( THEATRE_MQ ).matches );
+	}
+
+	function reducedMotion() {
+		return !! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
+	}
+
+	function initTheatre( root ) {
+		qsa( root, '[data-amk-player]' ).forEach( function ( box ) {
+			var poster = box.querySelector( '[data-amk-theatre]' );
+			if ( ! poster ) {
+				return;
+			}
+			var frame = box.querySelector( 'iframe[data-amk-frame]' );
+			var url = frame ? frame.getAttribute( 'data-src' ) : '';
+			if ( ! url || ! theatreWanted() ) {
+				// Computers: the Drive player on the page, as before.
+				poster.parentNode.removeChild( poster );
+				return;
+			}
+			if ( ! once( box, 'Theatre' ) ) {
+				return;
+			}
+			var title = poster.getAttribute( 'data-amk-title' ) || box.getAttribute( 'data-amk-title' ) || '';
+			var attrs = {};
+			[ 'class', 'title', 'allow', 'allowfullscreen', 'referrerpolicy' ].forEach( function ( a ) {
+				if ( frame.hasAttribute( a ) ) {
+					attrs[ a ] = frame.getAttribute( a );
+				}
+			} );
+			// No Drive frame (and no pop-out cover) on the page: the poster takes their place.
+			qsa( box, 'iframe[data-amk-frame], .amk-player__shield' ).forEach( function ( el ) {
+				el.parentNode.removeChild( el );
+			} );
+			box.classList.add( 'amk-player--theatre' );
+			box.setAttribute( 'data-amk-theatre-ready', '1' );
+			poster.hidden = false;
+
+			// The poster picture: Drive's thumbnail, else the course picture, else AMK navy.
+			var img = poster.querySelector( 'img[data-amk-src]' );
+			if ( img ) {
+				var alt = img.getAttribute( 'data-amk-alt-src' );
+				img.addEventListener( 'error', function () {
+					if ( alt && img.getAttribute( 'src' ) !== alt ) {
+						img.setAttribute( 'src', alt );
+					} else {
+						img.style.visibility = 'hidden';
+					}
+				} );
+				img.referrerPolicy = 'no-referrer';
+				img.setAttribute( 'src', img.getAttribute( 'data-amk-src' ) || alt || '' );
+			}
+
+			var layer = null;
+			var stage = null;
+			var holder = null;
+			var iframe = null;
+			var hint = null;
+			var label = null;
+			var opened = false;
+			var savedY = 0;
+			var savedStyle = '';
+			var savedRestore = null;
+			var inerted = [];
+			var ignorePop = false;
+			var builtFor = '';
+			var resizeTimer = 0;
+			var hintTimer = 0;
+			var fsWas = null;
+			var reloads = 0;
+
+			function isIphone() {
+				return /iPhone|iPod/.test( navigator.userAgent );
+			}
+			function fsElement() {
+				return doc.fullscreenElement || doc.webkitFullscreenElement || null;
+			}
+			function size() {
+				var r = stage.getBoundingClientRect();
+				return { w: Math.floor( r.width ), h: Math.floor( r.height ) };
+			}
+			// Portrait: the largest 16:9 that fits. Landscape: the whole safe area.
+			function layout() {
+				var s = size();
+				var w = s.w;
+				var h = s.h;
+				var portrait = s.h > s.w;
+				if ( portrait ) {
+					h = Math.round( ( w * 9 ) / 16 );
+					if ( h > s.h ) {
+						h = s.h;
+						w = Math.round( ( h * 16 ) / 9 );
+					}
+				}
+				holder.style.width = w + 'px';
+				holder.style.height = h + 'px';
+				holder.style.left = Math.round( ( s.w - w ) / 2 ) + 'px';
+				holder.style.top = Math.round( ( s.h - h ) / 2 ) + 'px';
+				layer.classList.toggle( 'is-portrait', portrait );
+				layer.classList.toggle( 'is-landscape', ! portrait );
+				if ( iframe ) {
+					fitDrive( holder, iframe );
+				}
+				return w + 'x' + h;
+			}
+			function build() {
+				if ( ! opened ) {
+					return;
+				}
+				var key = layout();
+				if ( iframe ) {
+					iframe.parentNode.removeChild( iframe );
+					reloads++;
+					layer.setAttribute( 'data-amk-reloads', String( reloads ) );
+				}
+				iframe = doc.createElement( 'iframe' );
+				Object.keys( attrs ).forEach( function ( a ) {
+					iframe.setAttribute( a, attrs[ a ] );
+				} );
+				iframe.setAttribute( 'data-amk-theatre-frame', '' );
+				iframe.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;margin:0;padding:0;border-radius:0;background:#000';
+				holder.appendChild( iframe );
+				// Sized (and scaled when Drive's 300 px minimum is taller than the space) before Drive loads.
+				fitDrive( holder, iframe );
+				iframe.setAttribute( 'src', url );
+				builtFor = key;
+				layer.setAttribute( 'data-amk-built', key );
+			}
+			// Waits until the layer has the same size on two frames in a row (after full screen, if any).
+			function whenSettled( fn ) {
+				var last = '';
+				var tries = 0;
+				var raf = window.requestAnimationFrame || function ( f ) {
+					return setTimeout( f, 16 );
+				};
+				function step() {
+					if ( ! opened ) {
+						return;
+					}
+					var s = size();
+					var k = s.w + 'x' + s.h;
+					if ( s.w > 0 && s.h > 0 && k === last ) {
+						fn();
+						return;
+					}
+					last = k;
+					if ( ++tries > 120 ) {
+						fn();
+						return;
+					}
+					raf( step );
+				}
+				raf( step );
+			}
+			function onResize() {
+				if ( ! opened || ! holder ) {
+					return;
+				}
+				layout();
+				clearTimeout( resizeTimer );
+				resizeTimer = setTimeout( function () {
+					if ( opened && iframe && layout() !== builtFor ) {
+						build();
+					}
+				}, THEATRE_WAIT );
+			}
+			function onKey( e ) {
+				if ( ! opened ) {
+					return;
+				}
+				if ( 'Escape' === e.key || 'Esc' === e.key ) {
+					e.preventDefault();
+					close( false );
+					return;
+				}
+				if ( 'Tab' === e.key ) {
+					// Focus stays in the layer: ✕ and the video.
+					var items = [ layer.querySelector( '.amk-theatre__close' ), iframe ].filter( Boolean );
+					var i = items.indexOf( doc.activeElement );
+					e.preventDefault();
+					items[ ( i + ( e.shiftKey ? items.length - 1 : 1 ) ) % items.length ].focus();
+				}
+			}
+			function onFocus( e ) {
+				if ( opened && layer && ! layer.contains( e.target ) ) {
+					layer.querySelector( '.amk-theatre__close' ).focus( { preventScroll: true } );
+				}
+			}
+			function onPop() {
+				if ( ignorePop ) {
+					ignorePop = false;
+					return;
+				}
+				if ( opened ) {
+					close( true );
+				}
+			}
+			function onFs() {
+				var el = fsElement();
+				// Back or Esc on Android leaves the layer's full screen: that closes the video too. Leaving
+				// Drive's own full screen (its button inside the video) keeps the layer open.
+				if ( opened && ! el && fsWas === layer ) {
+					setTimeout( function () {
+						if ( opened ) {
+							close( false );
+						}
+					}, 150 );
+				}
+				fsWas = el;
+				onResize();
+			}
+			function lockPage() {
+				savedY = window.pageYOffset || doc.documentElement.scrollTop || 0;
+				savedStyle = doc.body.getAttribute( 'style' );
+				doc.documentElement.classList.add( 'amk-theatre-open' );
+				var st = doc.body.style;
+				st.setProperty( 'position', 'fixed', 'important' );
+				st.setProperty( 'top', -savedY + 'px', 'important' );
+				st.setProperty( 'left', '0', 'important' );
+				st.setProperty( 'right', '0', 'important' );
+				st.setProperty( 'width', '100%', 'important' );
+				st.setProperty( 'overflow', 'hidden', 'important' );
+				Array.prototype.slice.call( doc.body.children ).forEach( function ( el ) {
+					if ( el !== layer && ! el.hasAttribute( 'inert' ) && 'SCRIPT' !== el.tagName ) {
+						el.setAttribute( 'inert', '' );
+						el.setAttribute( 'data-amk-inert', '' );
+						inerted.push( el );
+					}
+				} );
+			}
+			function unlockPage() {
+				inerted.forEach( function ( el ) {
+					el.removeAttribute( 'inert' );
+					el.removeAttribute( 'data-amk-inert' );
+				} );
+				inerted = [];
+				if ( null === savedStyle ) {
+					doc.body.removeAttribute( 'style' );
+				} else {
+					doc.body.setAttribute( 'style', savedStyle );
+				}
+				doc.documentElement.classList.remove( 'amk-theatre-open' );
+				// Back where the student was, with no smooth scrolling and no jump to the top.
+				var html = doc.documentElement;
+				var behaviour = html.style.scrollBehavior;
+				html.style.scrollBehavior = 'auto';
+				window.scrollTo( 0, savedY );
+				html.style.scrollBehavior = behaviour;
+			}
+			function open() {
+				if ( opened ) {
+					return;
+				}
+				opened = true;
+				reloads = 0;
+				layer = doc.createElement( 'div' );
+				layer.className = 'amk-theatre';
+				layer.setAttribute( 'role', 'dialog' );
+				layer.setAttribute( 'aria-modal', 'true' );
+				layer.setAttribute( 'aria-label', String( t( 'thDialog', 'Video: %s' ) ).replace( '%s', title ) );
+				// The essentials are also written here, so a theme or optimiser that drops the stylesheet
+				// cannot leave the layer half-drawn.
+				layer.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100vh;height:100dvh;margin:0;padding:0;background:#000;z-index:2147483000;overflow:hidden;overscroll-behavior:contain;touch-action:manipulation';
+				stage = doc.createElement( 'div' );
+				stage.className = 'amk-theatre__stage';
+				stage.style.cssText = 'position:absolute;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px)';
+				holder = doc.createElement( 'div' );
+				holder.className = 'amk-theatre__video';
+				holder.style.cssText = 'position:absolute;overflow:hidden;background:#000;border-radius:0';
+				stage.appendChild( holder );
+				var btn = doc.createElement( 'button' );
+				btn.type = 'button';
+				btn.className = 'amk-theatre__close';
+				btn.setAttribute( 'aria-label', t( 'thClose', 'Close video' ) );
+				btn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+				btn.addEventListener( 'click', function () {
+					close( false );
+				} );
+				label = doc.createElement( 'p' );
+				label.className = 'amk-theatre__title';
+				label.textContent = title;
+				hint = doc.createElement( 'p' );
+				hint.className = 'amk-theatre__hint';
+				hint.setAttribute( 'aria-live', 'polite' );
+				stage.appendChild( btn );
+				stage.appendChild( label );
+				stage.appendChild( hint );
+				layer.appendChild( stage );
+				if ( 'scrollRestoration' in history ) {
+					savedRestore = history.scrollRestoration;
+					history.scrollRestoration = 'manual';
+				}
+				try {
+					history.pushState( { amkTheatre: 1 }, '' );
+				} catch ( e ) {}
+				doc.body.appendChild( layer );
+				lockPage();
+				window.addEventListener( 'popstate', onPop );
+				window.addEventListener( 'resize', onResize );
+				window.addEventListener( 'orientationchange', onResize );
+				doc.addEventListener( 'keydown', onKey, true );
+				doc.addEventListener( 'focusin', onFocus, true );
+				doc.addEventListener( 'fullscreenchange', onFs );
+				doc.addEventListener( 'webkitfullscreenchange', onFs );
+				btn.focus( { preventScroll: true } );
+				layout();
+				// Rotate hint: portrait only, gone after 3 seconds.
+				if ( layer.classList.contains( 'is-portrait' ) ) {
+					hint.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><rect x="7" y="2.5" width="10" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20.5 14.5a8.5 8.5 0 0 1-6 6.3M3.5 9.5a8.5 8.5 0 0 1 6-6.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+					hint.appendChild( doc.createTextNode( t( 'thRotate', 'Rotate your phone for full screen' ) ) );
+				} else {
+					hint.hidden = true;
+				}
+				hintTimer = setTimeout( function () {
+					if ( layer ) {
+						layer.classList.add( 'is-quiet' );
+					}
+				}, 3000 );
+				// Full screen where the browser can do it for the layer (Android Chrome). Not on iPhone:
+				// Safari there has no full screen for page elements, the layer already covers the screen.
+				var req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+				var waitFs = false;
+				if ( req && ! isIphone() ) {
+					try {
+						var p = req.call( layer, { navigationUI: 'hide' } );
+						waitFs = true;
+						if ( p && p.then ) {
+							p.then( settle, settle );
+						} else {
+							setTimeout( settle, 250 );
+						}
+					} catch ( e ) {
+						waitFs = false;
+					}
+				}
+				var settled = false;
+				function settle() {
+					if ( ! settled ) {
+						settled = true;
+						whenSettled( build );
+					}
+				}
+				if ( waitFs ) {
+					setTimeout( settle, 600 );
+				} else {
+					settle();
+				}
+			}
+			function close( fromHistory ) {
+				if ( ! opened ) {
+					return;
+				}
+				opened = false;
+				clearTimeout( resizeTimer );
+				clearTimeout( hintTimer );
+				window.removeEventListener( 'resize', onResize );
+				window.removeEventListener( 'orientationchange', onResize );
+				doc.removeEventListener( 'keydown', onKey, true );
+				doc.removeEventListener( 'focusin', onFocus, true );
+				doc.removeEventListener( 'fullscreenchange', onFs );
+				doc.removeEventListener( 'webkitfullscreenchange', onFs );
+				if ( fsElement() ) {
+					try {
+						var ex = ( doc.exitFullscreen || doc.webkitExitFullscreen ).call( doc );
+						if ( ex && ex.catch ) {
+							ex.catch( function () {} );
+						}
+					} catch ( e ) {}
+				}
+				fsWas = null;
+				// Removing the frame stops the video.
+				if ( iframe ) {
+					try {
+						iframe.setAttribute( 'src', 'about:blank' );
+					} catch ( e ) {}
+					iframe.parentNode.removeChild( iframe );
+					iframe = null;
+				}
+				layer.parentNode.removeChild( layer );
+				layer = stage = holder = hint = label = null;
+				unlockPage();
+				poster.focus( { preventScroll: true } );
+
+				var finished = false;
+				function finish() {
+					if ( finished ) {
+						return;
+					}
+					finished = true;
+					ignorePop = false;
+					window.removeEventListener( 'popstate', onPop );
+					if ( Math.abs( ( window.pageYOffset || 0 ) - savedY ) > 2 ) {
+						window.scrollTo( 0, savedY );
+					}
+					if ( null !== savedRestore && 'scrollRestoration' in history ) {
+						history.scrollRestoration = savedRestore;
+					}
+					// Then on to "Mark complete" / "Next lesson", when they are not already in view.
+					var next = doc.querySelector( '.amk-panel__actions' );
+					if ( next && next.scrollIntoView && ! opened ) {
+						var r = next.getBoundingClientRect();
+						if ( r.top < 0 || r.bottom > ( window.innerHeight || doc.documentElement.clientHeight ) ) {
+							next.scrollIntoView( { block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' } );
+						}
+					}
+				}
+				if ( fromHistory || ! ( history.state && history.state.amkTheatre ) ) {
+					finish();
+					return;
+				}
+				// ✕, Esc: take back the history entry added on opening, without leaving the page.
+				ignorePop = true;
+				window.addEventListener( 'popstate', function popped() {
+					window.removeEventListener( 'popstate', popped );
+					setTimeout( finish, 0 );
+				} );
+				setTimeout( finish, 1000 );
+				try {
+					history.back();
+				} catch ( e ) {
+					finish();
+				}
+			}
+
+			poster.addEventListener( 'click', function ( e ) {
+				e.preventDefault();
+				open();
+			} );
+		} );
+	}
+
+	/* ------------------------------------------------------------------
 	 * AMK player (1.0.7): Google Drive files as an HTML5 video, and YouTube, both in Plyr (bundled, MIT).
 	 * If the video reports an error, or does not load / start within 8 seconds, the provider's own
 	 * player (kept in a <template>) takes its place, and the reason is sent to AMK → Troubleshooting.
@@ -1087,6 +1532,7 @@
 				box.classList.remove( 'amk-player--custom' );
 				box.removeAttribute( 'data-amk-ready' );
 				box.setAttribute( 'data-amk-fallback', reason );
+				initTheatre( box.parentNode || doc );
 				initPlayer( box.parentNode || doc );
 				report( reason );
 			}
@@ -1444,7 +1890,7 @@
 		if ( root === doc ) {
 			initFeatures();
 		}
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initPlayer, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initTheatre, initPlayer, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {

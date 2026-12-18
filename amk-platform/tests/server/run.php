@@ -622,7 +622,7 @@ $h = $player( $st );
 AMK_Test::ok( false !== strpos( $h, '<iframe' ) && false !== strpos( $h, $vid . '/preview' ), 'Enrolled student gets the video' );
 AMK_Test::ok( false !== strpos( $h, 'amk-player__shield' ), 'Cover over Drive\'s pop-out button is in place' );
 // 1.0.5: the player box and iframe sizing survive themes and speed plugins (inline too), right attributes.
-AMK_Test::ok( (bool) preg_match( '#<div class="amk-player amk-player--drive amk-player--shield-desktop" data-amk-player style="[^"]*aspect-ratio:16/9#', $h ), 'Player box: 16:9, sizing written on the element' );
+AMK_Test::ok( (bool) preg_match( '#<div class="amk-player amk-player--drive amk-player--shield-desktop" data-amk-player data-amk-title="[^"]*" style="[^"]*aspect-ratio:16/9#', $h ), 'Player box: 16:9, sizing written on the element' );
 // 1.0.6: Drive gets its address from amk.js only once the box has its real width; never lazy-loaded.
 AMK_Test::ok( (bool) preg_match( '#<iframe data-src="https://drive\.google\.com/file/d/' . $vid . '/preview" class="amk-player__frame skip-lazy no-lazyload" [^>]*data-amk-frame></iframe>#', $h ), 'Drive: the address is in data-src, for amk.js to set once the box has its width' );
 AMK_Test::ok( ! preg_match( '#<iframe(?![^>]*data-src)[^>]*data-amk-frame#', $h ) && 1 === preg_match_all( '#<iframe src="#', $h ), 'Drive: the main iframe has no src; only the <noscript> copy does' );
@@ -922,6 +922,70 @@ AMK_Test::ok( file_exists( AMK_DIR . 'assets/vendor/plyr/LICENSE.md' ) && false 
 AMK_Test::ok( false === strpos( $pjs, 'sourceMappingURL' ) && false === strpos( $pjs, 'eval(' ) && false !== strpos( $pjs, 'Plyr' ), 'Plyr: no source map line, no eval' );
 $css = file_get_contents( AMK_DIR . 'assets/css/amk.css' );
 AMK_Test::ok( false !== strpos( $css, '--plyr-color-main: #F2B035' ) && false !== strpos( $css, '.amk .amk-player--custom > .plyr' ), 'Stylesheet: AMK gold/navy player that fills the 16:9 box' );
+
+AMK_Test::section( 'Mobile theatre 1.0.8: Drive poster on phones, full-screen layer, setting' );
+amk_test_as( $admin_id );
+AMK_Test::eq( AMK_Settings::defaults()['drive_theatre'], 'on', 'Theatre mode is on by default' );
+$fields = AMK_Settings::fields();
+$th_f   = isset( $fields['video']['fields']['drive_theatre'] ) ? $fields['video']['fields']['drive_theatre'] : array();
+AMK_Test::ok( $th_f && 'select' === $th_f[0] && 'Mobile theatre mode for Drive' === $th_f[1] && array( 'on', 'off' ) === array_keys( $th_f[3] ), 'Settings → Video: "Mobile theatre mode for Drive" (On / Off)' );
+$san = AMK_Settings::sanitize( array( '_amk_tab' => 'video', 'custom_player' => 'on', 'drive_theatre' => 'off', 'drive_api_key' => '' ) );
+AMK_Test::eq( $san['drive_theatre'], 'off', 'Settings: theatre can be switched off' );
+$san = AMK_Settings::sanitize( array( '_amk_tab' => 'video', 'custom_player' => 'on', 'drive_theatre' => '<script>', 'drive_api_key' => '' ) );
+AMK_Test::ok( in_array( $san['drive_theatre'], array( 'on', '' ), true ), 'Settings: unknown theatre value ignored' );
+$th_course = AMK_LMS::course_of( $l_stu );
+AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view?usp=sharing' );
+update_post_meta( $l_stu, '_amk_duration', '12:30' );
+AMK_Test::settings( array( 'custom_player' => 'off', 'drive_theatre' => 'on' ) );
+$h = $player( $st );
+AMK_Test::ok( (bool) preg_match( '#<button type="button" class="amk-theatre-poster" data-amk-theatre data-amk-title="[^"]+" aria-label="Play video: [^"]+" hidden>#', $h ), 'Drive lesson: a hidden poster button (amk.js shows it only on phones and tablets)' );
+AMK_Test::ok( false !== strpos( $h, 'data-amk-frame' ) && false !== strpos( $h, '<noscript><iframe src="https://drive.google.com/file/d/' . $vid . '/preview' ), 'The Drive frame stays in the page for computers, and for browsers without JavaScript' );
+preg_match( '#<button type="button" class="amk-theatre-poster".*?</button>#s', $h, $m );
+$th_btn = isset( $m[0] ) ? $m[0] : '';
+AMK_Test::ok( (bool) preg_match( '#<img class="amk-theatre-poster__img skip-lazy no-lazyload" data-amk-src="https://drive\.google\.com/thumbnail\?id=' . $vid . $amp . 'sz=w1280" data-amk-alt-src="[^"]+" alt="" decoding="async" referrerpolicy="no-referrer" data-no-lazy="1" data-skip-lazy="1">#', $th_btn ), 'Poster picture: Drive thumbnail (address given by amk.js), course picture as fallback, no referrer, never lazy-loaded' );
+AMK_Test::ok( false === strpos( $th_btn, ' src=' ) && false === strpos( $th_btn, '<a ' ) && false === strpos( $th_btn, 'href' ) && false === strpos( $th_btn, '/preview' ), 'Poster: no Drive link and no video address on it (a computer downloads nothing)' );
+AMK_Test::ok( false !== strpos( $th_btn, '<strong>Tap to watch</strong><span class="amk-theatre-poster__dur">12:30</span>' ) && false !== strpos( $th_btn, 'amk-theatre-poster__play' ) && false !== strpos( $th_btn, 'amk-theatre-poster__shade' ), 'Poster: play button, "Tap to watch", the lesson duration and the bottom gradient' );
+preg_match( '#data-amk-alt-src="([^"]+)"#', $th_btn, $m );
+AMK_Test::eq( isset( $m[1] ) ? html_entity_decode( $m[1] ) : '', AMK_Hub::course_img_url( $th_course ), 'Fallback picture = the course picture' );
+update_post_meta( $l_stu, '_amk_duration', '[DURATION]' );
+AMK_Test::ok( false === strpos( $player( $st ), 'amk-theatre-poster__dur' ), 'Placeholder duration is not shown' );
+delete_post_meta( $l_stu, '_amk_duration' );
+AMK_Test::ok( false === strpos( $player( $st ), 'amk-theatre-poster__dur' ) && false !== strpos( $player( $st ), 'Tap to watch' ), 'No duration: just "Tap to watch"' );
+// Course picture: the featured image, else the bundled photo.
+$th_up  = wp_upload_bits( 'amk-theatre-test.jpg', null, file_get_contents( AMK_DIR . 'assets/images/book-tabs.jpg' ) );
+$th_att = wp_insert_attachment( array( 'post_mime_type' => 'image/jpeg', 'post_title' => 'Theatre test', 'post_status' => 'inherit' ), $th_up['file'] );
+set_post_thumbnail( $th_course, $th_att );
+AMK_Test::eq( AMK_Hub::course_img_url( $th_course ), wp_get_attachment_image_url( $th_att, 'medium_large' ), 'Course picture: the featured image' );
+delete_post_thumbnail( $th_course );
+AMK_Test::ok( (bool) preg_match( '#desk-flatlay(-\d+x\d+)?\.jpg$#', AMK_Hub::course_img_url( $th_course ) ), 'Course picture: the bundled photo when there is no featured image' );
+wp_delete_attachment( $th_att, true );
+// Off, YouTube, the AMK player, locked lessons.
+AMK_Test::settings( array( 'drive_theatre' => 'off' ) );
+$h = $player( $st );
+AMK_Test::ok( false === strpos( $h, 'data-amk-theatre' ) && false !== strpos( $h, 'data-amk-frame' ), 'Theatre off: the Drive player on the page, no poster' );
+AMK_Test::settings( array( 'drive_theatre' => 'on', 'custom_player' => 'on', 'drive_api_key' => $pk_key ) );
+$h = $player( $st );
+AMK_Test::ok( (bool) preg_match( '#<template data-amk-fallback><iframe data-src="[^"]+"[^>]*data-amk-frame></iframe><span class="amk-player__shield"[^>]*></span><button type="button" class="amk-theatre-poster" data-amk-theatre#', $h ), 'AMK player: the theatre poster waits with the Drive fallback (used if the file cannot be streamed)' );
+AMK_Test::settings( array( 'drive_api_key' => '' ) );
+foreach ( array( 'visitor' => 0, 'free account' => $u_free ) as $who => $uid ) {
+	$h = $player( $uid );
+	AMK_Test::ok( false === strpos( $h, 'data-amk-theatre' ) && false === strpos( $h, 'thumbnail?id=' ), "Locked for {$who}: no poster and no thumbnail address" );
+}
+AMK_Video::save( $l_stu, 'youtube', 'https://youtu.be/aqz-KE-bpKQ' );
+AMK_Test::ok( false === strpos( $player( $st ), 'data-amk-theatre' ), 'YouTube lessons: no theatre' );
+AMK_Test::settings( array( 'custom_player' => 'off' ) );
+AMK_Test::ok( false === strpos( $player( $st ), 'data-amk-theatre' ), 'YouTube in its own player: no theatre' );
+AMK_Video::save( $l_stu, 'drive', 'https://drive.google.com/file/d/' . $vid . '/view?usp=sharing' );
+AMK_Test::settings( array( 'custom_player' => 'on' ) );
+// Strings, script and stylesheet.
+$th_data = (string) wp_scripts()->get_data( 'amk-front', 'data' );
+AMK_Test::ok( false !== strpos( $th_data, 'Close video' ) && false !== strpos( $th_data, 'Rotate your phone for full screen' ) && false !== strpos( $th_data, 'Video: %s' ), 'Translatable strings for ✕, the rotate hint and the dialog name' );
+$js = file_get_contents( AMK_DIR . 'assets/js/amk.js' );
+AMK_Test::ok( false !== strpos( $js, "'(max-width: 1024px) and (pointer: coarse)'" ) && false !== strpos( $js, 'initCustomPlayer, initTheatre, initPlayer' ) && false !== strpos( $js, "initTheatre( box.parentNode || doc );\n\t\t\t\tinitPlayer( box.parentNode || doc );" ), 'amk.js: theatre only for a touch screen (pointer: coarse) up to 1024 px, set up before the inline player and after a fallback' );
+AMK_Test::ok( false !== strpos( $js, "'role', 'dialog'" ) && false !== strpos( $js, "'aria-modal', 'true'" ) && false !== strpos( $js, "setAttribute( 'inert', '' )" ) && false !== strpos( $js, "'Escape' === e.key" ) && false !== strpos( $js, 'history.pushState( { amkTheatre: 1 }' ) && false !== strpos( $js, "addEventListener( 'popstate', onPop )" ), 'amk.js: dialog, aria-modal, inert page, Esc, Back button (history state)' );
+AMK_Test::ok( false !== strpos( $js, 'layer.requestFullscreen' ) && false !== strpos( $js, '! isIphone()' ) && false !== strpos( $js, 'THEATRE_WAIT = 300' ) && false !== strpos( $js, "iframe.setAttribute( 'src', 'about:blank' )" ) && false !== strpos( $js, 'whenSettled( build )' ), 'amk.js: full screen (not on iPhone), frame built after the layer settles, 300 ms reload on turning, frame removed on close' );
+$css = file_get_contents( AMK_DIR . 'assets/css/amk.css' );
+AMK_Test::ok( false !== strpos( $css, 'height: 100dvh' ) && false !== strpos( $css, 'env(safe-area-inset-top, 0px)' ) && false !== strpos( $css, 'z-index: 2147483000' ) && false !== strpos( $css, 'min-width: 72px' ) && false !== strpos( $css, 'min-width: 48px' ) && false !== strpos( $css, '.amk-theatre { animation: none; }' ), 'Stylesheet: 100dvh layer in the safe area above everything, 72 px play and 48 px ✕ buttons, reduced motion' );
 
 /* ------------------------------------------------------------------ */
 AMK_Test::section( '3-level access: site × course × lesson × viewer' );
