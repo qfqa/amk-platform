@@ -20,7 +20,9 @@
  *   - pixel check (as in player-visual.js): Drive's pop-out button is drawn within 80 px of the video area's
  *     top-right corner (in landscape that is the layer's top-right corner), the video covers ≥ 90 % of the
  *     area and the bottom edge of Drive's player is visible (not cut off);
- *   - turning the phone while open reloads the frame once (300 ms pause) at the new size;
+ *   - turning the phone while open resizes the frame without loading it again (1.0.10: the video keeps
+ *     playing); on Android, if the phone leaves full screen while turning, the layer stays open and a Full
+ *     screen button brings it back, while leaving full screen without turning (Back) still closes it;
  *   - ✕, the Back button and Esc each close it: the frame is removed (playback stops), the page does not
  *     jump, focus returns to the play button, and "Mark complete / Next lesson" ends up in view.
  * Computers (no theatre): desktop 1440 px, a touch-screen laptop (1366 px with touch) and a 900 px desktop window
@@ -29,8 +31,8 @@
  * Screenshots: AMK_SHOTS (e.g. docs/mobile-screenshots/player/theatre).
  *
  * AMK_REAL=1 uses the real Drive player (drive.google.com and Google's script hosts must be reachable).
- * Without it, Drive is replaced by a stand-in that, like Drive, lays its player out once, at the size its
- * frame has when it loads, never shorter than 300 px, and (like Drive's landscape phone layout) puts its
+ * Without it, Drive is replaced by a stand-in that, like Drive, lays its player out at the size of its frame
+ * (again when the frame is resized), never shorter than 300 px, and (like Drive's landscape phone layout) puts its
  * control row 420 px down in a landscape frame up to 480 px tall, so a shorter frame cuts it off.
  */
 'use strict';
@@ -69,7 +71,9 @@ function setting( key, value ) {
 }
 const wait = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 
-// Stand-in: lays out once and never below 300 px tall (like Drive).
+// Stand-in: never below 300 px tall (like Drive), and laid out again when its frame is resized, as Drive's
+// phone layouts are (measured with the real Drive player for 1.0.10). Its label text is kept as it was, so the
+// desktop screenshots of older versions still compare pixel for pixel.
 const STANDIN = `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>
 html,body{margin:0;height:100%;overflow:hidden;background:#202124}
 #amk-standin-player{position:absolute;left:0;top:0;overflow:hidden;background:repeating-linear-gradient(45deg,#c86a3c 0 18px,#6b8f4e 18px 36px,#e8e2d6 36px 54px)}
@@ -81,9 +85,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#202124}
 <section class="VUN2V qHQLBe" style="position:absolute;left:0;right:0;top:0;height:0"><button aria-label="Play" style="position:absolute;left:16px;width:96px;height:48px;border:0;background:#fff"></button><button aria-label="Settings" style="position:absolute;right:16px;width:48px;height:48px;border:0;background:#fff"></button></section>
 <style>section.qHQLBe{display:none}</style>
 <script>
-var p=document.getElementById('amk-standin-player'),W=innerWidth,H=Math.max(innerHeight,300);
-p.style.width=W+'px';p.style.height=H+'px';document.querySelector('.pop').style.left=(W-52)+'px';
-var need=(W>innerHeight&&innerHeight<=480)?420:300;document.querySelectorAll('section.VUN2V button').forEach(function(b){b.style.top=(Math.max(innerHeight,need)-60)+'px';});
+var p=document.getElementById('amk-standin-player');
+function lay(){var W=innerWidth,H=Math.max(innerHeight,300);p.style.width=W+'px';p.style.height=H+'px';document.querySelector('.pop').style.left=(W-52)+'px';
+var need=(W>innerHeight&&innerHeight<=480)?420:300;document.querySelectorAll('section.VUN2V button').forEach(function(b){b.style.top=(Math.max(innerHeight,need)-60)+'px';});}
+lay();addEventListener('resize',lay);var W=innerWidth,H=Math.max(innerHeight,300);
 document.documentElement.setAttribute('data-built',W+'x'+H);
 document.getElementById('play').addEventListener('click',function(){p.classList.add('playing');this.style.display='none';parent.postMessage('amk-standin-playing','*');});
 </script></body></html>`;
@@ -231,6 +236,9 @@ async function state( page ) {
 			inert: document.querySelectorAll( '[data-amk-inert]' ).length,
 			fullscreen: ( document.fullscreenElement || document.webkitFullscreenElement ) === L,
 			reloads: L.getAttribute( 'data-amk-reloads' ) || '0',
+			turns: L.getAttribute( 'data-amk-turns' ) || '0',
+			fsBtn: L.querySelector( '.amk-theatre__fs:not([hidden])' ) ? r( L.querySelector( '.amk-theatre__fs' ) ) : null,
+			fsBtnLabel: ( L.querySelector( '.amk-theatre__fs' ) || { getAttribute: () => '' } ).getAttribute( 'aria-label' ),
 			built: L.getAttribute( 'data-amk-built' ),
 			portrait: L.classList.contains( 'is-portrait' ),
 		};
@@ -540,7 +548,8 @@ async function runView( browser, dname, base, orient, ids ) {
 	ok( 'frame' === t1 && 'frame' === t2, `${ tag }: focus trap (Tab → ${ t1 }, Shift+Tab → ${ t2 })` );
 	await page.evaluate( () => document.querySelector( '.amk-theatre__close' ).focus() );
 
-	// Turn the phone while open: one reload (300 ms pause) at the new size, even after two quick resizes.
+	// Turn the phone while open (1.0.10): the frame is only resized, never loaded again, so the video keeps
+	// playing; Drive lays its controls out again for the new shape. Even after two quick resizes.
 	const turned = { width: opts.viewport.height, height: opts.viewport.width };
 	// Chromium: the layer is in full screen, where the window cannot be resized, so the phone is turned
 	// through the device emulation (as a real rotation: new size + orientation).
@@ -553,23 +562,74 @@ async function runView( browser, dname, base, orient, ids ) {
 			await page.setViewportSize( size );
 		}
 	}
+	const before = driveFrame( page );
+	const mark = before ? await before.evaluate( () => {
+		window.__amkMark = 'same-document';
+		const pl = document.getElementById( 'amk-standin-player' );
+		return { playing: !! ( pl && pl.classList.contains( 'playing' ) ) };
+	} ) : null;
 	await resize( { width: Math.round( ( turned.width + opts.viewport.width ) / 2 ), height: Math.round( ( turned.height + opts.viewport.height ) / 2 ) } );
 	await wait( 120 );
 	await resize( turned );
 	await wait( 1200 );
-	await waitFrame( page );
 	const r = await state( page );
 	const fr = driveFrame( page );
-	const rin = fr ? await fr.evaluate( () => ( { w: innerWidth, h: innerHeight } ) ) : null;
+	const rin = fr ? await fr.evaluate( () => ( { w: innerWidth, h: innerHeight, mark: window.__amkMark || '', playing: !! ( document.getElementById( 'amk-standin-player' ) || { classList: { contains: () => false } } ).classList.contains( 'playing' ) } ) ) : null;
 	const rv = r.video;
 	const rExpH = Math.max( rv.h, MIN_H ), rExpW = rv.h < MIN_H ? Math.round( rv.w * MIN_H / rv.h ) : rv.w;
-	ok( '1' === r.reloads && !! rin && Math.abs( rin.w - rExpW ) <= 2 && Math.abs( rin.h - rExpH ) <= 2 && r.portrait === ! portrait, `${ tag }: turned while open → frame reloaded once (${ r.reloads }) at the new size (${ rin ? rin.w + '×' + rin.h : '-' }, video ${ rv.w }×${ rv.h })` );
+	ok( '0' === r.reloads && !! rin && 'same-document' === rin.mark && fr === before && r.portrait === ! portrait, `${ tag }: turned while open → the same Drive player, not loaded again (reloads ${ r.reloads }, turns ${ r.turns })` );
+	ok( !! rin && Math.abs( rin.w - rExpW ) <= 2 && Math.abs( rin.h - rExpH ) <= 2, `${ tag }: … resized to the new shape (${ rin ? rin.w + '×' + rin.h : '-' }, video ${ rv.w }×${ rv.h })` );
+	if ( ! REAL ) {
+		ok( mark && mark.playing && rin && rin.playing, `${ tag }: … and the video keeps playing (no restart)` );
+	}
 	await shot( page, file + '-5-turned', cdp );
 	if ( fr ) {
 		await checkControls( page, fr, r, tag + ' (turned)', file + '-5b-turned-controls', cdp );
 	}
-	await resize( opts.viewport );
-	await wait( 1200 );
+	if ( 'android-pixel7' === dname ) {
+		// Some phones leave full screen when they are turned: the layer stays open, the video keeps playing,
+		// and in landscape a Full screen button brings full screen back. Portrait stays exactly as in 1.0.9
+		// (no button there). Turned back here, leaving full screen at once.
+		await resize( opts.viewport );
+		await wait( 150 );
+		await page.evaluate( () => document.exitFullscreen() );
+		await wait( 1200 );
+		let x = await state( page );
+		const fx = driveFrame( page );
+		const fxm = fx ? await fx.evaluate( () => window.__amkMark || '' ) : '';
+		ok( x.open && ! x.fullscreen && 'same-document' === fxm, `${ tag }: full screen left just after turning → layer stays open with the same video` );
+		if ( portrait ) {
+			ok( ! x.fsBtn, `${ tag }: … no Full screen button in portrait (portrait unchanged)` );
+			await resize( turned );
+			await wait( 1200 );
+			x = await state( page );
+		}
+		ok( ! x.portrait && x.fsBtn && x.fsBtn.w >= 48 && x.fsBtn.h >= 48 && 'Full screen' === x.fsBtnLabel, `${ tag }: … in landscape a Full screen button ${ x.fsBtn ? x.fsBtn.w + '×' + x.fsBtn.h : '-' } appears` );
+		const ov = x.video, fb = x.fsBtn;
+		ok( !! fb && fb.x + fb.w <= ov.x, `${ tag }: … in the ✕ strip beside the video, not over Drive's controls` );
+		await shot( page, file + '-5c-fullscreen-button', cdp );
+		if ( fb ) {
+			await page.touchscreen.tap( fb.x + fb.w / 2, fb.y + fb.h / 2 );
+			await wait( 1200 );
+		}
+		const y = await state( page );
+		ok( y.open && y.fullscreen && ! y.fsBtn, `${ tag }: … a tap on it puts the layer back in full screen (button hidden again)` );
+		if ( portrait ) {
+			await resize( opts.viewport );
+			await wait( 1200 );
+		}
+		// Leaving full screen without turning the phone is the Back button: that closes the video.
+		await wait( 2000 );
+		await page.evaluate( () => document.exitFullscreen() );
+		await wait( 1500 );
+		ok( ! ( await state( page ) ).open, `${ tag }: full screen left without turning (Android Back) → the layer closes` );
+		await page.evaluate( () => window.scrollTo( 0, 0 ) );
+		savedY = ( await openTheatre( page ) ).savedY;
+		await waitFrame( page );
+	} else {
+		await resize( opts.viewport );
+		await wait( 1200 );
+	}
 
 	// Close with ✕.
 	await recordScroll( page );

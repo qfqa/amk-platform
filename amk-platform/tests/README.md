@@ -89,13 +89,15 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    420 px tall and scaled down when shorter); Drive's own controls, shown for the check, all lie inside the frame
    and none is under ✕, the title or the hint (also after turning the phone); from screenshot pixels, Drive's pop-out
    is within 80 px of the video's top-right corner (in landscape, the layer's), the video covers ≥ 90 % and its
-   bottom edge shows; turning the phone while open reloads the frame once at the new size; ✕, Back and Esc each
+   bottom edge shows; turning the phone while open keeps the same Drive player (not loaded again, so the video keeps
+   playing) and only resizes it; on Android, if full screen ends as the phone turns, the layer stays open and offers
+   a Full screen button in landscape only (never in portrait), while leaving full screen without turning still closes it like Back; ✕, Back and Esc each
    close it, remove the frame, restore the page without a jump, return focus and bring "Next lesson" into view;
    reduced motion; computers unchanged (desktop 1440 px, a touch-screen laptop 1366 px with touch, a 900 px desktop
    window: Drive player on the page, no poster, no thumbnail download, a click plays in the page); the course
    picture when Drive has no
    thumbnail; theatre off; and the AMK player's fallback to Drive also getting the poster. Without `AMK_REAL=1`,
-   Drive is a stand-in that lays out once, is never shorter than 300 px and, like Drive's landscape phone
+   Drive is a stand-in that lays itself out again when resized, is never shorter than 300 px and, like Drive's landscape phone
    layout, puts its control row 420 px down in a wide frame up to 480 px tall. Steps 7 and 8 switch the
    theatre off while they run (they check the Drive player on the page).
    Desktop before/after proof: run `AMK_ONLY=desktop AMK_LABEL=before AMK_SHOTS=<folder>` with the previous version

@@ -1017,6 +1017,7 @@
 	// windows keep the Drive player on the page.
 	var THEATRE_MQ = '(max-width: 1024px) and (pointer: coarse)';
 	var THEATRE_WAIT = 300;
+	var THEATRE_TURN = 1500; // A full screen exit this soon after the phone was turned is the phone's doing, not Back.
 	var THEATRE_BAR = 64; // Portrait: the top bar for ✕, the title and the rotate hint.
 	var THEATRE_SIDE = 64; // Landscape: the strip on the left for ✕.
 	var THEATRE_MIN_H = 420; // Drive's landscape controls need a frame at least this tall.
@@ -1092,6 +1093,10 @@
 			var hintTimer = 0;
 			var fsWas = null;
 			var reloads = 0;
+			var lastTurn = 0;
+			var lastShape = '';
+			var fsBtn = null;
+			var fsReady = false;
 
 			function isIphone() {
 				return /iPhone|iPod/.test( navigator.userAgent );
@@ -1117,8 +1122,16 @@
 				holder.style.top = top + 'px';
 				layer.classList.toggle( 'is-portrait', portrait );
 				layer.classList.toggle( 'is-landscape', ! portrait );
+				var shape = portrait ? 'p' : 'l';
+				if ( lastShape && shape !== lastShape ) {
+					lastTurn = Date.now();
+					layer.setAttribute( 'data-amk-turns', String( ( parseInt( layer.getAttribute( 'data-amk-turns' ) || '0', 10 ) || 0 ) + 1 ) );
+				}
+				lastShape = shape;
+				updateFs();
 				if ( iframe ) {
 					fitDrive( holder, iframe, THEATRE_MIN_H );
+					layer.setAttribute( 'data-amk-size', w + 'x' + h );
 				}
 				return w + 'x' + h;
 			}
@@ -1171,17 +1184,54 @@
 				}
 				raf( step );
 			}
-			function onResize() {
+			// Turning the phone (1.0.10): the frame is only resized, never loaded again, so the video keeps
+			// playing from where it was. Drive lays its controls out again by itself when its frame changes
+			// shape (its phone layouts are CSS media queries on the frame's own size).
+			function onResize( e ) {
 				if ( ! opened || ! holder ) {
 					return;
+				}
+				if ( e && 'orientationchange' === e.type ) {
+					lastTurn = Date.now();
 				}
 				layout();
 				clearTimeout( resizeTimer );
 				resizeTimer = setTimeout( function () {
-					if ( opened && iframe && layout() !== builtFor ) {
-						build();
+					if ( opened ) {
+						layout();
+						updateFs();
 					}
 				}, THEATRE_WAIT );
+			}
+			// Full screen button: landscape only (portrait stays exactly as in 1.0.9), only where the browser can
+			// put the layer in full screen (not iPhone), and only while the layer is not in full screen (it was
+			// refused, or the phone left it while turning).
+			function canFs() {
+				return !! ( layer && ( layer.requestFullscreen || layer.webkitRequestFullscreen ) && ! isIphone() );
+			}
+			function updateFs() {
+				if ( ! fsBtn || ! layer ) {
+					return;
+				}
+				// Not before the first full-screen request has been answered (no flash while it is pending).
+				var show = fsReady && canFs() && ! fsElement() && layer.classList.contains( 'is-landscape' );
+				fsBtn.hidden = ! show;
+			}
+			function goFs() {
+				var req = layer && ( layer.requestFullscreen || layer.webkitRequestFullscreen );
+				if ( ! req ) {
+					return null;
+				}
+				try {
+					var p = req.call( layer, { navigationUI: 'hide' } );
+					if ( p && p.catch ) {
+						p.catch( updateFs );
+					}
+					return p || true;
+				} catch ( err ) {
+					updateFs();
+					return null;
+				}
 			}
 			function onKey( e ) {
 				if ( ! opened ) {
@@ -1194,7 +1244,7 @@
 				}
 				if ( 'Tab' === e.key ) {
 					// Focus stays in the layer: ✕ and the video.
-					var items = [ layer.querySelector( '.amk-theatre__close' ), iframe ].filter( Boolean );
+					var items = [ layer.querySelector( '.amk-theatre__close' ), fsBtn && ! fsBtn.hidden ? fsBtn : null, iframe ].filter( Boolean );
 					var i = items.indexOf( doc.activeElement );
 					e.preventDefault();
 					items[ ( i + ( e.shiftKey ? items.length - 1 : 1 ) ) % items.length ].focus();
@@ -1217,16 +1267,27 @@
 			function onFs() {
 				var el = fsElement();
 				// Back or Esc on Android leaves the layer's full screen: that closes the video too. Leaving
-				// Drive's own full screen (its button inside the video) keeps the layer open.
+				// Drive's own full screen (its button inside the video) keeps the layer open. Some phones also
+				// leave full screen when they are turned: then the layer stays open (the video keeps playing)
+				// and the Full screen button appears.
 				if ( opened && ! el && fsWas === layer ) {
 					setTimeout( function () {
-						if ( opened ) {
-							close( false );
+						if ( ! opened || fsElement() ) {
+							return;
 						}
-					}, 150 );
+						if ( Date.now() - lastTurn < THEATRE_TURN ) {
+							updateFs();
+							return;
+						}
+						close( false );
+					}, 500 );
 				}
 				fsWas = el;
 				onResize();
+				updateFs();
+			}
+			function onTurn() {
+				lastTurn = Date.now();
 			}
 			function lockPage() {
 				savedY = window.pageYOffset || doc.documentElement.scrollTop || 0;
@@ -1272,6 +1333,9 @@
 				}
 				opened = true;
 				reloads = 0;
+				lastTurn = 0;
+				lastShape = '';
+				fsReady = false;
 				layer = doc.createElement( 'div' );
 				layer.className = 'amk-theatre';
 				layer.setAttribute( 'role', 'dialog' );
@@ -1301,7 +1365,18 @@
 				hint = doc.createElement( 'p' );
 				hint.className = 'amk-theatre__hint';
 				hint.setAttribute( 'aria-live', 'polite' );
+				// Full screen again (Android), for when the phone left full screen or refused it.
+				fsBtn = doc.createElement( 'button' );
+				fsBtn.type = 'button';
+				fsBtn.className = 'amk-theatre__fs';
+				fsBtn.hidden = true;
+				fsBtn.setAttribute( 'aria-label', t( 'thFull', 'Full screen' ) );
+				fsBtn.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+				fsBtn.addEventListener( 'click', function () {
+					goFs();
+				} );
 				stage.appendChild( btn );
+				stage.appendChild( fsBtn );
 				stage.appendChild( label );
 				stage.appendChild( hint );
 				layer.appendChild( stage );
@@ -1321,6 +1396,9 @@
 				doc.addEventListener( 'focusin', onFocus, true );
 				doc.addEventListener( 'fullscreenchange', onFs );
 				doc.addEventListener( 'webkitfullscreenchange', onFs );
+				if ( window.screen && window.screen.orientation && window.screen.orientation.addEventListener ) {
+					window.screen.orientation.addEventListener( 'change', onTurn );
+				}
 				btn.focus( { preventScroll: true } );
 				layout();
 				// Rotate hint: portrait only, gone after 3 seconds.
@@ -1337,26 +1415,25 @@
 				}, 3000 );
 				// Full screen where the browser can do it for the layer (Android Chrome). Not on iPhone:
 				// Safari there has no full screen for page elements, the layer already covers the screen.
-				var req = layer.requestFullscreen || layer.webkitRequestFullscreen;
 				var waitFs = false;
-				if ( req && ! isIphone() ) {
-					try {
-						var p = req.call( layer, { navigationUI: 'hide' } );
-						waitFs = true;
-						if ( p && p.then ) {
-							p.then( settle, settle );
-						} else {
-							setTimeout( settle, 250 );
-						}
-					} catch ( e ) {
-						waitFs = false;
+				if ( canFs() ) {
+					var p = goFs();
+					waitFs = !! p;
+					if ( p && p.then ) {
+						p.then( settle, settle );
+					} else if ( p ) {
+						setTimeout( settle, 250 );
 					}
 				}
 				var settled = false;
 				function settle() {
 					if ( ! settled ) {
 						settled = true;
-						whenSettled( build );
+						whenSettled( function () {
+							build();
+							fsReady = true;
+							updateFs();
+						} );
 					}
 				}
 				if ( waitFs ) {
@@ -1378,6 +1455,9 @@
 				doc.removeEventListener( 'focusin', onFocus, true );
 				doc.removeEventListener( 'fullscreenchange', onFs );
 				doc.removeEventListener( 'webkitfullscreenchange', onFs );
+				if ( window.screen && window.screen.orientation && window.screen.orientation.removeEventListener ) {
+					window.screen.orientation.removeEventListener( 'change', onTurn );
+				}
 				if ( fsElement() ) {
 					try {
 						var ex = ( doc.exitFullscreen || doc.webkitExitFullscreen ).call( doc );
@@ -1396,7 +1476,7 @@
 					iframe = null;
 				}
 				layer.parentNode.removeChild( layer );
-				layer = stage = holder = hint = label = null;
+				layer = stage = holder = hint = label = fsBtn = null;
 				unlockPage();
 				poster.focus( { preventScroll: true } );
 

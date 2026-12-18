@@ -68,8 +68,15 @@
   - Not testable here: a real phone, and Drive actually playing (stream hosts blocked): how Drive fits the moving video into a tall portrait frame while it plays.
   - ZIP: dist/amk-platform-v1.0.9.zip.
 
+- v1.0.10 (18 Dec 2026): Drive theatre fix for landscape: turning the phone no longer restarts the video.
+  - Reported from a real Android phone: turning to landscape made the page look reloaded, the video restarted and Drive's controls were wrong. Cause: the theatre loaded Drive again at the new size on every turn (1.0.8 design), which restarted it and also ended full screen.
+  - Now the same Drive player is only resized (a probe confirmed Drive lays out its controls again on resize, without loading again: portrait 412 × 775 → landscape 790 × 420 → portrait, all controls inside each time).
+  - Android: if full screen ends within 1.5 s of a turn, the layer stays open and, in landscape only, shows a 48 px Full screen button under ✕. Leaving full screen without a turn still closes it (Back). Portrait is unchanged (1.0.9 screenshots compared pixel by pixel).
+  - Fixed: text-update versions compared as strings (max() put 1.0.9 above 1.0.10); new AMK_Content_Updates::newest().
+  - ZIP: dist/amk-platform-v1.0.10.zip.
+
 ## In progress
-- Nothing. v1.0.9 complete.
+- Vimeo provider (planned as 1.1.0), paused for 1.0.10.
 - Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes

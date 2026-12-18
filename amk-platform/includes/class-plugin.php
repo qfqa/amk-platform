@@ -130,6 +130,7 @@ final class AMK_Plugin {
 					'loading'   => __( 'Loading…', 'amk-platform' ),
 					'thClose'   => __( 'Close video', 'amk-platform' ),
 					'thRotate'  => __( 'Rotate your phone for full screen', 'amk-platform' ),
+					'thFull'    => __( 'Full screen', 'amk-platform' ),
 					/* translators: %s lesson title */
 					'thDialog'  => __( 'Video: %s', 'amk-platform' ),
 				),
