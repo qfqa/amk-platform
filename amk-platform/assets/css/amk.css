@@ -1242,14 +1242,17 @@ body.amk-site .woocommerce-MyAccount-navigation a { text-decoration: none !impor
 	font: 600 13px/1.3 var(--amk-sans, system-ui, sans-serif); color: rgba(255, 255, 255, .9); text-shadow: 0 1px 3px rgba(0, 0, 0, .85); pointer-events: none;
 	overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: opacity .4s ease;
 }
+/* Portrait (1.0.9): ✕, the title and the rotate hint sit in a 64 px bar above the video, never over Drive's controls. */
+.amk-theatre.is-portrait .amk-theatre__title { top: 8px; right: 12px; height: 24px; }
 .amk-theatre__hint {
-	position: absolute; left: 16px; right: 16px; bottom: 24px; z-index: 2; margin: 0; text-align: center; pointer-events: none;
-	font: 600 14px/1.4 var(--amk-sans, system-ui, sans-serif); color: #fff; transition: opacity .4s ease;
+	position: absolute; top: 34px; left: 68px; right: 12px; z-index: 2; height: 22px; margin: 0; display: flex; align-items: center; gap: 6px;
+	pointer-events: none; overflow: hidden; white-space: nowrap;
+	font: 600 12px/1.3 var(--amk-sans, system-ui, sans-serif); color: #fff; transition: opacity .4s ease;
 }
-.amk-theatre__hint svg { display: inline-block; vertical-align: -5px; margin-right: 8px; color: #F2B035; }
+.amk-theatre__hint svg { flex: 0 0 auto; width: 16px; height: 16px; color: #F2B035; }
 .amk-theatre__hint[hidden], .amk-theatre.is-landscape .amk-theatre__hint { display: none; }
 .amk-theatre.is-quiet .amk-theatre__hint { opacity: 0; }
-/* Landscape: the video uses the whole screen, so the title fades after 3 seconds (✕ stays). */
+/* Landscape: ✕ has its own strip on the left; the title lies over the top of the video, so it fades after 3 seconds. */
 .amk-theatre.is-landscape.is-quiet .amk-theatre__title { opacity: 0; }
 html.amk-theatre-open, html.amk-theatre-open body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) {

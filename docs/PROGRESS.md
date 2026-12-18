@@ -60,8 +60,16 @@
   - Not testable here: real phones (Safari toolbars, notch, Android's real Back gesture and full-screen behaviour), and Drive actually playing (the stream hosts are blocked here).
   - ZIP: dist/amk-platform-v1.0.8.zip.
 
+- v1.0.9 (18 Dec 2026): Drive theatre fix: Drive's own controls now show in full on phones.
+  - Reported from a real Android phone: in portrait, Drive's play button and time row were hidden below the video. Cause: the 1.0.8 portrait video was a 16:9 box (Drive built at 533 × 300, scaled to 412 × 232). Drive picks its controls from its frame's shape; a wide frame up to 480 px tall gets the landscape layout, which needs 420 px, so the play row (292–368 px) fell outside the 300 px frame.
+  - Portrait: Drive fills the safe area below a 64 px top bar (✕, title, rotate hint), so it uses its phone layout (all controls fit; e.g. 412 × 775 on a Pixel 7, lowest control at 739 px). Landscape: Drive fills the safe area right of a 64 px ✕ strip and is built at least 420 px tall, scaled down to the screen (Pixel 7: 790 × 420 → 775 × 412). The inline desktop player keeps its 300 px rule unchanged.
+  - Tests: theatre.js now reveals Drive's controls and checks they are all inside the frame and none is under ✕/title/hint (portrait, landscape and after turning). On the 1.0.8 code the check fails in portrait (play button ends at 368 of 300 px), matching the photo. Android "turned" screenshots are taken through CDP (Playwright's screenshot turned the emulated phone back).
+  - Results: theatre.js real 224/224 and stand-in 224/224; desktop 1440 px 1.0.7 vs 1.0.9: 0 of 1,296,000 pixels differ (real and stand-in); server 605/605; run.js 64/64; admin-roles.js 140/140; access-admin.js 35/35; mobile 39/39; player.js 108/108; player-visual.js 36/36; custom-player.js stand-in 84/84 and real 99/99. Clean site upgraded 1.0.8 → 1.0.9 by ZIP upload: server 605/605, run.js 64/64, theatre.js 222/222.
+  - Not testable here: a real phone, and Drive actually playing (stream hosts blocked): how Drive fits the moving video into a tall portrait frame while it plays.
+  - ZIP: dist/amk-platform-v1.0.9.zip.
+
 ## In progress
-- Nothing. v1.0.8 complete.
+- Nothing. v1.0.9 complete.
 - Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes

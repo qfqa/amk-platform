@@ -875,15 +875,17 @@
 	var RELOAD_PX = 80;
 	var RELOAD_WAIT = 400;
 
-	function fitDrive( box, frame ) {
+	// minH: the shortest frame Drive gets (default 300 px; the theatre asks for more, see below).
+	function fitDrive( box, frame, minH ) {
 		var r = box.getBoundingClientRect();
 		var w = r.width;
 		var h = r.height || ( w * 9 ) / 16;
 		var st = frame.style;
-		if ( w > 0 && h > 0 && h < DRIVE_MIN_H ) {
-			var k = DRIVE_MIN_H / h;
+		minH = minH || DRIVE_MIN_H;
+		if ( w > 0 && h > 0 && h < minH ) {
+			var k = minH / h;
 			st.setProperty( 'width', ( w * k ) + 'px', 'important' );
-			st.setProperty( 'height', DRIVE_MIN_H + 'px', 'important' );
+			st.setProperty( 'height', minH + 'px', 'important' );
 			st.setProperty( 'max-width', 'none', 'important' );
 			st.setProperty( 'max-height', 'none', 'important' );
 			st.setProperty( 'right', 'auto', 'important' );
@@ -998,14 +1000,26 @@
 	 * Mobile theatre for Google Drive (1.0.8). On phones and tablets the Drive frame is not put on the page:
 	 * a poster with a play button is shown instead. A tap opens a black layer over the whole screen, and the
 	 * Drive frame is created only once that layer has its final size, so Drive builds its player at full
-	 * size. Portrait: the largest 16:9 that fits; landscape: the whole safe area. Closing (✕, Back, Esc)
-	 * removes the frame, which stops the video. Computers keep the Drive player on the page.
+	 * size. Closing (✕, Back, Esc) removes the frame, which stops the video. Computers keep the Drive player
+	 * on the page.
+	 *
+	 * Layout (1.0.9). Drive picks its phone controls from the shape of its own frame:
+	 *   - a portrait frame gets the phone layout (big play button, ±10 s, time, then volume / CC / speed /
+	 *     settings), which fits in any portrait frame from 420 px tall;
+	 *   - a landscape frame up to 480 px tall gets the landscape layout (seek bar at the top, play row at the
+	 *     bottom), which needs 420 px: in a shorter frame Drive's play row is cut off at the bottom.
+	 * So in portrait the frame fills the screen below a 64 px top bar (✕, title, rotate hint), and in
+	 * landscape it fills the screen right of a 64 px strip for ✕ (so ✕ never covers Drive's seek bar), built
+	 * at least 420 px tall and scaled down to fit when the screen is shorter.
 	 * ---------------------------------------------------------------- */
 	// Phones and tablets only: BOTH a screen up to 1024 px wide AND a touch screen as the main pointer.
 	// Computers, touch-screen laptops (their main pointer is the trackpad or mouse) and narrow desktop
 	// windows keep the Drive player on the page.
 	var THEATRE_MQ = '(max-width: 1024px) and (pointer: coarse)';
 	var THEATRE_WAIT = 300;
+	var THEATRE_BAR = 64; // Portrait: the top bar for ✕, the title and the rotate hint.
+	var THEATRE_SIDE = 64; // Landscape: the strip on the left for ✕.
+	var THEATRE_MIN_H = 420; // Drive's landscape controls need a frame at least this tall.
 
 	function theatreWanted() {
 		return !! ( window.matchMedia && window.matchMedia( THEATRE_MQ ).matches );
@@ -1089,27 +1103,22 @@
 				var r = stage.getBoundingClientRect();
 				return { w: Math.floor( r.width ), h: Math.floor( r.height ) };
 			}
-			// Portrait: the largest 16:9 that fits. Landscape: the whole safe area.
+			// Portrait: the whole safe area below the top bar. Landscape: the whole safe area right of the ✕ strip.
 			function layout() {
 				var s = size();
-				var w = s.w;
-				var h = s.h;
 				var portrait = s.h > s.w;
-				if ( portrait ) {
-					h = Math.round( ( w * 9 ) / 16 );
-					if ( h > s.h ) {
-						h = s.h;
-						w = Math.round( ( h * 16 ) / 9 );
-					}
-				}
+				var top = portrait ? Math.min( THEATRE_BAR, Math.round( s.h / 4 ) ) : 0;
+				var left = portrait ? 0 : Math.min( THEATRE_SIDE, Math.round( s.w / 4 ) );
+				var w = Math.max( s.w - left, 0 );
+				var h = Math.max( s.h - top, 0 );
 				holder.style.width = w + 'px';
 				holder.style.height = h + 'px';
-				holder.style.left = Math.round( ( s.w - w ) / 2 ) + 'px';
-				holder.style.top = Math.round( ( s.h - h ) / 2 ) + 'px';
+				holder.style.left = left + 'px';
+				holder.style.top = top + 'px';
 				layer.classList.toggle( 'is-portrait', portrait );
 				layer.classList.toggle( 'is-landscape', ! portrait );
 				if ( iframe ) {
-					fitDrive( holder, iframe );
+					fitDrive( holder, iframe, THEATRE_MIN_H );
 				}
 				return w + 'x' + h;
 			}
@@ -1130,8 +1139,8 @@
 				iframe.setAttribute( 'data-amk-theatre-frame', '' );
 				iframe.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;margin:0;padding:0;border-radius:0;background:#000';
 				holder.appendChild( iframe );
-				// Sized (and scaled when Drive's 300 px minimum is taller than the space) before Drive loads.
-				fitDrive( holder, iframe );
+				// Sized (and scaled when the space is less than 420 px tall) before Drive loads.
+				fitDrive( holder, iframe, THEATRE_MIN_H );
 				iframe.setAttribute( 'src', url );
 				builtFor = key;
 				layer.setAttribute( 'data-amk-built', key );

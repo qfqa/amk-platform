@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.8.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.9.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -52,7 +52,7 @@ AMK Learning → Video links. Paste the Google Drive share link of each video (s
 AMK Settings → Video: create a Google Drive API key (the steps are on that screen), paste it, save and press "Test key". The video files must allow viewers to download them; files with downloading switched off keep using the Drive player. Without a key, Drive videos use the Drive player as before.
 
 = Why does a Drive video open full screen on phones? =
-That is the mobile theatre (AMK Settings → Video → "Mobile theatre mode for Drive"). Google's Drive player is built for big screens: squeezed into a phone page, its buttons end up small and cramped. So phones and tablets show a picture with a play button, and the video opens on a black full-screen layer where Drive has room. Close it with ✕ or the phone's Back button. Switch it off there to show the Drive player on the page on every device.
+That is the mobile theatre (AMK Settings → Video → "Mobile theatre mode for Drive"). Google's Drive player is built for big screens: squeezed into a phone page, its buttons end up small and cramped. So phones and tablets show a picture with a play button, and the video opens on a black full-screen layer where Drive has room and shows its own phone controls. Close it with ✕ or the phone's Back button. Switch it off there to show the Drive player on the page on every device.
 
 = Does the plugin contact other services? =
 Only when you use them: lesson videos load from Google Drive (drive.google.com, and with an API key the Google Drive API at www.googleapis.com; on phones the theatre poster loads the video's thumbnail from drive.google.com / lh3.googleusercontent.com) or YouTube (youtube-nocookie.com; the AMK player also loads YouTube's player script from www.youtube.com). The "Test key" button and the Video links check ask the Google Drive API from your server. Payments use Stripe and PayPal through WooCommerce.
@@ -64,6 +64,9 @@ AMK Settings → Setup → "Sample content" → **Delete sample content**. It mo
 No. Text you changed in Elementor is never replaced. Only untouched default text can be refreshed, and you can undo that.
 
 == Upgrade Notice ==
+
+= 1.0.9 =
+Fix for the Drive theatre on phones: in portrait, Drive's play button and time row were cut off below the video. Drive now gets a full-height portrait frame and shows its own phone controls in full; in landscape it gets the room its controls need. Computers are unchanged. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 = 1.0.8 =
 Google Drive lessons on phones and tablets now open in a full-screen "theatre", where Drive's player is built at full size: a poster with a play button on the page, and a black full-screen layer on tap. Computers are unchanged. It can be switched off in AMK Settings → Video. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
@@ -90,6 +93,13 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.9 =
+* Drive theatre on phones, portrait: Drive's play button, ±10 seconds and time row were cut off below the video (reported on an Android phone). Cause: in 1.0.8 the portrait video was a 16:9 box only about 230 px tall. Drive chooses its controls from the shape of its own frame: a wide frame gets the landscape layout (seek bar at the top, play row at the bottom), which needs 420 px of height, so in that box the play row fell below the frame. Drive's player is now given the whole screen below a 64 px top bar that holds ✕, the lesson title and the rotate hint. A tall frame gets Drive's own phone layout (big play button, ±10 seconds, time, then volume, captions, speed and settings), and all of it fits. While the video is paused, Drive's picture fills the frame; while it plays, Drive draws the video itself.
+* Drive theatre, landscape: Drive's frame is built at least 420 px tall (scaled down to fit when the screen is shorter, as on most phones), so the play row at the bottom is no longer cut off either. ✕ now has its own 64 px strip on the left, so it no longer covers the start of Drive's seek bar.
+* The rotate hint moved from the bottom of the screen (where it lay over Drive's controls) to the top bar, under the title.
+* Computers, touch-screen laptops and desktop windows are unchanged: the inline Drive player keeps its own sizing. The test compares 1440 px desktop screenshots of 1.0.7 and 1.0.9 pixel by pixel. YouTube and the AMK player are unchanged.
+* Tests: tests/browser/theatre.js now shows Drive's own controls (which Drive hides until the video is touched) and checks that every control lies inside the frame and none is under ✕, the title or the hint, in portrait and landscape and after turning the phone. On the 1.0.8 code this check fails in portrait, with the play button ending at 368 px in a 300 px frame, which matches the phone photo. The test's Android "turned" screenshots are now taken through CDP, because Playwright's own screenshot turned the emulated phone back.
 
 = 1.0.8 =
 * Mobile theatre mode for Google Drive lessons (AMK Settings → Video → "Mobile theatre mode for Drive", on by default). On phones and tablets (a touch screen up to 1024 px wide: both must be true) the Drive player is no longer squeezed into the page. The lesson shows a 16:9 poster instead: Drive's thumbnail of the video (or the course picture if there is none), a large gold play button, "Tap to watch" with the lesson length, and a soft dark gradient. The poster is a button with no Drive link, and it loads nothing from Drive until it is shown.

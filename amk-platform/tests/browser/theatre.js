@@ -1,5 +1,5 @@
 /**
- * AMK mobile theatre for Google Drive (1.0.8) — browser test.
+ * AMK mobile theatre for Google Drive (1.0.8, layout 1.0.9) — browser test.
  *
  * Run on a TEST site (it creates one course with one public Drive lesson and removes it at the end):
  *   AMK_URL=http://localhost:8088 AMK_WP="wp --allow-root --path=/path/to/wordpress" \
@@ -11,8 +11,12 @@
  *     no Drive frame on the page);
  *   - a tap opens the layer: fixed, full viewport, black, above everything, dialog + aria-modal, page
  *     scroll locked, ✕ ≥ 48 px top-left, title, rotate hint in portrait only (gone after 3 s), focus trap;
- *   - the Drive frame is created only now and fills the layer correctly: portrait = the largest 16:9 that
- *     fits, landscape = the whole safe area; no rounded corners; on Android the layer is in full screen;
+ *   - the Drive frame is created only now and fills the layer correctly: portrait = the whole safe area
+ *     below a 64 px top bar (✕, title, hint), landscape = the whole safe area right of a 64 px strip for ✕,
+ *     built at least 420 px tall (scaled down to fit when shorter); no rounded corners; on Android the
+ *     layer is in full screen;
+ *   - Drive's own controls (revealed for the check) all lie inside the frame and none is under ✕, the
+ *     title or the hint (1.0.8 cut off Drive's play row in portrait: its frame was 300 px tall);
  *   - pixel check (as in player-visual.js): Drive's pop-out button is drawn within 80 px of the video area's
  *     top-right corner (in landscape that is the layer's top-right corner), the video covers ≥ 90 % of the
  *     area and the bottom edge of Drive's player is visible (not cut off);
@@ -26,7 +30,8 @@
  *
  * AMK_REAL=1 uses the real Drive player (drive.google.com and Google's script hosts must be reachable).
  * Without it, Drive is replaced by a stand-in that, like Drive, lays its player out once, at the size its
- * frame has when it loads, and never shorter than 300 px.
+ * frame has when it loads, never shorter than 300 px, and (like Drive's landscape phone layout) puts its
+ * control row 420 px down in a landscape frame up to 480 px tall, so a shorter frame cuts it off.
  */
 'use strict';
 const fs = require( 'fs' );
@@ -73,9 +78,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#202124}
 .pop{position:absolute;top:12px;width:40px;height:40px;background:#0009}
 #label{position:absolute;left:12px;bottom:12px;color:#fff;font:600 13px system-ui;background:#0008;padding:2px 6px}
 </style></head><body><div id="amk-standin-player"><div id="play"></div><div id="label">TEST STAND-IN (lays out once)</div></div><div class="pop" aria-label="Pop-out"></div>
+<section class="VUN2V qHQLBe" style="position:absolute;left:0;right:0;top:0;height:0"><button aria-label="Play" style="position:absolute;left:16px;width:96px;height:48px;border:0;background:#fff"></button><button aria-label="Settings" style="position:absolute;right:16px;width:48px;height:48px;border:0;background:#fff"></button></section>
+<style>section.qHQLBe{display:none}</style>
 <script>
 var p=document.getElementById('amk-standin-player'),W=innerWidth,H=Math.max(innerHeight,300);
 p.style.width=W+'px';p.style.height=H+'px';document.querySelector('.pop').style.left=(W-52)+'px';
+var need=(W>innerHeight&&innerHeight<=480)?420:300;document.querySelectorAll('section.VUN2V button').forEach(function(b){b.style.top=(Math.max(innerHeight,need)-60)+'px';});
 document.documentElement.setAttribute('data-built',W+'x'+H);
 document.getElementById('play').addEventListener('click',function(){p.classList.add('playing');this.style.display='none';parent.postMessage('amk-standin-playing','*');});
 </script></body></html>`;
@@ -215,6 +223,8 @@ async function state( page ) {
 			frame: f ? { src: f.getAttribute( 'src' ), radius: getComputedStyle( f ).borderTopLeftRadius, transform: f.style.transform, w: f.offsetWidth, h: f.offsetHeight } : null,
 			close: r( close ), closeLabel: close && close.getAttribute( 'aria-label' ), closeColour: close && getComputedStyle( close ).color, closeBg: close && getComputedStyle( close ).backgroundColor,
 			title: ( L.querySelector( '.amk-theatre__title' ) || {} ).textContent,
+			titleBox: r( L.querySelector( '.amk-theatre__title' ) ),
+			hintBox: hint && 'none' !== getComputedStyle( hint ).display ? r( hint ) : null,
 			hint: hint ? { text: hint.textContent, display: getComputedStyle( hint ).display, opacity: getComputedStyle( hint ).opacity } : null,
 			active: document.activeElement === close ? 'close' : document.activeElement === f ? 'frame' : ( document.activeElement && document.activeElement.className ) || '',
 			bodyFixed: getComputedStyle( document.body ).position === 'fixed',
@@ -227,8 +237,80 @@ async function state( page ) {
 	} );
 }
 
+const MIN_H = 420;
+
+// Shows Drive's own controls (Drive hides them until the video is touched: class qHQLBe on its control
+// section) and checks that every one lies inside the frame and none is under ✕, the title or the hint.
+async function checkControls( page, frame, s, tag, shotName, cdp ) {
+	// Right after a reload the old frame can still be listed for a moment: wait for the live one.
+	for ( let i = 0; i < 20; i++ ) {
+		const live = driveFrame( page );
+		const el = live && ! live.isDetached() ? await live.frameElement().catch( () => null ) : null;
+		if ( el && await el.evaluate( ( f ) => f.isConnected ) ) {
+			frame = live;
+			break;
+		}
+		await wait( 250 );
+	}
+	const c = await frame.evaluate( () => new Promise( ( res ) => {
+		const sec = document.querySelector( 'section.VUN2V' );
+		if ( ! sec ) {
+			res( null );
+			return;
+		}
+		const had = sec.classList.contains( 'qHQLBe' );
+		sec.classList.remove( 'qHQLBe' );
+		setTimeout( () => {
+			const list = [];
+			sec.querySelectorAll( 'button, input, [role="button"]' ).forEach( ( e ) => {
+				const q = e.getBoundingClientRect();
+				if ( q.width > 0 && q.height > 0 && 'hidden' !== getComputedStyle( e ).visibility ) {
+					list.push( { name: e.getAttribute( 'aria-label' ) || e.tagName.toLowerCase(), x: q.left, y: q.top, w: q.width, h: q.height } );
+				}
+			} );
+			res( { list, iw: innerWidth, ih: innerHeight, had } );
+		}, 600 );
+	} ) );
+	if ( ! ok( !! c && c.list.length >= ( REAL ? 5 : 2 ), `${ tag }: Drive's controls found (${ c ? c.list.length : 0 })` ) ) {
+		return;
+	}
+	await shot( page, shotName, cdp );
+	// Frame → page: the frame may be scaled down (transform), so map with its drawn size.
+	const fb = await page.evaluate( () => {
+		const f = document.querySelector( '.amk-theatre iframe[data-amk-theatre-frame]' );
+		const b = f.getBoundingClientRect();
+		return { x: b.left, y: b.top, k: b.width / f.offsetWidth };
+	} );
+	// A control counts as shown when its centre and at least 60 % of it are inside the frame. (Drive itself
+	// lets the seek slider's 48 px touch area hang 16 px off the left edge when the video is at 0:00.)
+	const clip = ( q ) => {
+		const x1 = Math.max( q.x, 0 ), y1 = Math.max( q.y, 0 ), x2 = Math.min( q.x + q.w, c.iw ), y2 = Math.min( q.y + q.h, c.ih );
+		return { x: x1, y: y1, w: Math.max( x2 - x1, 0 ), h: Math.max( y2 - y1, 0 ) };
+	};
+	const outside = c.list.filter( ( q ) => {
+		const v = clip( q ), cx = q.x + q.w / 2, cy = q.y + q.h / 2;
+		return cx < 0 || cy < 0 || cx > c.iw || cy > c.ih || ( v.w * v.h ) < 0.6 * q.w * q.h;
+	} );
+	const lowest = Math.max.apply( null, c.list.map( ( q ) => q.y + q.h ) );
+	ok( 0 === outside.length, `${ tag }: all ${ c.list.length } Drive controls inside the frame (lowest ends at ${ Math.round( lowest ) } of ${ c.ih } px)${ outside.length ? ' — cut off: ' + outside.map( ( q ) => q.name ).join( ', ' ) : '' }` );
+	const ours = [ s.close, s.titleBox, s.hintBox ].filter( Boolean );
+	// Only the part inside the frame can be touched.
+	const hit = c.list.map( clip ).map( ( q, i ) => Object.assign( { name: c.list[ i ].name }, q ) ).filter( ( q ) => {
+		const x = fb.x + q.x * fb.k, y = fb.y + q.y * fb.k, w = q.w * fb.k, h = q.h * fb.k;
+		// The landscape title fades after 3 seconds and lets taps through: only ✕ counts there.
+		return ( s.portrait ? ours : [ s.close ] ).some( ( o ) => x < o.x + o.w && x + w > o.x && y < o.y + o.h && y + h > o.y );
+	} );
+	ok( 0 === hit.length, `${ tag }: no Drive control under ✕${ s.portrait ? ', the title or the hint' : '' }${ hit.length ? ' — covered: ' + hit.map( ( q ) => q.name ).join( ', ' ) : '' }` );
+	await frame.evaluate( ( had ) => {
+		const sec = document.querySelector( 'section.VUN2V' );
+		if ( sec && had ) {
+			sec.classList.add( 'qHQLBe' );
+		}
+	}, c.had );
+}
+
 function driveFrame( page ) {
-	return page.frames().find( ( f ) => /drive\.google\.com\/file/.test( f.url() ) );
+	return page.frames().filter( ( f ) => ! f.isDetached() && /drive\.google\.com\/file/.test( f.url() ) ).pop();
 }
 
 async function waitFrame( page ) {
@@ -242,9 +324,16 @@ async function waitFrame( page ) {
 	await wait( REAL ? 5000 : 800 );
 }
 
-async function shot( page, name ) {
+// With cdp (Android, phone turned through the device emulation): Playwright's own screenshot would put
+// its viewport back (turning the phone back), so the picture is taken through CDP instead.
+async function shot( page, name, cdp ) {
 	if ( SHOTS ) {
-		await page.screenshot( { path: path.join( SHOTS, name + '.png' ) } );
+		if ( cdp ) {
+			const r = await cdp.send( 'Page.captureScreenshot', { format: 'png' } );
+			fs.writeFileSync( path.join( SHOTS, name + '.png' ), Buffer.from( r.data, 'base64' ) );
+		} else {
+			await page.screenshot( { path: path.join( SHOTS, name + '.png' ) } );
+		}
 	}
 }
 
@@ -383,12 +472,15 @@ async function runView( browser, dname, base, orient, ids ) {
 		ok( s.hint && 'none' === s.hint.display, `${ tag }: no rotate hint in landscape` );
 	}
 	ok( 'android-pixel7' === dname ? s.fullscreen : ! s.fullscreen, `${ tag }: ${ 'android-pixel7' === dname ? 'Fullscreen API used for the layer' : 'CSS layer only (no element full screen on iPhone)' }` );
-	// The frame's place: portrait = largest 16:9, landscape = the whole safe area.
+	// The frame's place: portrait = the safe area below the 64 px top bar; landscape = right of the 64 px ✕ strip.
 	const v = s.video, st = s.stage;
 	if ( portrait ) {
-		ok( Math.abs( v.w - st.w ) <= 1 && Math.abs( v.h - Math.round( st.w * 9 / 16 ) ) <= 1 && Math.abs( ( v.y - st.y ) - ( st.h - v.h ) / 2 ) <= 1, `${ tag }: video area is the largest 16:9 that fits (${ v.w }×${ v.h } in ${ st.w }×${ st.h }), centred` );
+		ok( v.x === st.x && v.y === st.y + 64 && v.w === st.w && Math.abs( v.h - ( st.h - 64 ) ) <= 1, `${ tag }: video area fills the safe area below the 64 px top bar (${ v.w }×${ v.h } in ${ st.w }×${ st.h })` );
+		const tb = s.titleBox, hb = s.hintBox;
+		ok( tb && tb.y + tb.h <= v.y && ( ! hb || hb.y + hb.h <= v.y ) && s.close.y + s.close.h <= v.y, `${ tag }: ✕, title and rotate hint are in the top bar, above the video (title ${ tb && tb.y }–${ tb && tb.y + tb.h }, hint ${ hb ? hb.y + '–' + ( hb.y + hb.h ) : '-' }, video from ${ v.y })` );
 	} else {
-		ok( v.x === st.x && v.y === st.y && v.w === st.w && v.h === st.h, `${ tag }: video area fills the safe area (${ v.w }×${ v.h })` );
+		ok( v.x === st.x + 64 && v.y === st.y && Math.abs( v.w - ( st.w - 64 ) ) <= 1 && v.h === st.h, `${ tag }: video area fills the safe area right of the 64 px ✕ strip (${ v.w }×${ v.h } in ${ st.w }×${ st.h })` );
+		ok( s.close.x + s.close.w <= v.x, `${ tag }: ✕ is in its own strip, not over the video (✕ ends at ${ s.close.x + s.close.w }, video from ${ v.x })` );
 	}
 	ok( '0px' === s.videoRadius && s.frame && '0px' === s.frame.radius, `${ tag }: no rounded corners` );
 	const frame = driveFrame( page );
@@ -396,10 +488,13 @@ async function runView( browser, dname, base, orient, ids ) {
 	let inner = null;
 	if ( frame ) {
 		inner = await frame.evaluate( () => ( { w: innerWidth, h: innerHeight, built: document.documentElement.getAttribute( 'data-built' ) } ) );
-		const expectH = Math.max( v.h, 300 ), expectW = v.h < 300 ? Math.round( v.w * 300 / v.h ) : v.w;
-		ok( Math.abs( inner.w - expectW ) <= 2 && Math.abs( inner.h - expectH ) <= 2, `${ tag }: Drive builds its player at full size (${ inner.w }×${ inner.h }${ v.h < 300 ? ', scaled to ' + v.w + '×' + v.h + ' because Drive is never shorter than 300 px' : '' })` );
+		const expectH = Math.max( v.h, MIN_H ), expectW = v.h < MIN_H ? Math.round( v.w * MIN_H / v.h ) : v.w;
+		ok( Math.abs( inner.w - expectW ) <= 2 && Math.abs( inner.h - expectH ) <= 2, `${ tag }: Drive builds its player at full size (${ inner.w }×${ inner.h }${ v.h < MIN_H ? ', scaled to ' + v.w + '×' + v.h + ' because Drive\'s landscape controls need 420 px' : '' })` );
 	}
 	await shot( page, file + '-2-open' );
+	if ( frame ) {
+		await checkControls( page, frame, s, tag, file + '-2b-controls' );
+	}
 	// Press play inside Drive.
 	await page.mouse.click( v.x + v.w / 2, v.y + v.h / 2 );
 	await wait( REAL ? 4000 : 800 );
@@ -467,9 +562,12 @@ async function runView( browser, dname, base, orient, ids ) {
 	const fr = driveFrame( page );
 	const rin = fr ? await fr.evaluate( () => ( { w: innerWidth, h: innerHeight } ) ) : null;
 	const rv = r.video;
-	const rExpH = Math.max( rv.h, 300 ), rExpW = rv.h < 300 ? Math.round( rv.w * 300 / rv.h ) : rv.w;
+	const rExpH = Math.max( rv.h, MIN_H ), rExpW = rv.h < MIN_H ? Math.round( rv.w * MIN_H / rv.h ) : rv.w;
 	ok( '1' === r.reloads && !! rin && Math.abs( rin.w - rExpW ) <= 2 && Math.abs( rin.h - rExpH ) <= 2 && r.portrait === ! portrait, `${ tag }: turned while open → frame reloaded once (${ r.reloads }) at the new size (${ rin ? rin.w + '×' + rin.h : '-' }, video ${ rv.w }×${ rv.h })` );
-	await shot( page, file + '-5-turned' );
+	await shot( page, file + '-5-turned', cdp );
+	if ( fr ) {
+		await checkControls( page, fr, r, tag + ' (turned)', file + '-5b-turned-controls', cdp );
+	}
 	await resize( opts.viewport );
 	await wait( 1200 );
 
@@ -643,7 +741,7 @@ async function runView( browser, dname, base, orient, ids ) {
 						const before = JSON.parse( fs.readFileSync( path.join( SHOTS, 'theatre-desktop-1440-before.json' ), 'utf8' ) );
 						const same = [ 'box', 'frameBox', 'fit', 'loaded', 'shield', 'cls', 'poster' ].every( ( k ) => before[ k ] === d[ k ] );
 						ok( same, `desktop 1440: box, frame size, classes and loading the same as 1.0.7 (${ same ? 'identical' : JSON.stringify( { before, after: d } ) })` );
-						ok( cmp.size && ( REAL ? cmp.diff / cmp.total < 0.01 : 0 === cmp.diff ), `desktop 1440: screenshot before (1.0.7) and after (1.0.8) — ${ cmp.diff } of ${ cmp.total } pixels differ${ REAL ? ' (real Drive: its own loading state may differ, < 1 % allowed)' : '' }` );
+						ok( cmp.size && ( REAL ? cmp.diff / cmp.total < 0.01 : 0 === cmp.diff ), `desktop 1440: screenshot before (1.0.7) and after (${ wp( "echo AMK_VERSION;" ) }) — ${ cmp.diff } of ${ cmp.total } pixels differ${ REAL ? ' (real Drive: its own loading state may differ, < 1 % allowed)' : '' }` );
 					}
 				}
 				await ctx.close();
