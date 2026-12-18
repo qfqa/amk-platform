@@ -63,6 +63,24 @@ class AMK_Hub {
 	}
 
 	/**
+	 * Address of a course's picture (its featured image, or the first bundled photo).
+	 *
+	 * @param int $course Course (or lesson).
+	 * @return string
+	 */
+	public static function course_img_url( $course ) {
+		$thumb = $course ? (int) get_post_thumbnail_id( $course ) : 0;
+		$url   = $thumb ? wp_get_attachment_image_url( $thumb, 'medium_large' ) : '';
+		if ( $url ) {
+			return $url;
+		}
+		$file = self::$fallback[0];
+		$map  = (array) get_option( 'amk_media', array() );
+		$url  = ! empty( $map[ $file ] ) ? wp_get_attachment_image_url( (int) $map[ $file ], 'medium_large' ) : '';
+		return $url ? $url : AMK_URL . 'assets/images/' . $file;
+	}
+
+	/**
 	 * One course card.
 	 *
 	 * @param WP_Post $c Course.
@@ -387,7 +405,7 @@ class AMK_Hub {
 			}
 			return $html . '</div></div>';
 		}
-		$html = AMK_Player::box( $lesson );
+		$html = AMK_Player::box( $lesson, $course );
 		$html .= '<p class="amk-player__note">' . AMK_Icons::get( 'lock', 14 ) . esc_html( $o['stream_note'] ) . '</p>';
 		if ( ! is_user_logged_in() ) {
 			$login = AMK_Features::blocked( 'login' ) ? '' : amk_page_url( 'login', '', array( 'redirect_to' => rawurlencode( get_permalink( $lesson ) ) ) );

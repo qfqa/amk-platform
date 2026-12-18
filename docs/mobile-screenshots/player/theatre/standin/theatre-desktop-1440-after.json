@@ -1,0 +1,13 @@
+{
+ "coarse": false,
+ "poster": 0,
+ "layer": 0,
+ "frame": "https://drive.google.com/file/d/1AmkStandInDriveVideo000000000000/preview",
+ "frameAttr": true,
+ "box": "64,24,948,533",
+ "frameBox": "64,24,948,533",
+ "fit": "",
+ "loaded": "948",
+ "shield": true,
+ "cls": "amk-player amk-player--drive amk-player--shield-all"
+}

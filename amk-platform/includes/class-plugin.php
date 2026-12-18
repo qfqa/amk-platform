@@ -128,6 +128,10 @@ final class AMK_Plugin {
 					'email'     => __( 'Please enter a valid email address.', 'amk-platform' ),
 					'pct'       => __( '%d%% complete', 'amk-platform' ),
 					'loading'   => __( 'Loading…', 'amk-platform' ),
+					'thClose'   => __( 'Close video', 'amk-platform' ),
+					'thRotate'  => __( 'Rotate your phone for full screen', 'amk-platform' ),
+					/* translators: %s lesson title */
+					'thDialog'  => __( 'Video: %s', 'amk-platform' ),
 				),
 			)
 		);

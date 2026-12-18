@@ -155,6 +155,41 @@ class AMK_Player {
 	 * ------------------------------------------------------------------- */
 
 	/**
+	 * Whether Drive lessons use the mobile theatre (setting "Mobile theatre mode for Drive", default on).
+	 *
+	 * @return bool
+	 */
+	public static function theatre() {
+		return 'off' !== amk_setting( 'drive_theatre', 'on' );
+	}
+
+	/**
+	 * The theatre poster for a Drive lesson: a picture with a play button. It is a button, not a link, and
+	 * stays hidden until amk.js decides that this screen gets the theatre (a touch screen up to 1024 px wide),
+	 * so computers and browsers without JavaScript keep the Drive player on the page. The picture's address
+	 * is only given to it by amk.js, so a computer never downloads it. Google refuses thumbnail requests
+	 * that name another website as the referrer, so none is sent.
+	 *
+	 * @param int $lesson Lesson.
+	 * @param int $course Course (for the fallback picture).
+	 * @return string HTML
+	 */
+	public static function poster( $lesson, $course = 0 ) {
+		$course = $course ? (int) $course : (int) AMK_LMS::course_of( $lesson );
+		$title  = get_the_title( $lesson );
+		$dur    = trim( (string) get_post_meta( $lesson, '_amk_duration', true ) );
+		$dur    = '' !== $dur && ! amk_has_placeholder( $dur ) ? $dur : '';
+		/* translators: %s lesson title */
+		$label = sprintf( __( 'Play video: %s', 'amk-platform' ), $title );
+		$html  = '<button type="button" class="amk-theatre-poster" data-amk-theatre data-amk-title="' . esc_attr( $title ) . '" aria-label="' . esc_attr( $label ) . '" hidden>';
+		$html .= '<img class="amk-theatre-poster__img skip-lazy no-lazyload" data-amk-src="' . esc_url( self::poster_url( $lesson ) ) . '" data-amk-alt-src="' . esc_url( AMK_Hub::course_img_url( $course ? $course : $lesson ) ) . '" alt="" decoding="async" referrerpolicy="no-referrer" data-no-lazy="1" data-skip-lazy="1">';
+		$html .= '<span class="amk-theatre-poster__shade" aria-hidden="true"></span>';
+		$html .= '<span class="amk-theatre-poster__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" focusable="false"><path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l10.6-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z" fill="currentColor"/></svg></span>';
+		$html .= '<span class="amk-theatre-poster__label"><strong>' . esc_html__( 'Tap to watch', 'amk-platform' ) . '</strong>' . ( '' !== $dur ? '<span class="amk-theatre-poster__dur">' . esc_html( $dur ) . '</span>' : '' ) . '</span>';
+		return $html . '</button>';
+	}
+
+	/**
 	 * Register Plyr; load it on lesson pages when the AMK player is on.
 	 */
 	public static function assets() {
@@ -222,9 +257,10 @@ class AMK_Player {
 	 * The whole player box for a lesson. Callers MUST check access first.
 	 *
 	 * @param int $lesson Lesson.
+	 * @param int $course Course (optional; for the theatre poster's fallback picture).
 	 * @return string
 	 */
-	public static function box( $lesson ) {
+	public static function box( $lesson, $course = 0 ) {
 		$provider = AMK_Video::provider( $lesson );
 		$src      = AMK_Video::embed_url( $lesson );
 		$shield   = 'drive' === $provider ? (string) amk_setting( 'drive_popout' ) : 'off';
@@ -250,9 +286,11 @@ class AMK_Player {
 			$frame = '<iframe src="' . esc_url( $src ) . '"' . $attrs . '></iframe>';
 		}
 		$noscript = '<noscript><iframe src="' . esc_url( $src ) . '"' . $attrs . '></iframe></noscript>';
+		// Mobile theatre (1.0.8): on phones and tablets amk.js shows this poster instead of the Drive frame.
+		$poster = 'drive' === $provider && self::theatre() ? self::poster( $lesson, $course ) : '';
 
 		if ( '' === $mode ) {
-			return '<div class="' . esc_attr( $class ) . '" data-amk-player style="' . $box . '">' . $frame . ( 'drive' === $provider ? $noscript : '' ) . $cover . '</div>';
+			return '<div class="' . esc_attr( $class ) . '" data-amk-player data-amk-title="' . esc_attr( $title ) . '" style="' . $box . '">' . $frame . ( 'drive' === $provider ? $noscript : '' ) . $cover . $poster . '</div>';
 		}
 
 		self::enqueue();
@@ -263,7 +301,7 @@ class AMK_Player {
 			$html .= '<div class="amk-player__yt" data-plyr-provider="youtube" data-plyr-embed-id="' . esc_attr( (string) get_post_meta( $lesson, '_amk_video', true ) ) . '" style="position:absolute;inset:0;top:0;left:0;width:100%;height:100%"></div>';
 		}
 		// The provider's own player, put in place by amk.js if the AMK player cannot play the video.
-		$html .= '<template data-amk-fallback>' . $frame . $cover . '</template>';
+		$html .= '<template data-amk-fallback>' . $frame . $cover . $poster . '</template>';
 		$html .= $noscript . '</div>';
 		return $html;
 	}

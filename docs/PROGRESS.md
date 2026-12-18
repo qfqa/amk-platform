@@ -51,8 +51,17 @@
   - Not testable here: a real API key, Google's real quotas, real iPhone full screen (iOS player) and whether iOS Safari sends the Referer on video requests.
   - ZIP: dist/amk-platform-v1.0.7.zip.
 
+- v1.0.8 (18 Dec 2026): Mobile theatre for Google Drive.
+  - Setting AMK Settings → Video → "Mobile theatre mode for Drive" (default On). Only for a touch screen up to 1024 px wide, where both must be true: `(max-width: 1024px) and (pointer: coarse)`. Computers, touch-screen laptops and narrow desktop windows keep the inline Drive player unchanged.
+  - The page shows a 16:9 poster button: Drive thumbnail (requested with no referrer, because Google answers 429 to other sites' referrers), else the course picture; gold 76 px play button; "Tap to watch" + duration; navy gradient. No Drive link and no frame on the page.
+  - A tap opens a fixed black layer (100dvh, z-index 2147483000, safe-area insets, body locked, page inert, dialog/aria-modal). The Drive iframe is created only once the layer's size is stable (after full screen on Android; none on iPhone): portrait = the largest 16:9 (built 300 px tall and scaled), landscape = the whole safe area. ✕ (48 px), title, rotate hint (portrait, 3 s).
+  - Close with ✕, Back (history state) or Esc: removes the iframe, restores scroll and focus, brings "Mark complete / Next lesson" into view. Turning the phone reloads the frame once (300 ms debounce). The AMK player's fallback to Drive gets the poster too.
+  - Tests: theatre.js real 196/196 and stand-in 196/196 (Pixel 7 + iPhone 15 WebKit, portrait + landscape; computers; desktop 1440 px 1.0.7 vs 1.0.8: 0 of 1,296,000 pixels differ, real and stand-in); server 602/602; run.js 64/64; admin-roles.js 140/140; access-admin.js 35/35; mobile 39/39; player.js 108/108; player-visual.js 36/36; custom-player.js stand-in 84/84 and real 99/99. player.js, player-visual.js and custom-player.js switch the theatre off while they run; mobile.js now expects the poster on lesson pages.
+  - Not testable here: real phones (Safari toolbars, notch, Android's real Back gesture and full-screen behaviour), and Drive actually playing (the stream hosts are blocked here).
+  - ZIP: dist/amk-platform-v1.0.8.zip.
+
 ## In progress
-- Nothing. v1.0.7 complete.
+- Nothing. v1.0.8 complete.
 - Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes

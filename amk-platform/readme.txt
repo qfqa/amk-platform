@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.7.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.0.8.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -51,8 +51,11 @@ AMK Learning → Video links. Paste the Google Drive share link of each video (s
 = How do I get the AMK player for Google Drive videos? =
 AMK Settings → Video: create a Google Drive API key (the steps are on that screen), paste it, save and press "Test key". The video files must allow viewers to download them; files with downloading switched off keep using the Drive player. Without a key, Drive videos use the Drive player as before.
 
+= Why does a Drive video open full screen on phones? =
+That is the mobile theatre (AMK Settings → Video → "Mobile theatre mode for Drive"). Google's Drive player is built for big screens: squeezed into a phone page, its buttons end up small and cramped. So phones and tablets show a picture with a play button, and the video opens on a black full-screen layer where Drive has room. Close it with ✕ or the phone's Back button. Switch it off there to show the Drive player on the page on every device.
+
 = Does the plugin contact other services? =
-Only when you use them: lesson videos load from Google Drive (drive.google.com, and with an API key the Google Drive API at www.googleapis.com) or YouTube (youtube-nocookie.com; the AMK player also loads YouTube's player script from www.youtube.com). The "Test key" button and the Video links check ask the Google Drive API from your server. Payments use Stripe and PayPal through WooCommerce.
+Only when you use them: lesson videos load from Google Drive (drive.google.com, and with an API key the Google Drive API at www.googleapis.com; on phones the theatre poster loads the video's thumbnail from drive.google.com / lh3.googleusercontent.com) or YouTube (youtube-nocookie.com; the AMK player also loads YouTube's player script from www.youtube.com). The "Test key" button and the Video links check ask the Google Drive API from your server. Payments use Stripe and PayPal through WooCommerce.
 
 = How do I remove the sample content? =
 AMK Settings → Setup → "Sample content" → **Delete sample content**. It moves only the samples you never edited to the bin.
@@ -61,6 +64,9 @@ AMK Settings → Setup → "Sample content" → **Delete sample content**. It mo
 No. Text you changed in Elementor is never replaced. Only untouched default text can be refreshed, and you can undo that.
 
 == Upgrade Notice ==
+
+= 1.0.8 =
+Google Drive lessons on phones and tablets now open in a full-screen "theatre", where Drive's player is built at full size: a poster with a play button on the page, and a black full-screen layer on tap. Computers are unchanged. It can be switched off in AMK Settings → Video. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 = 1.0.7 =
 New AMK video player for Google Drive (with a Google Drive API key, AMK Settings → Video) and YouTube, with an automatic switch to the Drive / YouTube player when a video cannot play there. YouTube lessons use the AMK player straight away; Drive lessons only once you add a key. The "Hide Drive pop-out button" and Bunny Stream settings moved to AMK Settings → Video. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
@@ -84,6 +90,15 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.0.8 =
+* Mobile theatre mode for Google Drive lessons (AMK Settings → Video → "Mobile theatre mode for Drive", on by default). On phones and tablets (a touch screen up to 1024 px wide: both must be true) the Drive player is no longer squeezed into the page. The lesson shows a 16:9 poster instead: Drive's thumbnail of the video (or the course picture if there is none), a large gold play button, "Tap to watch" with the lesson length, and a soft dark gradient. The poster is a button with no Drive link, and it loads nothing from Drive until it is shown.
+* A tap opens the video on a black layer over the whole screen (above the site header; the page behind cannot scroll). Google's Drive player is created only once the layer has its final size, so Drive builds it at full size. In portrait the video is the largest 16:9 that fits; in landscape it uses the whole screen inside the phone's safe area. On Android the layer also goes full screen (Fullscreen API). The iPhone has no full screen for page elements, so there the layer itself covers the screen.
+* On the layer: a large ✕ (48 px) at the top left, the lesson title, and "Rotate your phone for full screen" in portrait (gone after 3 seconds). ✕, the phone's Back button and Esc close it. Closing removes the Drive player, which stops the video. The page returns to where it was, focus goes back to the play button, and "Mark complete / Next lesson" is scrolled into view. Turning the phone while the video is open reloads Drive once, after a 300 ms pause, so it lays itself out again.
+* Accessibility: a dialog with aria-modal and labels; focus stays in the layer and the page behind is inert. Reduced motion is respected.
+* Computers, touch-screen laptops and narrow desktop windows keep the Drive player on the page, exactly as before (the test compares 1440 px desktop screenshots of 1.0.7 and 1.0.8 pixel by pixel). YouTube and the AMK player are unchanged. If the AMK player has to switch to Drive's player, phones get the theatre for it too.
+* Drive thumbnails are requested without a referrer: Google refuses thumbnail requests that come from another website.
+* Tests: new tests/browser/theatre.js on Android Chromium (Pixel 7) and iPhone 15 WebKit, portrait and landscape, with the real Drive player and with a stand-in. It checks the poster; the tap, the layer and the frame size; the position of Drive's pop-out button and the video's bottom edge, measured from screenshot pixels; turning the phone; ✕, Back and Esc; that playback stops, focus returns and the page does not jump; and that computers are unchanged. Screenshots are in docs/mobile-screenshots/player/theatre/ in the source repository.
 
 = 1.0.7 =
 * New video provider "Google Drive (custom player)": with a Google Drive API key, Drive lessons play in an HTML5 video (`https://www.googleapis.com/drive/v3/files/{FILE_ID}?alt=media&key=…`, with `&resourceKey=` when the link has a resource key) in the AMK player. The poster is Drive's thumbnail of the video. `playsinline`, `controlsList="nodownload"`, and the right-click menu is switched off on the video. As before, the video address (and so the key) is printed only for people who may watch the lesson.

@@ -96,6 +96,9 @@ const DEVICES = [
 		delete_option( AMK_Player::LOG_OPTION );
 		$s = get_option( AMK_Settings::OPTION, array() );
 		$s['custom_player'] = 'on'; $s['drive_api_key'] = ${ JSON.stringify( KEY ) };
+		// 1.0.8: the fallback checks look at the Drive player on the page; on phones the mobile theatre would show
+		// its poster instead (tested in theatre.js), so it is off while this runs (all settings are put back).
+		$s['drive_theatre'] = 'off';
 		update_option( AMK_Settings::OPTION, $s );
 		$c = wp_insert_post( array( 'post_type' => 'amk_course', 'post_status' => 'publish', 'post_title' => 'AMK player test course' ) );
 		update_post_meta( $c, '_amk_access', 'free' ); update_post_meta( $c, '_amk_login', 'none' );
