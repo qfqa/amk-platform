@@ -75,7 +75,7 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    fallback to the real Drive player of `AMK_DRIVE_VIDEO`) and the real YouTube player; with the admin login it
    also checks the Troubleshooting log, the Video links status (Google asked from the server) and "Test key".
 
-10. Mobile theatre for Google Drive (1.0.8), on Android (Pixel 7, Chromium) and iPhone 15 (WebKit), each in portrait
+10. Mobile theatre for Google Drive (1.0.8, layout 1.0.9), on Android (Pixel 7, Chromium) and iPhone 15 (WebKit), each in portrait
    and landscape. The theatre is only for a touch screen up to 1024 px wide (both must be true); computers stay as
    before, which the test also checks:
    `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" [AMK_REAL=1 AMK_DRIVE_VIDEO=<public Drive video link>] [AMK_SHOTS=<folder>] node tests/browser/theatre.js`
@@ -84,8 +84,10 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    gold play button ≥ 72 px, "Tap to watch" + duration, gradient, no Drive link or frame on the page); a tap opens
    the layer (fixed over the whole viewport, black, z-index above everything, dialog + aria-modal, page locked and
    inert, ✕ ≥ 48 px top-left, title, rotate hint in portrait gone after 3 s, focus trap, full screen on Android
-   only); the Drive frame is created then, at full size (portrait: the largest 16:9, built 300 px tall and scaled
-   down because Drive is never shorter; landscape: the whole safe area); from screenshot pixels, Drive's pop-out
+   only); the Drive frame is created then, at full size (since 1.0.9 portrait: the whole safe area below a 64 px
+   top bar holding ✕, title and hint; landscape: the whole safe area right of a 64 px ✕ strip, built at least
+   420 px tall and scaled down when shorter); Drive's own controls, shown for the check, all lie inside the frame
+   and none is under ✕, the title or the hint (also after turning the phone); from screenshot pixels, Drive's pop-out
    is within 80 px of the video's top-right corner (in landscape, the layer's), the video covers ≥ 90 % and its
    bottom edge shows; turning the phone while open reloads the frame once at the new size; ✕, Back and Esc each
    close it, remove the frame, restore the page without a jump, return focus and bring "Next lesson" into view;
@@ -93,7 +95,8 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    window: Drive player on the page, no poster, no thumbnail download, a click plays in the page); the course
    picture when Drive has no
    thumbnail; theatre off; and the AMK player's fallback to Drive also getting the poster. Without `AMK_REAL=1`,
-   Drive is a stand-in that lays out once and is never shorter than 300 px, like Drive. Steps 7 and 8 switch the
+   Drive is a stand-in that lays out once, is never shorter than 300 px and, like Drive's landscape phone
+   layout, puts its control row 420 px down in a wide frame up to 480 px tall. Steps 7 and 8 switch the
    theatre off while they run (they check the Drive player on the page).
    Desktop before/after proof: run `AMK_ONLY=desktop AMK_LABEL=before AMK_SHOTS=<folder>` with the previous version
    installed, then the whole test on the new version with the same `AMK_SHOTS`: it compares the two 1440 px
