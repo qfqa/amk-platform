@@ -44,7 +44,7 @@ Pixel 7 emulation in Chromium, iPhone 15 emulation in WebKit).
 - `custom-admin-…`: AMK → Troubleshooting log, the Video links status and "Test key" (Google's real answer to the
   test key), and the key instructions on AMK Settings → Video.
 
-# Mobile theatre screenshots (v1.0.8, layout v1.0.9, turning v1.0.10): `theatre/`
+# Mobile theatre screenshots (v1.0.8, layout v1.0.9, turning v1.0.10, landscape controls v1.0.11): `theatre/`
 
 Made by `amk-platform/tests/browser/theatre.js` on the test site: Pixel 7 emulation in Chromium and iPhone 15
 emulation in WebKit, each in portrait and landscape.
@@ -58,6 +58,9 @@ emulation in WebKit, each in portrait and landscape.
      hint). Landscape: Drive fills the screen right of a 64 px strip for ✕.
   2b. `-2b-controls`: the same, with Drive's own controls shown (Drive hides them until the video is touched).
      The test checks that every control lies inside the frame and none is under ✕, the title or the hint.
+     Landscape (since 1.0.11): Drive's frame is built at least 484 px tall, so Drive shows its normal controls
+     (one row at the bottom, seek bar just above it, only the bottom strip shaded) instead of its phone-landscape
+     layout (seek bar along the top, buttons scattered, the whole video dimmed).
   3. `-3-playing`: after pressing play inside Drive. The test machine cannot reach Google's video stream servers,
      so the real Drive player stops at its loading spinner; the player, its size and its buttons are real.
   4. `-4-markers`: the pixel check. Drive's page is painted magenta, its pop-out button green and the bottom edge

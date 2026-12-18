@@ -75,6 +75,12 @@
   - Fixed: text-update versions compared as strings (max() put 1.0.9 above 1.0.10); new AMK_Content_Updates::newest().
   - ZIP: dist/amk-platform-v1.0.10.zip.
 
+- v1.0.11 (18 Dec 2026): Drive theatre, landscape controls in one row.
+  - Reported with photos from an Android phone (landscape): Drive's seek bar along the top, play button in the middle of the bottom, the other buttons floating on the right, the whole video dimmed. That is Drive's own phone-landscape layout, which it uses for a frame up to 480 px tall on a touch screen; the theatre built it 420 px tall.
+  - A probe of the real Drive player found the switch at 481 px: from there Drive shows one row of buttons at the bottom, the seek bar just above, only a 110 px bottom strip shaded. The landscape frame is now built at least 484 px tall and scaled to the screen (Pixel 7: 910 × 484 → 775 × 412). Portrait unchanged.
+  - New checks in theatre.js (one row, seek bar at the bottom, bottom-only shade): fail on 1.0.10 with the real Drive player, pass on 1.0.11.
+  - ZIP: dist/amk-platform-v1.0.11.zip.
+
 ## In progress
 - Vimeo provider (planned as 1.1.0), paused for 1.0.10.
 - Waiting for details: "resource categories"; the Instagram link (later).

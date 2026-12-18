@@ -13,7 +13,8 @@
  *     scroll locked, ✕ ≥ 48 px top-left, title, rotate hint in portrait only (gone after 3 s), focus trap;
  *   - the Drive frame is created only now and fills the layer correctly: portrait = the whole safe area
  *     below a 64 px top bar (✕, title, hint), landscape = the whole safe area right of a 64 px strip for ✕,
- *     built at least 420 px tall (scaled down to fit when shorter); no rounded corners; on Android the
+ *     built at least 484 px tall (1.0.11; scaled down to fit when shorter) so Drive uses its one-row layout
+ *     (all buttons in one row at the bottom, seek bar just above, only the bottom shaded); no rounded corners; on Android the
  *     layer is in full screen;
  *   - Drive's own controls (revealed for the check) all lie inside the frame and none is under ✕, the
  *     title or the hint (1.0.8 cut off Drive's play row in portrait: its frame was 300 px tall);
@@ -33,7 +34,9 @@
  * AMK_REAL=1 uses the real Drive player (drive.google.com and Google's script hosts must be reachable).
  * Without it, Drive is replaced by a stand-in that, like Drive, lays its player out at the size of its frame
  * (again when the frame is resized), never shorter than 300 px, and (like Drive's landscape phone layout) puts its
- * control row 420 px down in a landscape frame up to 480 px tall, so a shorter frame cuts it off.
+ * control row 420 px down in a landscape frame up to 480 px tall, so a shorter frame cuts it off, with its
+ * Settings button floating higher up (as Drive's phone-landscape layout does): only a frame taller than 480 px
+ * gets one row of buttons.
  */
 'use strict';
 const fs = require( 'fs' );
@@ -87,7 +90,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#202124}
 <script>
 var p=document.getElementById('amk-standin-player');
 function lay(){var W=innerWidth,H=Math.max(innerHeight,300);p.style.width=W+'px';p.style.height=H+'px';document.querySelector('.pop').style.left=(W-52)+'px';
-var need=(W>innerHeight&&innerHeight<=480)?420:300;document.querySelectorAll('section.VUN2V button').forEach(function(b){b.style.top=(Math.max(innerHeight,need)-60)+'px';});}
+var land=W>innerHeight&&innerHeight<=480,need=land?420:300;document.querySelectorAll('section.VUN2V button').forEach(function(b){b.style.top=(land&&'Settings'===b.getAttribute('aria-label')?Math.round(innerHeight*0.55):Math.max(innerHeight,need)-60)+'px';});}
 lay();addEventListener('resize',lay);var W=innerWidth,H=Math.max(innerHeight,300);
 document.documentElement.setAttribute('data-built',W+'x'+H);
 document.getElementById('play').addEventListener('click',function(){p.classList.add('playing');this.style.display='none';parent.postMessage('amk-standin-playing','*');});
@@ -245,7 +248,9 @@ async function state( page ) {
 	} );
 }
 
-const MIN_H = 420;
+const MIN_H = 420; // Portrait (and any frame) is built at least this tall.
+const LAND_H = 484; // Landscape (1.0.11): at least this tall, so Drive uses its one-row layout.
+const minFor = ( v ) => ( v.w > v.h ? LAND_H : MIN_H );
 
 // Shows Drive's own controls (Drive hides them until the video is touched: class qHQLBe on its control
 // section) and checks that every one lies inside the frame and none is under ✕, the title or the hint.
@@ -276,7 +281,18 @@ async function checkControls( page, frame, s, tag, shotName, cdp ) {
 					list.push( { name: e.getAttribute( 'aria-label' ) || e.tagName.toLowerCase(), x: q.left, y: q.top, w: q.width, h: q.height } );
 				}
 			} );
-			res( { list, iw: innerWidth, ih: innerHeight, had } );
+			// Drive's seek bar (a thin line across the player) and its shade (the darker layer behind the controls).
+			let seekTop = -1, shadeH = -1;
+			sec.querySelectorAll( 'div' ).forEach( ( e ) => {
+				const q = e.getBoundingClientRect();
+				if ( seekTop < 0 && q.height > 0 && q.height <= 6 && q.width >= innerWidth * 0.5 ) {
+					seekTop = q.top;
+				}
+				if ( shadeH < 0 && q.width >= innerWidth * 0.95 && q.height >= 60 ) {
+					shadeH = q.height;
+				}
+			} );
+			res( { list, iw: innerWidth, ih: innerHeight, had, seekTop, shadeH } );
 		}, 600 );
 	} ) );
 	if ( ! ok( !! c && c.list.length >= ( REAL ? 5 : 2 ), `${ tag }: Drive's controls found (${ c ? c.list.length : 0 })` ) ) {
@@ -301,6 +317,24 @@ async function checkControls( page, frame, s, tag, shotName, cdp ) {
 	} );
 	const lowest = Math.max.apply( null, c.list.map( ( q ) => q.y + q.h ) );
 	ok( 0 === outside.length, `${ tag }: all ${ c.list.length } Drive controls inside the frame (lowest ends at ${ Math.round( lowest ) } of ${ c.ih } px)${ outside.length ? ' — cut off: ' + outside.map( ( q ) => q.name ).join( ', ' ) : '' }` );
+	if ( ! s.portrait ) {
+		// 1.0.11: in landscape Drive must use its normal layout (frame at least 481 px tall): every button in one
+		// row at the bottom, the seek bar just above that row (not along the top) and only the bottom strip
+		// shaded (not the whole video). Its phone-landscape layout (frame up to 480 px) put the seek bar at the
+		// top, the play button in the middle of the bottom and the other buttons floating on the right.
+		// Drive's seek slider is the knob on the seek bar, just above the row (checked below): leave it out.
+		const row = c.list.filter( ( q ) => ! /seek/i.test( q.name ) );
+		const tops = row.map( ( q ) => q.y + q.h / 2 );
+		const spread = Math.max.apply( null, tops ) - Math.min.apply( null, tops );
+		const high = row.filter( ( q ) => q.y < c.ih * 0.6 ).map( ( q ) => q.name + '@' + Math.round( q.y ) + ' ' + Math.round( q.w ) + '×' + Math.round( q.h ) );
+		ok( row.length >= 2 && spread <= 24 && ! high.length, `${ tag }: Drive's buttons in one row at the bottom (${ row.length } buttons, centres within ${ Math.round( spread ) } px)${ high.length ? ' — higher up: ' + high.join( ', ' ) : '' }` );
+		if ( c.seekTop >= 0 ) {
+			ok( c.seekTop >= c.ih * 0.6, `${ tag }: Drive's seek bar at the bottom, above the buttons (at ${ Math.round( c.seekTop ) } of ${ c.ih } px)` );
+		}
+		if ( c.shadeH >= 0 ) {
+			ok( c.shadeH <= c.ih * 0.4, `${ tag }: only the bottom strip is shaded, not the whole video (${ Math.round( c.shadeH ) } of ${ c.ih } px)` );
+		}
+	}
 	const ours = [ s.close, s.titleBox, s.hintBox ].filter( Boolean );
 	// Only the part inside the frame can be touched.
 	const hit = c.list.map( clip ).map( ( q, i ) => Object.assign( { name: c.list[ i ].name }, q ) ).filter( ( q ) => {
@@ -496,8 +530,9 @@ async function runView( browser, dname, base, orient, ids ) {
 	let inner = null;
 	if ( frame ) {
 		inner = await frame.evaluate( () => ( { w: innerWidth, h: innerHeight, built: document.documentElement.getAttribute( 'data-built' ) } ) );
-		const expectH = Math.max( v.h, MIN_H ), expectW = v.h < MIN_H ? Math.round( v.w * MIN_H / v.h ) : v.w;
-		ok( Math.abs( inner.w - expectW ) <= 2 && Math.abs( inner.h - expectH ) <= 2, `${ tag }: Drive builds its player at full size (${ inner.w }×${ inner.h }${ v.h < MIN_H ? ', scaled to ' + v.w + '×' + v.h + ' because Drive\'s landscape controls need 420 px' : '' })` );
+		const mh = minFor( v );
+		const expectH = Math.max( v.h, mh ), expectW = v.h < mh ? Math.round( v.w * mh / v.h ) : v.w;
+		ok( Math.abs( inner.w - expectW ) <= 2 && Math.abs( inner.h - expectH ) <= 2, `${ tag }: Drive builds its player at full size (${ inner.w }×${ inner.h }${ v.h < mh ? ', scaled to ' + v.w + '×' + v.h + ' because Drive needs ' + mh + ' px for these controls' : '' })` );
 	}
 	await shot( page, file + '-2-open' );
 	if ( frame ) {
@@ -576,7 +611,8 @@ async function runView( browser, dname, base, orient, ids ) {
 	const fr = driveFrame( page );
 	const rin = fr ? await fr.evaluate( () => ( { w: innerWidth, h: innerHeight, mark: window.__amkMark || '', playing: !! ( document.getElementById( 'amk-standin-player' ) || { classList: { contains: () => false } } ).classList.contains( 'playing' ) } ) ) : null;
 	const rv = r.video;
-	const rExpH = Math.max( rv.h, MIN_H ), rExpW = rv.h < MIN_H ? Math.round( rv.w * MIN_H / rv.h ) : rv.w;
+	const rmh = minFor( rv );
+	const rExpH = Math.max( rv.h, rmh ), rExpW = rv.h < rmh ? Math.round( rv.w * rmh / rv.h ) : rv.w;
 	ok( '0' === r.reloads && !! rin && 'same-document' === rin.mark && fr === before && r.portrait === ! portrait, `${ tag }: turned while open → the same Drive player, not loaded again (reloads ${ r.reloads }, turns ${ r.turns })` );
 	ok( !! rin && Math.abs( rin.w - rExpW ) <= 2 && Math.abs( rin.h - rExpH ) <= 2, `${ tag }: … resized to the new shape (${ rin ? rin.w + '×' + rin.h : '-' }, video ${ rv.w }×${ rv.h })` );
 	if ( ! REAL ) {

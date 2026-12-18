@@ -86,7 +86,7 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    inert, ✕ ≥ 48 px top-left, title, rotate hint in portrait gone after 3 s, focus trap, full screen on Android
    only); the Drive frame is created then, at full size (since 1.0.9 portrait: the whole safe area below a 64 px
    top bar holding ✕, title and hint; landscape: the whole safe area right of a 64 px ✕ strip, built at least
-   420 px tall and scaled down when shorter); Drive's own controls, shown for the check, all lie inside the frame
+   484 px tall (since 1.0.11, so Drive uses its one-row controls: checked as buttons in one row at the bottom, seek bar at the bottom, only the bottom shaded) and scaled down when shorter); Drive's own controls, shown for the check, all lie inside the frame
    and none is under ✕, the title or the hint (also after turning the phone); from screenshot pixels, Drive's pop-out
    is within 80 px of the video's top-right corner (in landscape, the layer's), the video covers ≥ 90 % and its
    bottom edge shows; turning the phone while open keeps the same Drive player (not loaded again, so the video keeps
