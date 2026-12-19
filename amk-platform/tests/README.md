@@ -90,7 +90,7 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    and none is under ✕, the title or the hint (also after turning the phone); from screenshot pixels, Drive's pop-out
    is within 80 px of the video's top-right corner (in landscape, the layer's), the video covers ≥ 90 % and its
    bottom edge shows; turning the phone while open keeps the same Drive player (not loaded again, so the video keeps
-   playing) and only resizes it; on Android, if full screen ends as the phone turns, the layer stays open and offers
+   playing) and only resizes it; on Android Drive's frame has no full-screen permission and (real Drive) Drive shows no Full screen button of its own (since 1.1.1: it put the frame alone in full screen at the screen's height, where Drive's cramped layout came back), while iPhone keeps it; on Android, if full screen ends as the phone turns, the layer stays open and offers
    a Full screen button in landscape only (never in portrait), while leaving full screen without turning still closes it like Back; ✕, Back and Esc each
    close it, remove the frame, restore the page without a jump, return focus and bring "Next lesson" into view;
    reduced motion; computers unchanged (desktop 1440 px, a touch-screen laptop 1366 px with touch, a 900 px desktop
