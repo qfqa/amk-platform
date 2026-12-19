@@ -205,7 +205,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .st-savestate { font-size: 13px; color: var(--st-teal-text); }
 .st-savestate--saving { color: var(--st-muted); }
 .st-savestate--error { color: var(--st-red); font-weight: 600; }
-.st-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.st-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .st-step { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 2px; text-decoration: none; color: #5f6b80; font-weight: 600; font-size: 12px; min-height: 44px; text-align: center; border-radius: 10px; }
 .st-step:hover { background: var(--st-bg); }
 .st-step__dot { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; background: #f0f2f6; color: var(--st-muted); }
@@ -497,3 +497,30 @@ form .st-fieldset { border: 0; padding: 0; }
 	*, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 	.st-tile:hover { transform: none; }
 }
+
+/* Lesson quiz editor (2.2.0) */
+.st-quizlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.st-quizq { border: 1px solid var(--st-line); border-radius: var(--st-radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; background: #fff; }
+.st-quizq.is-bad { border-color: #e8a29c; }
+.st-quizq__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.st-quizq__tools { display: flex; align-items: center; gap: 4px; }
+.st-quizq__answers { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.st-quiza { display: grid; grid-template-columns: auto minmax(0, 1fr) 44px; gap: 8px; align-items: center; border-radius: 12px; padding: 4px; }
+.st-quiza.is-correct { background: var(--st-teal-soft); }
+.st-quiza__pick { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 6px; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--st-teal-text); }
+.st-quiza__pick input { width: 20px; height: 20px; accent-color: var(--st-teal); margin: 0; }
+.st-quiza__gap { width: 44px; }
+
+/* Progress tab: attendance and quiz summary (2.2.0) */
+.st-psum { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.st-psum__item { border: 1px solid var(--st-line); border-radius: var(--st-radius); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; background: #fff; }
+.st-psum__label { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--st-muted); }
+.st-psum__val { font-family: var(--st-serif); font-size: 26px; line-height: 1.2; }
+.st-quizline { color: var(--st-muted); font-weight: 600; }
+.st-quizline.is-ok { color: var(--st-teal-text); }
+.st-att { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.st-att li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; justify-content: space-between; border-bottom: 1px solid var(--st-line); padding: 6px 0; }
+.st-attpill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--st-bg); color: var(--st-muted); }
+.st-attpill--present { background: var(--st-teal-soft); color: var(--st-teal-text); }
+.st-attpill--late { background: var(--st-gold-soft); color: var(--st-gold-text); }
+.st-attpill--absent { background: var(--st-red-soft); color: var(--st-red-text); }

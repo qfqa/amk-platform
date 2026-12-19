@@ -2697,6 +2697,155 @@
 		} );
 	}
 
+	// The lesson's "Mark complete" button and the course progress after a change.
+	function applyProgress( form, done, percent ) {
+		var btn = form.querySelector( 'button' );
+		btn.disabled = false;
+		btn.classList.remove( 'amk-btn--nudge', 'is-locked' );
+		btn.removeAttribute( 'title' );
+		var ic = btn.querySelector( 'svg' );
+		if ( ic ) {
+			ic.parentNode.removeChild( ic );
+		}
+		if ( done ) {
+			unlockNext();
+		}
+		form.querySelector( '[name="done"]' ).value = done ? '0' : '1';
+		btn.textContent = done ? btn.getAttribute( 'data-label-done' ) : btn.getAttribute( 'data-label-todo' );
+		btn.setAttribute( 'aria-pressed', done ? 'true' : 'false' );
+		btn.classList.toggle( 'amk-btn--done', done );
+		btn.classList.toggle( 'amk-btn--outline', ! done );
+		qsa( doc, '[data-amk-pct]' ).forEach( function ( bar ) {
+			bar.style.width = percent + '%';
+		} );
+		qsa( doc, '[data-amk-pct-label]' ).forEach( function ( l ) {
+			l.textContent = fmt( t( 'pct', '%d% complete' ).replace( '%%', '%' ), percent );
+		} );
+		var item = doc.querySelector( '.amk-lessons__item.is-current' );
+		if ( item ) {
+			item.classList.toggle( 'is-done', done );
+		}
+	}
+
+	/* ------------------------------------------------------------------
+	 * Lesson quiz (2.2.0): marked on the server, results shown in place
+	 * ---------------------------------------------------------------- */
+	function initQuiz( root ) {
+		qsa( root, '[data-amk-quiz]' ).forEach( function ( box ) {
+			if ( ! once( box, 'Quiz' ) ) {
+				return;
+			}
+			var form = box.querySelector( 'form' );
+			var status = box.querySelector( '[data-amk-quiz-status]' );
+			if ( ! form ) {
+				return;
+			}
+			var qs = qsa( form, '[data-amk-q]' );
+			function clearMark( li ) {
+				li.classList.remove( 'is-right', 'is-wrong', 'is-missing' );
+				qsa( li, '.amk-quiz__a' ).forEach( function ( a ) {
+					a.classList.remove( 'is-correct', 'is-chosen-wrong' );
+				} );
+				li.querySelector( '[data-amk-q-mark]' ).textContent = '';
+				var ex = li.querySelector( '[data-amk-q-explain]' );
+				ex.hidden = true;
+				ex.textContent = '';
+			}
+			qs.forEach( function ( li ) {
+				li.addEventListener( 'change', function () {
+					clearMark( li );
+				} );
+			} );
+			form.addEventListener( 'submit', function ( e ) {
+				e.preventDefault();
+				var missing = qs.filter( function ( li ) {
+					return ! li.querySelector( 'input:checked' );
+				} );
+				qs.forEach( function ( li ) {
+					li.classList.toggle( 'is-missing', missing.indexOf( li ) !== -1 );
+				} );
+				if ( missing.length ) {
+					var nums = missing.map( function ( li ) {
+						return parseInt( li.getAttribute( 'data-amk-q' ), 10 ) + 1;
+					} ).join( ', ' );
+					setStatus( status, String( missing.length > 1 ? t( 'qMissingN', 'Please answer questions %s.' ) : t( 'qMissing1', 'Please answer question %s.' ) ).replace( '%s', nums ), false );
+					var first = missing[ 0 ].querySelector( 'input' );
+					if ( first ) {
+						first.focus();
+					}
+					return;
+				}
+				var btn = form.querySelector( 'button[type="submit"]' );
+				btn.disabled = true;
+				setStatus( status, t( 'qMarking', 'Checking your answers…' ), true );
+				request( 'POST', null, new FormData( form ) ).then( function ( res ) {
+					btn.disabled = false;
+					if ( ! res || ! res.success ) {
+						setStatus( status, ( res && res.data && res.data.message ) || t( 'error', 'Sorry, something went wrong.' ), false );
+						return;
+					}
+					var d = res.data;
+					d.marks.forEach( function ( m, i ) {
+						var li = qs[ i ];
+						if ( ! li ) {
+							return;
+						}
+						clearMark( li );
+						li.classList.add( m.right ? 'is-right' : 'is-wrong' );
+						li.querySelector( '[data-amk-q-mark]' ).textContent = m.right ? t( 'qRight', 'Correct' ) : t( 'qWrong', 'Not quite' );
+						qsa( li, '.amk-quiz__a' ).forEach( function ( a, j ) {
+							if ( null !== m.correct && m.correct === j ) {
+								a.classList.add( 'is-correct' );
+							} else if ( m.given === j && ! m.right ) {
+								a.classList.add( 'is-chosen-wrong' );
+							}
+						} );
+						if ( m.explain ) {
+							var ex = li.querySelector( '[data-amk-q-explain]' );
+							ex.textContent = m.explain;
+							ex.hidden = false;
+						}
+					} );
+					setStatus( status, d.message, d.passed );
+					var left = form.querySelector( '[data-amk-quiz-left]' );
+					if ( null !== d.triesLeft && left ) {
+						left.textContent = fmt( 1 === d.triesLeft ? t( 'qLeft1', '%d try left' ) : t( 'qLeftN', '%d tries left' ), d.triesLeft );
+					}
+					if ( null !== d.triesLeft && d.triesLeft <= 0 ) {
+						qsa( form, 'input[type="radio"]' ).forEach( function ( r ) {
+							r.disabled = true;
+						} );
+						btn.parentNode.removeChild( btn );
+					} else {
+						btn.textContent = btn.getAttribute( 'data-label-again' );
+					}
+					var panel = doc.querySelector( '[data-amk-watch]' );
+					if ( d.watch && panel && panel.amkWatch ) {
+						panel.amkWatch.show( d.watch );
+					}
+					var pf = doc.querySelector( 'form[data-amk-progress]' );
+					if ( pf && d.completed ) {
+						applyProgress( pf, true, d.coursePct );
+					} else if ( pf && d.can ) {
+						var pb = pf.querySelector( 'button' );
+						if ( pb.classList.contains( 'is-locked' ) ) {
+							pb.disabled = false;
+							pb.classList.remove( 'is-locked' );
+							pb.removeAttribute( 'title' );
+							var lk = pb.querySelector( 'svg' );
+							if ( lk ) {
+								lk.parentNode.removeChild( lk );
+							}
+						}
+					}
+				} ).catch( function ( err ) {
+					btn.disabled = false;
+					setStatus( status, failMessage( err ), false );
+				} );
+			} );
+		} );
+	}
+
 	function initLesson( root ) {
 		qsa( root, 'form[data-amk-progress]' ).forEach( function ( form ) {
 			if ( ! once( form, 'Progress' ) ) {
@@ -2724,30 +2873,7 @@
 						}
 						return;
 					}
-					var done = !! res.data.done;
-					btn.classList.remove( 'amk-btn--nudge' );
-					if ( done ) {
-						unlockNext();
-					}
-					form.querySelector( '[name="done"]' ).value = done ? '0' : '1';
-					btn.textContent = done ? btn.getAttribute( 'data-label-done' ) : btn.getAttribute( 'data-label-todo' );
-					btn.setAttribute( 'aria-pressed', done ? 'true' : 'false' );
-					btn.classList.toggle( 'amk-btn--done', done );
-					btn.classList.toggle( 'amk-btn--outline', ! done );
-					var page = form.closest( '[data-amk-lesson]' ) || doc;
-					var lesson = page.getAttribute && page.getAttribute( 'data-amk-lesson' );
-					qsa( doc, '[data-amk-pct]' ).forEach( function ( bar ) {
-						bar.style.width = res.data.percent + '%';
-					} );
-					qsa( doc, '[data-amk-pct-label]' ).forEach( function ( l ) {
-						l.textContent = fmt( t( 'pct', '%d% complete' ).replace( '%%', '%' ), res.data.percent );
-					} );
-					if ( lesson ) {
-						var item = doc.querySelector( '.amk-lessons__item.is-current' );
-						if ( item ) {
-							item.classList.toggle( 'is-done', done );
-						}
-					}
+					applyProgress( form, !! res.data.done, res.data.percent );
 				} ).catch( function () {
 					btn.disabled = false;
 				} );
@@ -2942,7 +3068,7 @@
 		if ( root === doc ) {
 			initFeatures();
 		}
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initVimeo, initTheatre, initPlayer, initWatch, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initVimeo, initTheatre, initPlayer, initWatch, initLesson, initQuiz, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {

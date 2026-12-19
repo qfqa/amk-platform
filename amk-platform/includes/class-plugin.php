@@ -74,6 +74,7 @@ final class AMK_Plugin {
 		AMK_Subscriptions::init();
 		AMK_LMS::init();
 		AMK_Watch::init();
+		AMK_Quiz::init();
 		AMK_Progress::init();
 		AMK_Studio::init();
 		AMK_Studio_API::init();
@@ -146,6 +147,17 @@ final class AMK_Plugin {
 					'wLocked'   => __( 'Complete this lesson to unlock the next one', 'amk-platform' ),
 					'wEstimated'    => __( 'Estimated (Drive)', 'amk-platform' ),
 					'wEstimatedTip' => __( 'Google Drive\'s player does not tell the website what was played: this is the time the lesson page was open and on screen.', 'amk-platform' ),
+					/* translators: %s question numbers */
+					'qMissing1'     => __( 'Please answer question %s.', 'amk-platform' ),
+					/* translators: %s question numbers */
+					'qMissingN'     => __( 'Please answer questions %s.', 'amk-platform' ),
+					'qMarking'      => __( 'Checking your answers…', 'amk-platform' ),
+					'qRight'        => __( 'Correct', 'amk-platform' ),
+					'qWrong'        => __( 'Not quite', 'amk-platform' ),
+					/* translators: %d tries left */
+					'qLeft1'        => __( '%d try left', 'amk-platform' ),
+					/* translators: %d tries left */
+					'qLeftN'        => __( '%d tries left', 'amk-platform' ),
 				),
 			)
 		);

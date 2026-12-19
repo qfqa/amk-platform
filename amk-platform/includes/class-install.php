@@ -56,7 +56,7 @@ class AMK_Install {
 	}
 
 	/**
-	 * Custom tables: progress, lesson notes, private folder files.
+	 * Custom tables: progress, lesson notes, private folder files, watch time, quiz attempts, attendance.
 	 */
 	public static function create_tables() {
 		global $wpdb;
@@ -128,6 +128,41 @@ class AMK_Install {
 				UNIQUE KEY user_lesson (user_id,lesson_id),
 				KEY course_user (course_id,user_id),
 				KEY last_watched (last_watched)
+			) $c;"
+		);
+		// 2.2.0: quiz attempts (one row per attempt).
+		dbDelta(
+			"CREATE TABLE {$wpdb->prefix}amk_quiz (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				user_id bigint(20) unsigned NOT NULL,
+				lesson_id bigint(20) unsigned NOT NULL,
+				course_id bigint(20) unsigned NOT NULL DEFAULT 0,
+				score tinyint(3) unsigned NOT NULL DEFAULT 0,
+				total tinyint(3) unsigned NOT NULL DEFAULT 0,
+				percent tinyint(3) unsigned NOT NULL DEFAULT 0,
+				passed tinyint(1) unsigned NOT NULL DEFAULT 0,
+				answers text NULL,
+				created_at datetime NOT NULL,
+				PRIMARY KEY  (id),
+				KEY user_lesson (user_id,lesson_id),
+				KEY course_user (course_id,user_id)
+			) $c;"
+		);
+		// 2.2.0: class registers (one row per student, group and class date).
+		dbDelta(
+			"CREATE TABLE {$wpdb->prefix}amk_attendance (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				group_id bigint(20) unsigned NOT NULL,
+				user_id bigint(20) unsigned NOT NULL,
+				class_date date NOT NULL,
+				status varchar(10) NOT NULL DEFAULT '',
+				note varchar(255) NOT NULL DEFAULT '',
+				marked_by bigint(20) unsigned NOT NULL DEFAULT 0,
+				updated_at datetime NOT NULL,
+				PRIMARY KEY  (id),
+				UNIQUE KEY group_user_date (group_id,user_id,class_date),
+				KEY user_date (user_id,class_date),
+				KEY group_date (group_id,class_date)
 			) $c;"
 		);
 	}

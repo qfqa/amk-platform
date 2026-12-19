@@ -972,7 +972,8 @@ class AMK_Watch {
 			'no_skip'   => $rules['no_skip'] && 'api' === $kind,
 			'muted'     => $rules['muted'],
 			'lock_next' => $rules['lock_next'],
-			'message'   => self::message( $w, $length, $rules, $done, $kind ),
+			'message'   => self::message( $w, $length, $rules, $done, $kind, AMK_Quiz::blocks( $uid, $lesson ) ),
+			'quiz'      => AMK_Quiz::blocks( $uid, $lesson ),
 		);
 	}
 
@@ -985,6 +986,22 @@ class AMK_Watch {
 	 * @return bool
 	 */
 	public static function can_complete( $uid, $lesson, $w = null ) {
+		// 2.2.0: "Must pass to complete" — the quiz has to be passed as well as the watch rule.
+		if ( AMK_Quiz::blocks( $uid, $lesson ) ) {
+			return false;
+		}
+		return self::can_complete_watch( $uid, $lesson, $w );
+	}
+
+	/**
+	 * Is the watch rule met (the quiz left aside)?
+	 *
+	 * @param int        $uid    User.
+	 * @param int        $lesson Lesson.
+	 * @param array|null $w      Row.
+	 * @return bool
+	 */
+	public static function can_complete_watch( $uid, $lesson, $w = null ) {
 		$rules = self::rules( AMK_LMS::course_of( $lesson ) );
 		if ( ! $rules['lock_complete'] ) {
 			return true;
@@ -1014,9 +1031,10 @@ class AMK_Watch {
 	 * @param array  $rules  Rules.
 	 * @param bool   $done   Completed.
 	 * @param string $kind   api|estimate.
+	 * @param bool   $quiz   The quiz still has to be passed ("Must pass to complete").
 	 * @return string
 	 */
-	public static function message( $w, $length, $rules, $done, $kind ) {
+	public static function message( $w, $length, $rules, $done, $kind, $quiz = false ) {
 		$watched = (int) $w['watched_seconds'];
 		$est     = 'estimate' === $kind || ! empty( $w['estimated'] );
 		$locked  = $rules['lock_complete'] && ! ( $rules['drive_manual'] && ( $est || ( ! empty( $w['lesson_id'] ) && 'drive' === AMK_Video::provider( $w['lesson_id'] ) ) ) );
@@ -1050,7 +1068,7 @@ class AMK_Watch {
 			return $line . ' ' . __( 'Lesson complete.', 'amk-platform' );
 		}
 		if ( (int) $w['percent'] >= $rules['min'] ) {
-			return $line . ' ' . __( 'You can mark this lesson complete.', 'amk-platform' );
+			return $line . ' ' . ( $quiz ? __( 'Now pass the quiz below to complete this lesson.', 'amk-platform' ) : __( 'You can mark this lesson complete.', 'amk-platform' ) );
 		}
 		if ( ! $locked ) {
 			return $line;
@@ -1103,6 +1121,7 @@ class AMK_Watch {
 			'muted'     => (bool) $st['muted'],
 			'lock_next' => (bool) $st['lock_next'],
 			'estimated' => (bool) $st['estimated'],
+			'quiz'      => ! empty( $st['quiz'] ),
 		);
 	}
 

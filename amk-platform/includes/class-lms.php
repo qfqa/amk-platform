@@ -287,7 +287,7 @@ class AMK_LMS {
 			$state = AMK_Watch::state( $uid, $lesson );
 			/* translators: %d percent */
 			$need = __( 'Watch at least %d%% of the video to complete this lesson.', 'amk-platform' );
-			$msg  = AMK_Watch::blocked_by( $uid, $lesson ) ? __( 'Please complete the earlier lessons first.', 'amk-platform' ) : sprintf( $need, $state['min'] );
+			$msg  = AMK_Watch::blocked_by( $uid, $lesson ) ? __( 'Please complete the earlier lessons first.', 'amk-platform' ) : ( AMK_Quiz::blocks( $uid, $lesson ) ? __( 'Pass the quiz to complete this lesson.', 'amk-platform' ) : sprintf( $need, $state['min'] ) );
 			$ajax ? wp_send_json_error( array( 'message' => $msg, 'watch' => $state ), 403 ) : wp_die( esc_html( $msg ), 403 );
 		}
 		AMK_Watch::set_complete( $uid, $lesson, $done, 'student' );

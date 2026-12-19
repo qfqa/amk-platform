@@ -126,10 +126,11 @@ class AMK_Progress {
 	 *
 	 * @param int $uid    Student.
 	 * @param int $course Course.
-	 * @return array Rows (lesson, title, length, watched, percent, estimated, first, last, completed, how, flag).
+	 * @return array Rows (lesson, title, length, watched, percent, estimated, first, last, completed, how, flag, quiz).
 	 */
 	public static function lessons( $uid, $course ) {
 		$ids   = AMK_LMS::lesson_ids( $course );
+		$quiz  = AMK_Quiz::results_for( $uid );
 		$rows  = AMK_Watch::rows_for( $uid, $course );
 		$done  = AMK_LMS::completed( $uid, $course );
 		$rules = AMK_Watch::rules( $course );
@@ -178,6 +179,8 @@ class AMK_Progress {
 				'completed' => $is,
 				'how'       => $how,
 				'flag'      => $flag,
+				// 2.2.0: best quiz score (null = the lesson has no quiz).
+				'quiz'      => AMK_Quiz::has( $lid ) ? ( isset( $quiz[ $lid ] ) ? $quiz[ $lid ] : array( 'best' => null, 'passed' => false, 'tries' => 0 ) ) : null,
 			);
 		}
 		return $out;
@@ -242,6 +245,24 @@ class AMK_Progress {
 	}
 
 	/**
+	 * A lesson's quiz result in words ("Quiz: 80%, passed (2 tries)").
+	 *
+	 * @param array|null $q Row quiz (best, passed, tries) or null.
+	 * @return string '' when the lesson has no quiz.
+	 */
+	public static function quiz_text( $q ) {
+		if ( null === $q ) {
+			return '';
+		}
+		if ( ! $q['tries'] ) {
+			return __( 'Quiz: not taken', 'amk-platform' );
+		}
+		/* translators: 1 best percent 2 tries */
+		$line = sprintf( _n( 'Quiz: %1$d%% (%2$d try)', 'Quiz: %1$d%% (%2$d tries)', $q['tries'], 'amk-platform' ), $q['best'], $q['tries'] );
+		return $line . ', ' . ( $q['passed'] ? __( 'passed', 'amk-platform' ) : __( 'not passed yet', 'amk-platform' ) );
+	}
+
+	/**
 	 * How a lesson was completed, in words.
 	 *
 	 * @param string $how Method.
@@ -252,6 +273,7 @@ class AMK_Progress {
 			'student' => __( 'By the student', 'amk-platform' ),
 			'admin'   => __( 'By an admin', 'amk-platform' ),
 			'legacy'  => __( 'Before watch tracking', 'amk-platform' ),
+			'quiz'    => __( 'By passing the quiz', 'amk-platform' ),
 		);
 		return isset( $all[ $how ] ) ? $all[ $how ] : (string) $how;
 	}
@@ -418,6 +440,9 @@ class AMK_Progress {
 				if ( $r['flag'] ) {
 					echo '<br><span class="amk-no">⚠️ ' . esc_html__( 'Skipped', 'amk-platform' ) . ':</span> ' . esc_html( $r['flag'] );
 				}
+				if ( null !== $r['quiz'] ) {
+					echo '<br><span class="description">' . esc_html( self::quiz_text( $r['quiz'] ) ) . '</span>';
+				}
 				echo '</td><td>' . ( $r['length'] ? esc_html( AMK_Watch::clock( $r['length'] ) ) : ( $r['video'] ? '<span class="amk-no" title="' . esc_attr__( 'Type the Video playback time on the lesson', 'amk-platform' ) . '">' . esc_html__( 'Not known', 'amk-platform' ) . '</span>' : esc_html__( 'No video', 'amk-platform' ) ) ) . '</td>';
 				echo '<td>' . esc_html( $r['watched'] ? AMK_Watch::clock( $r['watched'] ) : '—' ) . ( $r['estimated'] && $r['watched'] ? ' <span class="amk-badge">' . esc_html__( 'Estimated (Drive)', 'amk-platform' ) . '</span>' : '' ) . '</td>';
 				echo '<td>' . ( null === $r['percent'] ? '—' : esc_html( $r['percent'] . '%' ) ) . '</td>';
@@ -499,7 +524,7 @@ class AMK_Progress {
 	 * @return array header, rows
 	 */
 	public static function csv_rows( $f ) {
-		$header = array( 'student', 'email', 'class_groups', 'course', 'lesson', 'length', 'watched', 'percent', 'estimated', 'first_watched', 'last_watched', 'completed', 'completed_how', 'skipped' );
+		$header = array( 'student', 'email', 'class_groups', 'course', 'lesson', 'length', 'watched', 'percent', 'estimated', 'first_watched', 'last_watched', 'completed', 'completed_how', 'skipped', 'quiz_best', 'quiz_passed', 'quiz_tries' );
 		$rows   = array();
 		foreach ( self::students( $f ) as $uid ) {
 			$u      = get_userdata( $uid );
@@ -524,6 +549,9 @@ class AMK_Progress {
 						$r['completed'] ? 'yes' : 'no',
 						$r['completed'] ? self::how( $r['how'] ) : '',
 						$r['flag'],
+						null === $r['quiz'] || ! $r['quiz']['tries'] ? '' : $r['quiz']['best'],
+						null === $r['quiz'] ? '' : ( $r['quiz']['passed'] ? 'yes' : 'no' ),
+						null === $r['quiz'] ? '' : $r['quiz']['tries'],
 					);
 				}
 			}
@@ -591,6 +619,9 @@ class AMK_Progress {
 				if ( $r['last'] ) {
 					/* translators: %s date */
 					$html .= ' · ' . esc_html( sprintf( __( 'last watched %s', 'amk-platform' ), wp_date( 'j M', strtotime( $r['last'] . ' UTC' ) ) ) );
+				}
+				if ( null !== $r['quiz'] ) {
+					$html .= ' · ' . esc_html( self::quiz_text( $r['quiz'] ) );
 				}
 				$html .= '</span>' . ( $r['flag'] ? '<span class="amk-pprog__flag">⚠️ ' . esc_html__( 'Skipped', 'amk-platform' ) . ': ' . esc_html( $r['flag'] ) . '</span>' : '' ) . '</li>';
 			}

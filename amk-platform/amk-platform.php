@@ -22,7 +22,7 @@ define( 'AMK_VERSION', '2.1.0' );
 define( 'AMK_FILE', __FILE__ );
 define( 'AMK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AMK_URL', plugin_dir_url( __FILE__ ) );
-define( 'AMK_DB_VERSION', '3' );
+define( 'AMK_DB_VERSION', '4' );
 define( 'AMK_MIN_ELEMENTOR', '3.18.0' );
 
 require_once AMK_DIR . 'includes/helpers.php';
@@ -45,6 +45,7 @@ require_once AMK_DIR . 'includes/class-video.php';
 require_once AMK_DIR . 'includes/class-player.php';
 require_once AMK_DIR . 'includes/class-lms.php';
 require_once AMK_DIR . 'includes/class-watch.php';
+require_once AMK_DIR . 'includes/class-quiz.php';
 require_once AMK_DIR . 'includes/class-auth.php';
 require_once AMK_DIR . 'includes/class-folders.php';
 require_once AMK_DIR . 'includes/class-woo.php';

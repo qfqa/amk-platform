@@ -91,6 +91,8 @@ class AMK_Settings {
 			'watch_no_skip'        => '0',
 			'watch_muted'          => '0',
 			'watch_drive_manual'   => '0',
+			// Quizzes (2.2.0).
+			'quiz_pass_pct'        => 70,
 			'folder_types'         => 'docx,pdf,jpg,png',
 			'folder_max_mb'        => 10,
 			'folder_path_outside'  => '',
@@ -276,6 +278,7 @@ class AMK_Settings {
 					'watch_no_skip'       => array( 'checkbox', __( 'Stop students skipping ahead beyond the furthest point they have watched', 'amk-platform' ), __( 'AMK player and Bunny Stream only. Google Drive\'s own player cannot be controlled by the website.', 'amk-platform' ) ),
 					'watch_muted'         => array( 'checkbox', __( 'Do not count a visit in which the video stayed muted (or at volume 0) the whole time', 'amk-platform' ) ),
 					'watch_drive_manual'  => array( 'checkbox', __( 'Google Drive player: allow "Mark complete" without the minimum', 'amk-platform' ), __( 'Google Drive\'s own player does not tell the website what was played, so for those lessons only the time the lesson page was open and visible is counted, labelled "Estimated (Drive)". With this on, students can mark any Google Drive lesson complete themselves (the AMK player can fall back to Drive\'s own player at any time). Their watched time is still recorded and shown in the report.', 'amk-platform' ) ),
+					'quiz_pass_pct'       => array( 'number', __( 'Quiz pass mark (%)', 'amk-platform' ), __( 'Used by every lesson quiz unless the lesson sets its own pass mark (AMK Studio → Courses & videos → a lesson → Quiz). Default 70.', 'amk-platform' ) ),
 				),
 			),
 			'payments'      => array(
@@ -415,6 +418,9 @@ class AMK_Settings {
 			$allowed             = array_keys( AMK_Storage::mime_map() );
 			$types               = array_filter( array_map( 'trim', explode( ',', strtolower( $out['folder_types'] ) ) ) );
 			$out['folder_types'] = implode( ',', array_intersect( $types, $allowed ) );
+		}
+		if ( isset( $out['quiz_pass_pct'] ) ) {
+			$out['quiz_pass_pct'] = (int) $out['quiz_pass_pct'] ? min( 100, max( 1, (int) $out['quiz_pass_pct'] ) ) : 70;
 		}
 		if ( isset( $out['watch_min_pct'] ) ) {
 			$out['watch_min_pct'] = (int) $out['watch_min_pct'] ? min( 100, max( 1, (int) $out['watch_min_pct'] ) ) : 90;
