@@ -26,6 +26,29 @@ class AMK_Caps {
 	const OPTION = 'amk_site_manager';
 
 	/**
+	 * AMK capability names, without labels (safe before translations load).
+	 *
+	 * @return string[]
+	 */
+	public static function cap_names() {
+		return array( 'manage_amk_learning', 'manage_amk_classes', 'manage_amk_students', 'manage_amk_content', 'manage_amk_inbox', 'manage_amk_settings' );
+	}
+
+	/**
+	 * Capabilities behind each administrator switch, without labels (safe before translations load).
+	 *
+	 * @return array switch key => caps[]
+	 */
+	public static function switch_caps() {
+		return array(
+			'media'        => array( 'upload_files' ),
+			'pages'        => array( 'edit_pages', 'edit_others_pages', 'edit_published_pages' ),
+			'testimonials' => array( 'amk_approve_testimonials' ),
+			'email'        => array( 'amk_email_delivery' ),
+		);
+	}
+
+	/**
 	 * AMK capabilities.
 	 *
 	 * @return array cap => label
@@ -80,7 +103,7 @@ class AMK_Caps {
 	public static function sync_roles() {
 		$admin = get_role( 'administrator' );
 		if ( $admin ) {
-			foreach ( array_keys( self::caps() ) as $cap ) {
+			foreach ( self::cap_names() as $cap ) {
 				$admin->add_cap( $cap );
 			}
 			$admin->add_cap( 'amk_approve_testimonials' );
@@ -122,7 +145,7 @@ class AMK_Caps {
 			}
 		}
 		$caps['read'] = true;
-		foreach ( array_keys( self::caps() ) as $cap ) {
+		foreach ( self::cap_names() as $cap ) {
 			$caps[ $cap ] = true;
 		}
 		return $caps;
@@ -147,7 +170,7 @@ class AMK_Caps {
 	public static function switch_values() {
 		$saved = get_option( self::OPTION, array() );
 		$out   = array();
-		foreach ( array_keys( self::switches() ) as $k ) {
+		foreach ( array_keys( self::switch_caps() ) as $k ) {
 			$out[ $k ] = is_array( $saved ) && ! empty( $saved[ $k ] );
 		}
 		return $out;
@@ -164,7 +187,7 @@ class AMK_Caps {
 	 */
 	public static function user_has_cap( $allcaps, $caps, $args, $user ) {
 		if ( ! empty( $allcaps['manage_options'] ) ) {
-			foreach ( array_keys( self::caps() ) as $cap ) {
+			foreach ( self::cap_names() as $cap ) {
 				$allcaps[ $cap ] = true;
 			}
 			$allcaps['amk_approve_testimonials'] = true;
@@ -173,8 +196,8 @@ class AMK_Caps {
 		}
 		if ( $user instanceof WP_User && in_array( self::ROLE, (array) $user->roles, true ) ) {
 			$on = self::switch_values();
-			foreach ( self::switches() as $key => $def ) {
-				foreach ( $def[1] as $cap ) {
+			foreach ( self::switch_caps() as $key => $caps_on ) {
+				foreach ( $caps_on as $cap ) {
 					if ( $on[ $key ] ) {
 						$allcaps[ $cap ] = true;
 					} else {
@@ -485,7 +508,7 @@ class AMK_Caps {
 		}
 		$in  = isset( $_POST['switch'] ) && is_array( $_POST['switch'] ) ? wp_unslash( $_POST['switch'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 		$out = array();
-		foreach ( array_keys( self::switches() ) as $k ) {
+		foreach ( array_keys( self::switch_caps() ) as $k ) {
 			$out[ $k ] = ! empty( $in[ $k ] ) ? 1 : 0;
 		}
 		update_option( self::OPTION, $out, false );

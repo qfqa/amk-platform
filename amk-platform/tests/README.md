@@ -21,6 +21,8 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    through the "Create Site Manager user" button: delete that user afterwards.
    Since 2.0.0 the Site Manager's Dashboard, AMK Overview, Courses, Lessons and Video links open AMK Studio, and a
    blocked screen lands on Studio's Home with a message: the test checks that instead of the old AMK Overview notice.
+   Since 2.1.0 AMK Students, Student folders, Enquiries, Subscribers and the reviews waiting for approval open Studio
+   too; the classic Students screen (enrol / end date) is checked as the administrator.
 
 5. Mobile audit (1.0.3, run on every version): every page in every state at 360, 375, 390, 414 and 768 px.
    Needs WP-CLI for the test site, because it creates its own test data (free user, student, parent, courses,
@@ -137,7 +139,7 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    - AMK Students → Progress: lesson row, ⚠️ Skipped (marked complete by an admin at 50%), "Estimated (Drive)", CSV download (and refused with a wrong nonce), reset.
    Server checks (tests/server/run.php, "Watch-time tracking" and "Progress report"): interval merging, seeking forward, rewatching, 2×, cap at the length, forged %, replay, too-fast jumps, sessions, estimates, rules and course overrides, Lock Next lesson, lengths (typed, fetched, reported), the AJAX door (login, nonce, access, rate limit), legacy completions, Skipped flags, CSV formula guard, reset and admin actions (capability, nonce), the parent summary.
 
-13. AMK Studio (2.0.0), with real log ins, on desktop Chrome 1440 px, a 390 px phone (Chromium) and iPhone 15 (WebKit):
+13. AMK Studio (2.0.0 and 2.1.0), with real log ins, on desktop Chrome 1440 px, a 390 px phone (Chromium) and iPhone 15 (WebKit):
    `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" AMK_SM_USER=<site manager> AMK_SM_PASS=... AMK_ADMIN_USER=... AMK_ADMIN_PASS=... AMK_STUDENT_USER=... AMK_STUDENT_PASS=... [AMK_SHOTS=<folder>] node tests/browser/studio.js`
    It creates a "Studio test course …" through the wizard and deletes it at the end. Before each part it clears
    the Studio rate-limit counters for the test (one test user makes several minutes' worth of changes in seconds;
@@ -150,6 +152,16 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
      course settings and completion rules with Undo; delete a course and bring it back; "Coming to Studio soon" screens;
      Help centre; every button and link at least 44 px; no JavaScript errors and no failed Studio API calls.
    - Administrator: still lands in wp-admin, has the toolbar link and "Open WordPress admin" in Studio.
+   - Students and Messages (2.1.0), as the Site Manager, with its own test student, parent, file, enquiry, review
+     and subscriber (deleted at the end; settings and Site Manager switches restored): the classic screens open Studio;
+     the Students badge; "Work to review", search; open the file; send feedback → the student and parent are emailed
+     (the test mail log, see below) and the student sees it on their dashboard; Progress note; Account: email flagged
+     as you type, name saved and undone, free access until a date, remove access (asks first) and Undo, password
+     email, parent shown, private notes; Parents list; Download report (CSV); Add student (empty form flagged, account
+     and email); Import (check: 1 ready and 1 problem, nobody added; then add); enquiry read → reply emailed → done →
+     Undo → delete → Undo; reviews: without the Site Manager switch Approve is off and explained; with it, edit and
+     approve → the review appears on the website's Reviews page; subscribers: search, remove and Undo, CSV.
+     Emails are recorded by `tests/fixtures/amk-test-mail.php` (copy it to wp-content/mu-plugins on a test site only).
    - Student and visitor: /studio answers 403 or asks to log in; the API refuses them.
    - Phones: menu tucked away and closing after a choice, one column at a time with a Back link, no sideways
      scrolling, 44 px targets, the Undo message fits. Reduced motion switches animations off.
@@ -157,3 +169,11 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    free accounts, parents, a wrong or missing nonce, Site Managers and administrators, the rate limits, validation
    (422 with the field), undo and restore, files, Home numbers, the Studio page headers and redirects, and that the
    Studio scripts are bundled (no CDN, no eval, no innerHTML).
+   `tests/server/studio-people.php` (2.1.0) adds the Students and Messages routes: who may use them (inbox-only staff
+   may read enquiries but not students; Site Managers cannot open staff accounts), add a student (each field checked,
+   the set-password email, an existing parent linked, a parent with no account kept for later), edit and Undo, class
+   group filter, search, access with Undo, the password email limit, parents, Mark complete / reset, folder feedback
+   (emails, the student's dashboard, no duplicate send, others refused), CSV formula guard, the import reader
+   (semicolons, byte-order mark, column names, dates), enquiries (search, read, done, reply with Reply-To and the
+   quote, a failed email reported, delete and restore), reviews (the Site Manager switch, edit, approve → on the
+   website, Undo) and subscribers (search, CSV, remove, restore, 409 after subscribing again).

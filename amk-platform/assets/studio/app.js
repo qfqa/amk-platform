@@ -2,10 +2,12 @@
  * AMK Studio: the app frame (sidebar, top bar, routing by #/screen).
  */
 import { html, render, useState, useEffect, useRef } from '../vendor/preact/standalone.module.js';
-import { boot } from './api.js';
+import { boot, get } from './api.js';
 import { Icon, Overlays, toast } from './ui.js';
 import { Home } from './home.js';
 import { Courses } from './courses.js';
+import { Students } from './students.js';
+import { Messages } from './messages.js';
 import { HelpPanel, HelpCentre, GUIDES } from './help.js';
 
 const route = () => {
@@ -60,12 +62,16 @@ const App = () => {
 			const p = route();
 			setParts( p );
 			setMenu( false );
-			if ( mainRef.current && ! [ 'courses' ].includes( p[ 0 ] ) ) {
+			if ( mainRef.current && ! [ 'courses', 'students', 'messages' ].includes( p[ 0 ] ) ) {
 				mainRef.current.scrollTop = 0;
 			}
 		};
 		window.addEventListener( 'hashchange', on );
 		return () => window.removeEventListener( 'hashchange', on );
+	}, [] );
+	useEffect( () => {
+		// Sidebar numbers on any first screen (Home refreshes them too).
+		get( 'badges' ).then( setBadges ).catch( () => {} );
 	}, [] );
 	useEffect( () => {
 		if ( 'blocked' === parts[ 0 ] ) {
@@ -83,6 +89,12 @@ const App = () => {
 	} else if ( 'courses' === key && item ) {
 		screen = html`<${ Courses } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
 		guide = 'new' === parts[ 1 ] ? 'wizard' : 'courses';
+	} else if ( 'students' === key && item ) {
+		screen = html`<${ Students } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
+		guide = { new: 'addstudent', import: 'import', parents: 'parents' }[ parts[ 1 ] ] || 'students';
+	} else if ( 'messages' === key && item ) {
+		screen = html`<${ Messages } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
+		guide = 'messages';
 	} else if ( 'help' === key ) {
 		screen = html`<${ HelpCentre } onHelp=${ setHelp } />`;
 	} else if ( item ) {

@@ -118,7 +118,7 @@ class AMK_Studio_API {
 	 * @param string $message Message.
 	 * @return WP_Error
 	 */
-	private static function invalid( $field, $message ) {
+	public static function invalid( $field, $message ) {
 		return new WP_Error(
 			'amk_invalid',
 			$message,
@@ -283,7 +283,7 @@ class AMK_Studio_API {
 					'title'   => sprintf( _n( '%d file from a student is waiting for feedback', '%d files from students are waiting for feedback', $awaiting, 'amk-platform' ), $awaiting ),
 					'detail'  => __( 'In the students\' private folders.', 'amk-platform' ),
 					'action'  => __( 'Review', 'amk-platform' ),
-					'classic' => esc_url_raw( admin_url( 'admin.php?page=amk-folders' ) ),
+					'route'   => 'students/filter/review',
 				);
 			}
 			$numbers[] = array( (string) count( get_users( array( 'role' => 'amk_student', 'fields' => 'ID' ) ) ), __( 'Enrolled students', 'amk-platform' ) );
@@ -298,7 +298,7 @@ class AMK_Studio_API {
 					'title'   => sprintf( _n( '%d new enquiry', '%d new enquiries', $inbox['enquiries'], 'amk-platform' ), $inbox['enquiries'] ),
 					'detail'  => __( 'Messages sent through the website\'s forms.', 'amk-platform' ),
 					'action'  => __( 'Open', 'amk-platform' ),
-					'classic' => esc_url_raw( admin_url( 'edit.php?post_type=amk_enquiry' ) ),
+					'route'   => 'messages',
 				);
 			}
 			$reviews = self::pending_reviews();
@@ -309,7 +309,7 @@ class AMK_Studio_API {
 					'title'   => sprintf( _n( '%d new review to approve', '%d new reviews to approve', $reviews, 'amk-platform' ), $reviews ),
 					'detail'  => __( 'Not shown on the website until you approve it.', 'amk-platform' ),
 					'action'  => __( 'Read', 'amk-platform' ),
-					'classic' => esc_url_raw( admin_url( 'edit.php?post_type=amk_testimonial&post_status=pending' ) ),
+					'route'   => 'messages/reviews',
 				);
 			}
 		}
@@ -766,7 +766,7 @@ class AMK_Studio_API {
 	 *
 	 * @param int $id Post.
 	 */
-	private static function untrash( $id ) {
+	public static function untrash( $id ) {
 		$keep = function ( $new, $post_id, $previous ) {
 			return $previous ? $previous : 'draft';
 		};
