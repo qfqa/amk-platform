@@ -103,3 +103,20 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    Desktop before/after proof: run `AMK_ONLY=desktop AMK_LABEL=before AMK_SHOTS=<folder>` with the previous version
    installed, then the whole test on the new version with the same `AMK_SHOTS`: it compares the two 1440 px
    screenshots pixel by pixel (stand-in: no pixel may differ) and the box/frame sizes, classes and loading.
+
+11. Vimeo in the AMK player (1.1.0), on desktop Chrome 1440 px, Android (Pixel 7) and iPhone 15 (WebKit):
+   `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" [AMK_REAL=1] [AMK_VIMEO=<public Vimeo link>] [AMK_SHOTS=<folder>] [AMK_ONLY=desktop|android|iphone] node tests/browser/vimeo.js`
+   It creates a paid test course with three Vimeo lessons (free preview, students only, a missing video) plus an
+   enrolled student and a free account, and removes them at the end. Google Chrome is used where installed
+   (`AMK_CHROME=<path>` to choose), because Playwright's Chromium cannot decode Vimeo's video.
+   Checks:
+   - Locked students-only lesson for a visitor and a free account: lock card, no video id and no Vimeo address in the HTML, no request to Vimeo, and the AJAX call refuses the id.
+   - Enrolled student: the page has no id. The player is ready with only the course controls and no title. Buttons are at least 40 px (44 px on phones). There is no vimeo.com link, and a vimeo.com link added later is disarmed. Every tap point over the video reaches the shield or an AMK control, never Vimeo's frame, which is also out of the keyboard order. The embed address carries the course parameters. The poster is the Vimeo thumbnail.
+   - Speed menu (0.75–2) and speed set on Vimeo; full screen from the AMK button, with the shield still in place.
+   - Visitor on the free preview gets the player. A missing video shows a clear message and is logged in Troubleshooting.
+   Without `AMK_REAL=1`, Vimeo's player script and player page are a stand-in, so the test also checks:
+   - a tap plays (and on phones a second tap shows the controls); seek, ±10 s and a tap on the progress bar;
+   - position and watched parts saved; resume ("Carrying on from 0:30");
+   - "Mark complete" highlighted once really watched past 90% (not by skipping).
+   The stand-in page draws a title, a vimeo.com link and a control bar where Vimeo's have them, to show they are cropped and covered.
+   With `AMK_REAL=1` (needs vimeo.com, player.vimeo.com, i.vimeocdn.com, f.vimeocdn.com and Vimeo's video hosts), Vimeo's real player is used. Where Vimeo will not stream to an automated browser, the test checks the AMK player's message instead and says so; "Mark complete" is then checked from saved progress.

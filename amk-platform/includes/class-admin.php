@@ -600,6 +600,8 @@ class AMK_Admin {
 			delete_post_meta( $lesson_id, '_amk_video_input' );
 			delete_post_meta( $lesson_id, '_amk_video_rkey' );
 			delete_post_meta( $lesson_id, '_amk_drive_check' );
+			delete_post_meta( $lesson_id, '_amk_vimeo_check' );
+			delete_post_meta( $lesson_id, '_amk_vimeo_meta' );
 			update_post_meta( $lesson_id, '_amk_video_provider', array_key_exists( $provider, AMK_Video::providers() ) ? $provider : 'drive' );
 			return '';
 		}
@@ -622,7 +624,8 @@ class AMK_Admin {
 		$done      = array();
 		foreach ( $videos as $id => $input ) {
 			$id       = absint( $id );
-			$input    = sanitize_text_field( (string) $input );
+			// A pasted embed code becomes its address first (sanitising would strip the <iframe> with it).
+			$input    = sanitize_text_field( AMK_Video::clean_input( (string) $input ) );
 			$provider = isset( $providers[ $id ] ) ? sanitize_key( $providers[ $id ] ) : 'drive';
 			if ( ! $id || 'amk_lesson' !== get_post_type( $id ) || ! current_user_can( 'edit_post', $id ) ) {
 				continue;
@@ -765,7 +768,7 @@ class AMK_Admin {
 			if ( ! $id || ! current_user_can( 'edit_post', $id ) ) {
 				continue;
 			}
-			$link     = sanitize_text_field( $get( 'drive_link' ) );
+			$link     = sanitize_text_field( AMK_Video::clean_input( $get( 'drive_link' ) ) );
 			$provider = sanitize_key( $get( 'provider' ) );
 			$provider = $provider ? $provider : AMK_Video::provider( $id );
 			if ( $link === (string) get_post_meta( $id, '_amk_video_input', true ) && $provider === AMK_Video::provider( $id ) ) {
@@ -841,9 +844,20 @@ class AMK_Admin {
 				__( 'Courses, lessons and videos', 'amk-platform' ),
 				array(
 					__( 'AMK Learning → Courses: "Who can watch" sets Public, Free account or Students. A single lesson can override this.', 'amk-platform' ),
-					__( 'AMK Learning → Video links: paste all the Google Drive links on one screen and click "Save all".', 'amk-platform' ),
+					__( 'AMK Learning → Video links: paste all the video links (Google Drive, YouTube, Vimeo or Bunny Stream) on one screen and click "Save all".', 'amk-platform' ),
 					__( 'Worksheets and view-only PDFs are added on the lesson screen. They are stored privately and only people who can watch the lesson can open them.', 'amk-platform' ),
 					__( 'Drag lessons on the course screen to change their order.', 'amk-platform' ),
+				),
+			),
+			'vimeo'      => array(
+				__( 'Vimeo videos', 'amk-platform' ),
+				array(
+					__( 'Paste the Vimeo link or the whole embed code in AMK Learning → Video links or on the lesson screen. The page shows "Detected: Vimeo" and keeps the private part of unlisted links by itself.', 'amk-platform' ),
+					__( 'Vimeo lessons always play in the AMK player: play/pause, 10 seconds back and forward, progress bar, time, volume, speed, captions (when the video has them) and full screen. Students cannot click through to vimeo.com.', 'amk-platform' ),
+					__( 'In Vimeo choose Privacy → "Embed only" (best) or "Unlisted", "Where can this be embedded?" → "Specific domains" with your website, and turn downloads off. Embed only and Unlisted need a paid plan; on the Free plan the video must be Public.', 'amk-platform' ),
+					__( 'Hide the title, byline, portrait, Like, Watch later and Share once for all videos with an embed preset: profile picture → Settings → Videos → Embed presets → "+ Add new preset" → tick "Also apply to all existing videos".', 'amk-platform' ),
+					__( 'What the Free plan cannot hide: Vimeo\'s own controls, its Like, Watch later and Share buttons and its logo. The AMK player crops and covers them so they cannot be tapped, but parts of them can show for a moment while the video loads. Creator and higher plans hide the controls and buttons; the logo needs Professional or higher.', 'amk-platform' ),
+					__( 'AMK Settings → Video → Vimeo: optional access token and "Check video", which warns about downloads, privacy, embedding and Vimeo\'s buttons. Full guide: docs/VIDEO-SETUP.md in the plugin folder.', 'amk-platform' ),
 				),
 			),
 			'folders'    => array(

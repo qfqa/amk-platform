@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.11
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.0.11.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.1.0.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -64,6 +64,9 @@ AMK Settings → Setup → "Sample content" → **Delete sample content**. It mo
 No. Text you changed in Elementor is never replaced. Only untouched default text can be refreshed, and you can undo that.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+New: Vimeo lessons in the AMK player. Paste any Vimeo link or the whole embed code; students see only the AMK controls and nothing in the player leads to vimeo.com. Optional Vimeo access token and "Check video" in AMK Settings → Video. Guide: docs/VIDEO-SETUP.md. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 = 1.0.11 =
 Fix for the Drive theatre on phones in landscape: Drive's controls now sit in one row at the bottom with the seek bar just above them, like a normal video player, and the video is no longer dimmed all over when the controls show. Portrait is unchanged. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
@@ -99,6 +102,17 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: Vimeo as a lesson video provider, always in the AMK player (Plyr, bundled). Students only see the course controls: play/pause, 10 seconds back and forward, progress bar with seeking, current and total time, volume and mute, speed (0.75, 1, 1.25, 1.5, 2), captions (only when the video has them) and full screen. There is no Share, Like, Watch later, picture-in-picture, download, AirPlay or Chromecast button, and no title.
+* Vimeo's player is embedded with controls=0, title=0, byline=0, portrait=0, badge=0, vimeo_logo=0, pip=0, dnt=1, transparent=0 and playsinline, plus the private hash of unlisted videos. Plyr crops Vimeo's frame so its own title and control bar sit out of view. A transparent shield over the frame sends every click and tap to the AMK player: a click plays or pauses; on touch screens a tap plays a paused video and otherwise shows the controls. Vimeo's frame takes no taps and is out of the keyboard order, links to vimeo.com inside the player are blocked, and the right-click menu is off.
+* The Vimeo id and hash are not in the lesson page. The player asks for them with an AJAX call (nonce, rate limit, the same access check as the lesson page), so locked visitors only ever see the lock card. The poster is the video's Vimeo thumbnail, read on the server (oEmbed) and saved for 7 days.
+* Progress: logged-in students carry on where they stopped ("Carrying on from 0:30"). The parts really played are saved (skipping ahead does not count), and at 90% watched "Mark complete" is highlighted with a short note. Saved on pause, at the end, every 15 seconds while playing, after a jump while paused and when the page is left.
+* Adding videos: the Video links screen, the lesson screen and the CSV import accept vimeo.com/ID, unlisted vimeo.com/ID/HASH, player.vimeo.com/video/ID?h=HASH, showcase, channel, group and "manage" links, or a full embed code. The id and hash are read automatically, the field shows "Detected: Vimeo", and a pasted embed code is replaced with the plain link.
+* AMK Settings → Video → Vimeo: optional access token (masked, administrators only, never sent to visitors) and "Check video", which reads the video's privacy, download and embed settings through the Vimeo API. It warns when downloads are on, the video is public, private or has a password, embedding is off or this website is not on the "Specific domains" list, Vimeo's buttons or logo are switched on, or the plan cannot hide them. Without a token it still checks that Vimeo allows the video on this website. The Video links screen shows each Vimeo lesson's status.
+* If Vimeo cannot play a video (missing, private, password, a playback error, or no answer in 10 seconds) students see a clear message, and the reason is added to the video player list in AMK → Troubleshooting.
+* Guide: docs/VIDEO-SETUP.md (new) and a "Vimeo videos" section on the How to use page cover the Vimeo settings to choose, Free vs paid plans, and how to set an embed preset so every upload gets them.
+* Tests: server checks for link formats, the access matrix of the AJAX call, no id in any page, progress and Check video (663 checks). New tests/browser/vimeo.js runs on desktop Chrome, Android (Pixel 7) and iPhone 15 (WebKit), against a Vimeo stand-in (127 checks) and the real Vimeo player (92 checks). Screenshots are in docs/mobile-screenshots/player/vimeo/.
 
 = 1.0.11 =
 * Drive theatre on phones, landscape: Drive's controls were scattered: the seek bar ran along the top of the video, the play button sat in the middle of the bottom, the other buttons floated on the right, and the whole video went dark while the controls showed (reported with photos from an Android phone). Cause: Drive chooses its controls from the height of its own frame. On a touch screen a frame up to 480 px tall gets Drive's phone-landscape layout, and the theatre built the landscape frame 420 px tall. From 481 px Drive uses its normal layout: one row of buttons at the bottom (play, ±10 seconds, time, volume, captions, speed, settings, full screen), the seek bar just above it, and only the bottom strip shaded. The landscape frame is now built at least 484 px tall and scaled down to fit the screen. This also applies when the phone is turned while a video is open (the player is still not loaded again).

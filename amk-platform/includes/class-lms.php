@@ -510,7 +510,8 @@ class AMK_LMS {
 			return;
 		}
 		$provider = isset( $_POST['amk_video_provider'] ) ? sanitize_key( wp_unslash( $_POST['amk_video_provider'] ) ) : 'drive';
-		$input    = isset( $_POST['amk_video_input'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['amk_video_input'] ) ) ) : '';
+		// A pasted embed code becomes its address first (sanitising would strip the <iframe> with it).
+		$input    = isset( $_POST['amk_video_input'] ) ? trim( sanitize_text_field( AMK_Video::clean_input( wp_unslash( $_POST['amk_video_input'] ) ) ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 		if ( '' === $input ) {
 			update_post_meta( $post_id, '_amk_video_provider', $provider );
 			delete_post_meta( $post_id, '_amk_video' );
