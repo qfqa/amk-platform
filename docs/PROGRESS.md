@@ -129,7 +129,16 @@
 
 ## In progress
 
-AMK Studio phase 3, release 2.2.0 (next, not started): Quizzes, Classes & attendance, Announcements. Then quiz scores and attendance go into the Students → Progress tab.
+AMK Studio phase 3, release 2.2.0: Quizzes, Classes & attendance, Announcements (started 19 Dec 2026).
+
+Plan (tick as done):
+- [ ] Database version 4: tables {prefix}amk_quiz (attempts) and {prefix}amk_attendance (group, student, date, present/absent/late, note). Setting quiz_pass_pct (70) in AMK Settings → Learning. Option amk_term_breaks (holidays: name, from, to).
+- [ ] Quizzes (includes/class-quiz.php): lesson meta _amk_quiz (up to 10 questions, 2–4 answers, correct answer, explanation; pass mark or site default; retries, 0 = unlimited; "must pass to complete"). Marked on the server; the correct answers never reach the page before an attempt. Lesson page: a Quiz tab, AJAX with a no-JS fallback, nonce + rate limit. AMK_Watch::can_complete also needs a pass when "must pass" is on (works with the watch rule; Drive lessons can rely on the quiz). Passing completes the lesson when the watch rule is met. Best score in Studio Students → Progress, the classic Progress screen and the parent summary.
+- [ ] Studio lesson editor step 5 "Quiz" (manage_amk_learning).
+- [ ] Classes & attendance (includes/class-attendance.php, includes/class-studio-classes.php, assets/studio/classes.js; manage_amk_classes): class groups (fields, students add/remove, create, delete with Undo), masterclasses (fields, booking product sync via amk_meta_saved, places left, attendees from WooCommerce orders, past ones listed apart), term dates and holidays, register (group + date, Present / Absent / Late, notes; holidays need none), attendance % on the Studio student Progress tab and the parent dashboard, CSV (formula-safe), timetable preview. Home item and sidebar badge: classes today without a register.
+- [ ] Announcements (includes/class-announcements.php, assets/studio/announcements.js; manage_amk_students): private post type amk_announcement (public false, no REST, create_posts do_not_allow). Audiences: everyone, members, a class group, parents of a group. Recipients fixed at send time. Dashboard box for those recipients (last 60 days). Branded email in batches by cron; non-essential messages carry a one-click unsubscribe link (signed); "important class information" goes to everyone without it. Schedule for later, cancel, history with sent / failed counts.
+- [ ] Site Managers sent to Studio from AMK Classes screens (groups, masterclasses, timetable).
+- [ ] Tests: server (permission matrix for every new route, quiz marking/limits/completion, attendance %, announcement audiences and unsubscribe), browser (quiz pass/fail → completion, take attendance → parent sees it, announcement to a group → only that group gets it), screenshots 390/1440, full regression, docs, ZIP, clean upgrade, PR and merge.
 
 ## AMK Studio (requested 19 Dec 2026, brief: AMK-Studio-Prompt.md; designs: amk-design-reference/studio/)
 A full-screen management app at /studio for administrators and the AMK Site Manager, on a REST namespace amk/v1 (nonce, capability, sanitising, rate limits), bundled JS (no CDN), AMK navy/gold with Fraunces + Inter. It is too large for one release, so it ships in phases; each phase is a release with tests, ZIP and a Roman Urdu report.
