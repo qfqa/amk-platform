@@ -150,7 +150,7 @@ AMK_Test::ok( in_array( $ns, wp_list_pluck( $r->get_data()['rows'], 'id' ), true
 $b = amk_st_req( $st_sm, 'GET', '/badges' )->get_data();
 AMK_Test::ok( isset( $b['students'] ) && $b['students'] >= 1, 'Students badge counts files waiting for feedback' );
 $files = amk_st_req( $st_sm, 'GET', '/students/' . $ns . '/files' )->get_data()['files'];
-AMK_Test::ok( 1 === count( $files ) && 'awaiting' === $files[0]['status'] && 'Waiting for you' === $files[0]['statusLabel'] && false !== strpos( $files[0]['url'], 'amk_file' ), 'Folder: the file, "Waiting for you", with a protected link' );
+AMK_Test::ok( 1 === count( $files ) && 'awaiting' === $files[0]['status'] && 'Waiting for you' === $files[0]['statusLabel'] && false !== strpos( $files[0]['url'], 'amk_file=' . $fid . '&_wpnonce=' ), 'Folder: the file, "Waiting for you", with a protected link (a plain address, not HTML-escaped)' );
 $r = amk_st_req( $st_sm, 'POST', '/folder-files/' . $fid, array( 'feedback' => '   ' ) );
 AMK_Test::ok( 422 === $r->get_status() && 'feedback' === $r->get_data()['data']['field'], 'Empty feedback → 422' );
 AMK_Test::$mail = array();
@@ -242,6 +242,9 @@ $caps_backup = get_option( AMK_Caps::OPTION );
 update_option( AMK_Caps::OPTION, array() );
 $r = amk_st_req( $st_sm, 'GET', '/reviews?status=pending' );
 AMK_Test::ok( in_array( $rev, wp_list_pluck( $r->get_data()['rows'], 'id' ), true ) && false === $r->get_data()['canApprove'], 'Reviews waiting are listed; Site Manager without the switch: canApprove false' );
+$rrow = wp_list_filter( $r->get_data()['rows'], array( 'id' => $rev ) );
+$rrow = $rrow ? array_shift( $rrow ) : array();
+AMK_Test::ok( isset( $rrow['date'] ) && false === strpos( $rrow['date'], '-0001' ) && '' !== $rrow['date'], 'A review waiting for approval shows a real date (' . ( isset( $rrow['date'] ) ? $rrow['date'] : '' ) . ')' );
 $r = amk_st_req( $st_sm, 'POST', '/reviews/' . $rev, array( 'status' => 'publish' ) );
 AMK_Test::ok( 403 === $r->get_status() && 'pending' === get_post_status( $rev ), '… so approving is refused (403) and nothing changes' );
 $r = amk_st_req( $st_sm, 'POST', '/reviews/' . $rev, array( 'text' => 'Andrea helped my son so much.' ) );

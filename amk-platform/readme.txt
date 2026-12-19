@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Designed & developed by OROGO ADVERTISING.
 
 Everything the AMK English Tutoring website needs, built on free plugins:
 
-* **AMK Studio (/studio):** a simple full-screen app for running the website: Home with what needs attention, Courses & videos with a 3-step new-course wizard and a step-by-step lesson editor. Site Managers work there instead of WordPress admin.
+* **AMK Studio (/studio):** a simple full-screen app for running the website: Home with what needs attention, Courses & videos with a 3-step new-course wizard and a step-by-step lesson editor, Students (progress, private-folder feedback, accounts, import) and Messages (enquiries with replies, reviews, subscribers). Site Managers work there instead of WordPress admin.
 * **Admin menus by task:** AMK Learning, AMK Classes, AMK Students, AMK Content, AMK Inbox (with an unread count) and AMK Settings.
 * **AMK Site Manager role:** runs orders, products, coupons and every AMK menu, without access to plugins, themes, users or WordPress settings (blocked even by direct link).
 * **Feature switches:** prepare the site before launch. Switched-off features stay visible but show a friendly "coming soon" message, and the server refuses them too. "Launch everything" opens it all at once.
@@ -66,6 +66,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 2.1.0 =
+New in AMK Studio: Students and Messages. Students shows every student with their membership, progress and what needs you; open one to see real watch time, review their private-folder files and send feedback (the student and parent are emailed), or manage their account (free access until a date, password email, parent link, private notes). Add students one by one or import a spreadsheet. Messages holds enquiries (read, reply by email, done), reviews waiting for approval and newsletter subscribers. Site Managers now open these in Studio. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 2.0.0 =
 New: AMK Studio at yoursite/studio (also "AMK Studio" in the black bar at the top). Home shows what needs your attention; Courses & videos lets you build courses and edit lessons step by step, with autosave and Undo. Site Managers now go to Studio when they log in and when they open the WordPress screens Studio replaces; administrators keep WordPress admin. The other parts of the website still use their usual screens for now (Studio links to them). Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -112,6 +115,20 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 2.1.0 =
+* New in AMK Studio: Students. A list of every student with their class group, membership (active member, free access until a date, grace period, payment failed, free account), course progress and what needs you (files to review, a failed payment, free access ending within 14 days, ⚠ skipped lessons). Filters for all, members, free accounts, work to review, needs attention and class group; search by name or email; 20 per page; "Download report" saves the list as CSV (cells guarded against spreadsheet formulas).
+* Student details in three tabs. Progress: real watch time per lesson with ⚠ Skipped flags, Mark complete / not complete (with Undo) and Reset lesson (asks first). Private folder: open a file, write feedback and send it (the student and a linked parent are emailed, following the email switches in AMK Settings), status "Waiting for you" / "Feedback sent", upload a file for the student, delete with a confirmation. Account: name and email, class groups, membership with a link to the subscription (Stripe or WooCommerce), free access until a date, remove free access (asks first, then Undo), a password reset email (3 an hour per student), parent link (add or remove, with Undo) and private notes only staff can see.
+* Add a student: name, email, "student with free access" (optional end date) or "free account", class groups and a parent's email. We email them a link to set their own password. A parent email links an existing parent account straight away, or the parent when they sign up with that email.
+* Import students from a spreadsheet (CSV, up to 500 rows and 1 MB; commas or semicolons; dates like 31/07/2027). "Check the file" lists every line and explains each problem before anything is added; then "Add students" creates the accounts and emails each person. A template can be downloaded.
+* Parents: a list of parent accounts and the children linked to them.
+* New in AMK Studio: Messages. Enquiries from the contact form with unread / needs a reply / replied / done, search (name, email or words in the message), and a reply form that sends through the website with Reply-To your business address and their message quoted below. If the email cannot be sent Studio says so and keeps your text. Mark done, mark unread and delete, each with Undo.
+* Reviews waiting for approval: approve (shows it on the website), hide, or edit to fix typos, each with Undo. Approving and hiding follow the Site Manager switch "Allow approving testimonials and reviews" (AMK Settings → Site Manager); without it Studio explains why the buttons are off.
+* Newsletter subscribers: search, remove (with Undo, unless they have subscribed again since) and download the list as CSV.
+* Site Managers are now also sent to Studio from AMK Students, Student folders, Enquiries, Subscribers and the reviews waiting for approval. The sidebar badges (files waiting for feedback; new enquiries and reviews waiting) show on every Studio screen.
+* REST API amk/v1: 29 new route/method pairs for students, folder files, parents, enquiries, reviews and subscribers, with the same protection as 2.0.0 (logged in, REST nonce, capability per route, rate limits, field-level errors). Site Managers can only manage student, free and parent accounts, never staff.
+* Not in Studio yet: quiz scores and attendance in the Progress tab (they come with Quizzes and Classes in the next phase; the Progress tab says so).
+* Tests: new server tests tests/server/studio-people.php (who may use each route, add/edit/undo, access, password limit, parents, progress, folder feedback with emails, CSV safety, the import reader, enquiries reply/done/delete, reviews and the Site Manager switch, subscribers) and Students and Messages workflows in tests/browser/studio.js at 1440 px, 390 px and iPhone 15. Screenshots in docs/studio-screenshots.
 
 = 2.0.0 =
 * New: AMK Studio, a full-screen app at /studio (or ?amk_studio=1) for administrators and AMK Site Managers, in the website's navy and gold. Phase 1 of the Studio plan: the app, Home, Courses & videos and course completion rules. Sidebar with Home, Courses & videos, Students, Classes & attendance, Resources and Orders & payments (with WooCommerce), Messages, Announcements, Website content, Settings and Help, each shown only to people allowed to use it, with badges for what needs action. Screens not moved into Studio yet show "Coming to Studio soon" with a button to their usual WordPress screen.

@@ -83,7 +83,9 @@ class AMK_Studio_Inbox {
 	 * @return string
 	 */
 	private static function date_of( $p ) {
-		return AMK_Progress::when( $p->post_date_gmt );
+		// Posts waiting for approval have no GMT date yet: use the local date, converted.
+		$gmt = '0000-00-00 00:00:00' === $p->post_date_gmt ? get_gmt_from_date( $p->post_date ) : $p->post_date_gmt;
+		return AMK_Progress::when( $gmt );
 	}
 
 	/**

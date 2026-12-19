@@ -810,14 +810,16 @@ class AMK_Admin {
 		}
 		$sections = array(
 			'studio'     => array(
-				__( 'AMK Studio (new in 2.0.0)', 'amk-platform' ),
+				__( 'AMK Studio (new in 2.0.0; Students and Messages in 2.1.0)', 'amk-platform' ),
 				array(
 					__( 'AMK Studio is a simpler place to run the website: open yoursite/studio, or "AMK Studio" in the black bar at the top. Site Managers go straight there when they log in; administrators keep WordPress admin and have an "Open WordPress admin" link in Studio.', 'amk-platform' ),
 					__( 'Home shows what needs your attention, a few numbers, the launch checklist and recent activity.', 'amk-platform' ),
 					__( 'Courses & videos: "New course" builds a course in three steps (name, who it is for, lesson titles). Click a lesson to edit it step by step: Details, Video, Who can watch and Files. Changes save by themselves; most changes have an Undo button for 10 seconds.', 'amk-platform' ),
 					__( 'Paste a YouTube, Vimeo, Google Drive or Bunny Stream link and Studio says straight away whether it was recognised. Type the length for Google Drive videos (hours, minutes, seconds).', 'amk-platform' ),
 					__( 'Course settings in Studio hold the course\'s own completion rules (minimum watched, Lock Mark complete, Lock Next lesson, Prevent skipping ahead).', 'amk-platform' ),
-					__( 'The other parts (students, classes, resources, orders, messages and the rest) are still being moved into Studio: for now Studio links to their usual WordPress screens. The "?" button at the top of each Studio screen explains it.', 'amk-platform' ),
+					__( 'Students: click a student to see their real watch time, review files in their private folder and send feedback (they and their parent get an email), or change their account: free access until a date, password email, parent link and private notes. "Add student" and "Import" create accounts; each person is emailed a link to set a password.', 'amk-platform' ),
+					__( 'Messages: read and reply to enquiries (your reply is emailed from the website and their answer comes back to your business email), approve or hide reviews, and manage newsletter subscribers. Approving reviews needs the Site Manager switch in AMK Settings → Site Manager.', 'amk-platform' ),
+					__( 'Classes, quizzes, resources, orders, announcements and the website text are still being moved into Studio: for now Studio links to their usual WordPress screens. The "?" button at the top of each Studio screen explains it.', 'amk-platform' ),
 				),
 			),
 			'start'      => array(

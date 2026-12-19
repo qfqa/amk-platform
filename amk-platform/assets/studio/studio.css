@@ -214,6 +214,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .st-step.is-bad .st-step__dot { background: #b42318; color: #fff; }
 .st-step.is-bad { color: #b42318; }
 .st-stack { display: flex; flex-direction: column; gap: 16px; }
+.st-stack > .st-h2, .st-stack > .st-h3 { margin: 0; }
+.st-stack > p { margin: 0; }
 
 /* ---------- Fields ---------- */
 .st-field { display: flex; flex-direction: column; gap: 6px; }

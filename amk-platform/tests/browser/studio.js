@@ -318,9 +318,237 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	ok( 'draft' === wp( `echo get_post_status( ${ courseId } );` ) && 'draft' === wp( `echo get_post_status( ${ lessonIds[ 2 ] } );` ), 'Undo: course and lessons are back' );
 
 	// A section that is not built yet.
-	await page.goto( STUDIO + '#/students' );
+	await page.goto( STUDIO + '#/resources' );
 	await page.waitForSelector( '.st-soon' );
-	ok( /Coming to Studio soon/.test( await page.locator( '.st-soon' ).innerText() ) && await page.locator( '.st-soon a[href*="wp-admin"]' ).count() === 1, 'Students (not built yet): "Coming to Studio soon" with the classic screen' );
+	ok( /Coming to Studio soon/.test( await page.locator( '.st-soon' ).innerText() ) && await page.locator( '.st-soon a[href*="wp-admin"]' ).count() === 1, 'Resources (not built yet): "Coming to Studio soon" with the classic screen' );
+
+	/* ---------------- Students and Messages (2.1.0) ---------------- */
+	console.log( '\nStudents and Messages (2.1.0)' );
+	resetRate();
+	const tag = Date.now().toString( 36 );
+	const kidEmail = 'st2-kid-' + tag + '@example.test';
+	const parEmail = 'st2-par-' + tag + '@example.test';
+	const kidPass = 'Kid-test-pass-' + tag;
+	const settingsBackup = wp( `echo base64_encode( serialize( get_option( AMK_Settings::OPTION ) ) );` );
+	const capsBackup = wp( `echo base64_encode( serialize( get_option( AMK_Caps::OPTION ) ) );` );
+	wp( `$o = (array) get_option( AMK_Settings::OPTION, array() ); $o['notify_student_feedback'] = '1'; $o['notify_parent_feedback'] = '1'; if ( empty( $o['enquiry_recipients'] ) ) { $o['enquiry_recipients'] = 'tutor@example.test'; } update_option( AMK_Settings::OPTION, $o ); update_option( AMK_Caps::OPTION, array() ); delete_option( 'amk_test_mail_log' );` );
+	const kid = parseInt( wp( `$id = wp_insert_user( array( 'user_login' => 'st2kid${ tag }', 'user_email' => '${ kidEmail }', 'user_pass' => '${ kidPass }', 'first_name' => 'Ella', 'last_name' => 'Brook${ tag }', 'display_name' => 'Ella Brook${ tag }', 'role' => 'amk_free' ) ); echo (int) $id;` ), 10 );
+	const par = parseInt( wp( `$id = wp_insert_user( array( 'user_login' => 'st2par${ tag }', 'user_email' => '${ parEmail }', 'user_pass' => wp_generate_password(), 'display_name' => 'Sarah Brook${ tag }', 'role' => 'amk_parent' ) ); AMK_Access::link_parent( (int) $id, ${ kid } ); echo (int) $id;` ), 10 );
+	const fileId = parseInt( wp( `$t = wp_tempnam( 'amk' ); file_put_contents( $t, "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n" ); echo (int) AMK_Folders::add_file( ${ kid }, ${ kid }, $t, 'Macbeth essay draft.pdf', filesize( $t ) );` ), 10 );
+	const enqId = parseInt( wp( `echo (int) AMK_Submissions::save_enquiry( array( 'Name' => 'Priya ${ tag }', 'Email' => 'enq-${ tag }@example.test', 'Message' => 'Do you have space for a Year 10 student?' ), array( 'name' => 'Priya ${ tag }', 'email' => 'enq-${ tag }@example.test', 'topic_label' => 'GCSE English' ) );` ), 10 );
+	const revText = 'Studio review ' + tag + ': the lessons are clear and well paced.';
+	const revId = parseInt( wp( `echo (int) wp_insert_post( array( 'post_type' => 'amk_testimonial', 'post_status' => 'pending', 'post_title' => 'Mia ${ tag }', 'post_content' => '${ revText }' ) );` ), 10 );
+	const subId = parseInt( wp( `echo (int) wp_insert_post( array( 'post_type' => 'amk_subscriber', 'post_status' => 'private', 'post_title' => 'news-${ tag }@example.test', 'meta_input' => array( '_amk_email' => 'news-${ tag }@example.test', '_amk_source' => 'form' ) ) );` ), 10 );
+	ok( kid > 0 && par > 0 && fileId > 0 && enqId > 0 && revId > 0 && subId > 0, 'Test data: a student with a parent and an uploaded file, an enquiry, a review, a subscriber' );
+	const mailTo = ( email ) => 'yes' === wp( `foreach ( (array) get_option( 'amk_test_mail_log', array() ) as $m ) { if ( in_array( '${ email }', (array) $m['to'], true ) || false !== strpos( (string) ( is_array( $m['to'] ) ? implode( ',', $m['to'] ) : $m['to'] ), '${ email }' ) ) { echo 'yes'; return; } } echo 'no';` );
+
+	// The classic screens open Studio for the Site Manager.
+	await page.goto( BASE + '/wp-admin/admin.php?page=amk-students' );
+	await page.waitForSelector( '.st-people', { timeout: 15000 } ).catch( () => {} );
+	ok( /#\/students$/.test( page.url() ), 'The classic Students screen opens Studio Students' );
+	await page.goto( BASE + '/wp-admin/edit.php?post_type=amk_enquiry' );
+	await page.waitForSelector( '.st-messages', { timeout: 15000 } ).catch( () => {} );
+	ok( /#\/messages$/.test( page.url() ), 'The classic Enquiries list opens Studio Messages' );
+
+	// List, filters, search, badge.
+	await page.goto( STUDIO + '#/students' );
+	await page.waitForSelector( '.st-plist__rows .st-prow' );
+	const awaiting = parseInt( wp( `echo AMK_Folders::count_awaiting();` ), 10 );
+	const sbadge = await page.locator( '.st-nav__a[href="#/students"] .st-badge' ).innerText().catch( () => '' );
+	ok( String( awaiting ) === sbadge.replace( /\D+/g, '' ), 'Sidebar badge on Students = files waiting for feedback (' + awaiting + ')' );
+	await page.click( '.st-chip:has-text("Work to review")' );
+	await page.waitForSelector( '.st-chip.is-on:has-text("Work to review")' );
+	await page.waitForFunction( ( n ) => [ ...document.querySelectorAll( '.st-prow__name strong' ) ].some( ( e ) => e.textContent.includes( n ) ), 'Brook' + tag, { timeout: 10000 } ).catch( () => {} );
+	const kidRow = page.locator( '.st-prow', { hasText: 'Brook' + tag } );
+	ok( await kidRow.count() === 1 && /file to review/.test( await kidRow.innerText() ), '"Work to review" shows the student with "1 file to review"' );
+	await page.click( '.st-chip:has-text("All")' );
+	await page.fill( '.st-search input', 'Brook' + tag );
+	await page.waitForFunction( () => 1 === document.querySelectorAll( '.st-plist__rows .st-prow' ).length, null, { timeout: 10000 } ).catch( () => {} );
+	ok( 1 === await page.locator( '.st-plist__rows .st-prow' ).count(), 'Search finds the student by name' );
+	await shot( page, 'desktop-1440-students' );
+
+	// Review a file → feedback email → the student sees it.
+	await kidRow.first().click();
+	await page.waitForSelector( '.st-fcard' );
+	ok( /\/folder$/.test( page.url() ) && /Waiting for you/.test( await page.locator( '.st-fcard' ).first().innerText() ), 'A student with work to review opens on "Private folder": the file is "Waiting for you"' );
+	ok( 'true' === await page.locator( '[role=tab][aria-selected=true]' ).innerText().then( ( t ) => String( /Private folder/.test( t ) ) ), 'The Private folder tab is selected' );
+	const openHref = await page.locator( '.st-fcard a:has-text("Open file")' ).getAttribute( 'href' );
+	const fileRes = await page.request.get( openHref );
+	ok( 200 === fileRes.status() && ( await fileRes.body() ).toString().startsWith( '%PDF' ), '"Open file" opens the student\'s file' );
+	await page.click( '.st-fcard button:has-text("Send feedback")' );
+	ok( /Write your feedback/.test( await page.locator( '.st-fcard .st-field__error' ).innerText().catch( () => '' ) ), 'Sending empty feedback says what to do (no request)' );
+	await page.fill( '.st-fcard textarea', 'Strong opening, ' + tag + '. Add one more quotation in paragraph 2.' );
+	await page.click( '.st-fcard button:has-text("Send feedback")' );
+	ok( await waitToast( page, /Feedback sent\. We emailed the student and their parent/ ), 'Send feedback: "Feedback sent. We emailed the student and their parent."' );
+	await shot( page, 'desktop-1440-student-folder' );
+	ok( 'feedback' === wp( `echo AMK_Folders::get( ${ fileId } )->status;` ), '… the file is now "Feedback sent"' );
+	ok( mailTo( kidEmail ) && mailTo( parEmail ), '… an email went to the student and to the parent' );
+
+	// Progress tab.
+	await page.click( '[role=tab]:has-text("Progress")' );
+	await page.waitForSelector( '.st-note' );
+	ok( /\/progress$/.test( page.url() ) && /Quiz scores and attendance/.test( await page.locator( '.st-pdetail__panel' ).innerText() ), 'Progress tab: watch time, and an honest note that quiz scores and attendance come later' );
+	await shot( page, 'desktop-1440-student-progress' );
+
+	// Account tab: edit + undo, free access + remove (confirm) + undo, password email.
+	await page.click( '[role=tab]:has-text("Account")' );
+	await page.waitForSelector( '.st-acard' );
+	await page.fill( '.st-acard input[type=email]', 'not-an-email' );
+	ok( /full email address/.test( await page.locator( '.st-acard .st-field__error' ).first().innerText().catch( () => '' ) ), 'Account: a wrong email is flagged as you type' );
+	await page.fill( '.st-acard input[type=email]', kidEmail );
+	const lastName = page.locator( '.st-acard .st-field', { hasText: 'Last name' } ).locator( 'input' );
+	await lastName.fill( 'Brooks' + tag );
+	await page.click( '.st-acard button:has-text("Save changes")' );
+	ok( await waitToast( page, /^Details saved/ ) && ( 'Ella Brooks' + tag ) === wp( `echo get_userdata( ${ kid } )->display_name;` ), 'Account: name saved' );
+	ok( await undoLast( page ) && ( 'Ella Brook' + tag ) === wp( `echo get_userdata( ${ kid } )->display_name;` ), '… and Undo puts it back' );
+	const until = wp( `echo wp_date( 'Y-m-d', time() + 20 * DAY_IN_SECONDS );` );
+	await page.locator( '.st-acard', { hasText: 'Membership' } ).locator( 'input[type=date]' ).fill( until );
+	await page.click( '.st-acard button:has-text("Give free access")' );
+	ok( await waitToast( page, /^Free access given until/ ) && 'yes' === wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ), 'Give free access until a date: the student can watch members-only courses' );
+	await page.waitForSelector( '.st-acard button:has-text("Remove free access")' );
+	await page.click( '.st-acard button:has-text("Remove free access")' );
+	await page.waitForSelector( '.st-modal' );
+	ok( /Remove free access\?/.test( await page.locator( '.st-modal' ).innerText() ), 'Removing access asks first' );
+	await shot( page, 'desktop-1440-confirm-remove-access' );
+	await page.click( '.st-modal button:has-text("Remove access")' );
+	ok( await waitToast( page, /Access removed/ ) && 'no' === wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ), '… then removes it' );
+	ok( await undoLast( page ) && 'yes' === wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ) && until === wp( `echo get_user_meta( ${ kid }, 'amk_manual_end', true );` ), '… and Undo gives it back with the same end date' );
+	const kctx = await browser.newContext();
+	const kp = await login( kctx, 'st2kid' + tag, kidPass, false );
+	await kp.goto( wp( `echo get_permalink( amk_page_id( 'dashboard' ) );` ) );
+	ok( ( await kp.content() ).includes( 'Strong opening, ' + tag ), 'The student (now with access) sees the feedback on their dashboard' );
+	await kctx.close();
+	wp( `delete_option( 'amk_test_mail_log' );` );
+	await page.click( '.st-acard button:has-text("Send a password reset email")' );
+	await page.click( '.st-modal button:has-text("Send email")' );
+	ok( await waitToast( page, /Password email sent/ ) && mailTo( kidEmail ), 'Password reset email sent to the student' );
+	ok( /Sarah Brook/.test( await page.locator( '.st-plinks' ).innerText().catch( () => '' ) ), 'Account: the linked parent is shown' );
+	await page.locator( '.st-acard textarea' ).fill( 'Exam board: AQA.' );
+	await page.click( '.st-acard button:has-text("Save notes")' );
+	ok( await waitToast( page, /^Notes saved/ ) && 'Exam board: AQA.' === wp( `echo get_user_meta( ${ kid }, 'amk_staff_notes', true );` ), 'Private notes saved' );
+	await shot( page, 'desktop-1440-student-account' );
+
+	// Parents list.
+	await page.goto( STUDIO + '#/students/parents' );
+	await page.fill( '.st-search input', 'Brook' + tag );
+	await page.waitForFunction( ( n ) => [ ...document.querySelectorAll( '.st-parents li' ) ].some( ( e ) => e.textContent.includes( n ) ), 'Sarah Brook' + tag, { timeout: 10000 } ).catch( () => {} );
+	ok( await page.locator( '.st-parents li', { hasText: 'Sarah Brook' + tag } ).locator( 'a', { hasText: 'Ella Brook' + tag } ).count() === 1, 'Parents: the parent with a link to their child' );
+	await shot( page, 'desktop-1440-parents' );
+
+	// Report.
+	await page.goto( STUDIO + '#/students' );
+	await page.waitForSelector( '.st-plist__rows .st-prow' );
+	const [ dl ] = await Promise.all( [ page.waitForEvent( 'download' ), page.click( 'button:has-text("Download report")' ) ] );
+	const csvText = fs.readFileSync( await dl.path(), 'utf8' );
+	ok( /\.csv$/.test( dl.suggestedFilename() ) && csvText.includes( 'Name,Email,Membership' ) && csvText.includes( kidEmail ), 'Download report: a CSV with the students' );
+
+	// Add a student (validation as you type, then the account and its email).
+	await page.goto( STUDIO + '#/students/new' );
+	await page.waitForSelector( 'form .st-choices' );
+	await page.click( 'button:has-text("Add student")' );
+	ok( await page.locator( '.st-field__error' ).count() >= 2, 'Add student: empty form shows what is missing' );
+	const newEmail = 'st2-new-' + tag + '@example.test';
+	await page.locator( '.st-field', { hasText: 'First name' } ).locator( 'input' ).fill( 'Leo' );
+	await page.locator( '.st-field', { hasText: 'Last name' } ).locator( 'input' ).fill( 'Hughes' + tag );
+	await page.locator( '.st-field', { hasText: /^Email/ } ).locator( 'input' ).fill( newEmail );
+	await shot( page, 'desktop-1440-add-student' );
+	await page.click( 'button:has-text("Add student")' );
+	ok( await waitToast( page, /Account created\. We emailed/ ), 'Add student: "Account created. We emailed … a link to set a password."' );
+	await page.waitForSelector( '.st-pdetail__head', { timeout: 10000 } ).catch( () => {} );
+	const newId = parseInt( wp( `echo (int) email_exists( '${ newEmail }' );` ), 10 );
+	ok( newId > 0 && /\/account$/.test( page.url() ) && 'yes' === wp( `echo AMK_Access::is_student( ${ newId } ) ? 'yes' : 'no';` ) && mailTo( newEmail ), '… the account exists with student access, opens on Account, and the email went out' );
+
+	// Import from a spreadsheet: check first, then add.
+	await page.goto( STUDIO + '#/students/import' );
+	await page.waitForSelector( '#st-imp-file' );
+	const impEmail = 'st2-imp-' + tag + '@example.test';
+	const csvFile = path.join( fs.mkdtempSync( path.join( os.tmpdir(), 'amk-imp-' ) ), 'students.csv' );
+	fs.writeFileSync( csvFile, 'First name,Last name,Email,Access until\r\nNoah,Patel' + tag + ',' + impEmail + ',31/07/2030\r\nBad,Row,not-an-email,\r\n' );
+	await page.setInputFiles( '#st-imp-file', csvFile );
+	await page.click( 'button:has-text("Check the file")' );
+	await page.waitForSelector( '.st-table' );
+	const impText = await page.locator( '.st-card', { hasText: 'Add the students' } ).innerText();
+	ok( /1 student is ready to add\. 1 line has a problem/.test( impText ) && 0 === parseInt( wp( `echo (int) email_exists( '${ impEmail }' );` ), 10 ), 'Import: "Check the file" lists 1 ready and 1 problem, and adds nobody yet' );
+	await shot( page, 'desktop-1440-import' );
+	await page.click( 'button:has-text("Add 1 student")' );
+	await page.click( '.st-modal button:has-text("Add students")' );
+	ok( await waitToast( page, /1 student added/ ), 'Import: "Add 1 student" adds them' );
+	const impId = parseInt( wp( `echo (int) email_exists( '${ impEmail }' );` ), 10 );
+	ok( impId > 0 && '2030-07-31' === wp( `echo get_user_meta( ${ impId }, 'amk_manual_end', true );` ), '… with free access until 31/07/2030' );
+
+	// Messages: enquiry read → reply → done → delete with undo.
+	wp( `delete_option( 'amk_test_mail_log' );` );
+	await page.goto( STUDIO + '#/messages' );
+	await page.waitForSelector( '.st-enqs' );
+	const enqRow = page.locator( '.st-enq', { hasText: 'Priya ' + tag } );
+	ok( await enqRow.count() === 1 && /is-unread/.test( await enqRow.getAttribute( 'class' ) ), 'Enquiries: the new enquiry is listed as unread' );
+	await enqRow.click();
+	await page.waitForSelector( '.st-fields' );
+	ok( /Do you have space for a Year 10 student\?/.test( await page.locator( '.st-fields' ).innerText() ), 'Opening it shows the message' );
+	await page.waitForFunction( () => ! document.querySelector( '.st-enq.is-on.is-unread' ), null, { timeout: 8000 } ).catch( () => {} );
+	ok( '1' === wp( `echo get_post_meta( ${ enqId }, '_amk_read', true );` ), '… and marks it as read' );
+	await page.click( '.st-enq__tools button:has-text("Reply")' );
+	await page.waitForSelector( '.st-reply' );
+	await page.click( '.st-reply button:has-text("Send reply")' );
+	ok( /Write your reply/.test( await page.locator( '.st-reply' ).innerText() ), 'Reply: empty text is caught before sending' );
+	await page.fill( '.st-reply textarea', 'Hello Priya,\nYes, I have space on Thursdays.' );
+	await shot( page, 'desktop-1440-enquiry-reply' );
+	await page.click( '.st-reply button:has-text("Send reply")' );
+	ok( await waitToast( page, /Reply sent to enq-/ ) && mailTo( 'enq-' + tag + '@example.test' ), 'Reply sent by email through the website' );
+	ok( 'replied' === wp( `echo get_post_meta( ${ enqId }, '_amk_status', true );` ) && /Replies sent/.test( await page.locator( '.st-pdetail' ).innerText() ), '… marked "Replied", with a copy of the reply' );
+	await page.click( '.st-enq__tools button:has-text("Mark done")' );
+	ok( await waitToast( page, /Marked as done/ ) && 'closed' === wp( `echo get_post_meta( ${ enqId }, '_amk_status', true );` ), 'Mark done' );
+	ok( await undoLast( page ) && 'replied' === wp( `echo get_post_meta( ${ enqId }, '_amk_status', true );` ), '… Undo' );
+	await page.click( '.st-enq__tools button:has-text("Delete")' );
+	ok( await waitToast( page, /Enquiry deleted/ ) && 'trash' === wp( `echo get_post_status( ${ enqId } );` ), 'Delete an enquiry' );
+	ok( await undoLast( page ) && 'private' === wp( `echo get_post_status( ${ enqId } );` ), '… Undo brings it back' );
+	await page.waitForSelector( '.st-fields' );
+	await shot( page, 'desktop-1440-messages' );
+
+	// Reviews: without the switch → explained, buttons off; with it → approve → on the website.
+	await page.goto( STUDIO + '#/messages/reviews' );
+	await page.waitForSelector( '.st-reviews, .st-empty' );
+	const revCard = page.locator( '.st-review', { hasText: 'Mia ' + tag } );
+	ok( await revCard.count() === 1 && /cannot approve or hide/.test( await page.locator( '.st-note' ).innerText().catch( () => '' ) ) && await revCard.locator( 'button:has-text("Approve")' ).isDisabled(), 'Reviews: Site Manager without the switch sees why Approve is off' );
+	await shot( page, 'desktop-1440-reviews-no-switch' );
+	wp( `update_option( AMK_Caps::OPTION, array( 'testimonials' => 1 ) );` );
+	await page.reload();
+	await page.waitForSelector( '.st-review' );
+	await revCard.locator( 'button:has-text("Edit")' ).click();
+	await revCard.locator( 'textarea' ).fill( revText.replace( 'clear', 'very clear' ) );
+	await revCard.locator( 'button:has-text("Save")' ).click();
+	ok( await waitToast( page, /^Review saved/ ) && wp( `echo get_post_field( 'post_content', ${ revId } );` ).includes( 'very clear' ), 'Edit a review to fix wording' );
+	await page.locator( '.st-review', { hasText: 'Mia ' + tag } ).locator( 'button:has-text("Approve")' ).click();
+	ok( await waitToast( page, /Approved\. The review now shows on the website/ ) && 'publish' === wp( `echo get_post_status( ${ revId } );` ), 'Approve: the review is published' );
+	const site = await page.request.get( wp( `echo get_permalink( amk_page_id( 'testimonials' ) );` ) );
+	ok( ( await site.text() ).includes( revText.replace( 'clear', 'very clear' ).slice( 0, 30 ) ), '… and it appears on the website\'s Reviews page' );
+	await shot( page, 'desktop-1440-reviews' );
+
+	// Subscribers: search, remove + undo, download.
+	await page.goto( STUDIO + '#/messages/subscribers' );
+	await page.waitForSelector( '.st-subs, .st-empty' );
+	await page.fill( '.st-search input', 'news-' + tag );
+	await page.waitForFunction( () => 1 === document.querySelectorAll( '.st-subs li' ).length, null, { timeout: 10000 } ).catch( () => {} );
+	ok( 1 === await page.locator( '.st-subs li' ).count(), 'Subscribers: search by email' );
+	await shot( page, 'desktop-1440-subscribers' );
+	await page.click( '.st-subs button:has-text("Remove")' );
+	ok( await waitToast( page, /removed from the list/ ) && 'trash' === wp( `echo get_post_status( ${ subId } );` ), 'Remove a subscriber' );
+	ok( await undoLast( page ) && 'private' === wp( `echo get_post_status( ${ subId } );` ), '… Undo' );
+	const [ dl2 ] = await Promise.all( [ page.waitForEvent( 'download' ), page.click( 'button:has-text("Download list")' ) ] );
+	ok( fs.readFileSync( await dl2.path(), 'utf8' ).includes( 'news-' + tag + '@example.test' ), 'Download the subscriber list (CSV)' );
+
+	// Help for the new screens.
+	await page.goto( STUDIO + '#/students' );
+	await page.waitForSelector( '.st-plist' );
+	await page.click( '.st-help-btn' );
+	ok( /How to: Students/.test( await page.locator( '.st-help h2' ).innerText() ), 'The "?" on Students opens the Students guide' );
+	await page.keyboard.press( 'Escape' );
+	const p2small = await smallTargets( page );
+	ok( 0 === p2small.length, 'Students: every button and link is at least 44 px' + ( p2small.length ? ' (' + p2small.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
+
+	// Clean up phase 2 data.
+	wp( `foreach ( array( ${ kid }, ${ par }, ${ newId || 0 }, ${ impId || 0 } ) as $u ) { if ( $u ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( $u ); } } foreach ( array( ${ enqId }, ${ revId }, ${ subId } ) as $p ) { wp_delete_post( $p, true ); } $s = unserialize( base64_decode( '${ settingsBackup }' ), array( 'allowed_classes' => false ) ); update_option( AMK_Settings::OPTION, is_array( $s ) ? $s : array() ); $c = unserialize( base64_decode( '${ capsBackup }' ), array( 'allowed_classes' => false ) ); if ( is_array( $c ) ) { update_option( AMK_Caps::OPTION, $c ); } else { delete_option( AMK_Caps::OPTION ); }` );
+	resetRate();
 	await page.goto( STUDIO + '#/help' );
 	await page.waitForSelector( '.st-grid-cards' );
 	ok( await page.locator( '.st-grid-cards .st-card' ).count() >= 3, 'Help centre lists the guides' );
@@ -404,6 +632,32 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 		ok( tb && tb.x >= 0 && tb.x + tb.width <= 390 + 1, label + ': the message with Undo fits the screen' );
 		await shot( pp, label + '-toast' );
 		await undoLast( pp );
+		await pp.goto( STUDIO + '#/students' );
+		await pp.waitForSelector( '.st-plist__rows .st-prow' );
+		ok( await sideways( pp ) <= 0, label + ': students list has no sideways scrolling' );
+		await shot( pp, label + '-students' );
+		await pp.locator( '.st-plist__rows .st-prow' ).first().click();
+		await pp.waitForSelector( '.st-pdetail__head' );
+		ok( ! await pp.locator( '.st-plist' ).isVisible() && await pp.locator( '.st-pdetail .st-back' ).isVisible(), label + ': a student opens on its own, with "All students"' );
+		await pp.click( '[role=tab]:has-text("Account")' );
+		await pp.waitForSelector( '.st-acard' );
+		ok( await sideways( pp ) <= 0, label + ': student account has no sideways scrolling' );
+		await shot( pp, label + '-student-account' );
+		const ssmall = await smallTargets( pp );
+		ok( 0 === ssmall.length, label + ': student screen buttons are at least 44 px' + ( ssmall.length ? ' (' + ssmall.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
+		await pp.goto( STUDIO + '#/messages' );
+		await pp.waitForSelector( '.st-enqs, .st-messages .st-empty' );
+		ok( await sideways( pp ) <= 0, label + ': messages have no sideways scrolling' );
+		await shot( pp, label + '-messages' );
+		if ( await pp.locator( '.st-enq' ).count() ) {
+			await pp.locator( '.st-enq' ).first().click();
+			await pp.waitForSelector( '.st-fields' );
+			ok( await sideways( pp ) <= 0 && await pp.locator( '.st-pdetail .st-back' ).isVisible(), label + ': an enquiry opens on its own, no sideways scrolling' );
+			await shot( pp, label + '-enquiry' );
+		}
+		await pp.goto( STUDIO + '#/messages/reviews' );
+		await pp.waitForSelector( '.st-reviews, .st-page .st-empty' );
+		await shot( pp, label + '-reviews' );
 		await pp.goto( STUDIO + '#/courses/new' );
 		await pp.waitForSelector( '.st-wizard' );
 		ok( await sideways( pp ) <= 0, label + ': new-course wizard has no sideways scrolling' );

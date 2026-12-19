@@ -2,7 +2,7 @@
  * AMK Studio: the app frame (sidebar, top bar, routing by #/screen).
  */
 import { html, render, useState, useEffect, useRef } from '../vendor/preact/standalone.module.js';
-import { boot } from './api.js';
+import { boot, get } from './api.js';
 import { Icon, Overlays, toast } from './ui.js';
 import { Home } from './home.js';
 import { Courses } from './courses.js';
@@ -68,6 +68,10 @@ const App = () => {
 		};
 		window.addEventListener( 'hashchange', on );
 		return () => window.removeEventListener( 'hashchange', on );
+	}, [] );
+	useEffect( () => {
+		// Sidebar numbers on any first screen (Home refreshes them too).
+		get( 'badges' ).then( setBadges ).catch( () => {} );
 	}, [] );
 	useEffect( () => {
 		if ( 'blocked' === parts[ 0 ] ) {

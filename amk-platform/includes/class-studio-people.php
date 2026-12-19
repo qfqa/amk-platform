@@ -871,7 +871,7 @@ class AMK_Studio_People {
 			'feedbackAt'  => $f->feedback_at ? AMK_Progress::when( $f->feedback_at ) : '',
 			'added'       => AMK_Progress::when( $f->created_at ),
 			'by'          => $by,
-			'url'         => esc_url_raw( AMK_Folders::url( (int) $f->id ) ),
+			'url'         => esc_url_raw( wp_specialchars_decode( AMK_Folders::url( (int) $f->id ) ) ),
 		);
 	}
 

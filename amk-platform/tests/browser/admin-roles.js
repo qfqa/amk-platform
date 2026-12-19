@@ -90,7 +90,7 @@ async function menuTexts( page ) {
 		await ap.goto( BASE + '/wp-admin/admin.php?page=' + old, { waitUntil: 'load' } );
 		ok( ap.url().includes( frag ), 'Old URL ?page=' + old + ' opens ' + frag );
 	}
-	for ( const p of [ 'admin.php?page=amk-students', 'admin.php?page=amk-timetable', 'admin.php?page=amk-legal', 'admin.php?page=amk-features', 'admin.php?page=amk-site-manager' ] ) {
+	for ( const p of [ 'admin.php?page=amk-timetable', 'admin.php?page=amk-legal', 'admin.php?page=amk-features', 'admin.php?page=amk-site-manager' ] ) {
 		const r = await ap.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
 		const err = await ap.locator( '.wp-die-message' ).count() + ( /Sorry, you are not allowed|requested page does not exist/.test( await ap.evaluate( () => document.body.innerText ) ) ? 1 : 0 );
 		ok( r.ok() && ! err, 'Administrator opens ' + p );
@@ -138,14 +138,14 @@ async function menuTexts( page ) {
 
 	console.log( '\nSite Manager: allowed screens work' );
 	// Screens AMK Studio replaces (2.0.0) open Studio for Site Managers.
-	const toStudio = { 'index.php': '/studio/', 'admin.php?page=amk': '/studio/', 'admin.php?page=amk-video-links': '#/courses', 'edit.php?post_type=amk_course': '#/courses', 'edit.php?post_type=amk_lesson': '#/courses', 'post-new.php?post_type=amk_course': '#/courses', 'post-new.php?post_type=amk_lesson': '#/courses' };
+	const toStudio = { 'index.php': '/studio/', 'admin.php?page=amk': '/studio/', 'admin.php?page=amk-video-links': '#/courses', 'edit.php?post_type=amk_course': '#/courses', 'edit.php?post_type=amk_lesson': '#/courses', 'post-new.php?post_type=amk_course': '#/courses', 'post-new.php?post_type=amk_lesson': '#/courses', 'admin.php?page=amk-students': '#/students', 'admin.php?page=amk-folders': '#/students/filter/review', 'edit.php?post_type=amk_enquiry': '#/messages', 'edit.php?post_type=amk_subscriber': '#/messages/subscribers', 'edit.php?post_type=amk_testimonial&post_status=pending': '#/messages/reviews' };
 	for ( const [ p, hash ] of Object.entries( toStudio ) ) {
 		await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
 		await sp.waitForSelector( '.st-app', { timeout: 15000 } ).catch( () => {} );
 		const url = sp.url();
 		ok( url.includes( '/studio/' ) && url.includes( hash ), 'Opens AMK Studio: ' + p + ' (ended at ' + url.replace( BASE, '' ) + ')' );
 	}
-	const allowed = [ 'profile.php', 'admin.php?page=amk-setup', 'admin.php?page=amk-settings', 'admin.php?page=amk-features', 'admin.php?page=amk-troubleshooting', 'admin.php?page=amk-help', 'admin.php?page=amk-students', 'admin.php?page=amk-folders', 'admin.php?page=amk-timetable', 'admin.php?page=amk-legal', 'edit.php?post_type=amk_class_group', 'edit.php?post_type=amk_masterclass', 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'post-new.php?post_type=amk_faq', 'post-new.php?post_type=amk_class_group', 'edit.php?post_type=amk_enquiry', 'edit.php?post_type=amk_subscriber', 'edit.php?post_type=product', 'post-new.php?post_type=product', 'edit.php?post_type=shop_coupon', 'edit.php?post_type=shop_order', 'admin.php?page=wc-reports', 'edit-tags.php?taxonomy=product_cat&post_type=product' ];
+	const allowed = [ 'profile.php', 'admin.php?page=amk-setup', 'admin.php?page=amk-settings', 'admin.php?page=amk-features', 'admin.php?page=amk-troubleshooting', 'admin.php?page=amk-help', 'admin.php?page=amk-timetable', 'admin.php?page=amk-legal', 'edit.php?post_type=amk_class_group', 'edit.php?post_type=amk_masterclass', 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'post-new.php?post_type=amk_faq', 'post-new.php?post_type=amk_class_group', 'edit.php?post_type=product', 'post-new.php?post_type=product', 'edit.php?post_type=shop_coupon', 'edit.php?post_type=shop_order', 'admin.php?page=wc-reports', 'edit-tags.php?taxonomy=product_cat&post_type=product' ];
 	for ( const p of allowed ) {
 		const r = await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
 		const url = sp.url();
@@ -170,21 +170,21 @@ async function menuTexts( page ) {
 		ok( ! sp.url().includes( 'amk_blocked' ) && /Settings saved/i.test( t ) && ! /not allowed/i.test( t ), 'Site Manager can save AMK Settings' );
 	}
 
-	console.log( '\nSite Manager: Students screen (enrol / unenrol)' );
+	console.log( '\nAdministrator: classic Students screen (enrol / unenrol); Site Managers use Studio' );
 	if ( ENV.AMK_STUDENT_USER ) {
-		await sp.goto( BASE + '/wp-admin/admin.php?page=amk-students&s=' + encodeURIComponent( ENV.AMK_STUDENT_USER ), { waitUntil: 'load' } );
-		const link = sp.locator( 'table.amk-students tbody a' ).first();
+		await ap.goto( BASE + '/wp-admin/admin.php?page=amk-students&s=' + encodeURIComponent( ENV.AMK_STUDENT_USER ), { waitUntil: 'load' } );
+		const link = ap.locator( 'table.amk-students tbody a' ).first();
 		ok( ( await link.count() ) === 1, 'Search finds the test student' );
 		if ( await link.count() ) {
-			await Promise.all( [ sp.waitForNavigation( { waitUntil: 'load' } ), link.click() ] );
-			ok( ( await sp.content() ).includes( 'Enrolment' ) && ( await sp.content() ).includes( 'Class groups' ) && ( await sp.content() ).includes( 'Parent or guardian' ), 'Student page: enrolment, class groups and parent link' );
-			const end = sp.locator( '#amk-end' );
+			await Promise.all( [ ap.waitForNavigation( { waitUntil: 'load' } ), link.click() ] );
+			ok( ( await ap.content() ).includes( 'Enrolment' ) && ( await ap.content() ).includes( 'Class groups' ) && ( await ap.content() ).includes( 'Parent or guardian' ), 'Student page: enrolment, class groups and parent link' );
+			const end = ap.locator( '#amk-end' );
 			const old = await end.inputValue();
 			await end.fill( '2031-07-31' );
-			await Promise.all( [ sp.waitForNavigation( { waitUntil: 'load' } ), sp.locator( 'form:has(#amk-end) button' ).click() ] );
-			ok( ( await sp.content() ).includes( 'Enrolled' ) && ( await sp.locator( '#amk-end' ).inputValue() ) === '2031-07-31', 'End date saved' );
-			await sp.locator( '#amk-end' ).fill( old );
-			await Promise.all( [ sp.waitForNavigation( { waitUntil: 'load' } ), sp.locator( 'form:has(#amk-end) button' ).click() ] );
+			await Promise.all( [ ap.waitForNavigation( { waitUntil: 'load' } ), ap.locator( 'form:has(#amk-end) button' ).click() ] );
+			ok( ( await ap.content() ).includes( 'Enrolled' ) && ( await ap.locator( '#amk-end' ).inputValue() ) === '2031-07-31', 'End date saved' );
+			await ap.locator( '#amk-end' ).fill( old );
+			await Promise.all( [ ap.waitForNavigation( { waitUntil: 'load' } ), ap.locator( 'form:has(#amk-end) button' ).click() ] );
 		}
 	}
 	{
