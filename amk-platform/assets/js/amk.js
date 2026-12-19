@@ -1152,8 +1152,27 @@
 					layer.setAttribute( 'data-amk-reloads', String( reloads ) );
 				}
 				iframe = doc.createElement( 'iframe' );
+				// 1.1.1: where the layer itself is in full screen (Android), Drive's frame gets no full-screen
+				// permission, so Drive leaves out its own Full screen button. That button put the frame alone in
+				// full screen at the screen's height (about 360 px in landscape), where Drive falls back to its
+				// cramped phone-landscape layout (seek bar at the top, the video dimmed, buttons scattered), and
+				// the 484 px frame (THEATRE_LAND_H) cannot apply to an element in full screen. The layer already
+				// fills the screen, and its own Full screen button brings full screen back when needed. iPhone
+				// (no full screen for the layer) keeps Drive's button as before.
+				var noDriveFs = canFs();
 				Object.keys( attrs ).forEach( function ( a ) {
-					iframe.setAttribute( a, attrs[ a ] );
+					var v = attrs[ a ];
+					if ( noDriveFs && 'allowfullscreen' === a ) {
+						return;
+					}
+					if ( noDriveFs && 'allow' === a ) {
+						v = v.split( ';' ).map( function ( s ) {
+							return s.trim();
+						} ).filter( function ( s ) {
+							return s && ! /^fullscreen\b/i.test( s );
+						} ).join( '; ' );
+					}
+					iframe.setAttribute( a, v );
 				} );
 				iframe.setAttribute( 'data-amk-theatre-frame', '' );
 				iframe.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:0;width:100%;height:100%;border:0;margin:0;padding:0;border-radius:0;background:#000';

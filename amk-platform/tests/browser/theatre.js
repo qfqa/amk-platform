@@ -527,6 +527,15 @@ async function runView( browser, dname, base, orient, ids ) {
 	ok( '0px' === s.videoRadius && s.frame && '0px' === s.frame.radius, `${ tag }: no rounded corners` );
 	const frame = driveFrame( page );
 	ok( !! frame, `${ tag }: Drive frame created after the tap` );
+	// 1.1.1: on Android the layer is in full screen, so Drive's frame gets no full-screen permission and Drive
+	// leaves out its own Full screen button (it put the frame alone in full screen at the screen's height, where
+	// Drive's cramped phone-landscape layout came back). iPhone keeps the permission, as before.
+	const perm = await page.evaluate( () => {
+		const f = document.querySelector( '.amk-theatre iframe[data-amk-theatre-frame]' );
+		return f ? { allowfs: f.hasAttribute( 'allowfullscreen' ), allow: f.getAttribute( 'allow' ) || '' } : null;
+	} );
+	const android = 'android-pixel7' === dname;
+	ok( !! perm && ( android ? ! perm.allowfs && ! /fullscreen/.test( perm.allow ) && /autoplay/.test( perm.allow ) && /encrypted-media/.test( perm.allow ) : perm.allowfs && /fullscreen/.test( perm.allow ) ), `${ tag }: Drive's frame ${ android ? 'has no full-screen permission (the layer is already in full screen)' : 'keeps its full-screen permission (iPhone, as before)' } (allow="${ perm && perm.allow }"${ perm && perm.allowfs ? ', allowfullscreen' : '' })` );
 	let inner = null;
 	if ( frame ) {
 		inner = await frame.evaluate( () => ( { w: innerWidth, h: innerHeight, built: document.documentElement.getAttribute( 'data-built' ) } ) );
@@ -537,6 +546,16 @@ async function runView( browser, dname, base, orient, ids ) {
 	await shot( page, file + '-2-open' );
 	if ( frame ) {
 		await checkControls( page, frame, s, tag, file + '-2b-controls' );
+		// Drive's controls are drawn by now (checked above), so its own Full screen button would be there too.
+		const fsInDrive = await frame.evaluate( () => ( {
+			btn: !! document.querySelector( 'button[aria-label^="Full screen"]' ),
+			ctl: document.querySelectorAll( 'section.VUN2V button' ).length,
+		} ) ).catch( () => null );
+		if ( REAL && android ) {
+			ok( !! fsInDrive && fsInDrive.ctl >= 5 && ! fsInDrive.btn, `${ tag }: Drive shows no Full screen button of its own (${ fsInDrive ? fsInDrive.ctl : 0 } Drive buttons)` );
+		} else if ( REAL && fsInDrive ) {
+			console.log( `  · ${ tag }: Drive's own Full screen button ${ fsInDrive.btn ? 'shown' : 'not shown' } (iPhone: left as before)` );
+		}
 	}
 	// Press play inside Drive.
 	await page.mouse.click( v.x + v.w / 2, v.y + v.h / 2 );

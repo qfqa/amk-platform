@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.1.0.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.1.1.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -64,6 +64,9 @@ AMK Settings → Setup → "Sample content" → **Delete sample content**. It mo
 No. Text you changed in Elementor is never replaced. Only untouched default text can be refreshed, and you can undo that.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Fix for the Drive theatre on Android phones: Drive's own Full screen button is gone from the video. It made Drive switch to its cramped layout (seek bar along the top, the video dimmed, buttons scattered). The theatre already fills the screen, so nothing is lost. Portrait and iPhone are unchanged apart from that button. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 = 1.1.0 =
 New: Vimeo lessons in the AMK player. Paste any Vimeo link or the whole embed code; students see only the AMK controls and nothing in the player leads to vimeo.com. Optional Vimeo access token and "Check video" in AMK Settings → Video. Guide: docs/VIDEO-SETUP.md. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
@@ -102,6 +105,10 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.1.1 =
+* Fix: Drive theatre on Android. Drive's own Full screen button (inside the video) put Drive's frame alone in full screen at the screen's height, about 360 px in landscape, where Drive uses its phone-landscape layout: seek bar along the top, the whole video dimmed and the buttons scattered. The 484 px frame from 1.0.11 cannot apply to an element in full screen. On Android the theatre itself is already in full screen, so Drive's frame now gets no full-screen permission and Drive leaves the button out; every other Drive control stays. If the phone leaves full screen, the theatre's own Full screen button (landscape) brings it back, as in 1.0.10.
+* iPhone (where the theatre cannot use full screen) and computers are unchanged.
 
 = 1.1.0 =
 * New: Vimeo as a lesson video provider, always in the AMK player (Plyr, bundled). Students only see the course controls: play/pause, 10 seconds back and forward, progress bar with seeking, current and total time, volume and mute, speed (0.75, 1, 1.25, 1.5, 2), captions (only when the video has them) and full screen. There is no Share, Like, Watch later, picture-in-picture, download, AirPlay or Chromecast button, and no title.

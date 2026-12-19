@@ -92,6 +92,12 @@
   - Vimeo would not stream video to the automated test browsers (PlaybackError from Vimeo's own player), so real playback still has to be checked on a phone.
   - No free-plan video was available to test, so what Vimeo shows on a Free account is taken from Vimeo's help pages.
   - ZIP: dist/amk-platform-v1.1.0.zip.
+- v1.1.1 (19 Dec 2026): Drive theatre on Android, full screen from inside the video.
+  - Reported with photos from an Android phone: landscape now looked right (1.0.11), but after tapping the Full screen button inside the video Drive's seek bar went to the top, the video was dimmed and the buttons were scattered.
+  - Cause: that button is Drive's own. It put Drive's frame alone in full screen at the screen's height (about 360 px in landscape), where Drive uses its phone-landscape layout, and the browser's full-screen rules override the 484 px frame and its scaling.
+  - Fix: on Android the theatre layer is already in full screen, so Drive's frame now gets no full-screen permission. A probe of the real Drive player confirmed that Drive then leaves its Full screen button out and keeps every other control (play, ±10 s, mute, captions, speed, settings). iPhone keeps the button, as before.
+  - New checks in theatre.js: the frame's permission on Android and iPhone, and (real Drive) no Full screen button from Drive on Android.
+  - ZIP: dist/amk-platform-v1.1.1.zip.
 
 ## In progress
 - Waiting for details: "resource categories"; the Instagram link (later).
