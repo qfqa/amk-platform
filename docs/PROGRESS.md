@@ -118,8 +118,11 @@
   - ZIP: dist/amk-platform-v2.0.0.zip.
 
 ## In progress
-- AMK Studio phase 2 (Students and Messages) is next, when the user says to continue.
-- Waiting for details: "resource categories"; the Instagram link (later). (Studio's resource wizard, phase 4, is planned with the four categories named in the Studio brief: Language Paper 1, Language Paper 2, Literature Paper 1, Literature Paper 2.)
+
+AMK Studio phase 2, release 2.1.0 (Students and Messages).
+- Done: REST routes (includes/class-studio-people.php, includes/class-studio-inbox.php); screens (assets/studio/students.js, messages.js); server tests (tests/server/studio-people.php, 994/994 on dev).
+- Next: browser workflows in tests/browser/studio.js (feedback → email, approve review → on the site, import), screenshots at 390/1440, admin-roles redirects, all earlier suites, docs, ZIP, clean-site upgrade, PR and merge.
+- Not in phase 2: quiz scores and attendance in the Progress tab (phase 3).
 
 ## AMK Studio (requested 19 Dec 2026, brief: AMK-Studio-Prompt.md; designs: amk-design-reference/studio/)
 A full-screen management app at /studio for administrators and the AMK Site Manager, on a REST namespace amk/v1 (nonce, capability, sanitising, rate limits), bundled JS (no CDN), AMK navy/gold with Fraunces + Inter. It is too large for one release, so it ships in phases; each phase is a release with tests, ZIP and a Roman Urdu report.
