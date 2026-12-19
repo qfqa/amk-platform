@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AMK Studio – Courses and videos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#12233F}
+.serif{font-family:'Fraunces',Georgia,serif}
+@media (max-width:900px){.side{display:none !important}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;display:flex;min-height:1000px;background:#F4F6FA">
+<div class="side" style="flex:none;width:256px;display:flex"><dc-import name="StudioNav" active="courses" hint-size="256px,1000px"></dc-import></div>
+
+<main style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:stretch">
+
+<section style="flex:0 1 270px;min-width:230px;background:#FFFFFF;border-right:1px solid #E6E9F0;padding:24px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 8px 8px"><h1 class="serif" style="margin:0;font-size:22px;font-weight:600">Courses</h1><button type="button" style="border:0;cursor:pointer;background:#12233F;color:#FFFFFF;font:600 13px Inter,sans-serif;padding:9px 12px;border-radius:10px;min-height:40px">+ New course</button></div>
+<sc-for list="{{courses}}" as="c" hint-placeholder-count="6">
+<button type="button" onClick="{{c.pick}}" style="{{c.style}}">
+<span style="display:flex;flex-direction:column;gap:6px;text-align:left;flex:1;min-width:0">
+<strong style="font-size:14px;line-height:1.3">{{c.title}}</strong>
+<span style="display:flex;gap:8px;align-items:center;font-size:12px;color:#5A6478"><span style="{{c.tagStyle}}">{{c.access}}</span>{{c.count}}</span>
+<span style="height:5px;border-radius:9px;background:#E6E9F0"><span style="{{c.barStyle}}"></span></span>
+</span>
+</button>
+</sc-for>
+</section>
+
+<section style="flex:1 1 420px;min-width:0;padding:24px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:18px;padding:20px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center">
+<div style="display:flex;flex-direction:column;gap:6px;min-width:0">
+<span style="font-size:13px;color:#5A6478">{{course.subject}} · {{course.count}}</span>
+<h2 class="serif" style="margin:0;font-size:24px;font-weight:600">{{course.title}}</h2>
+<span style="font-size:13px;color:#5A6478">{{course.videoLine}}</span>
+</div>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+<span style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:600;background:#E2F3F1;color:#0B5B55;padding:8px 12px;border-radius:999px"><span style="width:8px;height:8px;border-radius:50%;background:#0F766E"></span>Live on website</span>
+<button type="button" style="cursor:pointer;background:#FFFFFF;border:1.5px solid #CBD2E0;color:#12233F;font:600 13px Inter,sans-serif;padding:10px 14px;border-radius:10px;min-height:42px">Course settings</button>
+<button type="button" style="border:0;cursor:pointer;background:#F2B035;color:#12233F;font:700 13px Inter,sans-serif;padding:11px 14px;border-radius:10px;min-height:42px">+ Add lesson</button>
+</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:13px;color:#5A6478;padding:0 4px">Drag ⋮⋮ to change the order. Click a lesson to edit it.</span>
+<sc-for list="{{lessons}}" as="l" hint-placeholder-count="6">
+<button type="button" onClick="{{l.pick}}" style="{{l.style}}">
+<span style="color:#9AA5B8;font-size:16px;letter-spacing:-2px" aria-hidden="true">⋮⋮</span>
+<span style="flex:none;width:30px;height:30px;border-radius:50%;background:#F0F2F6;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700">{{l.n}}</span>
+<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left"><strong style="font-size:15px">{{l.title}}</strong><span style="font-size:12px;color:#5A6478">{{l.meta}}</span></span>
+<span style="{{l.statusStyle}}">{{l.status}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<aside style="flex:0 1 430px;min-width:320px;background:#FFFFFF;border-left:1px solid #E6E9F0;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6478">Editing lesson {{lesson.n}}</span><h2 class="serif" style="margin:0;font-size:22px;font-weight:600">{{lesson.title}}</h2></div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px" role="tablist" aria-label="Lesson steps">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="4">
+<button type="button" role="tab" onClick="{{s.pick}}" style="{{s.style}}"><span style="{{s.dotStyle}}">{{s.n}}</span><span style="font-size:12px">{{s.label}}</span></button>
+</sc-for>
+</div>
+
+<sc-if value="{{isDetails}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:6px"><label for="ls-title" style="font-size:14px;font-weight:600">Lesson title</label><input id="ls-title" type="text" defaultValue="{{lesson.title}}" style="font:400 15px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:12px 14px"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="ls-sum" style="font-size:14px;font-weight:600">Short summary <span style="font-weight:400;color:#5A6478">(optional)</span></label><textarea id="ls-sum" rows="4" placeholder="What will students learn in this lesson?" style="font:400 15px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:12px 14px;resize:vertical"></textarea></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isVideo}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-direction:column;gap:6px">
+<label for="ls-link" style="font-size:14px;font-weight:600">Paste your video link</label>
+<input id="ls-link" type="url" value="{{link}}" onChange="{{onLink}}" placeholder="YouTube, Vimeo, Google Drive, Mux or Bunny link" style="font:400 15px Inter,sans-serif;border:1.5px solid #12233F;border-radius:12px;padding:13px 14px">
+<span style="font-size:13px;color:#5A6478">Just copy the link from YouTube, Vimeo or Google Drive and paste it here.</span>
+</div>
+<sc-if value="{{hasLink}}" hint-placeholder-val="{{true}}">
+<div style="border:1px solid #E6E9F0;border-radius:16px;overflow:hidden">
+<div style="position:relative;aspect-ratio:16 / 9;background:#12233F">
+<img src="../images/desk-flatlay.jpg" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55">
+<span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:56px;height:56px;border-radius:50%;background:#F2B035;display:flex;align-items:center;justify-content:center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="#12233F"><path d="M7 4v16l13-8Z"/></svg></span>
+</div>
+<div style="padding:12px 14px;display:flex;flex-direction:column;gap:6px">
+<span style="{{detectStyle}}">{{detectText}}</span>
+<span style="font-size:13px;color:#3F4A5E;line-height:1.5">{{detectTip}}</span>
+</div>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:14px;font-weight:600">Video length</span>
+<div style="display:flex;gap:8px;align-items:center;font-size:14px"><span style="background:#F4F6FA;border-radius:10px;padding:10px 14px;font-weight:600">{{duration}}</span><span style="color:#5A6478">{{durationNote}}</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAccess}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:10px" role="radiogroup" aria-label="Who can watch">
+<span style="font-size:14px;font-weight:600">Who can watch this lesson?</span>
+<sc-for list="{{accessOpts}}" as="o" hint-placeholder-count="4">
+<button type="button" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" style="{{o.style}}"><span style="{{o.ringStyle}}"></span><span style="display:flex;flex-direction:column;gap:2px;text-align:left"><strong style="font-size:14px">{{o.label}}</strong><span style="font-size:12px;color:#5A6478">{{o.desc}}</span></span></button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isFiles}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="border:2px dashed #CBD2E0;border-radius:16px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center">
+<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#12233F" stroke-width="1.8"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+<strong style="font-size:15px">Add a worksheet or model answer</strong><span style="font-size:13px;color:#5A6478">PDF or Word · students can view it under the video</span>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #E6E9F0;border-radius:12px;padding:12px 14px;font-size:14px"><span>Paper 1 worksheet.pdf</span><button type="button" style="border:0;background:none;cursor:pointer;color:#B42318;font:600 13px Inter,sans-serif;min-height:40px">Remove</button></div>
+</div>
+</sc-if>
+
+<div style="margin-top:auto;display:flex;gap:10px;padding-top:12px;border-top:1px solid #F0F2F6">
+<button type="button" style="flex:1;cursor:pointer;background:#FFFFFF;border:1.5px solid #CBD2E0;color:#12233F;font:600 14px Inter,sans-serif;padding:13px;border-radius:12px;min-height:46px">Save</button>
+<button type="button" onClick="{{nextLesson}}" style="flex:1.4;border:0;cursor:pointer;background:#12233F;color:#FFFFFF;font:600 14px Inter,sans-serif;padding:13px;border-radius:12px;min-height:46px">Save &amp; next lesson →</button>
+</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { course: 0, lesson: 1, step: 'video', link: 'https://youtu.be/AbC123xyz', access: 'course' }; }
+  renderVals() {
+    const st = this.state;
+    const courses = [
+      ['Language Paper 1: Getting Started','English Language','Free',6,3],
+      ['Poetry Anthology Overview','English Literature','Free',5,0],
+      ['Exam Technique Essentials','Both','Free',4,0],
+      ['Creative Writing Masterclass','English Language','Members',8,0],
+      ['Set Text Essay Mastery','English Literature','Members',10,0],
+      ['Paper 2: Viewpoints & Perspectives','English Language','Members',7,0]
+    ];
+    const P1 = ['How Paper 1 works','Question 1: Finding information','Question 2: Language analysis','Question 3: Structure','Question 4: Evaluation','Question 5: Creative writing'];
+    const lens = ['6:40','8:15','12:30','11:05','13:20','15:45'];
+    const cur = courses[st.course];
+    const courseList = courses.map(([title,subject,access,n,v], i) => ({ title, access, count: v + ' of ' + n + ' videos',
+      pick: () => this.setState({ course: i, lesson: 0, step: 'video' }),
+      style: 'width:100%;cursor:pointer;display:flex;gap:10px;padding:12px;border-radius:12px;font-family:Inter,sans-serif;color:#12233F;min-height:44px;' + (st.course === i ? 'background:#EAF0FB;border:1.5px solid #12233F' : 'background:#FFFFFF;border:1.5px solid transparent'),
+      tagStyle: 'font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;' + (access === 'Free' ? 'background:#E2F3F1;color:#0B5B55' : 'background:#FDF1D8;color:#7A4A00'),
+      barStyle: 'display:block;height:5px;border-radius:9px;background:#0F766E;width:' + Math.round(v / n * 100) + '%' }));
+    const titles = st.course === 0 ? P1 : Array.from({ length: cur[3] }, (_, i) => 'Lesson ' + (i + 1) + ' – Edit me');
+    const lessons = titles.map((t, i) => {
+      const has = st.course === 0 && i < 3;
+      const on = st.lesson === i;
+      return { n: i + 1, title: t, meta: (has ? lens[i] + ' · YouTube' : 'No video yet') + ' · ' + (i === 0 ? 'Free preview' : cur[2] === 'Free' ? 'Free account' : 'Members only'),
+        status: has ? '✓ Video added' : '+ Add video',
+        statusStyle: 'flex:none;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;' + (has ? 'background:#E2F3F1;color:#0B5B55' : 'background:#FDE8E7;color:#912018'),
+        pick: () => this.setState({ lesson: i, step: 'video', link: has ? 'https://youtu.be/AbC123xyz' : '' }),
+        style: 'width:100%;cursor:pointer;display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:14px;font-family:Inter,sans-serif;color:#12233F;background:#FFFFFF;min-height:60px;' + (on ? 'border:2px solid #F2B035;box-shadow:0 8px 20px rgba(18,35,63,.08)' : 'border:1px solid #E6E9F0') };
+    });
+    const steps = [['details','Details'],['video','Video'],['access','Who can watch'],['files','Files']].map(([id,label], i) => ({ n: i + 1, label,
+      pick: () => this.setState({ step: id }),
+      style: 'cursor:pointer;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 2px;font-family:Inter,sans-serif;font-weight:600;min-height:44px;' + (st.step === id ? 'color:#12233F' : 'color:#8C9BB8'),
+      dotStyle: 'width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;' + (st.step === id ? 'background:#12233F;color:#F2B035' : 'background:#F0F2F6;color:#5A6478') }));
+    const link = st.link || '';
+    let prov = '';
+    if (/youtu\.?be/.test(link)) prov = 'YouTube';
+    else if (/vimeo\.com/.test(link)) prov = 'Vimeo';
+    else if (/drive\.google\.com/.test(link)) prov = 'Google Drive';
+    else if (/mux\.com|stream\.mux/.test(link)) prov = 'Mux';
+    else if (/mediadelivery|b-cdn|bunny/.test(link)) prov = 'Bunny';
+    const tips = {
+      'YouTube': 'Make sure the video is set to Unlisted on YouTube. It will play in the AMK player.',
+      'Vimeo': 'Set the video to Unlisted (or Hide from Vimeo) and turn downloads off in Vimeo.',
+      'Google Drive': 'In Drive, set sharing to "Anyone with the link – Viewer".',
+      'Mux': 'Plays with a secure link that only works on your website.',
+      'Bunny': 'Plays with a secure link that only works on your website.'
+    };
+    const accessOpts = [['course','Same as the course','Free account (from course settings)'],['everyone','Everyone','Free preview – no login needed'],['free','Free account','Students must log in'],['members','Members only','Paid membership needed']].map(([id,label,desc]) => {
+      const on = st.access === id;
+      return { label, desc, on, pick: () => this.setState({ access: id }),
+        style: 'cursor:pointer;display:flex;gap:12px;align-items:center;padding:13px 14px;border-radius:12px;font-family:Inter,sans-serif;color:#12233F;background:#FFFFFF;min-height:52px;' + (on ? 'border:2px solid #12233F' : 'border:1px solid #E6E9F0'),
+        ringStyle: 'flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;' + (on ? 'border:6px solid #12233F' : 'border:2px solid #CBD2E0') };
+    });
+    const li = st.lesson;
+    return {
+      courses: courseList, lessons, steps, accessOpts,
+      course: { title: cur[0], subject: cur[1], count: cur[3] + ' lessons', videoLine: cur[4] + ' of ' + cur[3] + ' lessons have a video' },
+      lesson: { n: li + 1, title: titles[li] || '' },
+      isDetails: st.step === 'details', isVideo: st.step === 'video', isAccess: st.step === 'access', isFiles: st.step === 'files',
+      link, hasLink: link.length > 0,
+      onLink: (e) => this.setState({ link: e.target.value }),
+      detectText: prov ? '✓ ' + prov + ' video detected' : '✗ This doesn’t look like a video link',
+      detectStyle: 'font-size:14px;font-weight:700;' + (prov ? 'color:#0B5B55' : 'color:#B42318'),
+      detectTip: prov ? tips[prov] : 'Copy the link from YouTube, Vimeo, Google Drive, Mux or Bunny.',
+      duration: prov && prov !== 'Google Drive' ? (lens[li] || '10:00') : '— : —',
+      durationNote: prov && prov !== 'Google Drive' ? 'Found automatically' : 'Type the length for Drive videos',
+      nextLesson: () => this.setState({ lesson: Math.min(li + 1, titles.length - 1), step: 'video', link: '' })
+    };
+  }
+}
+</script>
+</body>
+</html>

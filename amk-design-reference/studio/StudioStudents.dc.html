@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AMK Studio – Students</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#12233F}
+.serif{font-family:'Fraunces',Georgia,serif}
+@media (max-width:900px){.side{display:none !important}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;display:flex;min-height:1000px;background:#F4F6FA">
+<div class="side" style="flex:none;width:256px;display:flex"><dc-import name="StudioNav" active="students" hint-size="256px,1000px"></dc-import></div>
+
+<main style="flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:stretch">
+<section style="flex:1 1 560px;min-width:0;padding:28px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+<div style="display:flex;flex-direction:column;gap:4px"><h1 class="serif" style="margin:0;font-size:28px;font-weight:600">Students</h1><span style="font-size:14px;color:#5A6478">24 students · 18 active members · <span style="font-weight:600;background:#EAF0FB;padding:2px 8px;border-radius:999px;font-size:12px">Example data</span></span></div>
+<div style="display:flex;gap:10px"><button type="button" style="cursor:pointer;background:#FFFFFF;border:1.5px solid #CBD2E0;color:#12233F;font:600 13px Inter,sans-serif;padding:10px 14px;border-radius:10px;min-height:42px">Download report</button><button type="button" style="border:0;cursor:pointer;background:#12233F;color:#FFFFFF;font:600 13px Inter,sans-serif;padding:11px 14px;border-radius:10px;min-height:42px">+ Add student</button></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:8px" role="group" aria-label="Filter students">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button type="button" onClick="{{f.pick}}" style="{{f.style}}">{{f.label}}</button></sc-for>
+</div>
+
+<div style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:18px;overflow:hidden">
+<div style="display:grid;grid-template-columns:2fr 1.1fr 1.6fr 1fr;gap:12px;padding:12px 18px;background:#F8F9FC;font-size:12px;font-weight:700;color:#5A6478;text-transform:uppercase;letter-spacing:.6px"><span>Student</span><span>Membership</span><span>Course progress</span><span>Needs</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<button type="button" onClick="{{r.pick}}" style="{{r.style}}">
+<span style="display:flex;gap:12px;align-items:center;min-width:0;text-align:left"><span style="flex:none;width:38px;height:38px;border-radius:50%;background:#EAF0FB;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px">{{r.initials}}</span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><strong style="font-size:14px">{{r.name}}</strong><span style="font-size:12px;color:#5A6478">{{r.group}}</span></span></span>
+<span style="display:flex;align-items:center"><span style="{{r.memStyle}}">{{r.mem}}</span></span>
+<span style="display:flex;flex-direction:column;gap:6px;justify-content:center"><span style="height:6px;border-radius:9px;background:#E6E9F0"><span style="{{r.barStyle}}"></span></span><span style="font-size:12px;color:#5A6478;text-align:left">{{r.progress}}</span></span>
+<span style="display:flex;align-items:center;font-size:12px;font-weight:700;color:#7A4A00;text-align:left">{{r.needs}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<aside style="flex:0 1 420px;min-width:320px;background:#FFFFFF;border-left:1px solid #E6E9F0;padding:28px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<div style="display:flex;gap:14px;align-items:center"><span style="width:56px;height:56px;border-radius:50%;background:#12233F;color:#F2B035;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">{{sel.initials}}</span><div style="display:flex;flex-direction:column;gap:3px"><h2 class="serif" style="margin:0;font-size:22px;font-weight:600">{{sel.name}}</h2><span style="font-size:13px;color:#5A6478">{{sel.group}} · Parent: {{sel.parent}}</span></div></div>
+
+<div style="display:flex;gap:6px;background:#F4F6FA;padding:6px;border-radius:12px" role="tablist">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" onClick="{{t.pick}}" style="{{t.style}}">{{t.label}}</button></sc-for>
+</div>
+
+<sc-if value="{{isProgress}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-size:13px;color:#5A6478">Real watch time for each lesson.</span>
+<sc-for list="{{watch}}" as="w" hint-placeholder-count="5">
+<div style="border:1px solid #E6E9F0;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><strong>{{w.title}}</strong><span style="{{w.flagStyle}}">{{w.flag}}</span></div>
+<div style="height:6px;border-radius:9px;background:#E6E9F0"><div style="{{w.barStyle}}"></div></div>
+<span style="font-size:12px;color:#5A6478">{{w.line}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isFolder}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:12px">
+<div style="border:1px solid #F2B035;background:#FFFBF1;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;font-size:14px"><strong>Macbeth essay – draft 2.docx</strong><span style="color:#7A4A00;font-weight:700;font-size:12px">Waiting for you</span></div>
+<label for="fb" style="font-size:13px;font-weight:600">Your feedback</label>
+<textarea id="fb" rows="3" placeholder="Write feedback for the student…" style="font:400 14px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:10px;padding:10px;resize:vertical"></textarea>
+<div style="display:flex;gap:8px"><button type="button" style="cursor:pointer;background:#FFFFFF;border:1.5px solid #CBD2E0;color:#12233F;font:600 13px Inter,sans-serif;padding:10px 12px;border-radius:10px;min-height:42px">Open file</button><button type="button" style="flex:1;border:0;cursor:pointer;background:#12233F;color:#FFFFFF;font:600 13px Inter,sans-serif;padding:10px 12px;border-radius:10px;min-height:42px">Send feedback</button></div>
+</div>
+<div style="display:flex;justify-content:space-between;border:1px solid #E6E9F0;border-radius:12px;padding:12px 14px;font-size:14px"><span>Paper 1 Q4 practice.docx</span><span style="color:#0B5B55;font-weight:700;font-size:12px">Feedback sent</span></div>
+<button type="button" style="cursor:pointer;background:#FFFFFF;border:2px dashed #CBD2E0;color:#12233F;font:600 14px Inter,sans-serif;padding:14px;border-radius:12px;min-height:46px">+ Upload a file for {{sel.first}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isAccount}}" hint-placeholder-val="{{false}}">
+<div style="display:flex;flex-direction:column;gap:12px;font-size:14px">
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F0F2F6;padding-bottom:10px"><span style="color:#5A6478">Membership</span><strong>{{sel.mem}}</strong></div>
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F0F2F6;padding-bottom:10px"><span style="color:#5A6478">Class group</span><strong>{{sel.group}}</strong></div>
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F0F2F6;padding-bottom:10px"><span style="color:#5A6478">Parent</span><strong>{{sel.parent}}</strong></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px"><button type="button" style="cursor:pointer;background:#FFFFFF;border:1.5px solid #CBD2E0;color:#12233F;font:600 13px Inter,sans-serif;padding:10px 12px;border-radius:10px;min-height:42px">Change class group</button><button type="button" style="cursor:pointer;background:#FFFFFF;border:1.5px solid #CBD2E0;color:#12233F;font:600 13px Inter,sans-serif;padding:10px 12px;border-radius:10px;min-height:42px">Give free access until…</button><button type="button" style="cursor:pointer;background:#FFFFFF;border:1.5px solid #F4C7C3;color:#B42318;font:600 13px Inter,sans-serif;padding:10px 12px;border-radius:10px;min-height:42px">Remove access</button></div>
+</div>
+</sc-if>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sel: 0, tab: 'progress', filter: 'all' }; }
+  renderVals() {
+    const st = this.state;
+    const people = [
+      ['Ella Morgan','Y11 Literature – Wed','Active member',72,'1 file to review','Sarah Morgan',false],
+      ['Sam Khan','Y11 Language – Mon','Active member',45,'1 file to review','Imran Khan',false],
+      ['Olivia Reed','Y10 Language – Thu','Active member',88,'','Claire Reed',false],
+      ['Noah Patel','Y11 Language – Mon','Free account',20,'Skipped 2 lessons','Priya Patel',true],
+      ['Mia Turner','Y11 Literature – Wed','Payment failed',35,'Renewal failed','Laura Turner',false],
+      ['Leo Hughes','Y10 Language – Thu','Active member',60,'','Mark Hughes',false]
+    ];
+    const fdefs = [['all','All (24)'],['members','Members (18)'],['free','Free accounts (6)'],['review','Work to review (2)'],['attention','Needs attention (2)']];
+    const filters = fdefs.map(([id,label]) => ({ label, pick: () => this.setState({ filter: id }),
+      style: 'cursor:pointer;font:600 13px Inter,sans-serif;padding:9px 14px;border-radius:999px;min-height:40px;' + (st.filter === id ? 'background:#12233F;color:#FFFFFF;border:1.5px solid #12233F' : 'background:#FFFFFF;color:#12233F;border:1.5px solid #DCE2EE') }));
+    const keep = (p) => st.filter === 'all' || (st.filter === 'members' && p[2] === 'Active member') || (st.filter === 'free' && p[2] === 'Free account') || (st.filter === 'review' && /review/.test(p[4])) || (st.filter === 'attention' && /Skipped|failed/.test(p[4]));
+    const rows = people.map((p, i) => ({ p, i })).filter(x => keep(x.p)).map(({ p, i }) => {
+      const memColor = p[2] === 'Active member' ? 'background:#E2F3F1;color:#0B5B55' : p[2] === 'Free account' ? 'background:#EAF0FB;color:#12233F' : 'background:#FDE8E7;color:#912018';
+      return { name: p[0], group: p[1], mem: p[2], needs: p[4] || '—', progress: p[3] + '% of lessons completed',
+        initials: p[0].split(' ').map(w => w[0]).join(''),
+        memStyle: 'font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;' + memColor,
+        barStyle: 'display:block;height:6px;border-radius:9px;background:#0F766E;width:' + p[3] + '%',
+        pick: () => this.setState({ sel: i, tab: /review/.test(p[4]) ? 'folder' : 'progress' }),
+        style: 'width:100%;cursor:pointer;display:grid;grid-template-columns:2fr 1.1fr 1.6fr 1fr;gap:12px;padding:14px 18px;border:0;border-top:1px solid #F0F2F6;font-family:Inter,sans-serif;color:#12233F;min-height:64px;' + (st.sel === i ? 'background:#FFFBF1;box-shadow:inset 4px 0 0 #F2B035' : 'background:#FFFFFF') };
+    });
+    const s = people[st.sel];
+    const tabs = [['progress','Progress'],['folder','Private folder'],['account','Account']].map(([id,label]) => ({ label, pick: () => this.setState({ tab: id }),
+      style: 'flex:1;border:0;cursor:pointer;font:600 13px Inter,sans-serif;padding:10px 8px;border-radius:8px;min-height:42px;' + (st.tab === id ? 'background:#FFFFFF;color:#12233F;box-shadow:0 2px 6px rgba(18,35,63,.08)' : 'background:transparent;color:#5A6478') }));
+    const base = [['How Paper 1 works',96,'6:24 of 6:40'],['Q1: Finding information',91,'7:30 of 8:15'],['Q2: Language analysis',38,'4:45 of 12:30'],['Q3: Structure',12,'1:20 of 11:05'],['Q4: Evaluation',0,'Not started']];
+    const watch = base.map(([title,pct,line], i) => {
+      const skipped = s[6] && i === 2;
+      const done = pct >= 90;
+      return { title, line: line + ' watched (' + pct + '%)',
+        flag: skipped ? '⚠ Skipped' : done ? '✓ Completed' : pct > 0 ? 'In progress' : '',
+        flagStyle: 'font-size:12px;font-weight:700;' + (skipped ? 'color:#B42318' : done ? 'color:#0B5B55' : 'color:#5A6478'),
+        barStyle: 'height:6px;border-radius:9px;width:' + pct + '%;background:' + (skipped ? '#D92D20' : '#0F766E') };
+    });
+    return { filters, rows, tabs, watch,
+      sel: { name: s[0], first: s[0].split(' ')[0], group: s[1], mem: s[2], parent: s[5], initials: s[0].split(' ').map(w => w[0]).join('') },
+      isProgress: st.tab === 'progress', isFolder: st.tab === 'folder', isAccount: st.tab === 'account' };
+  }
+}
+</script>
+</body>
+</html>
