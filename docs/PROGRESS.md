@@ -117,12 +117,19 @@
   - Tests: server 867/867 (dev, and the clean site after a ZIP upgrade from 1.2.0); studio.js 89/89 (dev with the final code, and the clean site); earlier suites re-run: run 64, admin-roles 140 (updated for the Studio redirects), access-admin 35, mobile 39, player 108, player-visual 36, custom stand-in 84, custom real 99, theatre stand-in 251, theatre real 257, Vimeo stand-in 127, Vimeo real 92, watch 60 (all passed). Screenshots: docs/studio-screenshots/.
   - ZIP: dist/amk-platform-v2.0.0.zip.
 
+- v2.1.0 (19 Dec 2026): AMK Studio, phase 2 (Students and Messages).
+  - Students (includes/class-studio-people.php, assets/studio/students.js): list with filters (all, members, free accounts, work to review, needs attention, class group), search, 20 per page, CSV report (formula-safe); details in tabs Progress (watch time, ⚠ Skipped, mark complete / not complete with Undo, reset with confirm), Private folder (open, feedback → student and parent emailed, upload, delete with confirm), Account (details, groups, membership and free access until a date, password email limited to 3 an hour, parent links, private notes). Add student, CSV import (check first, then add), Parents list.
+  - Messages (includes/class-studio-inbox.php, assets/studio/messages.js): enquiries (unread / needs a reply / replied / done, search in name, email and message, reply by email with Reply-To, done / unread / delete with Undo), reviews (approve, hide, edit with Undo; follows the Site Manager switch), subscribers (search, remove with Undo, CSV).
+  - Site Managers are sent to Studio from AMK Students, Student folders, Enquiries, Subscribers and pending reviews. Sidebar badges load on every Studio screen.
+  - REST amk/v1: 29 new route/method pairs (49 in total), same protection as 2.0.0; Site Managers can only manage student, free and parent accounts.
+  - Fixes found by the tests: the file link in Studio was HTML-encoded (403), pending reviews showed "-0001" dates, search only matched titles, the search box was too tall on phones. The capability filter translated labels before init, so WordPress logged "Translation loading … triggered too early" on logged-in pages (since 1.x); it now uses plain capability names. Studio's extra headers are only sent when headers have not started.
+  - Not done in this phase: quiz scores and attendance in the Progress tab (phase 3; the tab says so). Parent accounts are not created from Studio: a parent email links an existing parent or the parent when they sign up with that email.
+  - Tests: server 997/997 (dev, and the clean site after a ZIP upgrade from 2.0.0); studio.js 154/154 (dev and clean site; Site Manager workflows including feedback → student dashboard + email and approve review → on the site, admin, student, visitor, 390 px, iPhone 15, reduced motion); earlier suites re-run on dev: run 64, admin-roles 140, access-admin 35, mobile 39, player 108, player-visual 36, custom stand-in 84, custom real 99, theatre stand-in 251, theatre real 257, Vimeo stand-in 127, Vimeo real 92, watch 60 (all passed). No PHP notices from the plugin during the full run. Screenshots: docs/studio-screenshots/ (1440 px, 390 px, iPhone 15).
+  - ZIP: dist/amk-platform-v2.1.0.zip.
+
 ## In progress
 
-AMK Studio phase 2, release 2.1.0 (Students and Messages).
-- Done: REST routes (includes/class-studio-people.php, includes/class-studio-inbox.php); screens (assets/studio/students.js, messages.js); server tests (tests/server/studio-people.php, 994/994 on dev).
-- Next: browser workflows in tests/browser/studio.js (feedback → email, approve review → on the site, import), screenshots at 390/1440, admin-roles redirects, all earlier suites, docs, ZIP, clean-site upgrade, PR and merge.
-- Not in phase 2: quiz scores and attendance in the Progress tab (phase 3).
+AMK Studio phase 3, release 2.2.0 (next, not started): Quizzes, Classes & attendance, Announcements. Then quiz scores and attendance go into the Students → Progress tab.
 
 ## AMK Studio (requested 19 Dec 2026, brief: AMK-Studio-Prompt.md; designs: amk-design-reference/studio/)
 A full-screen management app at /studio for administrators and the AMK Site Manager, on a REST namespace amk/v1 (nonce, capability, sanitising, rate limits), bundled JS (no CDN), AMK navy/gold with Fraunces + Inter. It is too large for one release, so it ships in phases; each phase is a release with tests, ZIP and a Roman Urdu report.
