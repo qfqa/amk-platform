@@ -77,6 +77,8 @@ final class AMK_Plugin {
 		AMK_Progress::init();
 		AMK_Studio::init();
 		AMK_Studio_API::init();
+		AMK_Studio_People::init();
+		AMK_Studio_Inbox::init();
 		AMK_Player::init();
 		AMK_Auth::init();
 		AMK_Folders::init();

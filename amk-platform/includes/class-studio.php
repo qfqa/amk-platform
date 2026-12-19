@@ -88,11 +88,11 @@ class AMK_Studio {
 		return array(
 			'home'          => array( __( 'Home', 'amk-platform' ), 'read', true, '' ),
 			'courses'       => array( __( 'Courses & videos', 'amk-platform' ), 'manage_amk_learning', true, admin_url( 'edit.php?post_type=amk_course' ) ),
-			'students'      => array( __( 'Students', 'amk-platform' ), 'manage_amk_students', false, admin_url( 'admin.php?page=amk-students' ) ),
+			'students'      => array( __( 'Students', 'amk-platform' ), 'manage_amk_students', true, admin_url( 'admin.php?page=amk-students' ) ),
 			'classes'       => array( __( 'Classes & attendance', 'amk-platform' ), 'manage_amk_classes', false, admin_url( 'edit.php?post_type=amk_class_group' ) ),
 			'resources'     => array( __( 'Resources', 'amk-platform' ), 'manage_woocommerce', false, admin_url( 'edit.php?post_type=product' ) ),
 			'orders'        => array( __( 'Orders & payments', 'amk-platform' ), 'manage_woocommerce', false, admin_url( 'edit.php?post_type=shop_order' ) ),
-			'messages'      => array( __( 'Messages', 'amk-platform' ), 'manage_amk_inbox', false, admin_url( 'edit.php?post_type=amk_enquiry' ) ),
+			'messages'      => array( __( 'Messages', 'amk-platform' ), 'manage_amk_inbox', true, admin_url( 'edit.php?post_type=amk_enquiry' ) ),
 			'announcements' => array( __( 'Announcements', 'amk-platform' ), 'manage_amk_students', false, '' ),
 			'website'       => array( __( 'Website content', 'amk-platform' ), 'manage_amk_content', false, admin_url( 'edit.php?post_type=amk_faq' ) ),
 			'settings'      => array( __( 'Settings', 'amk-platform' ), 'manage_amk_settings', false, admin_url( 'admin.php?page=amk-settings' ) ),
@@ -248,6 +248,23 @@ class AMK_Studio {
 		if ( 'admin.php' === $pagenow && 'amk-video-links' === $page ) {
 			return 'courses';
 		}
+		if ( 'admin.php' === $pagenow && 'amk-students' === $page ) {
+			$sid = isset( $get['student'] ) ? absint( $get['student'] ) : 0;
+			return $sid ? 'students/' . $sid : 'students';
+		}
+		if ( 'admin.php' === $pagenow && 'amk-folders' === $page ) {
+			$sid = isset( $get['student'] ) ? absint( $get['student'] ) : 0;
+			return $sid ? 'students/' . $sid . '/folder' : 'students/filter/review';
+		}
+		if ( 'edit.php' === $pagenow && 'amk_enquiry' === $pt ) {
+			return 'messages';
+		}
+		if ( 'edit.php' === $pagenow && 'amk_subscriber' === $pt ) {
+			return 'messages/subscribers';
+		}
+		if ( 'edit.php' === $pagenow && 'amk_testimonial' === $pt && isset( $get['post_status'] ) && 'pending' === $get['post_status'] ) {
+			return 'messages/reviews';
+		}
 		if ( 'post.php' === $pagenow && isset( $get['post'] ) && ( ! isset( $get['action'] ) || 'edit' === $get['action'] ) ) {
 			$id = absint( $get['post'] );
 			$pt = get_post_type( $id );
@@ -257,6 +274,9 @@ class AMK_Studio {
 			if ( 'amk_lesson' === $pt ) {
 				$course = (int) get_post_meta( $id, '_amk_course_id', true );
 				return $course ? 'courses/' . $course . '/lesson/' . $id : 'courses';
+			}
+			if ( 'amk_enquiry' === $pt ) {
+				return 'messages/enquiries/' . $id;
 			}
 		}
 		return '';
