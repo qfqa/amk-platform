@@ -110,6 +110,9 @@
   - ZIP: dist/amk-platform-v1.2.0.zip.
 
 ## In progress
+- AMK Studio Phase 1 (2.0.0), started 19 Dec 2026:
+  - Done (not yet released): /studio route and page (includes/class-studio.php), REST amk/v1 (includes/class-studio-api.php: home, badges, courses, lessons, order, duplicate, move, delete/restore, files, video detect; nonce + capability + rate limit on writes), Preact + htm bundled in assets/vendor/preact, app in assets/studio/ (app, api, ui, home, courses, help, studio.css). Site Managers: wp-admin dashboard, course/lesson lists and editors and Video links open in Studio; their login lands in Studio. Sections not built yet show "Coming to Studio soon" with the classic screen.
+  - Next: server tests (REST permission matrix, validation, undo), browser tests (tests/browser/studio.js: workflows at 1440 and 390, screenshots in docs/studio-screenshots/), re-run all suites, changelog, ZIP, PR, merge, report.
 - Waiting for details: "resource categories"; the Instagram link (later). (Studio's resource wizard lists the four categories named in the Studio brief: Language Paper 1, Language Paper 2, Literature Paper 1, Literature Paper 2.)
 
 ## AMK Studio (requested 19 Dec 2026, brief: AMK-Studio-Prompt.md; designs: amk-design-reference/studio/)

@@ -75,6 +75,8 @@ final class AMK_Plugin {
 		AMK_LMS::init();
 		AMK_Watch::init();
 		AMK_Progress::init();
+		AMK_Studio::init();
+		AMK_Studio_API::init();
 		AMK_Player::init();
 		AMK_Auth::init();
 		AMK_Folders::init();

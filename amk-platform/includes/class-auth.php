@@ -160,6 +160,9 @@ class AMK_Auth {
 		if ( $requested && false === strpos( $requested, 'wp-login.php' ) ) {
 			return $requested;
 		}
+		if ( $user && AMK_Caps::is_site_manager( $user ) ) {
+			return AMK_Studio::url();
+		}
 		if ( $user && AMK_Caps::is_staff( $user->ID ) ) {
 			return admin_url( 'admin.php?page=amk' );
 		}
