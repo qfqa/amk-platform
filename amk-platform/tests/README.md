@@ -19,6 +19,8 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    `AMK_URL=... AMK_ADMIN_USER=<admin> AMK_ADMIN_PASS=<pw> AMK_SM_USER=amk-sm-test AMK_SM_PASS=<pw> AMK_STUDENT_USER=<student> AMK_STUDENT_PASS=<pw> node tests/browser/admin-roles.js`
    It switches features off and on again ("Launch everything" at the end) and creates one extra Site Manager user
    through the "Create Site Manager user" button: delete that user afterwards.
+   Since 2.0.0 the Site Manager's Dashboard, AMK Overview, Courses, Lessons and Video links open AMK Studio, and a
+   blocked screen lands on Studio's Home with a message: the test checks that instead of the old AMK Overview notice.
 
 5. Mobile audit (1.0.3, run on every version): every page in every state at 360, 375, 390, 414 and 768 px.
    Needs WP-CLI for the test site, because it creates its own test data (free user, student, parent, courses,
