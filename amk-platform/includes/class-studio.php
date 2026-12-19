@@ -71,7 +71,7 @@ class AMK_Studio {
 		if ( ! $user_id ) {
 			return false;
 		}
-		foreach ( array_keys( AMK_Caps::caps() ) as $cap ) {
+		foreach ( AMK_Caps::cap_names() as $cap ) {
 			if ( user_can( $user_id, $cap ) ) {
 				return true;
 			}
@@ -117,9 +117,11 @@ class AMK_Studio {
 			return;
 		}
 		nocache_headers();
-		header( 'X-Frame-Options: SAMEORIGIN' );
-		header( 'Referrer-Policy: same-origin' );
-		header( 'X-Robots-Tag: noindex, nofollow' );
+		if ( ! headers_sent() ) {
+			header( 'X-Frame-Options: SAMEORIGIN' );
+			header( 'Referrer-Policy: same-origin' );
+			header( 'X-Robots-Tag: noindex, nofollow' );
+		}
 		if ( ! is_user_logged_in() ) {
 			wp_safe_redirect( wp_login_url( self::url() ) );
 			exit;
@@ -158,7 +160,7 @@ class AMK_Studio {
 			);
 		}
 		$caps = array();
-		foreach ( array_keys( AMK_Caps::caps() ) as $cap ) {
+		foreach ( AMK_Caps::cap_names() as $cap ) {
 			$caps[ str_replace( 'manage_amk_', '', $cap ) ] = current_user_can( $cap );
 		}
 		return array(

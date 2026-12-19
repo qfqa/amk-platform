@@ -251,7 +251,8 @@ AMK_Test::ok( ! $d['ok'] && '' !== $d['error'], 'Detect: something that is not a
 $r     = amk_st_req( $st_sm, 'POST', '/courses/' . $st_c . '/lessons', array( 'title' => '' ) );
 $st_nl = $r->get_data()['id'];
 AMK_Test::$posts[] = $st_nl;
-AMK_Test::ok( 'draft' === get_post_status( $st_nl ) && end( AMK_LMS::lesson_ids( $st_c, false ) ) === $st_nl && 'New lesson' === get_the_title( $st_nl ), 'Add lesson: a draft "New lesson" at the end of the course' );
+$st_after_add = AMK_LMS::lesson_ids( $st_c, false );
+AMK_Test::ok( 'draft' === get_post_status( $st_nl ) && end( $st_after_add ) === $st_nl && 'New lesson' === get_the_title( $st_nl ), 'Add lesson: a draft "New lesson" at the end of the course' );
 $st_ids_before = AMK_LMS::lesson_ids( $st_c, false );
 $r             = amk_st_req( $st_sm, 'POST', '/lessons/' . $st_lid . '/duplicate' );
 $st_dup        = $r->get_data()['id'];

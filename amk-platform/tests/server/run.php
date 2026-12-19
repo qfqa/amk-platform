@@ -1608,6 +1608,12 @@ AMK_Test::ok( is_wp_error( AMK_Caps::add_site_manager( 'Again', $sm->user_email 
 foreach ( array_keys( AMK_Caps::caps() ) as $cap ) {
 	AMK_Test::ok( user_can( $sm_id, $cap ), 'Site Manager has ' . $cap );
 }
+AMK_Test::ok( array_keys( AMK_Caps::caps() ) === AMK_Caps::cap_names(), 'Capability names match the labelled list (the early check uses the names alone)' );
+$caps_sw_ok = array_keys( AMK_Caps::switches() ) === array_keys( AMK_Caps::switch_caps() );
+foreach ( AMK_Caps::switches() as $k => $def ) {
+	$caps_sw_ok = $caps_sw_ok && $def[1] === AMK_Caps::switch_caps()[ $k ];
+}
+AMK_Test::ok( $caps_sw_ok, 'Switch capabilities match the labelled switches' );
 foreach ( array( 'manage_woocommerce', 'edit_shop_orders', 'edit_products', 'edit_shop_coupons', 'view_woocommerce_reports' ) as $cap ) {
 	AMK_Test::ok( user_can( $sm_id, $cap ), 'Site Manager has WooCommerce ' . $cap );
 }
