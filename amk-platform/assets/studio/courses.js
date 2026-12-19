@@ -288,6 +288,8 @@ const LessonList = ( { course, courses, lessonId, onCourse, onBadges, reloadList
  * Lesson editor (right)
  * ------------------------------------------------------------------- */
 const FIELDS = [ 'title', 'summary', 'gdoc', 'link', 'hms' ];
+// Which step each field is on, so a problem on another step can be pointed out.
+const FIELD_STEP = { title: 'details', summary: 'details', gdoc: 'details', link: 'video', hms: 'video' };
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
 const checkTitle = ( t ) => ( ! t.trim() ? 'Give the lesson a title.' : t.length > 150 ? 'Keep the title under 150 characters.' : '' );
@@ -512,7 +514,10 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 		return html`<aside class="st-editor"><${ Spinner } /></aside>`;
 	}
 	const pending = Object.keys( changes() ).length > 0;
-	const status = 'saving' === state ? 'Saving…' : 'error' === state ? 'Not saved: check the highlighted field' : pending ? 'Unsaved changes' : 'All changes saved';
+	const badSteps = Object.keys( errors ).filter( ( k ) => errors[ k ] && FIELD_STEP[ k ] ).map( ( k ) => FIELD_STEP[ k ] );
+	const otherBad = STEPS.find( ( [ k ] ) => k !== cur && badSteps.includes( k ) );
+	const isErr = 'error' === state && ( badSteps.length > 0 || pending );
+	const status = 'saving' === state ? 'Saving…' : isErr ? ( ! badSteps.includes( cur ) && otherBad ? 'Not saved: check the ' + otherBad[ 1 ] + ' step' : 'Not saved: check the highlighted field' ) : pending ? 'Unsaved changes' : 'All changes saved';
 	const d = detect && detect.link === form.link ? detect : null;
 	const isDrive = ( d ? d.provider : lesson.provider ) === 'drive';
 	const noLen = lesson.hasVideo && ! lesson.length;
@@ -522,10 +527,10 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 		<div class="st-editor__head">
 			<span class="st-muted">Editing lesson ${ lesson.n }${ 'draft' === lesson.status ? ' · Draft' : '' }</span>
 			<h2 id="st-ed-t" class="st-serif st-h1s" tabIndex="-1" ref=${ headRef }>${ lesson.title }</h2>
-			<span class=${ 'st-savestate st-savestate--' + state } role="status">${ status }</span>
+			<span class=${ 'st-savestate st-savestate--' + ( 'error' !== state || isErr ? state : 'saved' ) } role="status">${ status }</span>
 		</div>
 		<div class="st-steps" role="tablist" aria-label="Lesson steps">
-			${ STEPS.map( ( [ k, label ], i ) => html`<a role="tab" aria-selected=${ cur === k ? 'true' : 'false' } class=${ 'st-step' + ( cur === k ? ' is-on' : '' ) } href=${ '#/courses/' + courseId + '/lesson/' + id + '/' + k }><span class="st-step__dot">${ i + 1 }</span><span class="st-step__label">${ label }</span></a>` ) }
+			${ STEPS.map( ( [ k, label ], i ) => html`<a role="tab" aria-selected=${ cur === k ? 'true' : 'false' } class=${ 'st-step' + ( cur === k ? ' is-on' : '' ) + ( badSteps.includes( k ) ? ' is-bad' : '' ) } href=${ '#/courses/' + courseId + '/lesson/' + id + '/' + k }><span class="st-step__dot" aria-hidden="true">${ badSteps.includes( k ) ? '!' : i + 1 }</span><span class="st-step__label">${ label }${ badSteps.includes( k ) ? html`<span class="st-sr"> (needs checking)</span>` : null }</span></a>` ) }
 		</div>
 
 		<div class="st-editor__body" role="tabpanel">

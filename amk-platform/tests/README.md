@@ -134,3 +134,24 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    - Phones (Pixel 7 Chromium, iPhone 15 WebKit): no sideways scrolling, the panel and message fit under the video, "Mark complete" is a full-width 48 px button.
    - AMK Students → Progress: lesson row, ⚠️ Skipped (marked complete by an admin at 50%), "Estimated (Drive)", CSV download (and refused with a wrong nonce), reset.
    Server checks (tests/server/run.php, "Watch-time tracking" and "Progress report"): interval merging, seeking forward, rewatching, 2×, cap at the length, forged %, replay, too-fast jumps, sessions, estimates, rules and course overrides, Lock Next lesson, lengths (typed, fetched, reported), the AJAX door (login, nonce, access, rate limit), legacy completions, Skipped flags, CSV formula guard, reset and admin actions (capability, nonce), the parent summary.
+
+13. AMK Studio (2.0.0), with real log ins, on desktop Chrome 1440 px, a 390 px phone (Chromium) and iPhone 15 (WebKit):
+   `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" AMK_SM_USER=<site manager> AMK_SM_PASS=... AMK_ADMIN_USER=... AMK_ADMIN_PASS=... AMK_STUDENT_USER=... AMK_STUDENT_PASS=... [AMK_SHOTS=<folder>] node tests/browser/studio.js`
+   It creates a "Studio test course …" through the wizard and deletes it at the end. Before each part it clears
+   the Studio rate-limit counters for the test (one test user makes several minutes' worth of changes in seconds;
+   the limit itself is checked by the server tests).
+   - Site Manager: logging in and opening wp-admin land in Studio; Home tiles, attention list and checklist.
+   - Wizard (validation as you type, 3 lessons from the titles), lesson editor: autosave, an empty title flagged, a wrong
+     Google Doc link flagged and named from another step, unknown and Mux links explained, Google Drive recognised,
+     75 minutes flagged, 12:30 saved as a typed length; Who can watch with Undo; a PDF uploaded and removed (asks first);
+     Save & next; reorder by arrows and by dragging, with Undo; duplicate, delete with Undo, move to another course;
+     course settings and completion rules with Undo; delete a course and bring it back; "Coming to Studio soon" screens;
+     Help centre; every button and link at least 44 px; no JavaScript errors and no failed Studio API calls.
+   - Administrator: still lands in wp-admin, has the toolbar link and "Open WordPress admin" in Studio.
+   - Student and visitor: /studio answers 403 or asks to log in; the API refuses them.
+   - Phones: menu tucked away and closing after a choice, one column at a time with a Back link, no sideways
+     scrolling, 44 px targets, the Undo message fits. Reduced motion switches animations off.
+   The server tests (`tests/server/studio.php`, run by run.php) check every Studio API route for visitors, students,
+   free accounts, parents, a wrong or missing nonce, Site Managers and administrators, the rate limits, validation
+   (422 with the field), undo and restore, files, Home numbers, the Studio page headers and redirects, and that the
+   Studio scripts are bundled (no CDN, no eval, no innerHTML).

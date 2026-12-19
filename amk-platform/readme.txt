@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ Designed & developed by OROGO ADVERTISING.
 
 Everything the AMK English Tutoring website needs, built on free plugins:
 
+* **AMK Studio (/studio):** a simple full-screen app for running the website: Home with what needs attention, Courses & videos with a 3-step new-course wizard and a step-by-step lesson editor. Site Managers work there instead of WordPress admin.
 * **Admin menus by task:** AMK Learning, AMK Classes, AMK Students, AMK Content, AMK Inbox (with an unread count) and AMK Settings.
 * **AMK Site Manager role:** runs orders, products, coupons and every AMK menu, without access to plugins, themes, users or WordPress settings (blocked even by direct link).
 * **Feature switches:** prepare the site before launch. Switched-off features stay visible but show a friendly "coming soon" message, and the server refuses them too. "Launch everything" opens it all at once.
@@ -65,6 +66,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 2.0.0 =
+New: AMK Studio at yoursite/studio (also "AMK Studio" in the black bar at the top). Home shows what needs your attention; Courses & videos lets you build courses and edit lessons step by step, with autosave and Undo. Site Managers now go to Studio when they log in and when they open the WordPress screens Studio replaces; administrators keep WordPress admin. The other parts of the website still use their usual screens for now (Studio links to them). Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 1.2.0 =
 New: real watch-time tracking. Students must watch at least 90% of a lesson video (you can change this in AMK Settings → Learning, or per course) before "Mark complete" opens. New report: AMK Students → Progress, with CSV and reset; parents see a summary on their dashboard. Type the length of each Google Drive lesson in "Video playback time" (AMK Learning → Video links shows which are missing). Lessons completed before this update still count but are flagged "Skipped" in the report. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -108,6 +112,17 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 2.0.0 =
+* New: AMK Studio, a full-screen app at /studio (or ?amk_studio=1) for administrators and AMK Site Managers, in the website's navy and gold. Phase 1 of the Studio plan: the app, Home, Courses & videos and course completion rules. Sidebar with Home, Courses & videos, Students, Classes & attendance, Resources and Orders & payments (with WooCommerce), Messages, Announcements, Website content, Settings and Help, each shown only to people allowed to use it, with badges for what needs action. Screens not moved into Studio yet show "Coming to Studio soon" with a button to their usual WordPress screen.
+* Home: a greeting, quick-action tiles, "Needs your attention" (lessons without a video, Google Drive lessons without a length, student files waiting for feedback, new enquiries, reviews to approve), numbers at a glance, the launch checklist and recent activity.
+* Courses & videos: course list with progress; a 3-step "New course" wizard (name and subject, who it is for, lesson titles, draft or published); lessons in order with drag and drop or arrow buttons, Duplicate, Move to another course, Publish/Unpublish and Delete, each with Undo; Course settings with the course's own completion rules (minimum watched, Lock Mark complete, Lock Next lesson, Prevent skipping ahead) and Delete course with Undo (the course and its lessons go to the bin and come back as they were).
+* Lesson editor in four steps: Details (title, summary, Google Doc link, published, needs checking), Video (paste a YouTube, Vimeo, Google Drive or Bunny Stream link: it is recognised as you type; Mux links are explained as not connected yet; lengths filled in by themselves where the provider allows it, typed in hours, minutes and seconds for Google Drive), Who can watch, and Files (upload PDFs and other worksheets, view-only or download). Changes save by themselves 1.2 seconds after typing stops, problems are flagged as you type (a problem on another step names that step), and "Save & next lesson" moves on.
+* Messages with a 10-second Undo, confirmation before anything that cannot be undone, a "?" guide on every screen and a Help centre, keyboard and screen-reader support, 44 px buttons, no sideways scrolling on phones and reduced motion respected.
+* Site Managers are sent to Studio when they log in and when they open the WordPress screens Studio replaces (Dashboard, AMK Overview, Courses, Lessons and Video links). Administrators still land in WordPress admin and get "AMK Studio" in the toolbar and "Open WordPress admin" in Studio.
+* REST API amk/v1 for Studio: every route needs a logged-in user, the REST nonce and the right capability; changes are rate-limited per user (changes 120 a minute, link checks 300 a minute, uploads 30 in 10 minutes); input is sanitised and checked (errors name the field), and file uploads use the existing protected lesson storage. The Studio page is never cached, cannot be framed by other sites and is not indexed.
+* Preact and htm are bundled in the plugin (assets/vendor/preact, with their licences): nothing is loaded from a CDN.
+* Tests: new server tests (permission matrix for every Studio route and user type, rate limits, validation, undo and restore, files, Home) and a new browser test tests/browser/studio.js (Site Manager workflows on desktop, administrator, student and visitor, a 390 px phone and iPhone 15). Screenshots in docs/studio-screenshots.
 
 = 1.2.0 =
 * New: watch-time tracking. Only the seconds really played count: each stretch is kept as a range of the video and ranges are merged, so seeking forward adds nothing and watching again is not counted twice. Time counts while the video plays at normal speed up to 2×, with the tab on screen; with the optional mute rule, playing muted at 0 volume the whole time does not count.

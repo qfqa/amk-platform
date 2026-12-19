@@ -34,7 +34,7 @@ class AMK_Studio_API {
 	 * ------------------------------------------------------------------- */
 
 	/**
-	 * Permission callback for a capability. $limit: '' (read), 'write' or 'upload'.
+	 * Permission callback for a capability. $limit: '' (read), 'write', 'check' (link checks while typing) or 'upload'.
 	 *
 	 * @param string $cap   Capability.
 	 * @param string $limit Rate-limit bucket.
@@ -66,7 +66,7 @@ class AMK_Studio_API {
 			return new WP_Error( 'amk_cap', __( 'Sorry, your account is not allowed to do that.', 'amk-platform' ), array( 'status' => 403 ) );
 		}
 		if ( $limit ) {
-			$max = 'upload' === $limit ? 30 : 120;
+			$max = 'upload' === $limit ? 30 : ( 'check' === $limit ? 300 : 120 );
 			$win = 'upload' === $limit ? 10 * MINUTE_IN_SECONDS : MINUTE_IN_SECONDS;
 			if ( ! AMK_Security::rate_ok( 'studio_' . $limit, $max, $win, 'u' . get_current_user_id() ) ) {
 				return new WP_Error( 'amk_rate', __( 'That was a lot of changes in a short time. Please wait a minute and try again.', 'amk-platform' ), array( 'status' => 429 ) );
@@ -161,7 +161,7 @@ class AMK_Studio_API {
 			array( '/lessons/' . $id . '/move', $w, 'move_lesson', $lrn, 'write' ),
 			array( '/lessons/' . $id . '/files', $w, 'upload_file', $lrn, 'upload' ),
 			array( '/lessons/' . $id . '/files/(?P<file>[A-Za-z0-9]{1,20})', $d, 'delete_file', $lrn, 'write' ),
-			array( '/video/detect', $w, 'detect', $lrn, 'write' ),
+			array( '/video/detect', $w, 'detect', $lrn, 'check' ),
 		);
 		foreach ( $map as $m ) {
 			register_rest_route(
