@@ -116,7 +116,21 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    - Visitor on the free preview gets the player. A missing video shows a clear message and is logged in Troubleshooting.
    Without `AMK_REAL=1`, Vimeo's player script and player page are a stand-in, so the test also checks:
    - a tap plays (and on phones a second tap shows the controls); seek, ±10 s and a tap on the progress bar;
-   - position and watched parts saved; resume ("Carrying on from 0:30");
-   - "Mark complete" highlighted once really watched past 90% (not by skipping).
+   - position and watched parts saved in the watch-time table (1.2.0), also after a seek while paused; resume ("Carrying on from 0:30");
+   - "Mark complete" locked at 87% and unlocked and highlighted once really watched past 90% (not by skipping).
    The stand-in page draws a title, a vimeo.com link and a control bar where Vimeo's have them, to show they are cropped and covered.
    With `AMK_REAL=1` (needs vimeo.com, player.vimeo.com, i.vimeocdn.com, f.vimeocdn.com and Vimeo's video hosts), Vimeo's real player is used. Where Vimeo will not stream to an automated browser, the test checks the AMK player's message instead and says so; "Mark complete" is then checked from saved progress.
+
+12. Watch-time tracking (1.2.0), with stand-in players (nothing leaves the machine):
+   `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" AMK_STUDENT_USER=... AMK_STUDENT_PASS=... AMK_ADMIN_USER=... AMK_ADMIN_PASS=... [AMK_SHOTS=<folder>] node tests/browser/watch.js`
+   It changes the Learning settings, creates a course with four test lessons and the student's progress on them, and puts the settings back and deletes them at the end.
+   - Google Drive in the AMK player (a 20 s MP4 made with ffmpeg answers the Drive API address): "Mark complete" locked before watching; at 50% still locked and refused by the server; at 2× to the end unlocked, completed "by the student", course bar updated.
+   - A forged heartbeat (10 s of video right after start, "percent: 100") cut down; the same heartbeat again ignored.
+   - Seeking 0:03 → 0:15 counts only what played; watching 0:00–0:03 again adds nothing; 4× (not a player speed) adds nothing.
+   - Resume at the last position; the mute rule (muted the whole time: nothing; sound on: all of it); skipping ahead blocked when the rule is on (going back allowed); "Lock Next lesson".
+   - Drive's own player after a fallback: "Estimated (Drive)", page time counted, honest message; "Allow manual completion for Drive lessons".
+   - Bunny Stream: a stand-in page speaking player.js like Bunny's player (events asked for, watched time counted, a jump adds only what played after it). Real Bunny is not reachable from the test machine.
+   - The heartbeat refuses a wrong nonce and visitors who are not logged in; no panel for visitors.
+   - Phones (Pixel 7 Chromium, iPhone 15 WebKit): no sideways scrolling, the panel and message fit under the video, "Mark complete" is a full-width 48 px button.
+   - AMK Students → Progress: lesson row, ⚠️ Skipped (marked complete by an admin at 50%), "Estimated (Drive)", CSV download (and refused with a wrong nonce), reset.
+   Server checks (tests/server/run.php, "Watch-time tracking" and "Progress report"): interval merging, seeking forward, rewatching, 2×, cap at the length, forged %, replay, too-fast jumps, sessions, estimates, rules and course overrides, Lock Next lesson, lengths (typed, fetched, reported), the AJAX door (login, nonce, access, rate limit), legacy completions, Skipped flags, CSV formula guard, reset and admin actions (capability, nonce), the parent summary.

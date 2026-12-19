@@ -227,6 +227,8 @@ class AMK_CPTs {
 					'payments' => __( 'Payments', 'amk-platform' ),
 					'courses'  => __( 'Courses', 'amk-platform' ),
 				);
+			case 'watch_override':
+				return AMK_Watch::override_options();
 			case 'rating':
 				return array(
 					'0' => __( 'No rating given', 'amk-platform' ),
@@ -255,12 +257,16 @@ class AMK_CPTs {
 					'_amk_login'         => array( 'select', __( 'Login for this course', 'amk-platform' ), 'course_login' ),
 					'_amk_preview_first' => array( 'checkbox', __( 'First lesson is a free preview for everyone', 'amk-platform' ) ),
 					'_amk_featured'      => array( 'checkbox', __( 'Featured course (shown first)', 'amk-platform' ) ),
+					'_amk_watch_min'           => array( 'number', __( 'Watch tracking: minimum watched to complete (%)', 'amk-platform' ) ),
+					'_amk_watch_lock_complete' => array( 'select', __( 'Watch tracking: lock "Mark complete" until the minimum is reached', 'amk-platform' ), 'watch_override' ),
+					'_amk_watch_lock_next'     => array( 'select', __( 'Watch tracking: lock the next lesson until this one is complete', 'amk-platform' ), 'watch_override' ),
+					'_amk_watch_no_skip'       => array( 'select', __( 'Watch tracking: stop skipping ahead beyond the furthest point watched', 'amk-platform' ), 'watch_override' ),
 				);
 			case 'amk_lesson':
 				return array(
 					'_amk_course_id' => array( 'course', __( 'Course', 'amk-platform' ) ),
 					'_amk_access'    => array( 'select', __( 'Access', 'amk-platform' ), 'lesson_access' ),
-					'_amk_duration'  => array( 'text', __( 'Duration (e.g. 12:30)', 'amk-platform' ) ),
+					'_amk_duration'  => array( 'duration', __( 'Video playback time', 'amk-platform' ) ),
 					'_amk_gdoc_url'  => array( 'url', __( 'Live Google Doc link (optional)', 'amk-platform' ) ),
 					'_amk_edit_me'   => array( 'checkbox', __( '"Edit me" — title or summary still needs checking', 'amk-platform' ) ),
 				);
@@ -337,6 +343,9 @@ class AMK_CPTs {
 					break;
 				case 'checkbox':
 					echo '<input type="checkbox" id="' . esc_attr( $id ) . '" name="' . esc_attr( $key ) . '" value="1" ' . checked( '1', (string) $val, false ) . '>';
+					break;
+				case 'duration':
+					echo AMK_Watch::duration_fields( $post->ID, $id ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside.
 					break;
 				case 'course':
 					$courses = get_posts(
@@ -425,6 +434,11 @@ class AMK_CPTs {
 			/* translators: %s: login required / no login needed */
 			return sprintf( __( 'For free courses. "Use site setting" follows AMK Settings → Feature switches → "Free courses require login" (now: %s). Paid courses cannot be set to "No login needed".', 'amk-platform' ), $site );
 		}
+		if ( 'amk_course' === $pt && '_amk_watch_lock_complete' === $key ) {
+			$r = AMK_Watch::rules();
+			/* translators: 1 percent 2 on/off 3 on/off 4 on/off */
+			return sprintf( __( 'Leave the minimum empty and the three choices on "Use AMK Settings → Learning" to follow the site rules (now: %1$d%%, "Mark complete" lock %2$s, next-lesson lock %3$s, no skipping %4$s).', 'amk-platform' ), $r['min'], $r['lock_complete'] ? __( 'on', 'amk-platform' ) : __( 'off', 'amk-platform' ), $r['lock_next'] ? __( 'on', 'amk-platform' ) : __( 'off', 'amk-platform' ), $r['no_skip'] ? __( 'on', 'amk-platform' ) : __( 'off', 'amk-platform' ) );
+		}
 		if ( 'amk_lesson' === $pt && '_amk_access' === $key ) {
 			return __( 'The lesson setting wins over the course and site settings. In a paid course only "No login needed (free preview)" opens a lesson to more than enrolled students.', 'amk-platform' );
 		}
@@ -445,6 +459,9 @@ class AMK_CPTs {
 			return;
 		}
 		foreach ( self::fields( $post->post_type ) as $key => $def ) {
+			if ( 'duration' === $def[0] ) {
+				continue; // Saved by AMK_Watch::meta_saved() (hours, minutes, seconds).
+			}
 			$raw = isset( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 			switch ( $def[0] ) {
 				case 'checkbox':
@@ -501,7 +518,8 @@ class AMK_CPTs {
 			case 'amk_lesson':
 				$cols['amk_course'] = __( 'Course', 'amk-platform' );
 				$cols['amk_access'] = __( 'Access', 'amk-platform' );
-				$cols['amk_video']  = __( 'Video', 'amk-platform' );
+				$cols['amk_video']    = __( 'Video', 'amk-platform' );
+				$cols['amk_duration'] = __( 'Length', 'amk-platform' );
 				break;
 			case 'amk_class_group':
 				$cols['amk_when']   = __( 'When', 'amk-platform' );
@@ -556,6 +574,16 @@ class AMK_CPTs {
 				break;
 			case 'amk_video':
 				echo AMK_Video::has_video( $post_id ) ? '<span class="amk-ok">✓</span>' : '<span class="amk-no">✗</span>';
+				break;
+			case 'amk_duration':
+				$len = AMK_Watch::duration( $post_id );
+				if ( $len ) {
+					echo esc_html( AMK_Watch::clock( $len ) );
+				} elseif ( AMK_Video::has_video( $post_id ) && 'drive' === AMK_Video::provider( $post_id ) ) {
+					echo '<span class="amk-no" title="' . esc_attr__( 'Type the Video playback time on the lesson: watch tracking needs it.', 'amk-platform' ) . '">⚠️ ' . esc_html__( 'Missing', 'amk-platform' ) . '</span>';
+				} else {
+					echo '—';
+				}
 				break;
 			case 'amk_when':
 				if ( 'amk_masterclass' === $post->post_type ) {

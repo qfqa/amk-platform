@@ -1810,11 +1810,9 @@
 	 * Vimeo (1.1.0): always the AMK player. The page has no Vimeo id: it is asked for here (AJAX, nonce,
 	 * access check on the server), then Plyr builds Vimeo's player with Vimeo's own controls switched off
 	 * and crops it, and a transparent shield over it sends every click and tap to the AMK player, so
-	 * nothing of Vimeo's can be clicked and nothing leads to vimeo.com. Progress is saved for students.
+	 * nothing of Vimeo's can be clicked and nothing leads to vimeo.com. Watched time: initWatch (1.2.0).
 	 * ---------------------------------------------------------------- */
 	var VM_WAIT = 10000;
-	var VM_SAVE = 15000;
-	var VM_NUDGE = 90;
 
 	function vimeoHost( a ) {
 		try {
@@ -1839,13 +1837,6 @@
 			var plyr = null;
 			var done = false;
 			var readyTimer = 0;
-			var saveTimer = 0;
-			var seen = [];
-			var lastT = -1;
-			var dirty = false;
-			var canSave = false;
-			var nudged = false;
-			var i;
 
 			function send( action, data, keep ) {
 				var body = new FormData();
@@ -1868,7 +1859,6 @@
 				}
 				done = true;
 				clearTimeout( readyTimer );
-				clearInterval( saveTimer );
 				if ( plyr ) {
 					try {
 						plyr.destroy();
@@ -1915,77 +1905,6 @@
 				e.preventDefault();
 			} );
 
-			function watched() {
-				var n = 0;
-				for ( var k = 0; k < 100; k++ ) {
-					n += '1' === seen[ k ] ? 1 : 0;
-				}
-				return n;
-			}
-
-			// 90 % watched: "Mark complete" is highlighted (students only; not when already complete).
-			function nudge() {
-				if ( nudged || watched() < VM_NUDGE ) {
-					return;
-				}
-				var btn = doc.querySelector( 'form[data-amk-progress] button[aria-pressed="false"]' );
-				box.setAttribute( 'data-amk-watched', '90' );
-				if ( ! btn ) {
-					return;
-				}
-				nudged = true;
-				btn.classList.add( 'amk-btn--nudge' );
-				var note = doc.createElement( 'p' );
-				note.className = 'amk-player__nudge';
-				note.setAttribute( 'role', 'status' );
-				note.textContent = VM.nudge || 'You have watched most of this lesson. Mark it complete when you are ready.';
-				box.parentNode.insertBefore( note, box.nextSibling );
-				btn.addEventListener( 'click', function () {
-					btn.classList.remove( 'amk-btn--nudge' );
-					if ( note.parentNode ) {
-						note.parentNode.removeChild( note );
-					}
-				} );
-			}
-
-			function save( keep ) {
-				if ( ! canSave || ! plyr || ! ( plyr.duration > 0 ) ) {
-					return;
-				}
-				dirty = false;
-				send( 'amk_vimeo_progress', { pos: Math.round( plyr.currentTime * 10 ) / 10, dur: Math.round( plyr.duration * 10 ) / 10, seen: seen.join( '' ) }, keep ).catch( function () {} );
-			}
-
-			// Marks the hundredths of the video that were really played (not skipped by seeking).
-			function track() {
-				var t = plyr.currentTime;
-				var dur = plyr.duration;
-				if ( ! ( dur > 0 ) ) {
-					return;
-				}
-				if ( plyr.playing && lastT >= 0 && t >= lastT && t - lastT <= 3 * Math.max( 1, plyr.speed || 1 ) ) {
-					var a = Math.floor( ( lastT / dur ) * 100 );
-					var b = Math.min( 99, Math.floor( ( t / dur ) * 100 ) );
-					for ( var k = a; k <= b; k++ ) {
-						if ( '1' !== seen[ k ] ) {
-							seen[ k ] = '1';
-							dirty = true;
-						}
-					}
-					box.setAttribute( 'data-amk-watched-pct', String( watched() ) );
-					nudge();
-				}
-				lastT = t;
-			}
-
-			function clock( s ) {
-				s = Math.max( 0, Math.floor( s ) );
-				var m = Math.floor( s / 60 );
-				var h = Math.floor( m / 60 );
-				var ss = ( '0' + ( s % 60 ) ).slice( -2 );
-				return h ? h + ':' + ( '0' + ( m % 60 ) ).slice( -2 ) + ':' + ss : m + ':' + ss;
-			}
-
 			function build( d ) {
 				if ( done ) {
 					return;
@@ -1994,12 +1913,6 @@
 					fail( 'vm-no-plyr' );
 					return;
 				}
-				for ( i = 0; i < 100; i++ ) {
-					seen[ i ] = d.seen && '1' === d.seen.charAt( i ) ? '1' : '0';
-				}
-				canSave = !! d.save;
-				// Watched 90 % on an earlier visit: "Mark complete" is highlighted straight away.
-				nudge();
 				var el = doc.createElement( 'div' );
 				el.setAttribute( 'data-plyr-provider', 'vimeo' );
 				el.setAttribute( 'data-plyr-embed-id', String( d.id ) );
@@ -2048,32 +1961,6 @@
 						}
 					} );
 				}, 200 );
-				var resumed = false;
-				function resume() {
-					var dur = plyr.duration;
-					if ( resumed || ! ( dur > 0 ) ) {
-						return;
-					}
-					resumed = true;
-					var pos = parseFloat( d.resume ) || 0;
-					if ( pos > 5 && pos < dur - 10 ) {
-						plyr.currentTime = pos;
-						lastT = pos;
-						box.setAttribute( 'data-amk-resumed', String( Math.round( pos ) ) );
-						if ( msg && VM.resumed ) {
-							var note = doc.createElement( 'span' );
-							note.className = 'amk-player__resumed';
-							note.setAttribute( 'role', 'status' );
-							note.textContent = VM.resumed.replace( '%s', clock( pos ) );
-							box.appendChild( note );
-							setTimeout( function () {
-								if ( note.parentNode ) {
-									note.parentNode.removeChild( note );
-								}
-							}, 4000 );
-						}
-					}
-				}
 				plyr.on( 'ready', function () {
 					clearTimeout( readyTimer );
 					if ( done ) {
@@ -2116,10 +2003,7 @@
 					}
 					disarm();
 					box.setAttribute( 'data-amk-ready', 'plyr' );
-					resume();
 				} );
-				plyr.on( 'durationchange', resume );
-				plyr.on( 'loadedmetadata', resume );
 				// Only errors that stop the video end it: a private / password / missing video, or a playback
 				// failure. A failing call to Vimeo's player (it names a "method") or a passing error is left alone.
 				plyr.on( 'error', function () {
@@ -2138,54 +2022,14 @@
 						fail( 'vm-playback' );
 					}
 				} );
-				plyr.on( 'timeupdate', track );
-				plyr.on( 'seeking', function () {
-					lastT = -1;
-				} );
-				// A jump while paused is saved too (shortly after, once the student stops moving the bar).
-				var seekSave = 0;
-				plyr.on( 'seeked', function () {
-					lastT = plyr.currentTime;
-					clearTimeout( seekSave );
-					if ( ! plyr.playing ) {
-						seekSave = setTimeout( function () {
-							save( false );
-						}, 1200 );
-					}
-				} );
+				// Watched time, resume and the completion rules: initWatch (1.2.0).
 				plyr.on( 'playing', function () {
 					box.classList.remove( 'is-ended' );
-					lastT = plyr.currentTime;
-				} );
-				plyr.on( 'pause', function () {
-					save( false );
 				} );
 				// At the end the poster covers Vimeo's end screen (no "more videos").
 				plyr.on( 'ended', function () {
-					if ( lastT >= 0 && plyr.duration > 0 ) {
-						for ( var k = Math.floor( ( lastT / plyr.duration ) * 100 ); k < 100; k++ ) {
-							seen[ k ] = '1';
-						}
-						dirty = true;
-						nudge();
-					}
 					box.classList.add( 'is-ended' );
-					save( false );
 				} );
-				saveTimer = setInterval( function () {
-					if ( dirty && plyr && plyr.playing ) {
-						save( false );
-					}
-				}, VM_SAVE );
-				var leave = function () {
-					if ( 'hidden' === doc.visibilityState || 'pagehide' === this ) {
-						if ( dirty || ( plyr && plyr.currentTime > 0 ) ) {
-							save( true );
-						}
-					}
-				};
-				doc.addEventListener( 'visibilitychange', leave );
-				window.addEventListener( 'pagehide', leave.bind( 'pagehide' ) );
 			}
 
 			function start() {
@@ -2211,6 +2055,648 @@
 		} );
 	}
 
+	/* ------------------------------------------------------------------
+	 * Watch-time tracking (1.2.0). Only the seconds really played count: each stretch of playing time is
+	 * kept as a range [from, to] in the video, at normal speed up to 2×, while the tab is on screen (and,
+	 * with the mute rule on, once the sound has been on). Seeking forward adds nothing; watching again adds
+	 * nothing new (the server merges the ranges). Heartbeats go to the server every 15 s and on pause, end,
+	 * leaving the page or hiding the tab; the server works the percentage out again from the ranges and
+	 * refuses more video than could have played in the time that passed.
+	 *
+	 * Players: the AMK player (Drive custom, YouTube and Vimeo through Plyr, or the browser's own controls),
+	 * Bunny Stream (player.js messages), and otherwise an estimate: the time the page was open and visible
+	 * with the video on it (Google Drive's own player and YouTube without the AMK player tell the website
+	 * nothing), labelled "Estimated (Drive)".
+	 * ---------------------------------------------------------------- */
+	var W_BEAT = 15000;
+	var W_TICK = 1000;
+	var W_MAX_RATE = 2;
+
+	function clockText( s ) {
+		s = Math.max( 0, Math.floor( s ) );
+		var m = Math.floor( s / 60 );
+		var h = Math.floor( m / 60 );
+		var ss = ( '0' + ( s % 60 ) ).slice( -2 );
+		return h ? h + ':' + ( '0' + ( m % 60 ) ).slice( -2 ) + ':' + ss : m + ':' + ss;
+	}
+
+	function visible() {
+		return 'hidden' !== doc.visibilityState;
+	}
+
+	// The AMK player (Plyr) or the browser's own <video> controls.
+	function plyrAdapter( plyr ) {
+		return {
+			type: 'api',
+			key: plyr,
+			time: function () {
+				return plyr.currentTime;
+			},
+			dur: function () {
+				return plyr.duration;
+			},
+			playing: function () {
+				return !! plyr.playing;
+			},
+			rate: function () {
+				return plyr.speed || 1;
+			},
+			audible: function () {
+				return ! plyr.muted && plyr.volume > 0;
+			},
+			seek: function ( to ) {
+				plyr.currentTime = to;
+			},
+			on: function ( ev, fn ) {
+				plyr.on( ev, fn );
+			}
+		};
+	}
+
+	function videoAdapter( video ) {
+		return {
+			type: 'api',
+			key: video,
+			time: function () {
+				return video.currentTime;
+			},
+			dur: function () {
+				return video.duration;
+			},
+			playing: function () {
+				return ! video.paused && ! video.ended && video.readyState > 2;
+			},
+			rate: function () {
+				return video.playbackRate || 1;
+			},
+			audible: function () {
+				return ! video.muted && video.volume > 0;
+			},
+			seek: function ( to ) {
+				video.currentTime = to;
+			},
+			on: function ( ev, fn ) {
+				video.addEventListener( ev, fn );
+			}
+		};
+	}
+
+	// Bunny Stream's player speaks player.js (postMessage). Only messages from that frame are read.
+	function bunnyAdapter( frame ) {
+		var origin = '';
+		try {
+			origin = new URL( frame.src ).origin;
+		} catch ( e ) {
+			return null;
+		}
+		var st = { cur: 0, dur: 0, paused: true, heard: false, at: 0 };
+		var fns = {};
+		var tries = 0;
+		function post( method, value ) {
+			try {
+				frame.contentWindow.postMessage( JSON.stringify( { context: 'player.js', version: '0.0.11', method: method, value: value, listener: value } ), origin );
+			} catch ( e ) {}
+		}
+		function emit( ev ) {
+			( fns[ ev ] || [] ).forEach( function ( fn ) {
+				fn();
+			} );
+		}
+		function listen() {
+			[ 'ready', 'play', 'pause', 'ended', 'timeupdate', 'seeked' ].forEach( function ( ev ) {
+				post( 'addEventListener', ev );
+			} );
+		}
+		window.addEventListener( 'message', function ( e ) {
+			if ( e.source !== frame.contentWindow || e.origin !== origin ) {
+				return;
+			}
+			var d = e.data;
+			if ( 'string' === typeof d ) {
+				try {
+					d = JSON.parse( d );
+				} catch ( x ) {
+					return;
+				}
+			}
+			if ( ! d || 'player.js' !== d.context ) {
+				return;
+			}
+			st.heard = true;
+			if ( 'ready' === d.event ) {
+				listen();
+			} else if ( 'timeupdate' === d.event && d.value ) {
+				st.cur = parseFloat( d.value.seconds ) || 0;
+				st.dur = parseFloat( d.value.duration ) || st.dur;
+				st.at = Date.now();
+				emit( 'timeupdate' );
+			} else if ( 'play' === d.event ) {
+				st.paused = false;
+				emit( 'playing' );
+			} else if ( 'pause' === d.event ) {
+				st.paused = true;
+				emit( 'pause' );
+			} else if ( 'ended' === d.event ) {
+				st.paused = true;
+				emit( 'ended' );
+			} else if ( 'seeked' === d.event ) {
+				emit( 'seeking' );
+			}
+		} );
+		// The frame may not be listening yet: ask again until it answers.
+		var again = setInterval( function () {
+			if ( st.heard || ++tries > 30 ) {
+				clearInterval( again );
+				return;
+			}
+			listen();
+		}, 1000 );
+		listen();
+		return {
+			type: 'api',
+			key: frame,
+			time: function () {
+				return st.cur;
+			},
+			dur: function () {
+				return st.dur;
+			},
+			playing: function () {
+				// The rate is checked against the clock, so a lost "pause" cannot add time.
+				return ! st.paused && Date.now() - st.at < 3000;
+			},
+			rate: function () {
+				return 1;
+			},
+			audible: function () {
+				return true;
+			},
+			seek: function ( to ) {
+				post( 'setCurrentTime', to );
+			},
+			on: function ( ev, fn ) {
+				( fns[ ev ] = fns[ ev ] || [] ).push( fn );
+			}
+		};
+	}
+
+	function initWatch( root ) {
+		qsa( root, '[data-amk-watch]' ).forEach( function ( panel ) {
+			if ( ! once( panel, 'Watch' ) ) {
+				return;
+			}
+			var lesson = panel.getAttribute( 'data-amk-lesson' ) || '';
+			var nonce = panel.getAttribute( 'data-amk-nonce' ) || '';
+			var main = panel.closest( '.amk-player-main' ) || doc;
+			var state = {};
+			try {
+				state = JSON.parse( panel.getAttribute( 'data-amk-state' ) || '{}' ) || {};
+			} catch ( e ) {}
+			var sid = '';
+			var seq = 0;
+			var starting = null;
+			var sending = false;
+			var again = false;
+			var stopped = false;
+			var pending = []; // Played ranges not yet accepted by the server.
+			var held = []; // Played with the sound off (mute rule): kept back until the sound is on once.
+			var heard = false;
+			var est = 0; // Estimated seconds not yet sent.
+			var A = null; // The player adapter.
+			var lastT = -1;
+			var lastW = 0;
+			var pos = -1;
+			var resumed = false;
+			var dirty = false;
+			var moved = false; // The position changed while paused (a seek): saved shortly after.
+			var seekTimer = 0;
+			var furthest = parseInt( state.furthest, 10 ) || 0;
+			var noSkipNote = null;
+
+			function player() {
+				return main.querySelector( '[data-amk-player]' );
+			}
+
+			function add( list, a, b ) {
+				var last = list[ list.length - 1 ];
+				if ( last && a <= last[ 1 ] + 0.6 && a >= last[ 0 ] ) {
+					last[ 1 ] = Math.max( last[ 1 ], b );
+				} else {
+					list.push( [ a, b ] );
+				}
+			}
+
+			function segment( a, b, audible ) {
+				if ( b <= a ) {
+					return;
+				}
+				furthest = Math.max( furthest, b );
+				if ( state.muted && ! heard ) {
+					if ( ! audible ) {
+						add( held, a, b );
+						return;
+					}
+					heard = true;
+					held.forEach( function ( r ) {
+						add( pending, r[ 0 ], r[ 1 ] );
+					} );
+					held = [];
+				}
+				add( pending, a, b );
+				dirty = true;
+			}
+
+			// The friendly line, the bar, "Mark complete" and "Next lesson".
+			function show( s ) {
+				if ( ! s ) {
+					return;
+				}
+				Object.keys( s ).forEach( function ( k ) {
+					state[ k ] = s[ k ];
+				} );
+				furthest = Math.max( furthest, parseInt( s.furthest, 10 ) || 0 );
+				var msg = panel.querySelector( '[data-amk-watch-msg]' );
+				if ( msg && s.message ) {
+					msg.textContent = s.message;
+				}
+				var bar = panel.querySelector( '[data-amk-watch-bar]' );
+				if ( bar && 'percent' in s ) {
+					bar.style.width = Math.min( 100, s.percent ) + '%';
+					bar.parentNode.setAttribute( 'aria-valuenow', String( s.percent ) );
+				}
+				panel.setAttribute( 'data-amk-pct', String( s.percent || 0 ) );
+				panel.classList.toggle( 'is-ready', !! s.can );
+				var btn = doc.querySelector( 'form[data-amk-progress] button' );
+				if ( btn && s.can && btn.classList.contains( 'is-locked' ) ) {
+					btn.disabled = false;
+					btn.classList.remove( 'is-locked' );
+					btn.removeAttribute( 'title' );
+					var ic = btn.querySelector( 'svg' );
+					if ( ic ) {
+						ic.parentNode.removeChild( ic );
+					}
+				}
+				// The minimum is watched: "Mark complete" is highlighted (not when complete already).
+				if ( btn && s.can && s.duration && s.percent >= s.min && 'false' === btn.getAttribute( 'aria-pressed' ) ) {
+					btn.classList.add( 'amk-btn--nudge' );
+				}
+				if ( s.completed ) {
+					unlockNext();
+				}
+			}
+
+			function send( op, data, keep ) {
+				var body = new FormData();
+				body.append( 'action', 'amk_watch' );
+				body.append( 'op', op );
+				body.append( 'nonce', nonce );
+				body.append( 'lesson', lesson );
+				Object.keys( data || {} ).forEach( function ( k ) {
+					body.append( k, data[ k ] );
+				} );
+				return fetch( CFG.ajax, { method: 'POST', credentials: 'same-origin', body: body, keepalive: !! keep } ).then( function ( r ) {
+					return r.json().catch( function () {
+						return null;
+					} ).then( function ( j ) {
+						return { status: r.status, json: j };
+					} );
+				} );
+			}
+
+			function begin() {
+				if ( sid || stopped ) {
+					return Promise.resolve( !! sid );
+				}
+				if ( ! starting ) {
+					var d = A && A.dur ? A.dur() : 0;
+					starting = send( 'start', d > 0 && isFinite( d ) ? { dur: Math.round( d * 10 ) / 10 } : {} ).then( function ( r ) {
+						starting = null;
+						if ( r.json && r.json.success && r.json.data && r.json.data.sid ) {
+							sid = r.json.data.sid;
+							seq = 0;
+							panel.setAttribute( 'data-amk-sid', '1' );
+							show( r.json.data );
+							return true;
+						}
+						if ( 403 === r.status || 400 === r.status ) {
+							stopped = true;
+						}
+						return false;
+					} ).catch( function () {
+						starting = null;
+						return false;
+					} );
+				}
+				return starting;
+			}
+
+			function beat( keep ) {
+				if ( stopped ) {
+					return;
+				}
+				if ( ! sid ) {
+					if ( pending.length || est >= 1 || moved ) {
+						begin().then( function ( ok ) {
+							if ( ok ) {
+								beat( keep );
+							}
+						} );
+					}
+					return;
+				}
+				if ( sending && ! keep ) {
+					again = true;
+					return;
+				}
+				var ranges = pending.map( function ( r ) {
+					return [ Math.round( r[ 0 ] * 10 ) / 10, Math.round( r[ 1 ] * 10 ) / 10 ];
+				} );
+				var sentN = pending.length;
+				var e = Math.floor( est );
+				var data = { sid: sid, seq: ++seq, ranges: JSON.stringify( ranges ) };
+				if ( e > 0 ) {
+					data.est = e;
+				}
+				if ( A && 'api' === A.type && pos >= 0 ) {
+					data.pos = Math.round( pos );
+				}
+				var d = A && A.dur ? A.dur() : 0;
+				if ( A && 'api' === A.type && d > 0 && isFinite( d ) ) {
+					data.dur = Math.round( d * 10 ) / 10;
+				}
+				// What is sent is taken off the list now; it goes back if the heartbeat is lost. (The next
+				// range starts where this one ended: the server joins ranges that touch.)
+				var sentRanges = pending.slice( 0, sentN );
+				pending = pending.slice( sentN );
+				est -= e;
+				dirty = false;
+				moved = false;
+				sending = true;
+				send( 'beat', data, keep ).then( function ( r ) {
+					sending = false;
+					var j = r.json;
+					if ( j && j.success ) {
+						panel.setAttribute( 'data-amk-beats', String( seq ) );
+						if ( j.data.ignored ) {
+							panel.setAttribute( 'data-amk-ignored', j.data.ignored );
+						}
+						show( j.data );
+					} else if ( 409 === r.status ) {
+						// The session ended (a long pause, or many tabs): start again and send the same time.
+						sid = '';
+						pending = sentRanges.concat( pending );
+						est += e;
+						begin().then( function ( ok ) {
+							if ( ok ) {
+								beat( false );
+							}
+						} );
+						return;
+					} else if ( 403 === r.status || 400 === r.status ) {
+						stopped = true;
+						return;
+					} else {
+						pending = sentRanges.concat( pending );
+						est += e;
+					}
+					if ( again ) {
+						again = false;
+						beat( false );
+					}
+				} ).catch( function () {
+					sending = false;
+					pending = sentRanges.concat( pending );
+					est += e;
+				} );
+			}
+
+			function onTime() {
+				if ( ! A || 'api' !== A.type ) {
+					return;
+				}
+				var cur = A.time();
+				var now = Date.now() / 1000;
+				if ( ! ( cur >= 0 ) ) {
+					return;
+				}
+				if ( lastT >= 0 && cur - lastT > 2 && state.no_skip && ! state.completed ) {
+					// A jump the player did not report as a seek.
+					noSkip();
+					return;
+				}
+				if ( lastT >= 0 && A.playing() && visible() && A.rate() <= W_MAX_RATE ) {
+					var dt = cur - lastT;
+					var dw = now - lastW;
+					// Normal playing only: forward, no faster than 2× the clock, no jumps.
+					if ( dt > 0 && dt <= dw * W_MAX_RATE * 1.05 + 0.6 && dt <= 5 ) {
+						segment( lastT, cur, A.audible() );
+						if ( ! sid ) {
+							begin();
+						}
+					}
+				}
+				lastT = cur;
+				lastW = now;
+				pos = cur;
+			}
+
+			function noSkip() {
+				if ( ! A || 'api' !== A.type || ! state.no_skip || state.completed ) {
+					return;
+				}
+				var cur = A.time();
+				var limit = Math.max( furthest, lastT > 0 ? lastT : 0 );
+				if ( cur > limit + 2 ) {
+					A.seek( limit );
+					lastT = -1;
+					panel.setAttribute( 'data-amk-blocked-seek', String( Math.round( cur ) ) );
+					if ( ! noSkipNote ) {
+						noSkipNote = doc.createElement( 'p' );
+						noSkipNote.className = 'amk-watch__noskip';
+						noSkipNote.setAttribute( 'role', 'status' );
+						panel.appendChild( noSkipNote );
+					}
+					noSkipNote.textContent = t( 'wNoSkip', 'Skipping ahead is switched off for this lesson: watch up to here first.' );
+					clearTimeout( noSkip.timer );
+					noSkip.timer = setTimeout( function () {
+						if ( noSkipNote && noSkipNote.parentNode ) {
+							noSkipNote.parentNode.removeChild( noSkipNote );
+						}
+						noSkipNote = null;
+					}, 5000 );
+				}
+			}
+
+			function resume() {
+				if ( resumed || ! A || 'api' !== A.type ) {
+					return;
+				}
+				var d = A.dur();
+				var p = parseInt( state.position, 10 ) || 0;
+				if ( ! ( d > 0 ) ) {
+					return;
+				}
+				resumed = true;
+				if ( p > 5 && p < d - 10 ) {
+					furthest = Math.max( furthest, p );
+					A.seek( p );
+					lastT = -1;
+					pos = p;
+					var box = player();
+					if ( box ) {
+						box.setAttribute( 'data-amk-resumed', String( p ) );
+						var note = doc.createElement( 'span' );
+						note.className = 'amk-player__resumed';
+						note.setAttribute( 'role', 'status' );
+						note.textContent = String( t( 'wResumed', 'Carrying on from %s' ) ).replace( '%s', clockText( p ) );
+						box.appendChild( note );
+						setTimeout( function () {
+							if ( note.parentNode ) {
+								note.parentNode.removeChild( note );
+							}
+						}, 4000 );
+					}
+				}
+			}
+
+			function attach( a ) {
+				A = a;
+				lastT = -1;
+				panel.setAttribute( 'data-amk-tracking', a.type );
+				if ( 'api' !== a.type ) {
+					// Drive's own player tells the website nothing: say so (the server's message follows).
+					panel.classList.add( 'amk-watch--estimated' );
+					var head = panel.querySelector( '.amk-watch__head' );
+					if ( head && ! head.querySelector( '.amk-watch__tag' ) ) {
+						var tag = doc.createElement( 'span' );
+						tag.className = 'amk-watch__tag';
+						tag.textContent = t( 'wEstimated', 'Estimated (Drive)' );
+						tag.title = t( 'wEstimatedTip', '' );
+						head.appendChild( tag );
+					}
+					return;
+				}
+				a.on( 'timeupdate', onTime );
+				a.on( 'seeking', function () {
+					noSkip();
+					lastT = -1;
+				} );
+				a.on( 'seeked', function () {
+					noSkip();
+					lastT = -1;
+					// A jump while paused is saved too (once the student stops moving the bar).
+					var now = a.time();
+					if ( now >= 0 && ! a.playing() ) {
+						pos = now;
+						moved = true;
+						clearTimeout( seekTimer );
+						seekTimer = setTimeout( function () {
+							if ( ! a.playing() ) {
+								beat( false );
+							}
+						}, 1200 );
+					}
+				} );
+				a.on( 'playing', function () {
+					lastT = a.time();
+					lastW = Date.now() / 1000;
+					begin();
+				} );
+				a.on( 'pause', function () {
+					onTime();
+					beat( false );
+				} );
+				a.on( 'ended', function () {
+					onTime();
+					beat( false );
+				} );
+				[ 'loadedmetadata', 'durationchange', 'ready', 'canplay' ].forEach( function ( ev ) {
+					a.on( ev, resume );
+				} );
+				resume();
+			}
+
+			// Which player is on the page now (the AMK player can fall back to Drive's own player).
+			function find() {
+				var box = player();
+				if ( ! box ) {
+					return null;
+				}
+				if ( box.amkPlyr && ! box.hasAttribute( 'data-amk-fallback' ) ) {
+					return A && A.key === box.amkPlyr ? A : plyrAdapter( box.amkPlyr );
+				}
+				var v = box.querySelector( 'video.amk-player__video' );
+				if ( v && 'native' === box.getAttribute( 'data-amk-ready' ) ) {
+					return A && A.key === v ? A : videoAdapter( v );
+				}
+				var f = box.querySelector( 'iframe[src*="mediadelivery.net/"]' );
+				if ( f ) {
+					return A && A.key === f ? A : bunnyAdapter( f );
+				}
+				if ( box.hasAttribute( 'data-amk-custom' ) && ! box.hasAttribute( 'data-amk-fallback' ) ) {
+					return null; // The AMK player is still starting.
+				}
+				return A && 'estimate' === A.type ? A : { type: 'estimate', key: box };
+			}
+
+			// The video is on screen: the page's frame has its address, or the phone's theatre is open.
+			function frameShown( box ) {
+				return !! ( box.querySelector( 'iframe[src]' ) || doc.querySelector( '.amk-theatre iframe[src]' ) );
+			}
+
+			setInterval( function () {
+				var a = find();
+				if ( a && a !== A ) {
+					attach( a );
+				}
+				if ( A && 'estimate' === A.type && visible() && frameShown( A.key ) ) {
+					est += W_TICK / 1000;
+					if ( ! sid && est >= 1 ) {
+						begin();
+					}
+				}
+				if ( A && 'api' === A.type && A.playing() ) {
+					onTime();
+				}
+			}, W_TICK );
+			setInterval( function () {
+				if ( dirty || est >= 1 || moved ) {
+					beat( false );
+				}
+			}, W_BEAT );
+			function leave() {
+				if ( ! visible() || 'pagehide' === this ) {
+					if ( A && 'api' === A.type ) {
+						onTime();
+					}
+					if ( pending.length || est >= 1 || moved || ( sid && pos >= 0 ) ) {
+						beat( true );
+					}
+				}
+				lastT = -1;
+			}
+			doc.addEventListener( 'visibilitychange', leave );
+			window.addEventListener( 'pagehide', leave.bind( 'pagehide' ) );
+			panel.amkWatch = {
+				show: show,
+				beat: beat
+			};
+			show( state );
+		} );
+	}
+
+	// "Next lesson" opens once this lesson is complete (Lock Next lesson).
+	function unlockNext() {
+		qsa( doc, 'a[data-amk-next].is-locked' ).forEach( function ( a ) {
+			a.setAttribute( 'href', a.getAttribute( 'data-amk-next' ) );
+			a.classList.remove( 'is-locked' );
+			a.removeAttribute( 'aria-disabled' );
+			a.removeAttribute( 'role' );
+			a.removeAttribute( 'title' );
+			a.textContent = t( 'wNext', 'Next lesson →' );
+		} );
+	}
+
 	function initLesson( root ) {
 		qsa( root, 'form[data-amk-progress]' ).forEach( function ( form ) {
 			if ( ! once( form, 'Progress' ) ) {
@@ -2222,10 +2708,27 @@
 				btn.disabled = true;
 				request( 'POST', null, new FormData( form ) ).then( function ( res ) {
 					btn.disabled = false;
+					var panel = doc.querySelector( '[data-amk-watch]' );
+					if ( res && res.data && res.data.watch && panel && panel.amkWatch ) {
+						panel.amkWatch.show( res.data.watch );
+					}
 					if ( ! res || ! res.success ) {
+						// Not watched enough yet (or an earlier lesson comes first): the server says why.
+						var why = res && res.data && res.data.message;
+						var line = panel && panel.querySelector( '[data-amk-watch-msg]' );
+						if ( why && line ) {
+							line.textContent = why;
+						}
+						if ( res && res.data && res.data.watch && ! res.data.watch.can ) {
+							btn.disabled = true;
+						}
 						return;
 					}
 					var done = !! res.data.done;
+					btn.classList.remove( 'amk-btn--nudge' );
+					if ( done ) {
+						unlockNext();
+					}
 					form.querySelector( '[name="done"]' ).value = done ? '0' : '1';
 					btn.textContent = done ? btn.getAttribute( 'data-label-done' ) : btn.getAttribute( 'data-label-todo' );
 					btn.setAttribute( 'aria-pressed', done ? 'true' : 'false' );
@@ -2439,7 +2942,7 @@
 		if ( root === doc ) {
 			initFeatures();
 		}
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initVimeo, initTheatre, initPlayer, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initVimeo, initTheatre, initPlayer, initWatch, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {

@@ -109,7 +109,11 @@ class AMK_Hub {
 		$res     = AMK_Access::resolve( $c );
 		$html   .= '<div class="amk-card__media amk-card__media--169">' . self::course_img( $c->ID, $i ) . '<span class="amk-tag amk-tag--access amk-tag--' . esc_attr( $res['level'] ) . '">' . esc_html( AMK_Access::label( $res ) ) . '</span>';
 		if ( $lessons ) {
-			$html .= '<span class="amk-card__count">' . esc_html( self::lessons_label( count( $lessons ) ) ) . '</span>';
+			$total = 0;
+			foreach ( $lessons as $lid ) {
+				$total += AMK_Watch::duration( $lid );
+			}
+			$html .= '<span class="amk-card__count">' . esc_html( self::lessons_label( count( $lessons ) ) . ( $total ? ' · ' . AMK_Watch::words( $total ) : '' ) ) . '</span>';
 		}
 		$html .= '</div><div class="amk-card__body">';
 		$html .= '<span class="amk-card__meta">' . esc_html( AMK_LMS::subject_label( $c->ID ) ) . '</span>';
@@ -251,7 +255,11 @@ class AMK_Hub {
 		$next    = isset( $ids[ $pos + 1 ] ) ? $ids[ $pos + 1 ] : 0;
 		$tab     = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification
 		$tab     = in_array( $tab, array( 'overview', 'files', 'notes' ), true ) ? $tab : 'overview';
-		if ( $uid && $access ) {
+		// 1.2.0: "Lock Next lesson" — an earlier lesson must be completed first.
+		$blocked = $uid && $access ? AMK_Watch::blocked_by( $uid, $lesson ) : 0;
+		$rules   = AMK_Watch::rules( $course );
+		$staff   = $uid && ( AMK_Caps::is_staff( $uid ) || user_can( $uid, 'edit_post', $lesson ) );
+		if ( $uid && $access && ! $blocked ) {
 			AMK_LMS::remember( $uid, $lesson );
 		}
 
@@ -267,7 +275,11 @@ class AMK_Hub {
 		$html .= '</div></div>';
 
 		$html .= '<div class="amk-container amk-player-layout"><div class="amk-player-main">';
-		$html .= self::video_area( $lesson, $course, $access, $o );
+		$html .= self::video_area( $lesson, $course, $access, $o, $blocked );
+		$watch = $uid && $access && ! $blocked && AMK_Video::has_video( $lesson );
+		if ( $watch ) {
+			$html .= AMK_Watch::panel( $uid, $lesson );
+		}
 
 		// Lesson panel.
 		$html .= '<div class="amk-panel">';
@@ -277,19 +289,27 @@ class AMK_Hub {
 		$cres  = AMK_Access::resolve( $lesson );
 		$html .= '<span class="amk-alabel amk-alabel--' . esc_attr( $cres['preview'] ? 'preview' : $cres['level'] ) . '">' . esc_html( AMK_Access::label( $cres ) ) . '</span>';
 		$html .= '<h1 class="amk-panel__title">' . esc_html( get_the_title( $lesson ) ) . '</h1></div><div class="amk-panel__actions">';
-		if ( $uid && $access ) {
-			$is_done = in_array( $lesson, $done, true );
+		$is_done = in_array( $lesson, $done, true );
+		if ( $uid && $access && ! $blocked ) {
+			$can     = $is_done || AMK_Watch::can_complete( $uid, $lesson );
 			$html   .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="amk-inline-form" data-amk-progress>';
 			$html   .= '<input type="hidden" name="action" value="amk_progress"><input type="hidden" name="lesson" value="' . (int) $lesson . '"><input type="hidden" name="nonce" value="' . esc_attr( wp_create_nonce( 'amk_lms' ) ) . '">';
 			$html   .= '<input type="hidden" name="done" value="' . ( $is_done ? '0' : '1' ) . '">';
-			$html   .= '<button type="submit" class="amk-btn ' . ( $is_done ? 'amk-btn--done' : 'amk-btn--outline' ) . '" aria-pressed="' . ( $is_done ? 'true' : 'false' ) . '" data-label-done="' . esc_attr__( '✓ Completed', 'amk-platform' ) . '" data-label-todo="' . esc_attr__( 'Mark complete', 'amk-platform' ) . '">' . esc_html( $is_done ? __( '✓ Completed', 'amk-platform' ) : __( 'Mark complete', 'amk-platform' ) ) . '</button></form>';
+			// Locked until the minimum is watched (the server checks again when it is pressed).
+			$lock    = ! $can ? ' disabled aria-describedby="amk-watch-msg-' . (int) $lesson . '" title="' . esc_attr( sprintf( /* translators: %d percent */ __( 'Watch at least %d%% of the video first', 'amk-platform' ), $rules['min'] ) ) . '"' : '';
+			$html   .= '<button type="submit" class="amk-btn ' . ( $is_done ? 'amk-btn--done' : 'amk-btn--outline' ) . ( $can ? '' : ' is-locked' ) . '" aria-pressed="' . ( $is_done ? 'true' : 'false' ) . '" data-label-done="' . esc_attr__( '✓ Completed', 'amk-platform' ) . '" data-label-todo="' . esc_attr__( 'Mark complete', 'amk-platform' ) . '"' . $lock . '>' . ( $can ? '' : AMK_Icons::get( 'lock', 14 ) ) . esc_html( $is_done ? __( '✓ Completed', 'amk-platform' ) : __( 'Mark complete', 'amk-platform' ) ) . '</button></form>';
 		}
 		if ( $next ) {
-			$html .= '<a class="amk-btn amk-btn--navy" href="' . esc_url( get_permalink( $next ) ) . '">' . esc_html__( 'Next lesson →', 'amk-platform' ) . '</a>';
+			if ( $uid && $access && ! $staff && $rules['lock_next'] && ( $blocked || ! $is_done ) ) {
+				// The next lesson opens once this one is complete (amk.js unlocks the button straight away).
+				$html .= '<a class="amk-btn amk-btn--navy is-locked" role="link" aria-disabled="true" data-amk-next="' . esc_url( get_permalink( $next ) ) . '" title="' . esc_attr__( 'Complete this lesson to unlock the next one', 'amk-platform' ) . '">' . AMK_Icons::get( 'lock', 14 ) . esc_html__( 'Next lesson', 'amk-platform' ) . '</a>';
+			} else {
+				$html .= '<a class="amk-btn amk-btn--navy" href="' . esc_url( get_permalink( $next ) ) . '">' . esc_html__( 'Next lesson →', 'amk-platform' ) . '</a>';
+			}
 		}
 		$html .= '</div></div>';
 
-		if ( $access ) {
+		if ( $access && ! $blocked ) {
 			$tabs  = array(
 				'overview' => __( 'Overview', 'amk-platform' ),
 				'files'    => __( 'Resources', 'amk-platform' ),
@@ -336,12 +356,20 @@ class AMK_Hub {
 		$html .= '<aside class="amk-lessons" aria-label="' . esc_attr( $o['list_title'] ) . '"><details class="amk-lessons__fold" open data-amk-fold>';
 		/* translators: 1: lesson number, 2: number of lessons */
 		$html .= '<summary class="amk-lessons__title"><span>' . esc_html( $o['list_title'] ) . '</span><span class="amk-lessons__count">' . esc_html( sprintf( __( '%1$d of %2$d', 'amk-platform' ), $pos + 1, count( $ids ) ) ) . '</span><span class="amk-lessons__chev" aria-hidden="true"></span></summary><ol class="amk-lessons__list">';
+		$rows = $uid ? AMK_Watch::rows_for( $uid, $course ) : array();
+		$gate = false; // An earlier lesson is not complete yet (with "Lock Next lesson").
 		foreach ( $ids as $n => $lid ) {
 			$is_cur  = $lid === $lesson;
 			$is_done = in_array( $lid, $done, true );
 			$can     = amk_user_has_access( $uid, $lid );
+			$seq     = $can && $gate && $uid && ! $staff && $rules['lock_next'];
+			if ( $can && ! $is_done ) {
+				$gate = true;
+			}
+			$can     = $can && ! $seq;
 			$icon    = $is_done ? '✓' : ( $can ? (string) ( $n + 1 ) : '' );
-			$dur     = (string) get_post_meta( $lid, '_amk_duration', true );
+			$len     = AMK_Watch::duration( $lid );
+			$dur     = $len ? AMK_Watch::clock( $len ) : '';
 			$html   .= '<li><a class="amk-lessons__item' . ( $is_cur ? ' is-current' : '' ) . ( $is_done ? ' is-done' : '' ) . ( $can ? '' : ' is-locked' ) . '" href="' . esc_url( get_permalink( $lid ) ) . '"' . ( $is_cur ? ' aria-current="page"' : '' ) . '>';
 			$html   .= '<span class="amk-lessons__num" aria-hidden="true">' . ( $can ? esc_html( $icon ) : AMK_Icons::get( 'lock', 14 ) ) . '</span>';
 			$html   .= '<span class="amk-lessons__text"><span class="amk-lessons__name">' . esc_html( get_the_title( $lid ) ) . '</span>';
@@ -353,8 +381,13 @@ class AMK_Hub {
 			}
 			if ( $is_done ) {
 				$meta[] = __( 'Completed', 'amk-platform' );
+			} elseif ( $seq ) {
+				$meta[] = __( 'Complete the lessons before', 'amk-platform' );
 			} elseif ( ! $can ) {
 				$meta[] = __( 'Locked', 'amk-platform' );
+			} elseif ( ! empty( $rows[ $lid ] ) && $rows[ $lid ]['watched_seconds'] > 0 && $len ) {
+				/* translators: %d percent */
+				$meta[] = sprintf( __( '%d%% watched', 'amk-platform' ), min( 100, (int) floor( $rows[ $lid ]['watched_seconds'] * 100 / $len ) ) );
 			}
 			$html .= $meta ? '<span class="amk-lessons__meta">' . esc_html( implode( ' · ', $meta ) ) . '</span>' : '';
 			$html .= '</span></a></li>';
@@ -373,11 +406,21 @@ class AMK_Hub {
 	 * @param int   $lesson Lesson.
 	 * @param int   $course Course.
 	 * @param bool  $access Access.
-	 * @param array $o      Labels.
+	 * @param array $o       Labels.
+	 * @param int   $blocked Earlier lesson to complete first ("Lock Next lesson"), 0 = none.
 	 * @return string
 	 */
-	public static function video_area( $lesson, $course, $access, $o ) {
+	public static function video_area( $lesson, $course, $access, $o, $blocked = 0 ) {
 		$bg = self::course_img( $course ? $course : $lesson, 0, 'amk-player__bg' );
+		if ( $access && $blocked ) {
+			// "Lock Next lesson": no video until the earlier lesson is complete.
+			$html  = '<div class="amk-lockcard amk-player--locked amk-player--sequence">' . $bg . '<div class="amk-lockcard__in">' . AMK_Icons::get( 'lock', 28 );
+			$html .= '<strong>' . esc_html__( 'Complete the lesson before first', 'amk-platform' ) . '</strong>';
+			/* translators: %s lesson title */
+			$html .= '<span>' . esc_html( sprintf( __( 'This lesson opens when you have completed "%s".', 'amk-platform' ), get_the_title( $blocked ) ) ) . '</span>';
+			$html .= '<div class="amk-btn-row">' . AMK_UI::btn( __( 'Go to that lesson', 'amk-platform' ), get_permalink( $blocked ), 'gold' ) . '</div>';
+			return $html . '</div></div>';
+		}
 		if ( ! $access ) {
 			// What this lesson needs (lesson → course → site), not just the course type.
 			$free  = 'free_account' === AMK_Access::level( $lesson );
@@ -662,13 +705,8 @@ class AMK_Hub {
 				if ( ! $cu ) {
 					continue;
 				}
-				$rows = '';
-				foreach ( AMK_LMS::started_courses( $cid ) as $c ) {
-					/* translators: %d percent */
-					$rows .= '<li><span>' . esc_html( get_the_title( $c ) ) . '</span><span class="amk-muted">' . esc_html( sprintf( __( '%d%% complete', 'amk-platform' ), AMK_LMS::percent( $cid, $c ) ) ) . '</span></li>';
-				}
 				$fb    = AMK_Folders::latest_feedback( $cid );
-				$html .= '<div class="amk-box"><strong>' . esc_html( $cu->display_name ) . '</strong>' . ( $rows ? '<ul class="amk-list">' . $rows . '</ul>' : '<p class="amk-muted">' . esc_html__( 'No courses started yet.', 'amk-platform' ) . '</p>' );
+				$html .= '<div class="amk-box" data-amk-child="' . (int) $cid . '"><strong>' . esc_html( $cu->display_name ) . '</strong>' . AMK_Progress::parent_html( $cid );
 				if ( $fb ) {
 					$html .= '<div class="amk-feedback-card"><span class="amk-muted">' . esc_html( $fb->original_name . ' · ' . wp_date( 'j M Y', strtotime( $fb->feedback_at . ' UTC' ) ) ) . '</span><p>' . esc_html( wp_trim_words( $fb->feedback, 40 ) ) . '</p></div>';
 				}

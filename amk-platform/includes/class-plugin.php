@@ -73,6 +73,8 @@ final class AMK_Plugin {
 		AMK_Access::init();
 		AMK_Subscriptions::init();
 		AMK_LMS::init();
+		AMK_Watch::init();
+		AMK_Progress::init();
 		AMK_Player::init();
 		AMK_Auth::init();
 		AMK_Folders::init();
@@ -133,6 +135,13 @@ final class AMK_Plugin {
 					'thFull'    => __( 'Full screen', 'amk-platform' ),
 					/* translators: %s lesson title */
 					'thDialog'  => __( 'Video: %s', 'amk-platform' ),
+					/* translators: %s time in the video */
+					'wResumed'  => __( 'Carrying on from %s', 'amk-platform' ),
+					'wNoSkip'   => __( 'Skipping ahead is switched off for this lesson: watch up to here first.', 'amk-platform' ),
+					'wNext'     => __( 'Next lesson →', 'amk-platform' ),
+					'wLocked'   => __( 'Complete this lesson to unlock the next one', 'amk-platform' ),
+					'wEstimated'    => __( 'Estimated (Drive)', 'amk-platform' ),
+					'wEstimatedTip' => __( 'Google Drive\'s player does not tell the website what was played: this is the time the lesson page was open and on screen.', 'amk-platform' ),
 				),
 			)
 		);

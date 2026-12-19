@@ -311,6 +311,16 @@ class AMK_Video {
 		delete_post_meta( $lesson_id, '_amk_vimeo_check' );
 		delete_post_meta( $lesson_id, '_amk_vimeo_meta' );
 		update_post_meta( $lesson_id, '_amk_video_input', esc_url_raw( $input ) ? esc_url_raw( $input ) : sanitize_text_field( $input ) );
+		// 1.2.0: a new video needs its own length (a length typed by hand is kept).
+		$was = (string) get_post_meta( $lesson_id, '_amk_video_was', true );
+		if ( $was !== $provider . ':' . $r['value'] ) {
+			update_post_meta( $lesson_id, '_amk_video_was', $provider . ':' . $r['value'] );
+			if ( 'manual' !== AMK_Watch::duration_source( $lesson_id ) ) {
+				AMK_Watch::set_duration( $lesson_id, 0, '' );
+			}
+			delete_post_meta( $lesson_id, '_amk_duration_tried' );
+			AMK_Watch::fetch_duration( $lesson_id, true );
+		}
 		return '';
 	}
 

@@ -282,13 +282,22 @@ class AMK_LMS {
 		if ( ! $lesson || 'amk_lesson' !== get_post_type( $lesson ) || ! amk_user_has_access( $uid, $lesson ) ) {
 			$ajax ? wp_send_json_error( array( 'message' => __( 'This lesson is locked.', 'amk-platform' ) ), 403 ) : wp_die( esc_html__( 'This lesson is locked.', 'amk-platform' ), 403 );
 		}
-		self::set_complete( $uid, $lesson, $done );
+		// 1.2.0: "Mark complete" waits for the minimum watched (AMK Settings → Learning, or the course).
+		if ( $done && ( AMK_Watch::blocked_by( $uid, $lesson ) || ! AMK_Watch::can_complete( $uid, $lesson ) ) ) {
+			$state = AMK_Watch::state( $uid, $lesson );
+			/* translators: %d percent */
+			$need = __( 'Watch at least %d%% of the video to complete this lesson.', 'amk-platform' );
+			$msg  = AMK_Watch::blocked_by( $uid, $lesson ) ? __( 'Please complete the earlier lessons first.', 'amk-platform' ) : sprintf( $need, $state['min'] );
+			$ajax ? wp_send_json_error( array( 'message' => $msg, 'watch' => $state ), 403 ) : wp_die( esc_html( $msg ), 403 );
+		}
+		AMK_Watch::set_complete( $uid, $lesson, $done, 'student' );
 		$course = self::course_of( $lesson );
 		if ( $ajax ) {
 			wp_send_json_success(
 				array(
 					'done'    => $done,
 					'percent' => self::percent( $uid, $course ),
+					'watch'   => AMK_Video::has_video( $lesson ) ? AMK_Watch::state( $uid, $lesson ) : null,
 				)
 			);
 		}
@@ -404,7 +413,7 @@ class AMK_LMS {
 		list( $lesson, $fid ) = array_pad( explode( ':', $raw, 2 ), 2, '' );
 		$lesson = absint( $lesson );
 		$nonce  = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
-		if ( ! $lesson || ! wp_verify_nonce( $nonce, 'amk_lesson_file_' . $lesson ) || ! amk_user_has_access( get_current_user_id(), $lesson ) ) {
+		if ( ! $lesson || ! wp_verify_nonce( $nonce, 'amk_lesson_file_' . $lesson ) || ! amk_user_has_access( get_current_user_id(), $lesson ) || AMK_Watch::blocked_by( get_current_user_id(), $lesson ) ) {
 			status_header( 403 );
 			wp_die( esc_html__( 'Sorry, you do not have access to this file.', 'amk-platform' ), '', 403 );
 		}

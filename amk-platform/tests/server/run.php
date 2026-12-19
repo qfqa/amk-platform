@@ -1938,7 +1938,8 @@ $l_vm = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'L v
 update_post_meta( $l_vm, AMK_Player::VIMEO_META, array( 'code' => 'x' ) );
 AMK_Test::eq( AMK_Video::save( $l_vm, 'drive', '<div><iframe src="https://player.vimeo.com/video/76979871?h=ab12cd34ef&amp;badge=0" frameborder="0"></iframe></div>' ), '', 'Embed code saved (even with "Google Drive" chosen)' );
 AMK_Test::ok( 'vimeo' === AMK_Video::provider( $l_vm ) && '76979871/ab12cd34ef' === get_post_meta( $l_vm, '_amk_video', true ) && array( 'id' => '76979871', 'hash' => 'ab12cd34ef' ) === AMK_Video::vimeo_parts( $l_vm ), 'Saved as Vimeo: id and hash' );
-AMK_Test::ok( '' === get_post_meta( $l_vm, AMK_Player::VIMEO_META, true ), 'A new link clears the saved Vimeo details' );
+$vm_m = get_post_meta( $l_vm, AMK_Player::VIMEO_META, true );
+AMK_Test::ok( '' === $vm_m || ( is_array( $vm_m ) && 'x' !== $vm_m['code'] && ! empty( $vm_m['time'] ) ), 'A new link clears the saved Vimeo details (asked again for the new video, 1.2.0: to read its length)' );
 AMK_Test::ok( is_protected_meta( '_amk_video_input', 'post' ) && is_protected_meta( AMK_Player::VIMEO_META, 'post' ), 'Pasted link and Vimeo details are protected post meta' );
 AMK_Test::ok( false !== stripos( AMK_Video::save( $l_vm, 'vimeo', 'https://vimeo.com/channels/staffpicks' ), 'Vimeo' ) && '76979871/ab12cd34ef' === get_post_meta( $l_vm, '_amk_video', true ), 'A Vimeo link without a video is refused and the old video kept' );
 $admin_js = file_get_contents( AMK_DIR . 'assets/js/admin.js' );
@@ -2056,7 +2057,7 @@ foreach ( array( 'controls: false', 'title: false', 'byline: false', 'portrait: 
 AMK_Test::ok( ! $vm_bad, 'amk.js: Vimeo embedded with controls=0, title=0, byline=0, portrait=0, badge=0, vimeo_logo=0, pip=0, dnt=1, transparent=0, no AirPlay/Chromecast, playsinline' . ( $vm_bad ? ' — missing ' . implode( ', ', $vm_bad ) : '' ) );
 AMK_Test::ok( false !== strpos( $js, "opts.controls = [ 'play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'captions', 'settings', 'fullscreen' ];" ) && false !== strpos( $js, 'options: [ 0.75, 1, 1.25, 1.5, 2 ]' ) && false !== strpos( $js, 'opts.seekTime = 10;' ), 'amk.js: Vimeo course controls only (play, ±10 s, progress, time, volume, captions, speed 0.75–2, full screen)' );
 AMK_Test::ok( false !== strpos( $js, "'amk_vimeo_source'" ) && false !== strpos( $js, "[ 'click', 'auxclick', 'keydown' ].forEach" ) && false !== strpos( $js, 'amk-vm-shield' ) && false !== strpos( $js, "qsa( root, '[data-amk-custom]:not([data-amk-custom=\"vimeo\"])' )" ) && false !== strpos( $js, 'initCustomPlayer, initVimeo, initTheatre' ), 'amk.js: id asked for by AJAX, links to vimeo.com blocked, shield added, Vimeo kept out of the Drive/YouTube player code' );
-AMK_Test::ok( false !== strpos( $js, 'var VM_NUDGE = 90;' ) && false !== strpos( $js, "'amk_vimeo_progress'" ), 'amk.js: 90% watched highlights "Mark complete", progress saved' );
+AMK_Test::ok( false === strpos( $js, "'amk_vimeo_progress'" ) && false !== strpos( $js, 'Watched time, resume and the completion rules: initWatch (1.2.0).' ), 'amk.js: Vimeo progress, resume and "Mark complete" now go through the watch-time tracker (1.2.0)' );
 AMK_Test::ok( (bool) preg_match( '#\.amk \.amk-player--vimeo \.amk-vm-shield \{ position: absolute; inset: 0; z-index: 2; background: transparent;#', $css ) && false !== strpos( $css, '.amk .amk-player--vimeo .plyr__video-embed iframe { pointer-events: none; }' ) && false !== strpos( $css, '.amk .amk-player--vimeo .plyr__controls, .amk .amk-player--vimeo .plyr__control--overlaid, .amk .amk-player--vimeo .plyr__captions { z-index: 3; }' ), 'Stylesheet: transparent shield over Vimeo, under the AMK controls; Vimeo\'s frame takes no taps' );
 AMK_Test::ok( AMK_Player::valid_reason( 'vm-timeout' ) && AMK_Player::valid_reason( 'vm-privacy' ) && AMK_Player::valid_reason( 'vm-source' ) && AMK_Player::valid_reason( 'vm-playback' ) && ! AMK_Player::valid_reason( 'vm-<x>' ), 'Log: Vimeo reasons accepted' );
 $inline = implode( '', (array) wp_scripts()->get_data( 'amk-front', 'before' ) );
@@ -2115,6 +2116,306 @@ $j = $vm_t( $admin_id, array( 'nonce' => wp_create_nonce( 'amk_vimeo_test' ), 'l
 AMK_Test::ok( empty( $j['success'] ) && false !== strpos( $j['data']['html'], 'Vimeo video' ), 'Check video: only lessons with a Vimeo video' );
 remove_filter( 'pre_http_request', $vm_fake, 10 );
 AMK_Test::settings( array( 'vimeo_token' => '' ) );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Watch-time tracking (1.2.0)' );
+global $wpdb;
+$wt_cols = $wpdb->get_col( "SHOW COLUMNS FROM {$wpdb->prefix}amk_watch" ); // phpcs:ignore WordPress.DB
+AMK_Test::ok( ! array_diff( array( 'user_id', 'lesson_id', 'watched_ranges', 'watched_seconds', 'percent', 'last_position', 'first_watched', 'last_watched', 'completed_at', 'completion_method' ), $wt_cols ), 'Table {prefix}amk_watch with user_id, lesson_id, watched_ranges, watched_seconds, percent, last_position, first/last watched, completed_at, completion_method' );
+
+// Ranges.
+AMK_Test::eq( AMK_Watch::merge( array( array( 10, 12 ), array( 0, 5 ), array( 3, 8 ), array( 12, 15 ) ) ), array( array( 0, 8 ), array( 10, 15 ) ), 'Merge: overlapping and touching ranges join, in order' );
+AMK_Test::eq( AMK_Watch::merge( array( array( 5, 5 ), array( 9, 4 ), 'x', array( 'a' ) ) ), array(), 'Merge: empty, backwards and broken ranges dropped' );
+AMK_Test::eq( AMK_Watch::total( array( array( 0, 8 ), array( 10, 15 ) ) ), 13, 'Total of merged ranges' );
+AMK_Test::eq( AMK_Watch::furthest( array( array( 0, 8 ), array( 10, 15 ) ) ), 15, 'Furthest point watched' );
+$wt_clean = AMK_Watch::clean_ranges( array( array( -5, 3.2 ), array( 50, 500 ), array( 'x', 'y' ), 'bad', array( 7.6, 9.4 ) ), 100 );
+AMK_Test::eq( $wt_clean, array( array( 0, 3 ), array( 50, 100 ), array( 8, 9 ) ), 'Browser ranges: numbers only, rounded inwards, inside 0 … length' );
+AMK_Test::ok( count( AMK_Watch::clean_ranges( array_fill( 0, 500, array( 1, 2 ) ), 100 ) ) <= 200, 'At most 200 ranges per heartbeat' );
+
+// Lengths.
+foreach ( array( '12:30' => 750, '1:02:03' => 3723, '45' => 45, '1h 2m 3s' => 3723, '12 min' => 720, '' => 0, 'soon' => 0 ) as $in => $want ) {
+	AMK_Test::eq( AMK_Watch::parse_duration( $in ), $want, "Length \"{$in}\" read as {$want} s" );
+}
+AMK_Test::eq( AMK_Watch::clock( 3723 ), '1:02:03', 'Clock: 1:02:03' );
+AMK_Test::eq( AMK_Watch::clock( 860 ), '14:20', 'Clock: 14:20' );
+AMK_Test::eq( AMK_Watch::parse_hms( '0', '19', '30' ), 1170, 'Video playback time 00:19:30 = 1170 s' );
+AMK_Test::eq( AMK_Watch::parse_hms( '', '', '' ), 0, 'Video playback time left empty = not known' );
+AMK_Test::ok( is_wp_error( AMK_Watch::parse_hms( '0', '75', '0' ) ) && is_wp_error( AMK_Watch::parse_hms( '0', '1', '60' ) ) && is_wp_error( AMK_Watch::parse_hms( '24', '0', '0' ) ) && is_wp_error( AMK_Watch::parse_hms( 'a', '1', '0' ) ) && is_wp_error( AMK_Watch::parse_hms( '0', '-1', '0' ) ), 'Video playback time refused: minutes 75, seconds 60, 24 hours, letters, negative' );
+AMK_Test::eq( AMK_Watch::iso_seconds( 'PT1H2M3S' ), 3723, 'YouTube ISO length PT1H2M3S' );
+
+$wt_c   = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'WT course' ), array( '_amk_access' => 'free', '_amk_login' => 'none' ) );
+$wt_l   = array();
+foreach ( array( 'a' => 'drive', 'b' => 'drive', 'c' => '', 'v' => 'vimeo', 'y' => 'youtube', 'n' => 'bunny' ) as $k => $prov ) {
+	$wt_l[ $k ] = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'WT ' . $k, 'menu_order' => count( $wt_l ) + 1 ), array( '_amk_course_id' => $wt_c ) );
+}
+update_post_meta( $wt_l['a'], '_amk_video_provider', 'drive' );
+update_post_meta( $wt_l['a'], '_amk_video', '1AmkWtVideoA000000000000000000001' );
+update_post_meta( $wt_l['b'], '_amk_video_provider', 'drive' );
+update_post_meta( $wt_l['b'], '_amk_video', '1AmkWtVideoB000000000000000000002' );
+update_post_meta( $wt_l['v'], '_amk_video_provider', 'vimeo' );
+update_post_meta( $wt_l['v'], '_amk_video', '76979871' );
+update_post_meta( $wt_l['y'], '_amk_video_provider', 'youtube' );
+update_post_meta( $wt_l['y'], '_amk_video', 'aqz-KE-bpKQ' );
+update_post_meta( $wt_l['n'], '_amk_video_provider', 'bunny' );
+update_post_meta( $wt_l['n'], '_amk_video', '12345/0b7a3c52-1d2e-4f3a-9b8c-1234567890ab' );
+AMK_Watch::set_duration( $wt_l['a'], 100, 'manual' );
+AMK_Watch::set_duration( $wt_l['b'], 100, 'manual' );
+AMK_Test::ok( 100 === AMK_Watch::duration( $wt_l['a'] ) && 'manual' === AMK_Watch::duration_source( $wt_l['a'] ) && '1:40' === get_post_meta( $wt_l['a'], '_amk_duration', true ), 'Length saved in seconds, with its source and the clock text' );
+AMK_Test::eq( array( AMK_Watch::kind( $wt_l['a'] ), AMK_Watch::kind( $wt_l['c'] ), AMK_Watch::kind( $wt_l['n'] ) ), array( AMK_Player::mode( $wt_l['a'], 'drive' ) ? 'api' : 'estimate', '', 'api' ), 'Kind: Drive (AMK player or estimate), no video, Bunny (player.js)' );
+
+$wt_s   = AMK_Test::user( 'subscriber' );
+$wt_s2  = AMK_Test::user( 'subscriber' );
+$wt_t0  = time();
+$wt_st  = AMK_Watch::start( $wt_s, $wt_l['a'], $wt_t0 );
+$wt_sid = $wt_st['sid'];
+AMK_Test::ok( (bool) preg_match( '/^[a-f0-9]{16}$/', $wt_sid ) && 0 === $wt_st['watched'] && 90 === $wt_st['min'] && false === $wt_st['can'], 'Start: a page session, nothing watched, minimum 90%, "Mark complete" locked' );
+AMK_Test::ok( 0 === strpos( $wt_st['message'], 'Press play: your progress is saved as you watch.' ) && false !== strpos( $wt_st['message'], ( 'api' === $wt_st['kind'] ? 'Watch at least 90% to complete this lesson.' : 'Keep this video open for at least 90% of its length' ) ), 'First message: press play, and the minimum' );
+$wt_b = AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 1, 'ranges' => array( array( 0, 30 ) ), 'pos' => 30 ), $wt_t0 + 30 );
+AMK_Test::ok( 30 === $wt_b['watched'] && 30 === $wt_b['percent'] && 30 === $wt_b['position'] && empty( $wt_b['ignored'] ), 'Heartbeat: 0:00–0:30 played in 30 s → 30 s, 30%' );
+$wt_b = AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 2, 'ranges' => array( array( 60, 70 ) ), 'pos' => 70 ), $wt_t0 + 40 );
+AMK_Test::eq( $wt_b['watched'], 40, 'Seeking forward to 1:00: the skipped part does not count (only 1:00–1:10 is added)' );
+$wt_b = AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 3, 'ranges' => array( array( 0, 30 ) ) ), $wt_t0 + 70 );
+AMK_Test::eq( $wt_b['watched'], 40, 'Watching 0:00–0:30 again is not counted twice' );
+$wt_b = AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 4, 'ranges' => array( array( 30, 50 ) ) ), $wt_t0 + 80 );
+AMK_Test::ok( 60 === $wt_b['watched'] && empty( $wt_b['ignored'] ), '2× speed: 20 s of video in 10 s counts in full' );
+$wt_b = AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 5, 'ranges' => array( array( 70, 100 ) ), 'percent' => 100, 'watched' => 100, 'watched_seconds' => 100 ), $wt_t0 + 85 );
+AMK_Test::ok( 75 === $wt_b['watched'] && 75 === $wt_b['percent'] && 'too-fast' === $wt_b['ignored'], 'Impossible jump: 30 s of video in 5 s is cut to 2× + 5 s (15 s); a "percent: 100" sent by the browser is ignored' );
+$wt_b = AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 5, 'ranges' => array( array( 85, 100 ) ) ), $wt_t0 + 200 );
+AMK_Test::ok( 'replay' === $wt_b['ignored'] && 75 === $wt_b['watched'], 'Heartbeat replay (same number) changes nothing' );
+$wt_b = AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 4, 'ranges' => array( array( 85, 100 ) ) ), $wt_t0 + 200 );
+AMK_Test::ok( 'replay' === $wt_b['ignored'] && 75 === $wt_b['watched'], 'An older heartbeat sent late changes nothing' );
+AMK_Test::ok( is_wp_error( AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => 'deadbeefdeadbeef', 'seq' => 9, 'ranges' => array( array( 85, 100 ) ) ), $wt_t0 + 300 ) ), 'Unknown page session refused' );
+AMK_Test::ok( is_wp_error( AMK_Watch::beat( $wt_s2, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 9, 'ranges' => array( array( 85, 100 ) ) ), $wt_t0 + 300 ) ), 'Another student cannot use this session' );
+$wt_b = AMK_Watch::beat( $wt_s, $wt_l['a'], array( 'sid' => $wt_sid, 'seq' => 6, 'ranges' => array( array( 50, 60 ), array( 75, 99 ), array( 99, 400 ) ), 'pos' => 9999 ), $wt_t0 + 400 );
+AMK_Test::ok( 100 === $wt_b['watched'] && 100 === $wt_b['percent'] && 100 === $wt_b['position'], 'Capped at the length (ranges, position): 100 s of 100 s, 100%' );
+AMK_Test::ok( $wt_b['can'] && false !== strpos( $wt_b['message'], 'You can mark this lesson complete.' ), '"Mark complete" unlocked at the minimum' );
+$wt_row = AMK_Watch::get( $wt_s, $wt_l['a'] );
+AMK_Test::ok( $wt_row['first_watched'] && $wt_row['last_watched'] && ! $wt_row['completed_at'], 'First and last watched saved' );
+
+// Message wording (the example from the brief).
+$wt_m = AMK_Watch::message( array( 'watched_seconds' => 860, 'percent' => 73, 'estimated' => false, 'lesson_id' => $wt_l['a'] ), 1170, AMK_Watch::rules( $wt_c ), false, 'api' );
+AMK_Test::eq( $wt_m, 'Watched 14:20 of 19:30 (73%). Watch at least 90% to complete this lesson.', 'Student message' );
+
+// Completion rules.
+$wt_st2 = AMK_Watch::start( $wt_s2, $wt_l['a'], $wt_t0 );
+AMK_Watch::beat( $wt_s2, $wt_l['a'], array( 'sid' => $wt_st2['sid'], 'seq' => 1, 'ranges' => array( array( 0, 50 ) ) ), $wt_t0 + 60 );
+AMK_Test::ok( ! AMK_Watch::can_complete( $wt_s2, $wt_l['a'] ), 'Rule: 50% watched → may not complete' );
+update_post_meta( $wt_c, '_amk_watch_min', 50 );
+AMK_Test::ok( AMK_Watch::can_complete( $wt_s2, $wt_l['a'] ) && 50 === AMK_Watch::rules( $wt_c )['min'], 'Course override: minimum 50% → may complete' );
+delete_post_meta( $wt_c, '_amk_watch_min' );
+update_post_meta( $wt_c, '_amk_watch_lock_complete', 'off' );
+AMK_Test::ok( AMK_Watch::can_complete( $wt_s2, $wt_l['a'] ), 'Course override: "Lock Mark complete" off' );
+delete_post_meta( $wt_c, '_amk_watch_lock_complete' );
+AMK_Test::settings( array( 'watch_lock_complete' => '0' ) );
+AMK_Test::ok( AMK_Watch::can_complete( $wt_s2, $wt_l['a'] ), 'Site setting: "Lock Mark complete" off' );
+update_post_meta( $wt_c, '_amk_watch_lock_complete', 'on' );
+AMK_Test::ok( ! AMK_Watch::can_complete( $wt_s2, $wt_l['a'] ), 'Course override "on" wins over the site setting "off"' );
+delete_post_meta( $wt_c, '_amk_watch_lock_complete' );
+AMK_Test::settings( array( 'watch_lock_complete' => '1', 'watch_drive_manual' => '1' ) );
+AMK_Test::ok( AMK_Watch::can_complete( $wt_s2, $wt_l['a'] ), '"Allow manual completion for Drive lessons" opens a Drive lesson' );
+AMK_Test::settings( array( 'watch_drive_manual' => '0' ) );
+AMK_Test::ok( AMK_Watch::can_complete( $wt_s2, $wt_l['c'] ) && AMK_Watch::can_complete( $wt_s2, $wt_l['y'] ), 'No video, or length not known: nothing to measure, "Mark complete" open' );
+$wt_d = AMK_Watch::rules( 0 );
+AMK_Test::ok( 90 === $wt_d['min'] && $wt_d['lock_complete'] && ! $wt_d['lock_next'] && ! $wt_d['no_skip'] && ! $wt_d['muted'] && ! $wt_d['drive_manual'], 'Defaults: 90%, lock Mark complete ON, lock Next OFF, skipping OFF, mute rule OFF, Drive manual OFF' );
+AMK_Test::settings( array( 'watch_no_skip' => '1' ) );
+$wt_ns = AMK_Watch::state( $wt_s2, $wt_l['a'] );
+AMK_Test::ok( ( 'api' === $wt_ns['kind'] ) === $wt_ns['no_skip'] && 50 === $wt_ns['furthest'], 'Prevent skipping ahead: on for players with an API only; furthest point given to the page' );
+AMK_Test::settings( array( 'watch_no_skip' => '0' ) );
+
+// "Mark complete" through the real handler: refused below the minimum, accepted above.
+$wt_prog = function ( $uid, $lesson, $nonce = null ) use ( $pk_ajax ) {
+	amk_test_as( $uid );
+	return $pk_ajax( array( 'AMK_LMS', 'handle_progress' ), array( 'nonce' => null === $nonce ? wp_create_nonce( 'amk_lms' ) : $nonce, 'lesson' => $lesson, 'done' => '1' ) );
+};
+$j = $wt_prog( $wt_s2, $wt_l['a'] );
+AMK_Test::ok( empty( $j['success'] ) && false !== strpos( $j['data']['message'], '90%' ) && 50 === $j['data']['watch']['percent'] && ! in_array( $wt_l['a'], AMK_LMS::completed( $wt_s2, $wt_c ), true ), 'Mark complete at 50%: refused by the server (with the watch state)' );
+$j = $wt_prog( $wt_s, $wt_l['a'] );
+$wt_row = AMK_Watch::get( $wt_s, $wt_l['a'] );
+AMK_Test::ok( ! empty( $j['success'] ) && 'student' === $wt_row['completion_method'] && $wt_row['completed_at'] && in_array( $wt_l['a'], AMK_LMS::completed( $wt_s, $wt_c ), true ), 'Mark complete at 100%: saved, "by the student", with the time' );
+AMK_Test::ok( $j['data']['percent'] > 0, 'Course bar counts lessons completed under the rules' );
+
+// Lock Next lesson.
+AMK_Test::settings( array( 'watch_lock_next' => '1' ) );
+AMK_Test::eq( AMK_Watch::blocked_by( $wt_s2, $wt_l['b'] ), $wt_l['a'], 'Lock Next lesson: lesson 2 waits for lesson 1' );
+AMK_Test::eq( AMK_Watch::blocked_by( $wt_s, $wt_l['b'] ), 0, 'Lock Next lesson: open once lesson 1 is complete' );
+AMK_Test::eq( AMK_Watch::blocked_by( $admin_id, $wt_l['b'] ), 0, 'Lock Next lesson: never for staff' );
+$j = $wt_prog( $wt_s2, $wt_l['c'] );
+AMK_Test::ok( empty( $j['success'] ) && false !== strpos( $j['data']['message'], 'earlier lessons' ), 'Lock Next lesson: a later lesson cannot be completed first' );
+AMK_Test::settings( array( 'watch_lock_next' => '0' ) );
+
+// Estimated time (Drive's own player).
+AMK_Test::settings( array( 'custom_player' => 'off' ) );
+AMK_Test::eq( AMK_Watch::kind( $wt_l['b'] ), 'estimate', 'Drive without the AMK player: estimate' );
+$wt_e = AMK_Watch::start( $wt_s2, $wt_l['b'], $wt_t0 );
+$wt_b = AMK_Watch::beat( $wt_s2, $wt_l['b'], array( 'sid' => $wt_e['sid'], 'seq' => 1, 'est' => 500 ), $wt_t0 + 15 );
+AMK_Test::ok( 20 === $wt_b['watched'] && $wt_b['estimated'] && 'too-fast' === $wt_b['ignored'], 'Estimate: no more than the real time since the last heartbeat (+5 s): 500 claimed, 20 counted' );
+AMK_Test::ok( 0 === strpos( $wt_b['message'], 'Time on this video (estimated): 0:20 of 1:40 (20%).' ) && false !== strpos( $wt_b['message'], 'Keep this video open' ), 'Estimate: the message says it is estimated' );
+$wt_b = AMK_Watch::beat( $wt_s2, $wt_l['b'], array( 'sid' => $wt_e['sid'], 'seq' => 2, 'est' => 900 ), $wt_t0 + 2000 );
+AMK_Test::ok( 100 === $wt_b['watched'] && $wt_b['can'], 'Estimate: capped at the length; the completion rule applies to it' );
+$wt_panel = AMK_Watch::panel( $wt_s2, $wt_l['b'] );
+AMK_Test::ok( false !== strpos( $wt_panel, 'Estimated (Drive)' ) && false !== strpos( $wt_panel, 'amk-watch--estimated' ), 'Panel labels it "Estimated (Drive)"' );
+AMK_Test::settings( array( 'custom_player' => 'on' ) );
+$wt_n = AMK_Watch::start( $wt_s2, $wt_l['n'], $wt_t0 );
+$wt_b = AMK_Watch::beat( $wt_s2, $wt_l['n'], array( 'sid' => $wt_n['sid'], 'seq' => 1, 'est' => 10 ), $wt_t0 + 15 );
+AMK_Test::eq( $wt_b['watched'], 0, 'Estimate refused for players that report what was played (Bunny)' );
+
+// Mute rule setting reaches the page; ranges held back on the page until the sound is on.
+AMK_Test::settings( array( 'watch_muted' => '1' ) );
+AMK_Test::ok( true === AMK_Watch::state( $wt_s2, $wt_l['a'] )['muted'], 'Mute rule setting given to the page' );
+AMK_Test::settings( array( 'watch_muted' => '0' ) );
+AMK_Test::ok( false !== strpos( $js, 'if ( state.muted && ! heard )' ) && false !== strpos( $js, 'A.rate() <= W_MAX_RATE' ) && false !== strpos( $js, "visible()" ) && false !== strpos( $js, 'var W_BEAT = 15000;' ), 'amk.js: counts only while playing, on screen, up to 2×, sound on once (mute rule); heartbeat every 15 s' );
+AMK_Test::ok( false !== strpos( $js, "doc.addEventListener( 'visibilitychange', leave );" ) && false !== strpos( $js, "window.addEventListener( 'pagehide', leave.bind( 'pagehide' ) );" ) && false !== strpos( $js, "a.on( 'pause'" ) && false !== strpos( $js, "a.on( 'ended'" ) && false !== strpos( $js, 'keepalive: !! keep' ), 'amk.js: heartbeat on pause, end, pagehide and visibilitychange (keepalive)' );
+
+// Lengths reported by players.
+AMK_Test::ok( ! AMK_Watch::report_duration( $wt_s, $wt_l['n'], 600 ) && 0 === AMK_Watch::duration( $wt_l['n'] ), 'One student\'s player alone cannot set a length' );
+AMK_Test::ok( ! AMK_Watch::report_duration( $wt_s2, $wt_l['n'], 640 ) && 0 === AMK_Watch::duration( $wt_l['n'] ), 'A second student with a different length: still not set' );
+AMK_Test::ok( AMK_Watch::report_duration( $wt_s2, $wt_l['n'], 601 ) || AMK_Watch::duration( $wt_l['n'] ), 'Two students\' players agree (within 2 s): length saved' );
+AMK_Test::ok( 600 === AMK_Watch::duration( $wt_l['n'] ) || 601 === AMK_Watch::duration( $wt_l['n'] ), 'Saved length is what they reported' );
+AMK_Test::ok( ! AMK_Watch::report_duration( $admin_id, $wt_l['b'], 50 ) && 100 === AMK_Watch::duration( $wt_l['b'] ), 'Drive lengths are never taken from a player' );
+AMK_Test::ok( AMK_Watch::report_duration( $admin_id, $wt_l['y'], 212.4 ) && 212 === AMK_Watch::duration( $wt_l['y'] ) && 'player' === AMK_Watch::duration_source( $wt_l['y'] ), 'An editor\'s player sets the length straight away' );
+
+// Fetched lengths (provider APIs answered by a stand-in).
+$wt_fake = function ( $pre, $args, $url ) {
+	if ( 0 === strpos( $url, 'https://www.googleapis.com/youtube/v3/videos' ) ) {
+		return array( 'response' => array( 'code' => 200 ), 'body' => wp_json_encode( array( 'items' => array( array( 'contentDetails' => array( 'duration' => 'PT19M30S' ) ) ) ) ), 'headers' => array(), 'cookies' => array() );
+	}
+	if ( 0 === strpos( $url, 'https://video.bunnycdn.com/library/12345/videos/' ) && 'bunny-test-key' === $args['headers']['AccessKey'] ) {
+		return array( 'response' => array( 'code' => 200 ), 'body' => wp_json_encode( array( 'length' => 754 ) ), 'headers' => array(), 'cookies' => array() );
+	}
+	return $pre;
+};
+add_filter( 'pre_http_request', $wt_fake, 10, 3 );
+AMK_Test::settings( array( 'drive_api_key' => 'AIzaTestKey', 'bunny_api_key' => 'bunny-test-key' ) );
+AMK_Watch::set_duration( $wt_l['y'], 0, '' );
+AMK_Watch::set_duration( $wt_l['n'], 0, '' );
+AMK_Test::eq( AMK_Watch::fetch_duration( $wt_l['y'], true ), 1170, 'YouTube length fetched (YouTube Data API): 19:30' );
+AMK_Test::eq( AMK_Watch::fetch_duration( $wt_l['n'], true ), 754, 'Bunny length fetched (Bunny video API with the API key): 12:34' );
+AMK_Watch::set_duration( $wt_l['y'], 300, 'manual' );
+AMK_Test::eq( AMK_Watch::fetch_duration( $wt_l['y'], true ), 300, 'A length typed by hand is kept' );
+remove_filter( 'pre_http_request', $wt_fake, 10 );
+AMK_Test::settings( array( 'drive_api_key' => '', 'bunny_api_key' => '' ) );
+$wt_html = AMK_Watch::length_html( $wt_l['a'] );
+AMK_Watch::set_duration( $wt_l['b'], 0, '' );
+$wt_miss = AMK_Watch::length_html( $wt_l['b'] );
+AMK_Test::ok( false !== strpos( $wt_html, '1:40' ) && false !== strpos( $wt_miss, 'data-amk-length-missing' ) && false !== strpos( $wt_miss, '⚠️' ), 'Video links: the length, or ⚠️ for a Drive lesson without one' );
+$wt_cnt = AMK_Watch::drive_without_length();
+AMK_Watch::set_duration( $wt_l['b'], 100, 'manual' );
+AMK_Test::eq( AMK_Watch::drive_without_length(), $wt_cnt - 1, 'Video links warning counts Drive lessons without a length' );
+
+// Lesson screen fields: saved, validated.
+amk_test_as( $admin_id );
+$_POST = array( '_amk_dur_h' => '0', '_amk_dur_m' => '19', '_amk_dur_s' => '30' );
+AMK_Watch::meta_saved( $wt_l['b'], get_post( $wt_l['b'] ) );
+AMK_Test::eq( AMK_Watch::duration( $wt_l['b'] ), 1170, 'Lesson screen: 00:19:30 saved' );
+$_POST = array( '_amk_dur_h' => '0', '_amk_dur_m' => '99', '_amk_dur_s' => '0' );
+AMK_Watch::meta_saved( $wt_l['b'], get_post( $wt_l['b'] ) );
+AMK_Test::ok( 1170 === AMK_Watch::duration( $wt_l['b'] ) && get_transient( 'amk_duration_error_' . $admin_id ), 'Lesson screen: 99 minutes refused, old length kept, error shown' );
+delete_transient( 'amk_duration_error_' . $admin_id );
+$_POST = array();
+AMK_Watch::set_duration( $wt_l['b'], 100, 'manual' );
+
+// Earlier Vimeo progress (1.1.0) carried over.
+AMK_Watch::set_duration( $wt_l['v'], 200, 'manual' );
+update_user_meta( $wt_s2, AMK_Player::VIMEO_PROG, array( $wt_l['v'] => array( 'pos' => 80, 'dur' => 200, 'seen' => str_repeat( '1', 40 ) . str_repeat( '0', 60 ), 't' => time() ) ) );
+$wt_vs = AMK_Watch::start( $wt_s2, $wt_l['v'], $wt_t0 );
+AMK_Test::ok( 80 === $wt_vs['watched'] && 80 === $wt_vs['position'], 'Vimeo progress from 1.1.0 carried over (40% → 80 s, position 1:20)' );
+
+// Completed before tracking.
+AMK_LMS::set_complete( $wt_s2, $wt_l['c'], true );
+AMK_LMS::set_complete( $wt_s2, $wt_l['y'], true );
+AMK_Watch::set_duration( $wt_l['y'], 300, 'manual' );
+AMK_Watch::start( $wt_s2, $wt_l['y'], $wt_t0 );
+AMK_Test::eq( AMK_Watch::get( $wt_s2, $wt_l['y'] )['completion_method'], 'legacy', 'A lesson completed before 1.2.0 is recorded as "before watch tracking"' );
+
+// AJAX door: login, nonce, access, rate limit.
+$wt_ajax = function ( $uid, $post ) use ( $pk_ajax ) {
+	amk_test_as( $uid );
+	return $pk_ajax( array( 'AMK_Watch', 'ajax' ), $post );
+};
+$_SERVER['REMOTE_ADDR'] = '198.51.100.' . wp_rand( 1, 250 );
+$j = $wt_ajax( 0, array( 'op' => 'start', 'lesson' => $wt_l['a'], 'nonce' => 'x' ) );
+AMK_Test::ok( empty( $j['success'] ) && 'login' === $j['data']['code'], 'Heartbeat: visitors who are not logged in refused' );
+$j = $wt_ajax( $wt_s, array( 'op' => 'start', 'lesson' => $wt_l['a'], 'nonce' => 'bad' ) );
+AMK_Test::ok( empty( $j['success'] ) && 'nonce' === $j['data']['code'], 'Heartbeat: wrong nonce refused' );
+amk_test_as( $wt_s );
+$wt_nonce = wp_create_nonce( 'amk_watch' );
+$j = $wt_ajax( $wt_s, array( 'op' => 'start', 'lesson' => $wt_l['c'], 'nonce' => $wt_nonce ) );
+AMK_Test::ok( empty( $j['success'] ) && 'invalid' === $j['data']['code'], 'Heartbeat: lessons without a video refused' );
+$wt_mc = AMK_Test::post( array( 'post_type' => 'amk_course', 'post_title' => 'WT members' ), array( '_amk_access' => 'members' ) );
+$wt_ml = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'WT member lesson' ), array( '_amk_course_id' => $wt_mc, '_amk_video_provider' => 'drive', '_amk_video' => '1AmkWtVideoM000000000000000000003' ) );
+$j = $wt_ajax( $wt_s, array( 'op' => 'start', 'lesson' => $wt_ml, 'nonce' => $wt_nonce ) );
+AMK_Test::ok( empty( $j['success'] ) && 'access' === $j['data']['code'], 'Heartbeat: a lesson the student cannot watch is refused' );
+$j = $wt_ajax( $wt_s, array( 'op' => 'start', 'lesson' => $wt_l['a'], 'nonce' => $wt_nonce ) );
+$wt_sid2 = isset( $j['data']['sid'] ) ? $j['data']['sid'] : '';
+AMK_Test::ok( ! empty( $j['success'] ) && '' !== $wt_sid2, 'Heartbeat: start for an enrolled student' );
+$j = $wt_ajax( $wt_s, array( 'op' => 'beat', 'lesson' => $wt_l['a'], 'nonce' => $wt_nonce, 'sid' => $wt_sid2, 'seq' => 1, 'ranges' => '[[0,1]]', 'percent' => '100' ) );
+AMK_Test::ok( ! empty( $j['success'] ) && 100 === $j['data']['percent'], 'Heartbeat through AJAX (ranges as JSON)' );
+$j = $wt_ajax( $wt_s, array( 'op' => 'beat', 'lesson' => $wt_l['a'], 'nonce' => $wt_nonce, 'sid' => 'abc', 'seq' => 2 ) );
+AMK_Test::ok( empty( $j['success'] ) && 'session' === $j['data']['code'], 'Heartbeat with an unknown session: asked to start again' );
+set_transient( 'amk_rl_watch_' . substr( hash( 'sha256', amk_ip_hash() . '|' . strtolower( (string) $wt_s ) ), 0, 32 ), array_fill( 0, 900, time() ), HOUR_IN_SECONDS );
+$j = $wt_ajax( $wt_s, array( 'op' => 'start', 'lesson' => $wt_l['a'], 'nonce' => $wt_nonce ) );
+AMK_Test::ok( empty( $j['success'] ) && 'rate' === $j['data']['code'], 'Heartbeat: rate-limited' );
+$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '\\_transient%amk\\_rl\\_watch%'" ); // phpcs:ignore WordPress.DB
+
+// Report: Skipped flags, summary, CSV, reset, admin actions.
+AMK_Test::section( 'Progress report (1.2.0)' );
+AMK_Watch::set_complete( $wt_s2, $wt_l['a'], true, 'admin' );
+$wt_rows = array();
+foreach ( AMK_Progress::lessons( $wt_s2, $wt_c ) as $r ) {
+	$wt_rows[ $r['lesson'] ] = $r;
+}
+AMK_Test::ok( 0 === strpos( $wt_rows[ $wt_l['a'] ]['flag'], 'Marked complete by an admin at 50%' ) && 'admin' === $wt_rows[ $wt_l['a'] ]['how'], 'Skipped: completed by an admin below the minimum' );
+AMK_Test::ok( 0 === strpos( $wt_rows[ $wt_l['y'] ]['flag'], 'Completed before watch tracking' ), 'Skipped: completed before watch tracking, below the minimum' );
+AMK_Test::ok( 0 === strpos( $wt_rows[ $wt_l['b'] ]['flag'], 'Passed: a later lesson is complete' ), 'Skipped: passed over while a later lesson is complete' );
+AMK_Test::ok( '' === $wt_rows[ $wt_l['c'] ]['flag'] && $wt_rows[ $wt_l['c'] ]['completed'], 'No flag for a lesson without a video' );
+AMK_Test::ok( $wt_rows[ $wt_l['b'] ]['estimated'] || 'api' === AMK_Watch::kind( $wt_l['b'] ), 'Estimated time is marked in the report rows' );
+$wt_sum = AMK_Progress::summary( array_values( $wt_rows ) );
+AMK_Test::ok( 3 === $wt_sum['done'] && 6 === $wt_sum['lessons'] && $wt_sum['skipped'] >= 3, 'Course summary: lessons complete, skipped count' );
+wp_update_user( array( 'ID' => $wt_s2, 'display_name' => '=HYPERLINK("http://evil.example","x")' ) );
+list( $wt_h, $wt_csv_rows ) = AMK_Progress::csv_rows( array( 'student' => $wt_s2, 'course' => $wt_c, 'group' => 0, 'from' => '', 'to' => '' ) );
+$wt_csv = amk_build_csv( $wt_h, $wt_csv_rows );
+AMK_Test::ok( 6 === count( $wt_csv_rows ) && false !== strpos( $wt_csv, "'=HYPERLINK" ) && false === strpos( $wt_csv, ',=HYPERLINK' ) && false === strpos( $wt_csv, "\n=HYPERLINK" ), 'CSV: one row per lesson; a name starting with = cannot run as a formula' );
+AMK_Test::ok( false !== strpos( $wt_csv, 'Marked complete by an admin' ) && false !== strpos( $wt_csv, 'By an admin' ), 'CSV: how completed and the Skipped reason' );
+$wt_g = AMK_Test::post( array( 'post_type' => 'amk_class_group', 'post_title' => 'WT group' ) );
+update_user_meta( $wt_s, 'amk_class_groups', array( $wt_g ) );
+$wt_in = AMK_Progress::students( array( 'student' => 0, 'course' => 0, 'group' => $wt_g, 'from' => '', 'to' => '' ) );
+AMK_Test::ok( in_array( $wt_s, $wt_in, true ) && ! in_array( $wt_s2, $wt_in, true ), 'Filter by class group' );
+list( , $wt_d1 ) = AMK_Progress::csv_rows( array( 'student' => $wt_s2, 'course' => $wt_c, 'group' => 0, 'from' => '2001-01-01', 'to' => '2001-01-02' ) );
+AMK_Test::eq( count( $wt_d1 ), 0, 'Filter by date (last watched)' );
+
+// Admin actions: capability and nonce.
+$wt_act = function ( $uid, $op, $nonce = null ) use ( $wt_s2, $wt_l ) {
+	amk_test_as( $uid );
+	$_POST = $_REQUEST = array( 'op' => $op, 'student' => $wt_s2, 'lesson' => $wt_l['a'], 'amk_nonce' => null === $nonce ? wp_create_nonce( 'amk_progress_' . $op . '_' . $wt_s2 . '_' . $wt_l['a'] ) : $nonce, '_wp_http_referer' => '/' );
+	$r = amk_test_run( array( 'AMK_Progress', 'handle' ) );
+	$_POST = $_REQUEST = array();
+	return $r;
+};
+AMK_Test::ok( 0 === strpos( $wt_act( $wt_s, 'reset' ), 'die:' ) && AMK_Watch::get( $wt_s2, $wt_l['a'] )['exists'], 'Reset refused for a student (capability)' );
+AMK_Test::ok( 0 === strpos( $wt_act( $admin_id, 'reset', 'bad' ), 'die:' ) && AMK_Watch::get( $wt_s2, $wt_l['a'] )['exists'], 'Reset refused with a wrong nonce' );
+AMK_Test::ok( 0 === strpos( $wt_act( $admin_id, 'reset' ), 'redirect:' ) && ! AMK_Watch::get( $wt_s2, $wt_l['a'] )['exists'] && ! in_array( $wt_l['a'], AMK_LMS::completed( $wt_s2, $wt_c ), true ), 'An admin resets a student\'s lesson: watched time and completion removed' );
+AMK_Test::ok( 0 === strpos( $wt_act( $admin_id, 'complete' ), 'redirect:' ) && 'admin' === AMK_Watch::get( $wt_s2, $wt_l['a'] )['completion_method'], 'An admin marks a lesson complete (recorded as "by an admin")' );
+amk_test_as( $wt_s );
+$_GET = $_REQUEST = array( '_wpnonce' => wp_create_nonce( 'amk_progress_csv' ) );
+AMK_Test::ok( 0 === strpos( amk_test_run( array( 'AMK_Progress', 'export' ) ), 'die:' ), 'CSV export refused for a student' );
+$_GET = $_REQUEST = array();
+$wt_sm = AMK_Test::user( 'amk_site_manager' );
+AMK_Test::ok( user_can( $wt_sm, 'manage_amk_students' ), 'AMK Site Manager can open AMK Students → Progress' );
+
+// Parents see the same summary, read only.
+$wt_html = AMK_Progress::parent_html( $wt_s2 );
+AMK_Test::ok( false !== strpos( $wt_html, 'WT course' ) && false !== strpos( $wt_html, 'lessons complete' ) && false !== strpos( $wt_html, 'Skipped' ) && false === strpos( $wt_html, '<form' ) && false === strpos( $wt_html, '<button' ), 'Parent dashboard: course summary per child with Skipped flags, no buttons (read only)' );
+AMK_Test::ok( false !== strpos( $wt_html, 'Estimated (Drive)' ) || false === strpos( wp_json_encode( AMK_Progress::lessons( $wt_s2, $wt_c ) ), '"estimated":true' ), 'Parent view says when time is "Estimated (Drive)"' );
+$wt_hub = file_get_contents( AMK_DIR . 'includes/class-hub.php' );
+AMK_Test::ok( false !== strpos( $wt_hub, 'AMK_Progress::parent_html( $cid )' ), 'Parent dashboard uses the progress summary for each linked child' );
+
+// Clean-up of rows for deleted lessons / users.
+foreach ( array( $wt_s, $wt_s2 ) as $u ) {
+	foreach ( $wt_l as $l ) {
+		AMK_Watch::reset( $u, $l );
+	}
+}
+delete_user_meta( $wt_s2, AMK_Player::VIMEO_PROG );
 
 /* ------------------------------------------------------------------ */
 // Clean up.

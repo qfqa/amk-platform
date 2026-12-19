@@ -398,7 +398,7 @@ class AMK_Player {
 		if ( ! self::vimeo_lesson_ok( $lesson ) ) {
 			wp_send_json_error( array( 'code' => 'invalid' ), 400 );
 		}
-		if ( ! amk_user_has_access( $uid, $lesson ) ) {
+		if ( ! amk_user_has_access( $uid, $lesson ) || AMK_Watch::blocked_by( $uid, $lesson ) ) {
 			wp_send_json_error( array( 'code' => 'access' ), 403 );
 		}
 		$v = AMK_Video::vimeo_parts( $lesson );

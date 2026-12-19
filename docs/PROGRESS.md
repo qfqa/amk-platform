@@ -98,9 +98,28 @@
   - Fix: on Android the theatre layer is already in full screen, so Drive's frame now gets no full-screen permission. A probe of the real Drive player confirmed that Drive then leaves its Full screen button out and keeps every other control (play, ±10 s, mute, captions, speed, settings). iPhone keeps the button, as before.
   - New checks in theatre.js: the frame's permission on Android and iPhone, and (real Drive) no Full screen button from Drive on Android.
   - ZIP: dist/amk-platform-v1.1.1.zip.
+- v1.2.0 (19 Dec 2026): watch-time tracking and completion rules.
+  - New table {prefix}amk_watch (database version 3): watched ranges stored as merged intervals, unique seconds, %, last position, first/last watched, completed at, how.
+  - Tracking in every player with an API: AMK player (Google Drive video, YouTube), Vimeo, Bunny (player.js). Counts only while playing, tab visible, speed up to 2×; optional "muted the whole time" rule. Heartbeat every 15 s and on pause, end, pagehide and visibilitychange (nonce, logged-in, rate-limited). The server rebuilds the % from the ranges, caps at the length and drops ranges longer than the real time that passed; replayed heartbeats are ignored.
+  - Google Drive's own player: "page open and visible" time only, labelled "Estimated (Drive)" on the lesson page, the Progress report, the CSV and the parent summary. Setting to allow manual completion for Drive lessons.
+  - Lesson length: Vimeo (oEmbed/API), YouTube and Bunny (API key, or the player's own report when an editor's player reports it or two students' players agree), Google Drive (typed H:M:S fields on the lesson; warning on Video links when missing). Shown in the lesson list and on course cards.
+  - Rules in AMK Settings → Learning with a per-course override: minimum % (90), lock Mark complete (on), lock Next lesson (off), no skipping ahead (off, API players only). Friendly "Watched 14:20 of 19:30 (73%)…" text; resume from the last position.
+  - AMK Students → Progress: filters (student, course, class group, dates), per-lesson rows with the ⚠️ Skipped flag, per-student course summaries, CSV (formula-safe), reset / mark complete / undo. Parents see the same summary read only.
+  - Not done: Mux is not a provider in the plugin (needs the client's Mux token). Real Bunny playback was not reachable from the test machine (stand-in only). Real playback still needs a phone check.
+  - Tests: server 767/767; browser watch.js 60/60 (stand-in AMK/Drive player, Bunny player.js stand-in, Drive own player; desktop + Pixel 7 + iPhone layout); full earlier browser suite re-run: run 64, admin-roles 140, access-admin 35, mobile 39, player 108, player-visual 36, custom stand-in 84, custom real 99, theatre stand-in 251, theatre real 257, Vimeo stand-in 127, Vimeo real 92 (all passed).
+  - ZIP: dist/amk-platform-v1.2.0.zip.
 
 ## In progress
-- Waiting for details: "resource categories"; the Instagram link (later).
+- Waiting for details: "resource categories"; the Instagram link (later). (Studio's resource wizard lists the four categories named in the Studio brief: Language Paper 1, Language Paper 2, Literature Paper 1, Literature Paper 2.)
+
+## AMK Studio (requested 19 Dec 2026, brief: AMK-Studio-Prompt.md; designs: amk-design-reference/studio/)
+A full-screen management app at /studio for administrators and the AMK Site Manager, on a REST namespace amk/v1 (nonce, capability, sanitising, rate limits), bundled JS (no CDN), AMK navy/gold with Fraunces + Inter. It is too large for one release, so it ships in phases; each phase is a release with tests, ZIP and a Roman Urdu report.
+- Phase 1 (2.0.0): shell and foundations. /studio template, sidebar with action badges, Site Managers sent to Studio (and kept out of wp-admin), "Open WordPress admin" for admins, REST base with the permission matrix test, toasts, 10-second undo, confirm dialogs, "?" guides. Home (quick actions, Needs your attention, numbers, launch checklist, activity). Courses & videos (courses list, lessons list, lesson editor: Details, Video with live detection and length, Who can watch, Files; new-course wizard; reorder, duplicate, move, publish, delete with undo, autosave, Save & next). Completion rules per course (from 1.2.0).
+- Phase 2: Students (filters, search, CSV, detail tabs Progress / Private folder / Account, add student, CSV import, parents) and Messages (enquiries with reply, reviews to approve, subscribers).
+- Phase 3: Quizzes (up to 10 questions, pass mark, retries, "must pass to complete" with the watch rule), Classes & attendance (groups, masterclasses, term dates, register, attendance % for students and parents, CSV), Announcements (audiences, dashboard + email, schedule, history).
+- Phase 4: Resources wizard (WooCommerce products), Orders & payments (orders, refunds through the Woo API, subscriptions, failed renewals, plans, coupons, Stripe/PayPal status links).
+- Phase 5: Website content (top bar, home, about, contact, social, AQA badge, FAQs, legal, photos; widgets get a "use Studio content" source), Settings cards (payments, feature switches, video services with Test, learning, email, users, Studio), first-login tour and Help centre, screenshots at 390 and 1440 px in docs/studio-screenshots/.
+- Mux: not a provider in the plugin yet (only Google Drive, YouTube, Vimeo, Bunny). Adding it (links, playback, length, direct upload) needs a Mux account and API token from the client; planned with Phase 1's video step once the token is available. Direct upload to Bunny needs the Bunny API key.
 
 ## Notes
 - GitHub push works from the session branch claude/sweet-cray-wh3d7b; releases cannot be created from this session type (ZIPs are kept in dist/).
