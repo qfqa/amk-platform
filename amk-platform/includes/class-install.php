@@ -42,8 +42,12 @@ class AMK_Install {
 	 */
 	public static function maybe_upgrade() {
 		if ( get_option( 'amk_db_version' ) !== AMK_DB_VERSION ) {
+			$from = (string) get_option( 'amk_db_version' );
 			self::create_tables();
 			self::add_roles();
+			if ( '' !== $from && version_compare( $from, '3', '<' ) ) {
+				self::lesson_lengths();
+			}
 			update_option( 'amk_db_version', AMK_DB_VERSION );
 		}
 		if ( ! wp_next_scheduled( 'amk_daily' ) ) {
@@ -101,6 +105,56 @@ class AMK_Install {
 				KEY student (student_id)
 			) $c;"
 		);
+		// 1.2.0: what each student really watched of each lesson.
+		dbDelta(
+			"CREATE TABLE {$wpdb->prefix}amk_watch (
+				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+				user_id bigint(20) unsigned NOT NULL,
+				lesson_id bigint(20) unsigned NOT NULL,
+				course_id bigint(20) unsigned NOT NULL DEFAULT 0,
+				watched_ranges longtext NULL,
+				watched_seconds int(10) unsigned NOT NULL DEFAULT 0,
+				est_seconds int(10) unsigned NOT NULL DEFAULT 0,
+				percent tinyint(3) unsigned NOT NULL DEFAULT 0,
+				last_position int(10) unsigned NOT NULL DEFAULT 0,
+				duration int(10) unsigned NOT NULL DEFAULT 0,
+				estimated tinyint(1) unsigned NOT NULL DEFAULT 0,
+				sessions text NULL,
+				first_watched datetime NULL,
+				last_watched datetime NULL,
+				completed_at datetime NULL,
+				completion_method varchar(20) NOT NULL DEFAULT '',
+				PRIMARY KEY  (id),
+				UNIQUE KEY user_lesson (user_id,lesson_id),
+				KEY course_user (course_id,user_id),
+				KEY last_watched (last_watched)
+			) $c;"
+		);
+	}
+
+	/**
+	 * 1.2.0: lesson lengths typed as text ("12:30") are also saved in seconds, for watch tracking.
+	 */
+	public static function lesson_lengths() {
+		$ids = get_posts(
+			array(
+				'post_type'      => 'amk_lesson',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		);
+		foreach ( $ids as $id ) {
+			if ( '' !== (string) get_post_meta( $id, '_amk_duration_s', true ) ) {
+				continue;
+			}
+			$text = (string) get_post_meta( $id, '_amk_duration', true );
+			$s    = amk_has_placeholder( $text ) ? 0 : AMK_Watch::parse_duration( $text );
+			if ( $s ) {
+				update_post_meta( $id, '_amk_duration_s', $s );
+				update_post_meta( $id, '_amk_duration_src', 'manual' );
+			}
+		}
 	}
 
 	/**

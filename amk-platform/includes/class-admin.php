@@ -523,6 +523,11 @@ class AMK_Admin {
 
 		/* translators: 1: lessons with a video, 2: all lessons */
 		echo '<p class="amk-count"><strong>' . esc_html( sprintf( __( '%1$d of %2$d lessons have a video', 'amk-platform' ), $with, $total ) ) . '</strong></p>';
+		$nolen = AMK_Watch::drive_without_length();
+		if ( $nolen ) {
+			/* translators: %d number of lessons */
+			echo '<div class="notice notice-warning" data-amk-nolength><p>⚠️ ' . esc_html( sprintf( _n( '%d Google Drive lesson has no length. Type its "Video playback time" on the lesson: watch tracking needs it to work out how much a student watched.', '%d Google Drive lessons have no length. Type their "Video playback time" on each lesson: watch tracking needs it to work out how much a student watched.', $nolen, 'amk-platform' ), $nolen ) ) . '</p></div>';
+		}
 		echo '<div class="amk-callout"><h2>' . esc_html__( 'How to add a Google Drive video', 'amk-platform' ) . '</h2><ol>'
 			. '<li>' . esc_html__( 'Upload the video to Google Drive.', 'amk-platform' ) . '</li>'
 			. '<li>' . esc_html__( 'Right-click it → Share → under "General access" choose "Anyone with the link" and role "Viewer".', 'amk-platform' ) . '</li>'
@@ -569,7 +574,7 @@ class AMK_Admin {
 					echo '<option value="' . esc_attr( $k ) . '" ' . selected( $k, $acc, false ) . '>' . esc_html( $lab ) . '</option>';
 				}
 				echo '</select><input type="hidden" name="was_access[' . esc_attr( $l->ID ) . ']" value="' . esc_attr( $acc ) . '"><div class="amk-access-now">' . wp_kses_post( AMK_Access::badge( $l ) ) . '</div>';
-				echo '</td><td>' . ( AMK_Video::has_video( $l->ID ) ? '<span class="amk-ok">✓ ' . esc_html__( 'Video set', 'amk-platform' ) . '</span><br><span class="amk-provider">' . esc_html( AMK_Video::provider_label( $l->ID ) ) . '</span><div class="amk-player-check" data-amk-player-check="' . (int) $l->ID . '">' . AMK_Player::status_html( $l->ID ) . '</div>' : '<span class="amk-no">✗ ' . esc_html__( 'Video coming soon', 'amk-platform' ) . '</span>' ) . '</td></tr>';
+				echo '</td><td>' . ( AMK_Video::has_video( $l->ID ) ? '<span class="amk-ok">✓ ' . esc_html__( 'Video set', 'amk-platform' ) . '</span><br><span class="amk-provider">' . esc_html( AMK_Video::provider_label( $l->ID ) ) . '</span><div class="amk-player-check" data-amk-player-check="' . (int) $l->ID . '">' . AMK_Player::status_html( $l->ID ) . '</div>' . AMK_Watch::length_html( $l->ID ) : '<span class="amk-no">✗ ' . esc_html__( 'Video coming soon', 'amk-platform' ) . '</span>' ) . '</td></tr>';
 			}
 			echo '</tbody></table>';
 		}
@@ -858,6 +863,17 @@ class AMK_Admin {
 					__( 'Hide the title, byline, portrait, Like, Watch later and Share once for all videos with an embed preset: profile picture → Settings → Videos → Embed presets → "+ Add new preset" → tick "Also apply to all existing videos".', 'amk-platform' ),
 					__( 'What the Free plan cannot hide: Vimeo\'s own controls, its Like, Watch later and Share buttons and its logo. The AMK player crops and covers them so they cannot be tapped, but parts of them can show for a moment while the video loads. Creator and higher plans hide the controls and buttons; the logo needs Professional or higher.', 'amk-platform' ),
 					__( 'AMK Settings → Video → Vimeo: optional access token and "Check video", which warns about downloads, privacy, embedding and Vimeo\'s buttons. Full guide: docs/VIDEO-SETUP.md in the plugin folder.', 'amk-platform' ),
+				),
+			),
+			'watch'      => array(
+				__( 'Watch time and completion', 'amk-platform' ),
+				array(
+					__( 'Students\' watched time is measured while the video really plays and the tab is on screen: skipping ahead does not count, watching again is not counted twice, and normal speeds up to 2× count. The page tells them, for example: "Watched 14:20 of 19:30 (73%). Watch at least 90% to complete this lesson."', 'amk-platform' ),
+					__( 'AMK Settings → Learning: the minimum to complete (90%), "Lock Mark complete until reached" (on), "Lock Next lesson until this lesson is complete" (off), "Prevent skipping ahead" (off) and the mute rule. A course can have its own rules (the "Watch tracking" fields on the course screen).', 'amk-platform' ),
+					__( 'Every lesson needs its length. Vimeo, YouTube (with the Google API key) and Bunny Stream (with the Bunny API key) lengths are filled in by themselves; type Google Drive lengths in "Video playback time" (hours, minutes, seconds) on the lesson screen. AMK Learning → Video links shows ⚠️ for Drive lessons without one. Opening a YouTube or Bunny lesson once while logged in as an admin also saves its length.', 'amk-platform' ),
+					__( 'Google Drive\'s own player does not tell the website what was played. When it is used (the AMK player is off or falls back), the time the lesson was open on screen is counted instead and labelled "Estimated (Drive)" everywhere. AMK Settings → Learning can let students complete Drive lessons by hand.', 'amk-platform' ),
+					__( 'AMK Students → Progress: filter by student, course, class group and date; see each lesson\'s length, watched time, %, first and last watched and how it was completed. ⚠️ Skipped marks lessons completed below the minimum (before tracking began in 1.2.0, or by an admin) or passed over. Download the CSV, reset a lesson, or mark it complete for a student.', 'amk-platform' ),
+					__( 'Linked parents see the same summary (read only) on their dashboard.', 'amk-platform' ),
 				),
 			),
 			'folders'    => array(

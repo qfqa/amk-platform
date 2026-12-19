@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ Everything the AMK English Tutoring website needs, built on free plugins:
 == Installation ==
 
 1. Install and activate: Elementor, WooCommerce, WooCommerce Stripe Payment Gateway, WooCommerce PayPal Payments, Subscriptions for WooCommerce (WP Swings), and the Hello Elementor theme (all free).
-2. Upload `amk-platform-v1.1.1.zip` in Plugins → Add New → Upload Plugin and activate it.
+2. Upload `amk-platform-v1.2.0.zip` in Plugins → Add New → Upload Plugin and activate it.
 3. Go to **AMK Settings → Setup** and click **Build my website**.
 4. Work through **AMK Settings → Overview → What's left to do**.
 5. Payments: see `docs/SETUP-PAYMENTS.md`.
@@ -64,6 +64,9 @@ AMK Settings → Setup → "Sample content" → **Delete sample content**. It mo
 No. Text you changed in Elementor is never replaced. Only untouched default text can be refreshed, and you can undo that.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+New: real watch-time tracking. Students must watch at least 90% of a lesson video (you can change this in AMK Settings → Learning, or per course) before "Mark complete" opens. New report: AMK Students → Progress, with CSV and reset; parents see a summary on their dashboard. Type the length of each Google Drive lesson in "Video playback time" (AMK Learning → Video links shows which are missing). Lessons completed before this update still count but are flagged "Skipped" in the report. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 = 1.1.1 =
 Fix for the Drive theatre on Android phones: Drive's own Full screen button is gone from the video. It made Drive switch to its cramped layout (seek bar along the top, the video dimmed, buttons scattered). The theatre already fills the screen, so nothing is lost. Portrait and iPhone are unchanged apart from that button. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
@@ -105,6 +108,18 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: watch-time tracking. Only the seconds really played count: each stretch is kept as a range of the video and ranges are merged, so seeking forward adds nothing and watching again is not counted twice. Time counts while the video plays at normal speed up to 2×, with the tab on screen; with the optional mute rule, playing muted at 0 volume the whole time does not count.
+* The page sends a heartbeat every 15 seconds and on pause, end, leaving the page and hiding the tab (logged-in students only, nonce, rate limit). The server works the percentage out again from the ranges (a percentage sent by a browser is ignored), caps everything at the lesson's length, refuses more video than could have played since the previous heartbeat (2× plus 5 seconds), and ignores a heartbeat sent again. New table {prefix}amk_watch: watched ranges, watched seconds, percent, last position, first/last watched, completed at and how.
+* Players: the AMK player for Google Drive, YouTube and Vimeo (Plyr, or the browser's own controls), and Bunny Stream through its player.js messages. Google Drive's own player (AMK player off, or a fallback) and YouTube without the AMK player report nothing: for those, the time the lesson was open and on screen is counted and labelled "Estimated (Drive)" on the page, in the report, the CSV and the parent view.
+* Resume: lessons open at the last position (all players with an API). Vimeo progress saved by 1.1.0 is carried over.
+* Lesson length: Vimeo (oEmbed), YouTube (YouTube Data API with the Google API key) and Bunny Stream (its video API with the new Bunny API key setting) are fetched and saved on the lesson. Google Drive lengths are typed in the new "Video playback time" fields (hours, minutes, seconds, checked when saved); AMK Learning → Video links warns about Drive lessons without one. A length reported by a player is saved when an editor's player reports it or two students' players agree. Lengths show in the lesson list (admin and the lesson sidebar) and on course cards.
+* AMK Settings → Learning (with a per-course override): minimum watched to complete (90%), "Lock Mark complete until reached" (on), "Lock Next lesson until this lesson is complete" (off), "Prevent skipping ahead beyond the furthest watched point" (off; players with an API), the mute rule (off), and "allow Mark complete without the minimum" for Google Drive lessons (off).
+* Students see a bar and a plain line under the video, for example "Watched 14:20 of 19:30 (73%). Watch at least 90% to complete this lesson." "Mark complete" stays locked (and is refused by the server) until the minimum; it is highlighted once reached. With Lock Next lesson, later lessons show a lock card with a button to the lesson to finish first, and their files and video are refused. The course bar counts lessons completed under these rules.
+* New: AMK Students → Progress. Filters for student, course, class group and dates; a summary per student and course; per lesson the length, watched time, %, first and last watched, completed (yes/no and how). ⚠️ Skipped marks lessons completed below the minimum (before tracking began, or by an admin) and lessons passed over while a later one is complete. CSV download (cells guarded against spreadsheet formulas). Reset a lesson, mark it complete or undo (nonce and capability checks).
+* Parents linked to a student see each course's summary and lessons, read only, on their dashboard.
+* Lessons completed before 1.2.0 stay complete and count in the course bar; the report shows them as "Before watch tracking", flagged Skipped when less than the minimum was watched.
 
 = 1.1.1 =
 * Fix: Drive theatre on Android. Drive's own Full screen button (inside the video) put Drive's frame alone in full screen at the screen's height, about 360 px in landscape, where Drive uses its phone-landscape layout: seek bar along the top, the whole video dimmed and the buttons scattered. The 484 px frame from 1.0.11 cannot apply to an element in full screen. On Android the theatre itself is already in full screen, so Drive's frame now gets no full-screen permission and Drive leaves the button out; every other Drive control stays. If the phone leaves full screen, the theatre's own Full screen button (landscape) brings it back, as in 1.0.10.

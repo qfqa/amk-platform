@@ -1023,6 +1023,44 @@ html.amk-cover .amk .amk-container, html.amk-cover .amk.amk-container { padding-
 .amk .amk-player__resumed { position: absolute; left: 12px; top: 12px; z-index: 4; padding: 6px 12px; border-radius: 999px; background: rgba(18, 35, 63, .9); color: #fff; font-size: 14px; pointer-events: none; }
 .amk .amk-player__nudge { margin: 12px 0 0; padding: 10px 14px; border-left: 4px solid #F2B035; background: #FDF0D5; color: #12233F; border-radius: 6px; }
 .amk .amk-btn--nudge { box-shadow: 0 0 0 4px rgba(242, 176, 53, .55); background: #F2B035; color: #12233F; border-color: #F2B035; }
+/* Watch-time panel (1.2.0): under the video. */
+.amk .amk-watch { margin: 14px 0 0; padding: 14px 16px; border: 1px solid var(--amk-border); border-radius: var(--amk-r); background: #fff; }
+.amk .amk-watch__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-bottom: 10px; }
+.amk .amk-watch__title { font-weight: 700; color: var(--amk-navy); font-size: 15px; }
+.amk .amk-watch__tag { display: inline-block; padding: 3px 10px; border-radius: 999px; background: #FDF0D5; color: #6B4A06; font-size: 12px; font-weight: 700; letter-spacing: .02em; cursor: help; }
+.amk .amk-watch__bar { position: relative; height: 10px; border-radius: 999px; background: var(--amk-border); overflow: visible; }
+.amk .amk-watch__bar > span { display: block; height: 100%; max-width: 100%; border-radius: 999px; background: var(--amk-teal); transition: width .4s ease; }
+.amk .amk-watch__min { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--amk-navy); border-radius: 2px; }
+.amk .amk-watch__msg { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--amk-text, #1E2A3F); overflow-wrap: anywhere; }
+.amk .amk-watch.is-ready .amk-watch__bar > span { background: var(--amk-teal); }
+.amk .amk-watch--estimated .amk-watch__bar > span { background: repeating-linear-gradient(45deg, var(--amk-teal), var(--amk-teal) 6px, #2F9A90 6px, #2F9A90 12px); }
+.amk .amk-watch__noskip { margin: 8px 0 0; padding: 8px 12px; border-left: 4px solid var(--amk-gold); background: #FDF0D5; color: #12233F; border-radius: 6px; font-size: 14px; }
+.amk .amk-btn.is-locked { gap: 6px; }
+.amk .amk-btn.is-locked[disabled], .amk a.amk-btn.is-locked { opacity: .6; cursor: not-allowed; transform: none; box-shadow: none; }
+.amk a.amk-btn.is-locked:not([href]) { pointer-events: none; }
+.amk .amk-btn.is-locked .amk-icon { width: 14px; height: 14px; flex: 0 0 auto; }
+.amk .amk-lessons__item.is-locked { opacity: .65; }
+@media (max-width: 600px) {
+	.amk .amk-watch { margin-top: 10px; padding: 12px; border-radius: 10px; }
+	.amk .amk-watch__msg { font-size: 14px; }
+	.amk .amk-panel__actions .amk-inline-form, .amk .amk-panel__actions .amk-btn { width: 100%; }
+	.amk .amk-panel__actions .amk-btn { justify-content: center; min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) { .amk .amk-watch__bar > span { transition: none; } }
+/* Parent dashboard: a child's progress (read only). */
+.amk .amk-pprog { display: grid; gap: 10px; margin-top: 10px; }
+.amk .amk-pprog__course { border: 1px solid var(--amk-border); border-radius: 10px; background: #fff; }
+.amk .amk-pprog__course > summary { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 12px 14px; cursor: pointer; list-style: none; }
+.amk .amk-pprog__course > summary::-webkit-details-marker { display: none; }
+.amk .amk-pprog__name { font-weight: 700; color: var(--amk-navy); }
+.amk .amk-pprog__sum { font-size: 14px; color: var(--amk-muted); }
+.amk .amk-pprog__flag { color: var(--amk-red-text); font-weight: 600; }
+.amk .amk-pprog__list { margin: 0; padding: 0 14px 12px; list-style: none; display: grid; gap: 8px; }
+.amk .amk-pprog__row { display: grid; gap: 2px; padding-top: 8px; border-top: 1px solid var(--amk-border); font-size: 14px; }
+.amk .amk-pprog__lesson { font-weight: 600; }
+.amk .amk-pprog__row.is-done .amk-pprog__lesson::before { content: "✓ "; color: var(--amk-teal-text); }
+.amk .amk-pprog__meta { color: var(--amk-muted); overflow-wrap: anywhere; }
+.amk .amk-pprog__note { font-size: 13px; margin: 4px 0 0; }
 /* Locked / "video coming soon": the box grows with its content, never a fixed ratio or height. */
 .amk .amk-lockcard { position: relative; overflow: hidden; border-radius: var(--amk-r-lg); background: var(--amk-deep); color: #fff; }
 .amk .amk-lockcard__in { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 32px 20px; text-align: center; }

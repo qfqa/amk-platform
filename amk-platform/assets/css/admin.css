@@ -121,3 +121,15 @@
 .amk-key-test__result { margin-top: 8px; }
 .amk-key-help li { margin-bottom: 6px; }
 .amk-key-note { margin: 12px 0 0; padding: 10px 14px; background: #FFF8E8; border-left: 4px solid #F2B035; color: #1d2327; max-width: 960px; }
+
+/* AMK Students → Progress (1.2.0). */
+.amk-progress-admin .amk-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin: 12px 0 16px; }
+.amk-progress-admin .amk-filters label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.amk-progress-admin .amk-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #FDF0D5; color: #6B4A06; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.amk-progress-admin .amk-no { color: #912018; font-weight: 600; }
+.amk-progress-admin .amk-row-flag td:first-child { box-shadow: inset 4px 0 0 #D63638; }
+.amk-progress-admin .amk-inline { display: inline-block; margin: 0 4px 4px 0; }
+.amk-progress-admin .amk-course-title { margin-top: 28px; }
+.amk-hms { display: inline-flex; align-items: center; gap: 4px; }
+.amk-hms input { width: 4.2em; text-align: center; }
+.amk-length--missing { color: #912018; font-weight: 600; }

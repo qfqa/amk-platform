@@ -304,7 +304,16 @@ function inspect() {
 			if ( null === $b['log'] ) { delete_option( AMK_Player::LOG_OPTION ); } else { update_option( AMK_Player::LOG_OPTION, $b['log'], false ); }
 		` );
 	};
-	const setProgress = ( pos, seenN ) => wp( `update_user_meta( ${ setup.stuUser }, AMK_Player::VIMEO_PROG, array( ${ setup.stu.id } => array( 'pos' => ${ pos }, 'dur' => 61.8, 'seen' => str_repeat( '1', ${ seenN } ) . str_repeat( '0', ${ 100 - seenN } ), 't' => time() ) ) );` );
+	// 1.2.0: progress is the watch-time row (watched ranges, last position) against the lesson's length.
+	const setProgress = ( pos, seenN ) => wp( `
+		AMK_Watch::reset( ${ setup.stuUser }, ${ setup.stu.id } );
+		if ( ${ REAL ? 'false' : 'true' } || ! AMK_Watch::duration( ${ setup.stu.id } ) ) { AMK_Watch::set_duration( ${ setup.stu.id }, 62, 'manual' ); }
+		$len = AMK_Watch::duration( ${ setup.stu.id } );
+		$w = AMK_Watch::get( ${ setup.stuUser }, ${ setup.stu.id } );
+		$w['ranges'] = ${ seenN } ? array( array( 0, (int) floor( $len * ${ seenN } / 100 ) ) ) : array();
+		$w['last_position'] = ${ pos };
+		$w['first_watched'] = $w['last_watched'] = current_time( 'mysql', true );
+		AMK_Watch::put( AMK_Watch::recount( $w, $len ) );` );
 	const host = new URL( BASE ).hostname;
 	const login = async ( ctx, who ) => ctx.addCookies( [ { name: setup.cookieName, value: setup.cookies[ who ], domain: host, path: '/' } ] );
 
@@ -490,8 +499,8 @@ function inspect() {
 					// 7. Progress saved on pause; resume on the next visit.
 					await P( () => document.querySelector( '[data-amk-custom="vimeo"]' ).amkPlyr.pause() );
 					await sleep( 1500 );
-					const saved = JSON.parse( wp( `echo wp_json_encode( AMK_Player::vimeo_progress( ${ setup.stuUser }, ${ setup.stu.id } ) );` ) || 'null' );
-					ok( saved && saved.pos > 20 && saved.dur > 60 && saved.seen.indexOf( '1' ) >= 0, 'Position and the watched parts saved for the student (' + ( saved ? saved.pos + ' s, ' + ( saved.seen.match( /1/g ) || [] ).length + '% watched' : '-' ) + ')' );
+					const saved = JSON.parse( wp( `echo wp_json_encode( AMK_Watch::get( ${ setup.stuUser }, ${ setup.stu.id } ) );` ) || 'null' );
+					ok( saved && saved.exists && saved.last_position > 20 && saved.watched_seconds > 0 && saved.ranges.length, 'Position and the watched parts saved for the student (' + ( saved ? saved.last_position + ' s, ' + saved.watched_seconds + ' s watched, ' + JSON.stringify( saved.ranges ) : '-' ) + ')' );
 					setProgress( 30, 10 );
 					await open( page, setup.stu.url );
 					const resumed = await until( () => P( () => document.querySelector( '[data-amk-custom="vimeo"]' ).getAttribute( 'data-amk-resumed' ) ), 20000 );
@@ -507,16 +516,22 @@ function inspect() {
 					setProgress( 0, 87 );
 					await open( page, setup.stu.url );
 					await until( () => P( () => document.querySelector( '[data-amk-custom="vimeo"]' ).getAttribute( 'data-amk-ready' ) ), 20000 );
-					ok( ! ( await page.locator( btn ).first().evaluate( ( b ) => b.classList.contains( 'amk-btn--nudge' ) ) ), '87 % watched: not yet highlighted' );
+					ok( ! ( await page.locator( btn ).first().evaluate( ( b ) => b.classList.contains( 'amk-btn--nudge' ) || ! b.disabled ) ), '87 % watched: "Mark complete" still locked, not highlighted' );
 					await P( () => {
 						const p = document.querySelector( '[data-amk-custom="vimeo"]' ).amkPlyr;
 						p.currentTime = p.duration * 0.865;
 					} );
 					await sleep( 600 );
 					await P( () => document.querySelector( '[data-amk-custom="vimeo"]' ).amkPlyr.play() );
-					const nudged = await until( () => page.locator( btn ).first().evaluate( ( b ) => b.classList.contains( 'amk-btn--nudge' ) ), 12000 );
-					ok( nudged, 'Watching on past 90 % highlights "Mark complete"' );
-					const skipped = await P( () => document.querySelector( '[data-amk-custom="vimeo"]' ).getAttribute( 'data-amk-watched-pct' ) );
+					await until( () => P( () => {
+						const p = document.querySelector( '[data-amk-custom="vimeo"]' ).amkPlyr;
+						return p.currentTime >= p.duration * 0.93;
+					} ), 15000 );
+					await P( () => document.querySelector( '[data-amk-custom="vimeo"]' ).amkPlyr.pause() );
+					// The heartbeat sent on pause brings the server's count back to the page.
+					const nudged = await until( () => page.locator( btn ).first().evaluate( ( b ) => b.classList.contains( 'amk-btn--nudge' ) && ! b.disabled ), 10000 );
+					ok( nudged, 'Watching on past 90 % unlocks and highlights "Mark complete"' );
+					const skipped = await P( () => document.querySelector( '[data-amk-watch]' ).getAttribute( 'data-amk-pct' ) );
 					ok( Number( skipped ) >= 90 && Number( skipped ) <= 95, 'Only the parts really played count (' + skipped + '%; jumping ahead does not count)' );
 				} else {
 					if ( 'plays' === state ) {
@@ -535,7 +550,8 @@ function inspect() {
 					const nudged = await until( () => page.locator( btn ).first().evaluate( ( b ) => b.classList.contains( 'amk-btn--nudge' ) ), 5000 );
 					ok( nudged, '91 % watched on an earlier visit: "Mark complete" highlighted' );
 				}
-				ok( 1 === ( await page.locator( '.amk-player__nudge' ).count() ), 'A short note says the lesson can be marked complete' );
+				const wmsg = await P( () => ( document.querySelector( '[data-amk-watch-msg]' ) || {} ).textContent || '' );
+				ok( /You can mark this lesson complete\./.test( wmsg ), 'The line under the video says the lesson can be marked complete ("' + wmsg + '")' );
 				await page.locator( btn ).first().scrollIntoViewIfNeeded();
 				await shot( page, `vimeo-${ label }-6-mark-complete` );
 				ok( 0 === vimeoNav.length, 'Nothing opened vimeo.com (' + vimeoNav.join( ', ' ) + ')' );

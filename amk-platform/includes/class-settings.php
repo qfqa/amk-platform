@@ -83,6 +83,14 @@ class AMK_Settings {
 			'bunny_token_key'      => '',
 			'vimeo_token'          => '',
 			'bunny_library_id'     => '',
+			'bunny_api_key'        => '',
+			// Watch tracking (1.2.0).
+			'watch_min_pct'        => 90,
+			'watch_lock_complete'  => '1',
+			'watch_lock_next'      => '0',
+			'watch_no_skip'        => '0',
+			'watch_muted'          => '0',
+			'watch_drive_manual'   => '0',
 			'folder_types'         => 'docx,pdf,jpg,png',
 			'folder_max_mb'        => 10,
 			'folder_path_outside'  => '',
@@ -256,6 +264,18 @@ class AMK_Settings {
 					'vimeo_token'         => array( 'password', __( 'Vimeo access token (optional)', 'amk-platform' ), __( 'Vimeo videos play in the AMK player without a token. The token is only used by "Check video" below, to read a video\'s privacy, download and embed settings. Administrators only; it is never sent to visitors.', 'amk-platform' ) ),
 					'bunny_library_id'    => array( 'text', __( 'Bunny Stream library ID (optional)', 'amk-platform' ) ),
 					'bunny_token_key'     => array( 'password', __( 'Bunny Stream token authentication key (optional, enables signed video links)', 'amk-platform' ) ),
+					'bunny_api_key'       => array( 'password', __( 'Bunny Stream API key (optional)', 'amk-platform' ), __( 'Only used to read each Bunny video\'s length for watch tracking (Bunny → Stream → your library → API → API Key). Administrators only; never sent to visitors. Without it, the length is taken from the player or typed on the lesson.', 'amk-platform' ) ),
+				),
+			),
+			'learning'      => array(
+				'title'  => __( 'Learning', 'amk-platform' ),
+				'fields' => array(
+					'watch_min_pct'       => array( 'number', __( 'Minimum watched to complete a lesson (%)', 'amk-platform' ), __( 'Only the parts of the video really played count: skipping ahead does not, and watching a part again is not counted twice. Playback up to 2× speed counts. Default 90.', 'amk-platform' ) ),
+					'watch_lock_complete' => array( 'checkbox', __( 'Lock "Mark complete" until the minimum is reached', 'amk-platform' ) ),
+					'watch_lock_next'     => array( 'checkbox', __( 'Lock the next lesson until this lesson is complete', 'amk-platform' ) ),
+					'watch_no_skip'       => array( 'checkbox', __( 'Stop students skipping ahead beyond the furthest point they have watched', 'amk-platform' ), __( 'AMK player and Bunny Stream only. Google Drive\'s own player cannot be controlled by the website.', 'amk-platform' ) ),
+					'watch_muted'         => array( 'checkbox', __( 'Do not count a visit in which the video stayed muted (or at volume 0) the whole time', 'amk-platform' ) ),
+					'watch_drive_manual'  => array( 'checkbox', __( 'Google Drive player: allow "Mark complete" without the minimum', 'amk-platform' ), __( 'Google Drive\'s own player does not tell the website what was played, so for those lessons only the time the lesson page was open and visible is counted, labelled "Estimated (Drive)". With this on, students can mark any Google Drive lesson complete themselves (the AMK player can fall back to Drive\'s own player at any time). Their watched time is still recorded and shown in the report.', 'amk-platform' ) ),
 				),
 			),
 			'payments'      => array(
@@ -396,6 +416,9 @@ class AMK_Settings {
 			$types               = array_filter( array_map( 'trim', explode( ',', strtolower( $out['folder_types'] ) ) ) );
 			$out['folder_types'] = implode( ',', array_intersect( $types, $allowed ) );
 		}
+		if ( isset( $out['watch_min_pct'] ) ) {
+			$out['watch_min_pct'] = (int) $out['watch_min_pct'] ? min( 100, max( 1, (int) $out['watch_min_pct'] ) ) : 90;
+		}
 		if ( isset( $out['folder_max_mb'] ) ) {
 			$out['folder_max_mb'] = min( 100, max( 1, (int) $out['folder_max_mb'] ) );
 		}
@@ -440,7 +463,23 @@ class AMK_Settings {
 			self::render_video_help();
 			self::render_vimeo_help();
 		}
+		if ( 'learning' === $tab ) {
+			self::render_learning_help();
+		}
 		echo '</div>';
+	}
+
+	/**
+	 * AMK Settings → Learning: how watch tracking works.
+	 */
+	private static function render_learning_help() {
+		echo '<div class="amk-callout"><h2>' . esc_html__( 'How watch tracking works', 'amk-platform' ) . '</h2><ul class="ul-disc">'
+			. '<li>' . esc_html__( 'For logged-in students the website records which seconds of each lesson video were really played. Skipping ahead does not count, watching a part again is not counted twice, and time only counts while the video plays and the page is on screen.', 'amk-platform' ) . '</li>'
+			. '<li>' . esc_html__( 'Exact for the AMK player (YouTube, Vimeo, Google Drive with the API key) and Bunny Stream. Google Drive\'s own player (no API key, or on phones in the theatre) does not tell the website what was played: there only the time the page was open and visible is counted, always labelled "Estimated (Drive)".', 'amk-platform' ) . '</li>'
+			. '<li>' . esc_html__( 'A lesson needs its length to work out the percentage. Vimeo lengths are read automatically; YouTube lengths with the Google API key (with "YouTube Data API v3" switched on) or from the player; Bunny with the Bunny Stream API key; Google Drive lengths are typed on the lesson under "Video playback time". Video links shows the lessons that still need one.', 'amk-platform' ) . '</li>'
+			. '<li>' . esc_html__( 'Each course can use its own rules: edit the course → Details.', 'amk-platform' ) . '</li>'
+			. '<li>' . esc_html__( 'Reports: AMK Students → Progress. Linked parents see the same summary on their dashboard.', 'amk-platform' ) . '</li>'
+			. '</ul></div>';
 	}
 
 	/**
