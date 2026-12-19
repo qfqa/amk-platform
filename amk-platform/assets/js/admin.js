@@ -163,8 +163,19 @@
 	}
 
 	// Video links: work out the provider from the pasted link (same rules as AMK_Video::detect()).
-	function detectProvider( value ) {
+	// A pasted embed code (<iframe src="…">) counts as its address, as on the server (AMK_Video::clean_input).
+	function cleanInput( value ) {
 		var v = String( value || '' ).trim();
+		var m;
+		if ( /<iframe/i.test( v ) && ( m = v.match( /<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/i ) ) ) {
+			v = m[ 2 ].replace( /&amp;/g, '&' ).trim();
+		} else if ( v.indexOf( '<' ) !== -1 && ( m = v.match( /https?:\/\/[^\s"'<>]+/i ) ) ) {
+			v = m[ 0 ].replace( /&amp;/g, '&' );
+		}
+		return 0 === v.indexOf( '//' ) ? 'https:' + v : v;
+	}
+	function detectProvider( value ) {
+		var v = cleanInput( value );
 		var host;
 		if ( ! v ) {
 			return '';
@@ -199,6 +210,13 @@
 			var out = input.parentNode.querySelector( '[data-amk-detected]' );
 			var names = cfg.providers || {};
 			var run = function () {
+				// A pasted embed code is replaced by its address, so the field shows what will be saved.
+				if ( input.value.indexOf( '<' ) !== -1 ) {
+					var clean = cleanInput( input.value );
+					if ( clean && clean.indexOf( '<' ) === -1 ) {
+						input.value = clean;
+					}
+				}
 				var p = detectProvider( input.value );
 				if ( p && select ) {
 					select.value = p;
@@ -250,6 +268,38 @@
 					nonce: box.getAttribute( 'data-nonce' ),
 					lesson: sel ? sel.value : '',
 					key: input ? input.value : ''
+				},
+				function ( data ) {
+					btn.disabled = false;
+					// The HTML is built and escaped on the server.
+					out.innerHTML = data && data.html ? data.html : '';
+					if ( ! out.innerHTML ) {
+						out.textContent = cfg.checkFail || 'The check did not finish.';
+					}
+				}
+			);
+		} );
+	}
+
+	/* AMK Settings → Video → Vimeo → "Check video" (1.1.0). */
+	function initVimeoTest() {
+		var box = document.querySelector( '[data-amk-vimeo-test]' );
+		if ( ! box ) {
+			return;
+		}
+		var btn = box.querySelector( '[data-amk-vimeo-test-run]' );
+		var out = box.querySelector( '[data-amk-vimeo-test-result]' );
+		var sel = document.getElementById( 'amk-vimeo-test-lesson' );
+		btn.addEventListener( 'click', function () {
+			var input = document.getElementById( 'amk-vimeo_token' );
+			btn.disabled = true;
+			out.textContent = cfg.checking || 'Checking…';
+			post(
+				{
+					action: 'amk_vimeo_test',
+					nonce: box.getAttribute( 'data-nonce' ),
+					lesson: sel ? sel.value : '',
+					token: input ? input.value : ''
 				},
 				function ( data ) {
 					btn.disabled = false;
@@ -318,6 +368,7 @@
 		initMedia();
 		initVideoDetect();
 		initKeyTest();
+		initVimeoTest();
 		initPlayerChecks();
 		initSortable();
 		initConfirm();

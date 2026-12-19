@@ -88,3 +88,26 @@ Since 1.0.9, Drive gets a tall frame in portrait, so it shows its own phone cont
 it is built at least 420 px tall and scaled down to the screen (about 98 % on a Pixel 7, 94 % on an iPhone 15),
 so its controls are drawn very slightly smaller. Emulation is not a real phone: Safari's toolbars, the iPhone's notch area and Android's
 real Back gesture still need a check on real phones.
+
+
+## Vimeo (v1.1.0): `vimeo/`
+
+Made by `amk-platform/tests/browser/vimeo.js` (desktop Chrome 1440 px, Android Pixel 7, iPhone 15 WebKit).
+
+- `vimeo/`: the real Vimeo player (public video vimeo.com/76979871, an Enterprise account).
+  - Screens:
+    - `1-ready`: AMK controls, Vimeo thumbnail as poster, no title.
+    - `3-speed-menu`
+    - `4-fullscreen`
+    - `6-mark-complete`: highlighted from saved progress.
+    - `7-error`: missing video.
+    - `locked`: the lock card for a visitor.
+  - Vimeo refused to stream the video to the automated test browser (its own player reports a PlaybackError, also without the AMK player), so `2-playback-error` shows the AMK player's message.
+  - Playing has to be checked on a real phone.
+- `vimeo/standin/`: Vimeo's player script and page replaced by a labelled stand-in ("TEST STAND-IN for Vimeo's player"), so playing, seeking, resume and the 90% "Mark complete" highlight are shown too (`2-playing`, `5-resumed`, `6-mark-complete`).
+  - The stand-in draws a title, a vimeo.com link and a control bar where Vimeo's own player has them.
+  - None of them shows in the screenshots: Plyr crops them out of view and the shield covers the rest.
+- On phones the controls take two rows:
+  - top: time · progress bar · total time;
+  - bottom: −10 s, play, +10 s, mute, captions, settings, full screen.
+- The volume slider is hidden on phones (the device buttons set the volume); mute stays.

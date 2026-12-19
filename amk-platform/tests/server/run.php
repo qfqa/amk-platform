@@ -776,8 +776,11 @@ $j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => 'bad', 'less
 AMK_Test::ok( isset( $j['data']['code'] ) && 'nonce' === $j['data']['code'], 'Log: wrong nonce refused' );
 $j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'drive', 'reason' => '<script>' ) );
 AMK_Test::ok( isset( $j['data']['code'] ) && 'invalid' === $j['data']['code'], 'Log: unknown reason refused' );
-$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'vimeo', 'reason' => 'error-4' ) );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'bunny', 'reason' => 'error-4' ) );
 AMK_Test::ok( isset( $j['data']['code'] ) && 'invalid' === $j['data']['code'], 'Log: unknown video kind refused' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'vimeo', 'reason' => 'error-4' ) );
+$j2 = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'drive', 'reason' => 'vm-timeout' ) );
+AMK_Test::ok( 'invalid' === $j['data']['code'] && 'invalid' === $j2['data']['code'], 'Log: Vimeo reasons only with Vimeo, Drive / YouTube reasons only with those' );
 $j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => amk_page_id( 'dashboard' ), 'kind' => 'drive', 'reason' => 'error-4' ) );
 AMK_Test::ok( isset( $j['data']['code'] ) && 'invalid' === $j['data']['code'], 'Log: only lessons' );
 $j = $pk_ajax( array( 'AMK_Player', 'ajax_log' ), array( 'nonce' => $pk_nonce, 'lesson' => $l_stu, 'kind' => 'drive', 'reason' => 'error-4' ) );
@@ -982,7 +985,7 @@ $th_data = (string) wp_scripts()->get_data( 'amk-front', 'data' );
 AMK_Test::ok( false !== strpos( $th_data, '"thFull":"Full screen"' ), 'Translatable string for the theatre\'s Full screen button' );
 AMK_Test::ok( false !== strpos( $th_data, 'Close video' ) && false !== strpos( $th_data, 'Rotate your phone for full screen' ) && false !== strpos( $th_data, 'Video: %s' ), 'Translatable strings for ✕, the rotate hint and the dialog name' );
 $js = file_get_contents( AMK_DIR . 'assets/js/amk.js' );
-AMK_Test::ok( false !== strpos( $js, "'(max-width: 1024px) and (pointer: coarse)'" ) && false !== strpos( $js, 'initCustomPlayer, initTheatre, initPlayer' ) && false !== strpos( $js, "initTheatre( box.parentNode || doc );\n\t\t\t\tinitPlayer( box.parentNode || doc );" ), 'amk.js: theatre only for a touch screen (pointer: coarse) up to 1024 px, set up before the inline player and after a fallback' );
+AMK_Test::ok( false !== strpos( $js, "'(max-width: 1024px) and (pointer: coarse)'" ) && false !== strpos( $js, 'initCustomPlayer, initVimeo, initTheatre, initPlayer' ) && false !== strpos( $js, "initTheatre( box.parentNode || doc );\n\t\t\t\tinitPlayer( box.parentNode || doc );" ), 'amk.js: theatre only for a touch screen (pointer: coarse) up to 1024 px, set up before the inline player and after a fallback' );
 AMK_Test::ok( false !== strpos( $js, "'role', 'dialog'" ) && false !== strpos( $js, "'aria-modal', 'true'" ) && false !== strpos( $js, "setAttribute( 'inert', '' )" ) && false !== strpos( $js, "'Escape' === e.key" ) && false !== strpos( $js, 'history.pushState( { amkTheatre: 1 }' ) && false !== strpos( $js, "addEventListener( 'popstate', onPop )" ), 'amk.js: dialog, aria-modal, inert page, Esc, Back button (history state)' );
 AMK_Test::ok( false !== strpos( $js, 'layer.requestFullscreen' ) && false !== strpos( $js, '! isIphone()' ) && false !== strpos( $js, 'THEATRE_WAIT = 300' ) && false !== strpos( $js, "iframe.setAttribute( 'src', 'about:blank' )" ) && false !== strpos( $js, "whenSettled( function () {\n\t\t\t\t\t\t\tbuild();" ), 'amk.js: full screen (not on iPhone), frame built after the layer settles, 300 ms settle on turning, frame removed on close' );
 // 1.0.10: turning the phone never loads Drive again (that restarted the video); full screen comes back with a button in landscape.
@@ -1899,6 +1902,219 @@ $r = amk_test_run( array( 'AMK_Features', 'save' ) );
 $_POST = $_REQUEST = array();
 AMK_Test::ok( 0 === strpos( $r, 'die:' ) && array() === AMK_Features::off_list(), 'Members cannot change the switches' );
 amk_test_as( $admin_id );
+
+/* ------------------------------------------------------------------ */
+AMK_Test::section( 'Vimeo 1.1.0: links and embed codes, AMK player only, id by AJAX, progress, Check video' );
+amk_test_as( $admin_id );
+$vm_formats = array(
+	'https://vimeo.com/76979871'                                                       => array( '76979871', '' ),
+	'vimeo.com/76979871'                                                               => array( '76979871', '' ),
+	'https://vimeo.com/76979871/ab12cd34ef'                                            => array( '76979871', 'ab12cd34ef' ),
+	'https://player.vimeo.com/video/76979871?h=AB12cd34ef&badge=0'                     => array( '76979871', 'ab12cd34ef' ),
+	'<div style="padding:56.25% 0 0 0;position:relative;"><iframe src="https://player.vimeo.com/video/76979871?h=ab12cd34ef&amp;badge=0&amp;autopause=0" frameborder="0" allow="autoplay; fullscreen" title="x"></iframe></div><script src="https://player.vimeo.com/api/player.js"></script>' => array( '76979871', 'ab12cd34ef' ),
+	'<iframe src="//player.vimeo.com/video/76979871" width="640"></iframe>'           => array( '76979871', '' ),
+	'https://vimeo.com/showcase/11223344/video/76979871'                               => array( '76979871', '' ),
+	'https://vimeo.com/groups/staffpicks/videos/76979871'                              => array( '76979871', '' ),
+	'https://vimeo.com/channels/staffpicks/76979871'                                   => array( '76979871', '' ),
+	'https://vimeo.com/manage/videos/76979871'                                         => array( '76979871', '' ),
+	'https://vimeo.com/76979871/ab12cd34ef?share=copy'                                 => array( '76979871', 'ab12cd34ef' ),
+	'76979871/ab12cd34ef'                                                              => array( '76979871', 'ab12cd34ef' ),
+	'76979871'                                                                         => array( '76979871', '' ),
+	'https://evil.example/vimeo.com/76979871'                                          => array( '', '' ),
+	'https://vimeo.com.evil.example/76979871'                                          => array( '', '' ),
+	'https://vimeo.com/channels/staffpicks'                                            => array( '', '' ),
+);
+$vm_bad = array();
+foreach ( $vm_formats as $in => $want ) {
+	$r = AMK_Video::parse_vimeo( $in );
+	if ( array( $r['id'], $r['hash'] ) !== $want ) {
+		$vm_bad[] = $in . ' → ' . $r['id'] . '/' . $r['hash'];
+	}
+}
+AMK_Test::ok( ! $vm_bad, 'Vimeo: every link format gives the right id and private hash (vimeo.com/ID, /ID/HASH, player ?h=, full embed code, showcase, groups, channels, manage, bare id); other websites refused' . ( $vm_bad ? ' — ' . implode( '; ', $vm_bad ) : '' ) );
+AMK_Test::eq( AMK_Video::clean_input( '<iframe src="https://player.vimeo.com/video/76979871?h=ab12cd34ef&amp;badge=0"></iframe>' ), 'https://player.vimeo.com/video/76979871?h=ab12cd34ef&badge=0', 'Pasted embed code becomes its address' );
+AMK_Test::eq( AMK_Video::detect( '<iframe src="https://player.vimeo.com/video/76979871"></iframe>' ), 'vimeo', 'Pasted embed code is detected as Vimeo' );
+$l_vm = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'L vm' ), array( '_amk_course_id' => get_post_meta( $l_stu, '_amk_course_id', true ) ) );
+update_post_meta( $l_vm, AMK_Player::VIMEO_META, array( 'code' => 'x' ) );
+AMK_Test::eq( AMK_Video::save( $l_vm, 'drive', '<div><iframe src="https://player.vimeo.com/video/76979871?h=ab12cd34ef&amp;badge=0" frameborder="0"></iframe></div>' ), '', 'Embed code saved (even with "Google Drive" chosen)' );
+AMK_Test::ok( 'vimeo' === AMK_Video::provider( $l_vm ) && '76979871/ab12cd34ef' === get_post_meta( $l_vm, '_amk_video', true ) && array( 'id' => '76979871', 'hash' => 'ab12cd34ef' ) === AMK_Video::vimeo_parts( $l_vm ), 'Saved as Vimeo: id and hash' );
+AMK_Test::ok( '' === get_post_meta( $l_vm, AMK_Player::VIMEO_META, true ), 'A new link clears the saved Vimeo details' );
+AMK_Test::ok( is_protected_meta( '_amk_video_input', 'post' ) && is_protected_meta( AMK_Player::VIMEO_META, 'post' ), 'Pasted link and Vimeo details are protected post meta' );
+AMK_Test::ok( false !== stripos( AMK_Video::save( $l_vm, 'vimeo', 'https://vimeo.com/channels/staffpicks' ), 'Vimeo' ) && '76979871/ab12cd34ef' === get_post_meta( $l_vm, '_amk_video', true ), 'A Vimeo link without a video is refused and the old video kept' );
+$admin_js = file_get_contents( AMK_DIR . 'assets/js/admin.js' );
+AMK_Test::ok( false !== strpos( $admin_js, 'function cleanInput(' ) && false !== strpos( $admin_js, "'amk_vimeo_test'" ), 'admin.js: the link field shows "Detected" for embed codes too, and has the "Check video" button' );
+
+// Fake answers from Vimeo (no network in tests).
+$vm_http  = array();
+$vm_reply = array( 'oembed' => 200, 'account' => 'enterprise', 'api' => 200, 'view' => 'disable', 'embed' => 'whitelist', 'download' => false, 'domains' => array( preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) ) ), 'like' => false, 'logo' => false );
+$vm_ok    = $vm_reply;
+$vm_fake  = function ( $pre, $args, $url ) use ( &$vm_http, &$vm_reply ) {
+	if ( false === strpos( $url, 'vimeo.com' ) ) {
+		return $pre;
+	}
+	$vm_http[] = array( $url, $args );
+	if ( false !== strpos( $url, 'vimeo.com/api/oembed.json' ) ) {
+		$code = $vm_reply['oembed'];
+		$body = 200 === $code ? wp_json_encode( array( 'title' => 'Lesson <b>one</b>', 'account_type' => $vm_reply['account'], 'duration' => 62, 'thumbnail_url' => 'https://i.vimeocdn.com/video/452001751-x_1280' ) ) : '';
+	} elseif ( false !== strpos( $url, '/privacy/domains' ) ) {
+		$code = 200;
+		$body = wp_json_encode( array( 'data' => array_map( function ( $d ) { return array( 'domain' => $d ); }, $vm_reply['domains'] ) ) );
+	} else {
+		$code = $vm_reply['api'];
+		$body = wp_json_encode( array( 'name' => 'x', 'privacy' => array( 'view' => $vm_reply['view'], 'embed' => $vm_reply['embed'], 'download' => $vm_reply['download'] ), 'embed' => array( 'buttons' => array( 'like' => $vm_reply['like'], 'share' => $vm_reply['like'] ), 'logos' => array( 'vimeo' => $vm_reply['logo'] ) ) ) );
+	}
+	return array( 'headers' => array(), 'body' => $body, 'response' => array( 'code' => $code, 'message' => '' ), 'cookies' => array() );
+};
+add_filter( 'pre_http_request', $vm_fake, 10, 3 );
+
+// The lesson page: the AMK player box only, never the id or hash, for anyone.
+$vm_page = function ( $uid ) use ( $l_vm ) {
+	amk_test_as( $uid );
+	$GLOBALS['post'] = get_post( $l_vm );
+	return AMK_Hub::lesson_player( $l_vm );
+};
+$vm_stu = AMK_Test::user( 'amk_free' );
+update_user_meta( $vm_stu, 'amk_manual_enrolled', '1' );
+update_user_meta( $vm_stu, 'amk_manual_end', wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ) );
+AMK_Access::sync_user( $vm_stu );
+$vm_par = AMK_Test::user( 'amk_parent' );
+AMK_Access::link_parent( $vm_par, $vm_stu );
+$vm_free = AMK_Test::user( 'amk_free' );
+foreach ( array( 'custom player on' => 'on', 'custom player off' => 'off' ) as $label => $cp ) {
+	AMK_Test::settings( array( 'custom_player' => $cp ) );
+	$h = $vm_page( $vm_stu );
+	AMK_Test::ok( false !== strpos( $h, 'data-amk-custom="vimeo"' ) && false !== strpos( $h, 'amk-player--vimeo' ) && false === strpos( $h, '76979871' ) && false === strpos( $h, 'ab12cd34ef' ) && false === stripos( $h, 'vimeo.com' ) && false === strpos( $h, '<iframe' ), "Enrolled student ({$label}): AMK player box, no Vimeo id, hash, address or iframe in the HTML" );
+}
+AMK_Test::settings( array( 'custom_player' => 'on' ) );
+preg_match( '#data-amk-nonce="([^"]+)"#', $h, $m );
+AMK_Test::ok( ! empty( $m[1] ) && wp_verify_nonce( $m[1], 'amk_player' ) && false !== strpos( $h, 'data-amk-lesson="' . $l_vm . '"' ) && false !== strpos( $h, 'aspect-ratio:16/9' ) && false !== strpos( $h, '<noscript>' ), 'Box: lesson, nonce, 16:9, a message without JavaScript' );
+foreach ( array( 'visitor' => 0, 'free account' => $vm_free, 'parent' => $vm_par ) as $who => $uid ) {
+	$h = $vm_page( $uid );
+	AMK_Test::ok( false !== strpos( $h, 'amk-player--locked' ) && false === strpos( $h, '76979871' ) && false === strpos( $h, 'data-amk-custom' ) && false === stripos( $h, 'vimeo' ), "Vimeo locked for {$who}: the lock card only, nothing about the video" );
+}
+
+// AJAX: the id only for people who may watch.
+$vm_src = function ( $uid, $nonce = null, $lesson = null ) use ( $pk_ajax, $l_vm ) {
+	amk_test_as( $uid );
+	return $pk_ajax( array( 'AMK_Player', 'ajax_vimeo_source' ), array( 'nonce' => null === $nonce ? wp_create_nonce( 'amk_player' ) : $nonce, 'lesson' => null === $lesson ? $l_vm : $lesson ) );
+};
+$ip_vm                  = $_SERVER['REMOTE_ADDR'];
+$_SERVER['REMOTE_ADDR'] = '198.51.100.' . wp_rand( 1, 250 );
+$j = $vm_src( $vm_stu );
+AMK_Test::ok( ! empty( $j['success'] ) && '76979871' === $j['data']['id'] && 'ab12cd34ef' === $j['data']['hash'] && 0 === strpos( $j['data']['poster'], 'https://i.vimeocdn.com/' ) && true === $j['data']['save'], 'Source: an enrolled student gets the id, hash and poster' );
+foreach ( array( 'visitor' => 0, 'free account' => $vm_free, 'parent' => $vm_par ) as $who => $uid ) {
+	$j = $vm_src( $uid );
+	AMK_Test::ok( empty( $j['success'] ) && 'access' === $j['data']['code'] && false === strpos( wp_json_encode( $j ), '76979871' ), "Source: {$who} is refused, no id" );
+}
+$j = $vm_src( $vm_stu, 'bad' );
+AMK_Test::ok( empty( $j['success'] ) && 'nonce' === $j['data']['code'], 'Source: wrong nonce refused' );
+$j = $vm_src( $vm_stu, null, $l_stu );
+AMK_Test::ok( empty( $j['success'] ) && 'invalid' === $j['data']['code'], 'Source: only for Vimeo lessons (no Drive id through this door)' );
+$l_vm_pub = AMK_Test::post( array( 'post_type' => 'amk_lesson', 'post_title' => 'L vm pub' ), array( '_amk_course_id' => get_post_meta( $l_pub, '_amk_course_id', true ) ) );
+AMK_Video::save( $l_vm_pub, 'vimeo', 'https://vimeo.com/76979871' );
+$j = $vm_src( 0, null, $l_vm_pub );
+AMK_Test::ok( amk_user_has_access( 0, $l_vm_pub ) && ! empty( $j['success'] ) && '76979871' === $j['data']['id'] && false === $j['data']['save'] && 0 == $j['data']['resume'], 'Source: a visitor gets a lesson open to everyone (nothing saved for visitors)' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_vimeo_progress' ), array( 'nonce' => wp_create_nonce( 'amk_player' ), 'lesson' => $l_vm_pub, 'pos' => 10, 'dur' => 60, 'seen' => str_repeat( '1', 100 ) ) );
+AMK_Test::ok( empty( $j['success'] ) && 'nonce' === $j['data']['code'], 'Progress: visitors cannot save' );
+
+// Progress: saved, merged, resumed.
+amk_test_as( $vm_stu );
+$seen1 = str_repeat( '1', 30 ) . str_repeat( '0', 70 );
+$j     = $pk_ajax( array( 'AMK_Player', 'ajax_vimeo_progress' ), array( 'nonce' => wp_create_nonce( 'amk_player' ), 'lesson' => $l_vm, 'pos' => '18.44', 'dur' => '61.85', 'seen' => $seen1 ) );
+AMK_Test::ok( ! empty( $j['success'] ) && 30 === $j['data']['watched'], 'Progress: saved (30% watched)' );
+$seen2 = str_repeat( '0', 50 ) . str_repeat( '1', 50 );
+$pk_ajax( array( 'AMK_Player', 'ajax_vimeo_progress' ), array( 'nonce' => wp_create_nonce( 'amk_player' ), 'lesson' => $l_vm, 'pos' => '40', 'dur' => '61.85', 'seen' => $seen2 . '<script>' ) );
+$p = AMK_Player::vimeo_progress( $vm_stu, $l_vm );
+AMK_Test::ok( 80 === substr_count( $p['seen'], '1' ) && 100 === strlen( $p['seen'] ) && 40.0 === $p['pos'], 'Progress: parts watched in different visits add up (never lost), clean 100-character record' );
+AMK_Player::save_vimeo_progress( $vm_stu, $l_vm, 9999, 61.85, '' );
+AMK_Test::ok( 61.9 === AMK_Player::vimeo_progress( $vm_stu, $l_vm )['pos'] && 80 === substr_count( AMK_Player::vimeo_progress( $vm_stu, $l_vm )['seen'], '1' ), 'Progress: position kept within the video length' );
+AMK_Player::save_vimeo_progress( $vm_stu, $l_vm, 40, 61.85, '' );
+$j = $vm_src( $vm_stu );
+AMK_Test::ok( 40.0 === (float) $j['data']['resume'] && 80 === $j['data']['watched'] && 80 === substr_count( $j['data']['seen'], '1' ), 'Source: returns where the student stopped and what they watched (resume)' );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_vimeo_progress' ), array( 'nonce' => wp_create_nonce( 'amk_player' ), 'lesson' => $l_vm, 'pos' => 1, 'dur' => 60, 'seen' => '' ) );
+amk_test_as( $vm_free );
+$j = $pk_ajax( array( 'AMK_Player', 'ajax_vimeo_progress' ), array( 'nonce' => wp_create_nonce( 'amk_player' ), 'lesson' => $l_vm, 'pos' => 1, 'dur' => 60, 'seen' => '' ) );
+AMK_Test::ok( empty( $j['success'] ) && 'access' === $j['data']['code'] && null === AMK_Player::vimeo_progress( $vm_free, $l_vm ), 'Progress: someone without access cannot save' );
+$all = array();
+for ( $i = 1; $i <= 305; $i++ ) {
+	$all[ 900000 + $i ] = array( 'pos' => 1, 'dur' => 2, 'seen' => '', 't' => $i );
+}
+update_user_meta( $vm_free, AMK_Player::VIMEO_PROG, $all );
+AMK_Player::save_vimeo_progress( $vm_free, $l_vm, 1, 60, '' );
+$all = get_user_meta( $vm_free, AMK_Player::VIMEO_PROG, true );
+AMK_Test::ok( 300 === count( $all ) && isset( $all[ $l_vm ] ) && ! isset( $all[ 900001 ] ), 'Progress: keeps the 300 most recent lessons' );
+$_SERVER['REMOTE_ADDR'] = $ip_vm;
+
+// Front-end code.
+$js  = file_get_contents( AMK_DIR . 'assets/js/amk.js' );
+$css = file_get_contents( AMK_DIR . 'assets/css/amk.css' );
+foreach ( array( 'controls: false', 'title: false', 'byline: false', 'portrait: false', 'badge: false', 'vimeo_logo: false', 'pip: false', 'dnt: true', 'transparent: false', 'customControls: true', 'playsinline: true', 'airplay: false', 'chromecast: false' ) as $want ) {
+	if ( false === strpos( $js, $want ) ) {
+		$vm_bad[] = $want;
+	}
+}
+AMK_Test::ok( ! $vm_bad, 'amk.js: Vimeo embedded with controls=0, title=0, byline=0, portrait=0, badge=0, vimeo_logo=0, pip=0, dnt=1, transparent=0, no AirPlay/Chromecast, playsinline' . ( $vm_bad ? ' — missing ' . implode( ', ', $vm_bad ) : '' ) );
+AMK_Test::ok( false !== strpos( $js, "opts.controls = [ 'play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'captions', 'settings', 'fullscreen' ];" ) && false !== strpos( $js, 'options: [ 0.75, 1, 1.25, 1.5, 2 ]' ) && false !== strpos( $js, 'opts.seekTime = 10;' ), 'amk.js: Vimeo course controls only (play, ±10 s, progress, time, volume, captions, speed 0.75–2, full screen)' );
+AMK_Test::ok( false !== strpos( $js, "'amk_vimeo_source'" ) && false !== strpos( $js, "[ 'click', 'auxclick', 'keydown' ].forEach" ) && false !== strpos( $js, 'amk-vm-shield' ) && false !== strpos( $js, "qsa( root, '[data-amk-custom]:not([data-amk-custom=\"vimeo\"])' )" ) && false !== strpos( $js, 'initCustomPlayer, initVimeo, initTheatre' ), 'amk.js: id asked for by AJAX, links to vimeo.com blocked, shield added, Vimeo kept out of the Drive/YouTube player code' );
+AMK_Test::ok( false !== strpos( $js, 'var VM_NUDGE = 90;' ) && false !== strpos( $js, "'amk_vimeo_progress'" ), 'amk.js: 90% watched highlights "Mark complete", progress saved' );
+AMK_Test::ok( (bool) preg_match( '#\.amk \.amk-player--vimeo \.amk-vm-shield \{ position: absolute; inset: 0; z-index: 2; background: transparent;#', $css ) && false !== strpos( $css, '.amk .amk-player--vimeo .plyr__video-embed iframe { pointer-events: none; }' ) && false !== strpos( $css, '.amk .amk-player--vimeo .plyr__controls, .amk .amk-player--vimeo .plyr__control--overlaid, .amk .amk-player--vimeo .plyr__captions { z-index: 3; }' ), 'Stylesheet: transparent shield over Vimeo, under the AMK controls; Vimeo\'s frame takes no taps' );
+AMK_Test::ok( AMK_Player::valid_reason( 'vm-timeout' ) && AMK_Player::valid_reason( 'vm-privacy' ) && AMK_Player::valid_reason( 'vm-source' ) && AMK_Player::valid_reason( 'vm-playback' ) && ! AMK_Player::valid_reason( 'vm-<x>' ), 'Log: Vimeo reasons accepted' );
+$inline = implode( '', (array) wp_scripts()->get_data( 'amk-front', 'before' ) );
+AMK_Test::ok( false !== strpos( $inline, '"vm":' ) && false !== strpos( $inline, 'Carrying on from' ), 'Player texts for Vimeo (loading, errors, resume, Mark complete note)' );
+
+// Settings: token masked, admins only; "Check video".
+amk_test_as( $admin_id );
+AMK_Test::eq( AMK_Settings::defaults()['vimeo_token'], '', 'No Vimeo token by default' );
+AMK_Test::settings( array( 'vimeo_token' => 'vmtok_secret_0123456789abcdef' ) );
+$vm_http = array();
+$c       = AMK_Player::vimeo_check( $l_vm );
+$urls    = wp_list_pluck( $vm_http, 0 );
+AMK_Test::ok( 'ok' === $c['status'] && in_array( 'https://api.vimeo.com/videos/76979871:ab12cd34ef?fields=name,privacy,embed', $urls, true ) && 'bearer vmtok_secret_0123456789abcdef' === $vm_http[1][1]['headers']['Authorization'], 'Check video: oEmbed, then the API with the token (unlisted video read as id:hash)' . ( 'ok' === $c['status'] ? '' : ' — ' . wp_json_encode( array( $c, $urls ) ) ) );
+AMK_Test::ok( false !== strpos( wp_json_encode( $c['items'] ), 'Downloads are off' ) && false !== strpos( wp_json_encode( $c['items'] ), 'Specific domains' ) && is_array( get_post_meta( $l_vm, AMK_Player::VIMEO_CHECK, true ) ), 'Check video: settings read and saved for the Video links screen' );
+$vm_reply = array_merge( $vm_reply, array( 'download' => true, 'view' => 'anybody', 'embed' => 'private', 'like' => true, 'logo' => true ) );
+$c        = AMK_Player::vimeo_check( $l_vm );
+$txt      = wp_json_encode( $c['items'] );
+AMK_Test::ok( 'fail' === $c['status'] && false !== strpos( $txt, 'Downloads are on' ) && false !== strpos( $txt, 'public on vimeo.com' ) && false !== strpos( $txt, 'Nowhere' ) && false !== strpos( $txt, 'Like, Share' ) && false !== strpos( $txt, 'logo is switched on' ), 'Check video warns: downloads on, public, embedding off, Like/Share on, logo on' );
+$vm_reply = array_merge( $vm_reply, array( 'embed' => 'whitelist', 'domains' => array( 'someone-else.example' ), 'view' => 'disable', 'download' => false ) );
+$c        = AMK_Player::vimeo_check( $l_vm );
+AMK_Test::ok( 'fail' === $c['status'] && false !== strpos( wp_json_encode( $c['items'] ), 'is not on the list' ), 'Check video: this website missing from "Specific domains" → cannot play' );
+$vm_reply = array_merge( $vm_reply, array( 'account' => 'basic', 'domains' => $vm_ok['domains'], 'api' => 401 ) );
+$c        = AMK_Player::vimeo_check( $l_vm );
+$txt      = wp_json_encode( $c['items'] );
+AMK_Test::ok( false !== strpos( $txt, 'Free Vimeo plan' ) && false !== strpos( $txt, 'token is not valid' ), 'Check video: free plan explained honestly; a wrong token is reported' );
+$vm_reply = array_merge( $vm_reply, array( 'oembed' => 404 ) );
+$c        = AMK_Player::vimeo_check( $l_vm );
+AMK_Test::ok( 'fail' === $c['status'] && false !== strpos( wp_json_encode( $c['items'] ), 'cannot find this video' ), 'Check video: video missing or private → cannot play' );
+$vm_reply = array_merge( $vm_reply, array( 'oembed' => 403 ) );
+$c        = AMK_Player::vimeo_check( $l_vm );
+AMK_Test::ok( 'fail' === $c['status'] && false !== strpos( AMK_Player::vimeo_status_html( $l_vm ), 'Vimeo – cannot play yet' ), 'Check video: not allowed on this website → Video links says it cannot play yet' );
+$vm_reply = $vm_ok;
+AMK_Player::vimeo_check( $l_vm );
+$vm_http = array();
+$m1      = AMK_Player::vimeo_meta( $l_vm );
+AMK_Test::ok( ! $vm_http && 'ok' === $m1['code'], 'Vimeo details are saved (no call to Vimeo on every page)' );
+$fields = AMK_Settings::fields();
+$_GET   = array( 'page' => 'amk-settings', 'tab' => 'video' );
+ob_start();
+AMK_Settings::render_page();
+$sp   = ob_get_clean();
+$_GET = array();
+AMK_Test::ok( isset( $fields['video']['fields']['vimeo_token'] ) && 'password' === $fields['video']['fields']['vimeo_token'][0] && false === strpos( $sp, 'vmtok_secret_0123456789abcdef' ) && (bool) preg_match( '#<input type="password" id="[^"]*" name="[^"]*\[vimeo_token\]" value=""#', $sp ), 'Settings: the Vimeo token is a masked field, never printed in the page' );
+AMK_Test::ok( false !== strpos( $sp, 'data-amk-vimeo-test' ) && false !== strpos( $sp, 'Embed presets' ), 'Settings → Video: Vimeo steps (embed preset) and the "Check video" box' );
+$vm_t = function ( $uid, $post ) use ( $pk_ajax ) {
+	amk_test_as( $uid );
+	return $pk_ajax( array( 'AMK_Player', 'ajax_vimeo_test' ), $post );
+};
+$j = $vm_t( $admin_id, array( 'nonce' => wp_create_nonce( 'amk_vimeo_test' ), 'lesson' => $l_vm, 'token' => '' ) );
+AMK_Test::ok( ! empty( $j['success'] ) && false !== strpos( $j['data']['html'], 'ready for the AMK player' ) && false === strpos( $j['data']['html'], 'vmtok_secret' ), 'Check video (settings): result shown, token never sent back' . ( ! empty( $j['success'] ) && false !== strpos( $j['data']['html'], 'ready for the AMK player' ) ? '' : ' — ' . wp_json_encode( $j ) ) );
+$j = $vm_t( $vm_stu, array( 'nonce' => wp_create_nonce( 'amk_vimeo_test' ), 'lesson' => $l_vm, 'token' => '' ) );
+AMK_Test::ok( empty( $j['success'] ), 'Check video: students cannot use it' );
+$j = $vm_t( $admin_id, array( 'nonce' => 'bad', 'lesson' => $l_vm ) );
+AMK_Test::ok( null === $j || empty( $j['success'] ), 'Check video: wrong nonce refused' );
+$j = $vm_t( $admin_id, array( 'nonce' => wp_create_nonce( 'amk_vimeo_test' ), 'lesson' => $l_stu ) );
+AMK_Test::ok( empty( $j['success'] ) && false !== strpos( $j['data']['html'], 'Vimeo video' ), 'Check video: only lessons with a Vimeo video' );
+remove_filter( 'pre_http_request', $vm_fake, 10 );
+AMK_Test::settings( array( 'vimeo_token' => '' ) );
 
 /* ------------------------------------------------------------------ */
 // Clean up.

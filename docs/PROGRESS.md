@@ -80,9 +80,20 @@
   - A probe of the real Drive player found the switch at 481 px: from there Drive shows one row of buttons at the bottom, the seek bar just above, only a 110 px bottom strip shaded. The landscape frame is now built at least 484 px tall and scaled to the screen (Pixel 7: 910 × 484 → 775 × 412). Portrait unchanged.
   - New checks in theatre.js (one row, seek bar at the bottom, bottom-only shade): fail on 1.0.10 with the real Drive player, pass on 1.0.11.
   - ZIP: dist/amk-platform-v1.0.11.zip.
+- v1.1.0 (19 Dec 2026): Vimeo as a lesson video provider, always in the AMK player.
+  - Links: any Vimeo link or embed code, with "Detected: Vimeo" (also the CSV import).
+  - Player: Plyr with Vimeo's controls off (controls=0, title=0, byline=0, portrait=0, badge=0, vimeo_logo=0, pip=0, dnt=1), cropped. A transparent shield sends clicks and taps to the AMK player, and vimeo.com links are blocked.
+  - Security: the id and hash are fetched by AJAX (nonce, rate limit, access check), never in the HTML.
+  - Progress: resume, watched parts, 90% "Mark complete" highlight.
+  - Settings: optional token and "Check video" (privacy, downloads, embed domains, buttons, logo, plan).
+  - Errors: a message to the student, logged in Troubleshooting.
+  - Docs: docs/VIDEO-SETUP.md and the How to use page.
+  - Tests: tests/browser/vimeo.js (stand-in and real Vimeo) on desktop Chrome, Android and iPhone; screenshots in docs/mobile-screenshots/player/vimeo/.
+  - Vimeo would not stream video to the automated test browsers (PlaybackError from Vimeo's own player), so real playback still has to be checked on a phone.
+  - No free-plan video was available to test, so what Vimeo shows on a Free account is taken from Vimeo's help pages.
+  - ZIP: dist/amk-platform-v1.1.0.zip.
 
 ## In progress
-- Vimeo provider (planned as 1.1.0), paused for 1.0.10.
 - Waiting for details: "resource categories"; the Instagram link (later).
 
 ## Notes

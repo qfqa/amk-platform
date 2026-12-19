@@ -81,6 +81,7 @@ class AMK_Settings {
 			'drive_theatre'        => 'on',
 			'drive_api_key'        => '',
 			'bunny_token_key'      => '',
+			'vimeo_token'          => '',
 			'bunny_library_id'     => '',
 			'folder_types'         => 'docx,pdf,jpg,png',
 			'folder_max_mb'        => 10,
@@ -252,6 +253,7 @@ class AMK_Settings {
 							'off' => __( 'Off: show the Drive player on the page on every device', 'amk-platform' ),
 						),
 					),
+					'vimeo_token'         => array( 'password', __( 'Vimeo access token (optional)', 'amk-platform' ), __( 'Vimeo videos play in the AMK player without a token. The token is only used by "Check video" below, to read a video\'s privacy, download and embed settings. Administrators only; it is never sent to visitors.', 'amk-platform' ) ),
 					'bunny_library_id'    => array( 'text', __( 'Bunny Stream library ID (optional)', 'amk-platform' ) ),
 					'bunny_token_key'     => array( 'password', __( 'Bunny Stream token authentication key (optional, enables signed video links)', 'amk-platform' ) ),
 				),
@@ -436,6 +438,7 @@ class AMK_Settings {
 		echo '</form>';
 		if ( 'video' === $tab ) {
 			self::render_video_help();
+			self::render_vimeo_help();
 		}
 		echo '</div>';
 	}
@@ -474,6 +477,70 @@ class AMK_Settings {
 		echo '</select> <button type="button" class="button button-secondary" data-amk-key-test-run>' . esc_html__( 'Test key', 'amk-platform' ) . '</button></p>';
 		echo '<p class="description">' . esc_html__( 'Uses the key typed in the field above, or the saved key when the field is empty.', 'amk-platform' ) . '</p>';
 		echo '<div class="amk-key-test__result" data-amk-key-test-result aria-live="polite"></div></div>';
+	}
+
+	/**
+	 * AMK Settings → Video: the Vimeo steps, what each plan can hide, and "Check video" (1.1.0).
+	 */
+	private static function render_vimeo_help() {
+		$host = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		echo '<div class="amk-callout amk-key-help" id="amk-vimeo-help"><h2>' . esc_html__( 'Vimeo', 'amk-platform' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Paste a Vimeo link (vimeo.com/123456789, an unlisted link vimeo.com/123456789/abcdef1234, player.vimeo.com/video/…?h=…) or the whole embed code on the Video links screen or the lesson screen. It shows "Detected: Vimeo". Vimeo lessons always play in the AMK player: students see only the AMK controls (play, ±10 seconds, progress bar, time, volume, speed, captions when the video has them, full screen), never Vimeo\'s, and nothing in the player leads to vimeo.com. The video number is not in the lesson page: the player asks the website for it, and only people who may watch the lesson get it.', 'amk-platform' ) . '</p>';
+		echo '<h3>' . esc_html__( 'Settings to choose in Vimeo for each lesson video', 'amk-platform' ) . '</h3><ol>';
+		$steps = array(
+			__( 'Privacy: "Embed only" (best: the video plays only where it is embedded, not on vimeo.com; formerly "Hide from Vimeo") or "Unlisted" (only people with the link). Both need a paid plan. On the Free plan only "Public" can play on a website. Not "Private" or a password: those cannot play for students.', 'amk-platform' ),
+			/* translators: %s website host */
+			sprintf( __( 'Privacy → "Where can this video be embedded?": "Specific domains" with %s (Core and higher: other websites then cannot show it), otherwise "Anywhere".', 'amk-platform' ), $host ),
+			__( 'Downloads: off.', 'amk-platform' ),
+			__( 'Appearance → Embed (paid plans): switch off the title, byline (owner\'s name) and portrait (owner\'s picture), Like, Watch later, Share and Embed, the Vimeo logo (Professional and higher), and choose an end screen with nothing after the video ("Empty" or "Loop"). The AMK player also hides the title, name and picture itself on every plan.', 'amk-platform' ),
+			__( 'Captions: open the video in your Vimeo Library → Languages → + → upload a WebVTT or SRT file and switch it on. The CC button then appears in the AMK player by itself.', 'amk-platform' ),
+		);
+		foreach ( $steps as $step ) {
+			echo '<li>' . esc_html( $step ) . '</li>';
+		}
+		echo '</ol><h3>' . esc_html__( 'Set it once for every upload: an embed preset', 'amk-platform' ) . '</h3><ol>';
+		$preset = array(
+			__( 'In Vimeo click your profile picture → Settings → Videos → "Embed presets" → "+ Add new preset".', 'amk-platform' ),
+			__( 'Choose the settings above (no title, byline, portrait, Like, Watch later, Share, Embed or logo; an empty end screen), name it, for example, "AMK lessons" and save. Tick "Also apply to all existing videos" to change the videos you already have.', 'amk-platform' ),
+			__( 'Make it the default preset so new uploads get it, or pick it per video: open the video → Appearance → Embed tab → "Embed preset" → "AMK lessons" → Save.', 'amk-platform' ),
+			__( 'Presets exist on every Vimeo account, but the options in them depend on the plan: on the Free plan most of them cannot be changed.', 'amk-platform' ),
+		);
+		foreach ( $preset as $step ) {
+			echo '<li>' . esc_html( $step ) . '</li>';
+		}
+		echo '</ol><h3>' . esc_html__( 'Free and paid Vimeo plans', 'amk-platform' ) . '</h3><ul>';
+		$plans = array(
+			__( 'Every plan: the AMK player hides the title, owner\'s name and picture, and uses its own controls. Students cannot tap anything of Vimeo\'s.', 'amk-platform' ),
+			__( 'Free plan: Vimeo ignores the request to hide its own controls, Like, Watch later, Share and logo. The AMK player crops Vimeo\'s player and covers it so none of them can be tapped, but parts can show for a moment while the video loads. The video must be "Public" (on the Free plan "Private" cannot be embedded), so it is on your Vimeo profile, in search results and in Vimeo\'s "More videos" list, where anyone can find it. "Specific domains" is not available.', 'amk-platform' ),
+			__( 'Creator, Core, Professional, Studio and Enterprise: Vimeo\'s own controls and buttons can be hidden (the AMK player asks for this). "Specific domains" needs Core or higher.', 'amk-platform' ),
+			__( 'Professional, Studio and Enterprise: the Vimeo logo can be hidden too.', 'amk-platform' ),
+		);
+		foreach ( $plans as $p ) {
+			echo '<li>' . esc_html( $p ) . '</li>';
+		}
+		echo '</ul><h3>' . esc_html__( 'Optional: the access token for "Check video"', 'amk-platform' ) . '</h3><ol>';
+		$token = array(
+			__( 'Sign in at developer.vimeo.com with the Vimeo account that owns the videos → "My apps" → "Create an app" (any name, for example "AMK website check").', 'amk-platform' ),
+			__( 'In the app → "Generate an access token" → "Authenticated (you)" → tick the scopes "Public" and "Private" only → Generate. Copy the token.', 'amk-platform' ),
+			__( 'Paste it in "Vimeo access token" above and save. The website only reads with it; it never changes your videos.', 'amk-platform' ),
+		);
+		foreach ( $token as $step ) {
+			echo '<li>' . esc_html( $step ) . '</li>';
+		}
+		echo '</ol></div>';
+		echo '<h2 id="amk-vimeo-check">' . esc_html__( 'Check video (Vimeo)', 'amk-platform' ) . '</h2>';
+		$lessons = AMK_Player::vimeo_lessons();
+		if ( ! $lessons ) {
+			echo '<p>' . esc_html__( 'Add a Vimeo video to a lesson first (Courses → Video links); the check reads one lesson\'s video.', 'amk-platform' ) . '</p>';
+			return;
+		}
+		echo '<div class="amk-key-test" data-amk-vimeo-test data-nonce="' . esc_attr( wp_create_nonce( 'amk_vimeo_test' ) ) . '"><p><label for="amk-vimeo-test-lesson">' . esc_html__( 'Check the video of this lesson:', 'amk-platform' ) . '</label> <select id="amk-vimeo-test-lesson">';
+		foreach ( $lessons as $l ) {
+			echo '<option value="' . (int) $l->ID . '">' . esc_html( $l->post_title ) . '</option>';
+		}
+		echo '</select> <button type="button" class="button button-secondary" data-amk-vimeo-test-run>' . esc_html__( 'Check video', 'amk-platform' ) . '</button></p>';
+		echo '<p class="description">' . esc_html__( 'Without a token it checks that Vimeo lets the video play on this website and which plan it is on. With a token (typed above, or saved) it also checks privacy, downloads and Vimeo\'s embed buttons and logo.', 'amk-platform' ) . '</p>';
+		echo '<div class="amk-key-test__result" data-amk-vimeo-test-result aria-live="polite"></div></div>';
 	}
 
 	/**

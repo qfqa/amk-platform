@@ -28,6 +28,30 @@ class AMK_Video {
 	}
 
 	/**
+	 * What the admin pasted, as a link: a full embed code (<iframe src="…">) becomes its src address, so
+	 * a pasted Vimeo, YouTube or Bunny embed code works like the plain link. Run this BEFORE any text
+	 * sanitising, which would strip the <iframe> tag and its address with it.
+	 *
+	 * @param string $input Raw input.
+	 * @return string
+	 */
+	public static function clean_input( $input ) {
+		$input = trim( (string) $input );
+		if ( false !== stripos( $input, '<iframe' ) && preg_match( '#<iframe\b[^>]*?\ssrc\s*=\s*(["\'])(.*?)\1#is', $input, $m ) ) {
+			$input = trim( html_entity_decode( $m[2], ENT_QUOTES, 'UTF-8' ) );
+		} elseif ( false !== stripos( $input, '<' ) ) {
+			// Other markup (for example a <div> wrapper Vimeo adds around its iframe): keep the first address.
+			if ( preg_match( '#https?://[^\s"\'<>]+#i', $input, $m ) ) {
+				$input = html_entity_decode( $m[0], ENT_QUOTES, 'UTF-8' );
+			}
+		}
+		if ( 0 === strpos( $input, '//' ) ) {
+			$input = 'https:' . $input;
+		}
+		return $input;
+	}
+
+	/**
 	 * Which provider a pasted link belongs to, from its address. '' for a bare id or an unknown link
 	 * (then the provider chosen in the dropdown is used).
 	 *
@@ -35,7 +59,7 @@ class AMK_Video {
 	 * @return string drive|youtube|vimeo|bunny|''
 	 */
 	public static function detect( $input ) {
-		$input = trim( (string) $input );
+		$input = self::clean_input( $input );
 		if ( '' === $input ) {
 			return '';
 		}
@@ -140,24 +164,69 @@ class AMK_Video {
 	}
 
 	/**
-	 * Vimeo id + optional privacy hash.
+	 * Vimeo video id + private hash (unlisted videos) from any Vimeo link, an embed code or "ID" / "ID/HASH":
+	 * vimeo.com/ID, vimeo.com/ID/HASH, player.vimeo.com/video/ID?h=HASH, vimeo.com/channels/…/ID,
+	 * vimeo.com/groups/…/videos/ID, vimeo.com/showcase/…/video/ID, vimeo.com/manage/videos/ID/HASH.
 	 *
 	 * @param string $input Input.
 	 * @return array id, hash
 	 */
 	public static function parse_vimeo( $input ) {
-		$input = trim( (string) $input );
-		if ( preg_match( '#^(\d{6,})(?:[/:?]h?=?([a-f0-9]{6,}))?$#', $input, $m ) ) {
-			return array( 'id' => $m[1], 'hash' => isset( $m[2] ) ? $m[2] : '' );
+		$input = self::clean_input( $input );
+		$none  = array( 'id' => '', 'hash' => '' );
+		if ( preg_match( '#^(\d{4,12})(?:[/:]([a-f0-9]{6,40}))?$#i', $input, $m ) ) {
+			return array( 'id' => $m[1], 'hash' => isset( $m[2] ) ? strtolower( $m[2] ) : '' );
 		}
-		if ( preg_match( '#vimeo\.com/(?:video/)?(\d{6,})(?:/([a-f0-9]{6,}))?#', $input, $m ) ) {
-			$hash = isset( $m[2] ) ? $m[2] : '';
-			if ( ! $hash && preg_match( '#[?&]h=([a-f0-9]{6,})#', $input, $h ) ) {
-				$hash = $h[1];
+		$url  = preg_match( '#^[a-z][a-z0-9+.-]*://#i', $input ) ? $input : 'https://' . $input;
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( ! $host || ! preg_match( '/(^|\.)vimeo\.com$/', $host ) ) {
+			return $none;
+		}
+		$parts = array_values( array_filter( explode( '/', (string) wp_parse_url( $url, PHP_URL_PATH ) ), 'strlen' ) );
+		$id    = '';
+		$hash  = '';
+		// The number right after "video" / "videos" (showcase/123/video/ID, groups/x/videos/ID), else the first.
+		$at = -1;
+		foreach ( $parts as $i => $part ) {
+			if ( in_array( strtolower( $part ), array( 'video', 'videos' ), true ) && isset( $parts[ $i + 1 ] ) && preg_match( '#^\d{4,12}$#', $parts[ $i + 1 ] ) ) {
+				$at = $i + 1;
+				break;
 			}
-			return array( 'id' => $m[1], 'hash' => $hash );
 		}
-		return array( 'id' => '', 'hash' => '' );
+		foreach ( $parts as $i => $part ) {
+			if ( ( $at < 0 || $i === $at ) && preg_match( '#^\d{4,12}$#', $part ) ) {
+				$id = $part;
+				if ( isset( $parts[ $i + 1 ] ) && preg_match( '#^[a-f0-9]{6,40}$#i', $parts[ $i + 1 ] ) ) {
+					$hash = strtolower( $parts[ $i + 1 ] );
+				}
+				break;
+			}
+		}
+		if ( '' === $id ) {
+			return $none;
+		}
+		if ( '' === $hash ) {
+			parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $q );
+			if ( ! empty( $q['h'] ) && is_string( $q['h'] ) && preg_match( '#^[a-f0-9]{6,40}$#i', $q['h'] ) ) {
+				$hash = strtolower( $q['h'] );
+			}
+		}
+		return array( 'id' => $id, 'hash' => $hash );
+	}
+
+	/**
+	 * The Vimeo id and hash saved for a lesson. Callers MUST check access before sending them anywhere.
+	 *
+	 * @param int $lesson_id Lesson.
+	 * @return array id, hash
+	 */
+	public static function vimeo_parts( $lesson_id ) {
+		$value = (string) get_post_meta( $lesson_id, '_amk_video', true );
+		list( $id, $hash ) = array_pad( explode( '/', $value, 2 ), 2, '' );
+		return array(
+			'id'   => preg_match( '#^\d{4,12}$#', $id ) ? $id : '',
+			'hash' => preg_match( '#^[a-f0-9]{6,40}$#i', $hash ) ? strtolower( $hash ) : '',
+		);
 	}
 
 	/**
@@ -188,7 +257,7 @@ class AMK_Video {
 	 * @return array value, error
 	 */
 	public static function normalise( $provider, $input ) {
-		$input = trim( (string) $input );
+		$input = self::clean_input( $input );
 		if ( '' === $input ) {
 			return array( 'value' => '', 'error' => '' );
 		}
@@ -219,6 +288,7 @@ class AMK_Video {
 	 */
 	public static function save( $lesson_id, $provider, $input ) {
 		$provider = array_key_exists( $provider, self::providers() ) ? $provider : 'drive';
+		$input    = self::clean_input( $input );
 		// A full link decides the provider by itself (a YouTube link saved under "Google Drive" just works).
 		$detected = self::detect( $input );
 		if ( $detected ) {
@@ -238,6 +308,8 @@ class AMK_Video {
 		}
 		// A new link needs a new check for the AMK player (Video links screen).
 		delete_post_meta( $lesson_id, '_amk_drive_check' );
+		delete_post_meta( $lesson_id, '_amk_vimeo_check' );
+		delete_post_meta( $lesson_id, '_amk_vimeo_meta' );
 		update_post_meta( $lesson_id, '_amk_video_input', esc_url_raw( $input ) ? esc_url_raw( $input ) : sanitize_text_field( $input ) );
 		return '';
 	}
@@ -333,7 +405,7 @@ class AMK_Video {
 			case 'youtube':
 				return __( 'Upload as "Unlisted". Unlisted links can still be shared, so use YouTube for free courses only.', 'amk-platform' );
 			case 'vimeo':
-				return __( 'In Vimeo: Privacy → "Hide from Vimeo", "Embed: Specific domains" = amkenglishtutoring.co.uk, and turn downloads off.', 'amk-platform' );
+				return __( 'Paste the Vimeo link or the whole embed code (unlisted links with their private part work too). Vimeo lessons always play in the AMK player. In Vimeo: Privacy → "Embed only" or "Unlisted" (paid plans), embedding on your website only ("Specific domains", Core and higher), downloads off. Full steps: AMK Settings → Video → Vimeo.', 'amk-platform' );
 			case 'bunny':
 				return __( 'In Bunny Stream add amkenglishtutoring.co.uk to "Allowed domains" and switch on "Embed view token authentication" (paste the key in AMK Settings → Video).', 'amk-platform' );
 		}

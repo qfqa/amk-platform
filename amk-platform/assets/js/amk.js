@@ -1561,6 +1561,36 @@
 			previewThumbnails: { enabled: false },
 			youtube: { noCookie: true, rel: 0, showinfo: 0, iv_load_policy: 3, modestbranding: 1, playsinline: 1 }
 		};
+		if ( 'vimeo' === kind ) {
+			// Vimeo (1.1.0): course controls only. Vimeo's own controls, title, byline, picture, badge and
+			// logo are switched off in the embed; Plyr crops what is left out of view (customControls).
+			opts.controls = [ 'play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'duration', 'mute', 'volume', 'captions', 'settings', 'fullscreen' ];
+			opts.speed = { selected: 1, options: [ 0.75, 1, 1.25, 1.5, 2 ] };
+			opts.seekTime = 10;
+			opts.captions = { active: false, language: 'auto', update: true };
+			opts.fullscreen = { enabled: true, fallback: true, iosNative: false };
+			opts.vimeo = {
+				byline: false,
+				portrait: false,
+				title: false,
+				speed: true,
+				transparent: false,
+				customControls: true,
+				premium: false,
+				referrerPolicy: null,
+				controls: false,
+				badge: false,
+				vimeo_logo: false,
+				pip: false,
+				dnt: true,
+				keyboard: false,
+				airplay: false,
+				chromecast: false,
+				quality_selector: false,
+				autopause: true,
+				playsinline: true
+			};
+		}
 		if ( 'youtube' === kind ) {
 			// Plyr would ask noembed.com for the title: give it the title from this page instead.
 			opts.urls = {
@@ -1574,7 +1604,7 @@
 	}
 
 	function initCustomPlayer( root ) {
-		qsa( root, '[data-amk-custom]' ).forEach( function ( box ) {
+		qsa( root, '[data-amk-custom]:not([data-amk-custom="vimeo"])' ).forEach( function ( box ) {
 			if ( ! once( box, 'Custom' ) ) {
 				return;
 			}
@@ -1754,6 +1784,411 @@
 				// The player script may arrive late (a speed plugin can move it): wait for the page to load.
 				window.addEventListener( 'load', start );
 			}
+		} );
+	}
+
+	/* ------------------------------------------------------------------
+	 * Vimeo (1.1.0): always the AMK player. The page has no Vimeo id: it is asked for here (AJAX, nonce,
+	 * access check on the server), then Plyr builds Vimeo's player with Vimeo's own controls switched off
+	 * and crops it, and a transparent shield over it sends every click and tap to the AMK player, so
+	 * nothing of Vimeo's can be clicked and nothing leads to vimeo.com. Progress is saved for students.
+	 * ---------------------------------------------------------------- */
+	var VM_WAIT = 10000;
+	var VM_SAVE = 15000;
+	var VM_NUDGE = 90;
+
+	function vimeoHost( a ) {
+		try {
+			return /(^|\.)vimeo\.com$/i.test( new URL( a.getAttribute( 'href' ) || '', location.href ).hostname );
+		} catch ( e ) {
+			return false;
+		}
+	}
+
+	function initVimeo( root ) {
+		qsa( root, '[data-amk-custom="vimeo"]' ).forEach( function ( box ) {
+			if ( ! once( box, 'Vimeo' ) ) {
+				return;
+			}
+			var P = window.AMK_PLAYER || {};
+			var VM = P.vm || {};
+			var lesson = box.getAttribute( 'data-amk-lesson' ) || '';
+			var nonce = box.getAttribute( 'data-amk-nonce' ) || '';
+			var host = box.querySelector( '.amk-player__vm' );
+			var loading = box.querySelector( '[data-amk-vm-loading]' );
+			var msg = box.querySelector( '[data-amk-vm-msg]' );
+			var plyr = null;
+			var done = false;
+			var readyTimer = 0;
+			var saveTimer = 0;
+			var seen = [];
+			var lastT = -1;
+			var dirty = false;
+			var canSave = false;
+			var nudged = false;
+			var i;
+
+			function send( action, data, keep ) {
+				var body = new FormData();
+				body.append( 'action', action );
+				body.append( 'nonce', nonce );
+				body.append( 'lesson', lesson );
+				Object.keys( data || {} ).forEach( function ( k ) {
+					body.append( k, data[ k ] );
+				} );
+				return fetch( CFG.ajax, { method: 'POST', credentials: 'same-origin', body: body, keepalive: !! keep } ).then( function ( r ) {
+					return r.json().catch( function () {
+						return null;
+					} );
+				} );
+			}
+
+			function fail( reason, text ) {
+				if ( done ) {
+					return;
+				}
+				done = true;
+				clearTimeout( readyTimer );
+				clearInterval( saveTimer );
+				if ( plyr ) {
+					try {
+						plyr.destroy();
+					} catch ( e ) {}
+				}
+				host.innerHTML = '';
+				if ( loading ) {
+					loading.hidden = true;
+				}
+				box.removeAttribute( 'data-amk-ready' );
+				box.setAttribute( 'data-amk-vm-error', reason );
+				if ( msg ) {
+					msg.textContent = text || VM.error || 'Sorry, this video cannot play right now.';
+					msg.hidden = false;
+				}
+				send( 'amk_player_log', { kind: 'vimeo', reason: reason }, true ).catch( function () {} );
+			}
+
+			// Nothing inside the player may lead to vimeo.com: links are stopped (clicks, middle clicks, Enter)
+			// and any that appear lose their address.
+			function stop( e ) {
+				var a = e.target && e.target.closest ? e.target.closest( 'a[href]' ) : null;
+				if ( a && vimeoHost( a ) && ( 'keydown' !== e.type || 'Enter' === e.key ) ) {
+					e.preventDefault();
+					e.stopPropagation();
+				}
+			}
+			[ 'click', 'auxclick', 'keydown' ].forEach( function ( type ) {
+				box.addEventListener( type, stop, true );
+			} );
+			function disarm() {
+				qsa( box, 'a[href]' ).forEach( function ( a ) {
+					if ( vimeoHost( a ) ) {
+						a.removeAttribute( 'href' );
+						a.setAttribute( 'aria-disabled', 'true' );
+						a.setAttribute( 'tabindex', '-1' );
+					}
+				} );
+			}
+			if ( window.MutationObserver ) {
+				new window.MutationObserver( disarm ).observe( box, { childList: true, subtree: true, attributes: true, attributeFilter: [ 'href' ] } );
+			}
+			box.addEventListener( 'contextmenu', function ( e ) {
+				e.preventDefault();
+			} );
+
+			function watched() {
+				var n = 0;
+				for ( var k = 0; k < 100; k++ ) {
+					n += '1' === seen[ k ] ? 1 : 0;
+				}
+				return n;
+			}
+
+			// 90 % watched: "Mark complete" is highlighted (students only; not when already complete).
+			function nudge() {
+				if ( nudged || watched() < VM_NUDGE ) {
+					return;
+				}
+				var btn = doc.querySelector( 'form[data-amk-progress] button[aria-pressed="false"]' );
+				box.setAttribute( 'data-amk-watched', '90' );
+				if ( ! btn ) {
+					return;
+				}
+				nudged = true;
+				btn.classList.add( 'amk-btn--nudge' );
+				var note = doc.createElement( 'p' );
+				note.className = 'amk-player__nudge';
+				note.setAttribute( 'role', 'status' );
+				note.textContent = VM.nudge || 'You have watched most of this lesson. Mark it complete when you are ready.';
+				box.parentNode.insertBefore( note, box.nextSibling );
+				btn.addEventListener( 'click', function () {
+					btn.classList.remove( 'amk-btn--nudge' );
+					if ( note.parentNode ) {
+						note.parentNode.removeChild( note );
+					}
+				} );
+			}
+
+			function save( keep ) {
+				if ( ! canSave || ! plyr || ! ( plyr.duration > 0 ) ) {
+					return;
+				}
+				dirty = false;
+				send( 'amk_vimeo_progress', { pos: Math.round( plyr.currentTime * 10 ) / 10, dur: Math.round( plyr.duration * 10 ) / 10, seen: seen.join( '' ) }, keep ).catch( function () {} );
+			}
+
+			// Marks the hundredths of the video that were really played (not skipped by seeking).
+			function track() {
+				var t = plyr.currentTime;
+				var dur = plyr.duration;
+				if ( ! ( dur > 0 ) ) {
+					return;
+				}
+				if ( plyr.playing && lastT >= 0 && t >= lastT && t - lastT <= 3 * Math.max( 1, plyr.speed || 1 ) ) {
+					var a = Math.floor( ( lastT / dur ) * 100 );
+					var b = Math.min( 99, Math.floor( ( t / dur ) * 100 ) );
+					for ( var k = a; k <= b; k++ ) {
+						if ( '1' !== seen[ k ] ) {
+							seen[ k ] = '1';
+							dirty = true;
+						}
+					}
+					box.setAttribute( 'data-amk-watched-pct', String( watched() ) );
+					nudge();
+				}
+				lastT = t;
+			}
+
+			function clock( s ) {
+				s = Math.max( 0, Math.floor( s ) );
+				var m = Math.floor( s / 60 );
+				var h = Math.floor( m / 60 );
+				var ss = ( '0' + ( s % 60 ) ).slice( -2 );
+				return h ? h + ':' + ( '0' + ( m % 60 ) ).slice( -2 ) + ':' + ss : m + ':' + ss;
+			}
+
+			function build( d ) {
+				if ( done ) {
+					return;
+				}
+				if ( typeof window.Plyr !== 'function' ) {
+					fail( 'vm-no-plyr' );
+					return;
+				}
+				for ( i = 0; i < 100; i++ ) {
+					seen[ i ] = d.seen && '1' === d.seen.charAt( i ) ? '1' : '0';
+				}
+				canSave = !! d.save;
+				// Watched 90 % on an earlier visit: "Mark complete" is highlighted straight away.
+				nudge();
+				var el = doc.createElement( 'div' );
+				el.setAttribute( 'data-plyr-provider', 'vimeo' );
+				el.setAttribute( 'data-plyr-embed-id', String( d.id ) );
+				if ( d.hash ) {
+					el.setAttribute( 'data-plyr-embed-hash', String( d.hash ) );
+				}
+				host.appendChild( el );
+				try {
+					plyr = new window.Plyr( el, playerConfig( box, 'vimeo' ) );
+				} catch ( e ) {
+					fail( 'vm-no-plyr' );
+					return;
+				}
+				box.amkPlyr = plyr;
+				var ctn = plyr.elements && plyr.elements.container;
+				if ( plyr.touch && ctn ) {
+					ctn.addEventListener( 'mouseleave', function ( e ) {
+						e.stopImmediatePropagation();
+					}, true );
+				}
+				readyTimer = setTimeout( function () {
+					fail( 'vm-timeout' );
+				}, VM_WAIT );
+				// A missing, private or password video: Vimeo's player rejects its ready() promise (no error
+				// event), so watch for Vimeo's player object and ask it.
+				var embedWatch = setInterval( function () {
+					var em = plyr && plyr.embed;
+					if ( done ) {
+						clearInterval( embedWatch );
+						return;
+					}
+					if ( ! em || typeof em.ready !== 'function' ) {
+						return;
+					}
+					clearInterval( embedWatch );
+					em.ready().catch( function ( err ) {
+						var name = String( ( err && err.name ) || '' );
+						if ( /Privacy/i.test( name ) ) {
+							fail( 'vm-privacy', VM.privacy );
+						} else if ( /Password/i.test( name ) ) {
+							fail( 'vm-password', VM.privacy );
+						} else if ( /NotFound/i.test( name ) ) {
+							fail( 'vm-notfound' );
+						} else {
+							fail( 'vm-error' );
+						}
+					} );
+				}, 200 );
+				var resumed = false;
+				function resume() {
+					var dur = plyr.duration;
+					if ( resumed || ! ( dur > 0 ) ) {
+						return;
+					}
+					resumed = true;
+					var pos = parseFloat( d.resume ) || 0;
+					if ( pos > 5 && pos < dur - 10 ) {
+						plyr.currentTime = pos;
+						lastT = pos;
+						box.setAttribute( 'data-amk-resumed', String( Math.round( pos ) ) );
+						if ( msg && VM.resumed ) {
+							var note = doc.createElement( 'span' );
+							note.className = 'amk-player__resumed';
+							note.setAttribute( 'role', 'status' );
+							note.textContent = VM.resumed.replace( '%s', clock( pos ) );
+							box.appendChild( note );
+							setTimeout( function () {
+								if ( note.parentNode ) {
+									note.parentNode.removeChild( note );
+								}
+							}, 4000 );
+						}
+					}
+				}
+				plyr.on( 'ready', function () {
+					clearTimeout( readyTimer );
+					if ( done ) {
+						return;
+					}
+					if ( loading ) {
+						loading.hidden = true;
+					}
+					// The shield: over Vimeo's player, under the AMK controls. Clicks on it reach Plyr's own
+					// play/pause (Plyr listens on the video wrapper); none reaches Vimeo.
+					var wrap = plyr.elements && plyr.elements.wrapper;
+					if ( wrap && ! wrap.querySelector( '.amk-vm-shield' ) ) {
+						var shield = doc.createElement( 'div' );
+						shield.className = 'amk-vm-shield';
+						shield.setAttribute( 'aria-hidden', 'true' );
+						// On touch screens Plyr only shows its controls on a tap: a tap on a paused (or ended)
+						// video plays it; a tap while playing shows the controls (pause is the play button).
+						shield.addEventListener( 'click', function () {
+							if ( plyr.touch && ( plyr.paused || plyr.ended ) ) {
+								if ( plyr.ended ) {
+									plyr.restart();
+								}
+								var pr = plyr.play();
+								if ( pr && pr.catch ) {
+									pr.catch( function () {} );
+								}
+							}
+						} );
+						wrap.appendChild( shield );
+					}
+					// Keyboard and screen readers use the AMK buttons only: Vimeo's frame is left out of the tab order.
+					qsa( box, 'iframe' ).forEach( function ( f ) {
+						f.setAttribute( 'tabindex', '-1' );
+						f.setAttribute( 'aria-hidden', 'true' );
+					} );
+					if ( d.poster ) {
+						try {
+							plyr.poster = d.poster;
+						} catch ( e ) {}
+					}
+					disarm();
+					box.setAttribute( 'data-amk-ready', 'plyr' );
+					resume();
+				} );
+				plyr.on( 'durationchange', resume );
+				plyr.on( 'loadedmetadata', resume );
+				// Only errors that stop the video end it: a private / password / missing video, or a playback
+				// failure. A failing call to Vimeo's player (it names a "method") or a passing error is left alone.
+				plyr.on( 'error', function () {
+					var err = ( plyr && plyr.media && plyr.media.error ) || {};
+					var name = String( err.name || '' );
+					if ( err.method ) {
+						return;
+					}
+					if ( /Privacy/i.test( name ) ) {
+						fail( 'vm-privacy', VM.privacy );
+					} else if ( /Password/i.test( name ) ) {
+						fail( 'vm-password', VM.privacy );
+					} else if ( /NotFound/i.test( name ) ) {
+						fail( 'vm-notfound' );
+					} else if ( /Playback/i.test( name ) ) {
+						fail( 'vm-playback' );
+					}
+				} );
+				plyr.on( 'timeupdate', track );
+				plyr.on( 'seeking', function () {
+					lastT = -1;
+				} );
+				// A jump while paused is saved too (shortly after, once the student stops moving the bar).
+				var seekSave = 0;
+				plyr.on( 'seeked', function () {
+					lastT = plyr.currentTime;
+					clearTimeout( seekSave );
+					if ( ! plyr.playing ) {
+						seekSave = setTimeout( function () {
+							save( false );
+						}, 1200 );
+					}
+				} );
+				plyr.on( 'playing', function () {
+					box.classList.remove( 'is-ended' );
+					lastT = plyr.currentTime;
+				} );
+				plyr.on( 'pause', function () {
+					save( false );
+				} );
+				// At the end the poster covers Vimeo's end screen (no "more videos").
+				plyr.on( 'ended', function () {
+					if ( lastT >= 0 && plyr.duration > 0 ) {
+						for ( var k = Math.floor( ( lastT / plyr.duration ) * 100 ); k < 100; k++ ) {
+							seen[ k ] = '1';
+						}
+						dirty = true;
+						nudge();
+					}
+					box.classList.add( 'is-ended' );
+					save( false );
+				} );
+				saveTimer = setInterval( function () {
+					if ( dirty && plyr && plyr.playing ) {
+						save( false );
+					}
+				}, VM_SAVE );
+				var leave = function () {
+					if ( 'hidden' === doc.visibilityState || 'pagehide' === this ) {
+						if ( dirty || ( plyr && plyr.currentTime > 0 ) ) {
+							save( true );
+						}
+					}
+				};
+				doc.addEventListener( 'visibilitychange', leave );
+				window.addEventListener( 'pagehide', leave.bind( 'pagehide' ) );
+			}
+
+			function start() {
+				send( 'amk_vimeo_source', {} ).then( function ( res ) {
+					if ( ! res || ! res.success || ! res.data || ! res.data.id ) {
+						var code = res && res.data && res.data.code;
+						fail( 'vm-source', 'access' === code || 'nonce' === code ? VM.access : VM.error );
+						return;
+					}
+					if ( typeof window.Plyr === 'function' || 'complete' === doc.readyState ) {
+						build( res.data );
+					} else {
+						// The player script may arrive late (a speed plugin can move it).
+						window.addEventListener( 'load', function () {
+							build( res.data );
+						} );
+					}
+				} ).catch( function () {
+					fail( 'vm-source' );
+				} );
+			}
+			start();
 		} );
 	}
 
@@ -1985,7 +2420,7 @@
 		if ( root === doc ) {
 			initFeatures();
 		}
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initTheatre, initPlayer, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initVimeo, initTheatre, initPlayer, initLesson, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {
