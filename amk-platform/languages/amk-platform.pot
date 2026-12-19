@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-18T20:54:07+00:00\n"
-"Project-Id-Version: AMK English Tutoring Platform 1.0.11\n"
+"POT-Creation-Date: 2026-12-19T09:56:49+00:00\n"
+"Project-Id-Version: AMK English Tutoring Platform 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/amk-platform\n"
 "X-Domain: amk-platform\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -263,7 +263,7 @@ msgid "AMK Inbox"
 msgstr ""
 
 #: includes/class-admin.php:55
-#: includes/class-settings.php:416
+#: includes/class-settings.php:418
 msgid "AMK Settings"
 msgstr ""
 
@@ -301,7 +301,7 @@ msgid "Full website setup"
 msgstr ""
 
 #: includes/class-admin.php:160
-#: includes/class-player.php:242
+#: includes/class-player.php:262
 #: includes/class-submissions.php:485
 msgid "Settings"
 msgstr ""
@@ -331,7 +331,7 @@ msgid "How to use"
 msgstr ""
 
 #: includes/class-admin.php:276
-#: includes/class-settings.php:519
+#: includes/class-settings.php:586
 msgid "Choose image"
 msgstr ""
 
@@ -399,7 +399,7 @@ msgstr ""
 #: includes/class-admin.php:340
 #: includes/class-cpts.php:507
 #: includes/class-cpts.php:511
-#: includes/class-player.php:456
+#: includes/class-player.php:1058
 msgid "When"
 msgstr ""
 
@@ -635,7 +635,7 @@ msgstr ""
 
 #: includes/class-admin.php:546
 #: includes/class-cpts.php:145
-#: includes/class-player.php:456
+#: includes/class-player.php:1058
 msgid "Lesson"
 msgstr ""
 
@@ -719,16 +719,17 @@ msgstr ""
 msgid "Import links"
 msgstr ""
 
-#: includes/class-admin.php:614
-#: includes/class-admin.php:676
-#: includes/class-admin.php:697
+#: includes/class-admin.php:616
+#: includes/class-admin.php:679
+#: includes/class-admin.php:700
 #: includes/class-content-updates.php:227
 #: includes/class-features.php:518
 #: includes/class-folders.php:477
 #: includes/class-legal.php:88
-#: includes/class-player.php:434
-#: includes/class-player.php:725
-#: includes/class-player.php:744
+#: includes/class-player.php:844
+#: includes/class-player.php:1036
+#: includes/class-player.php:1375
+#: includes/class-player.php:1399
 #: includes/class-setup.php:167
 #: includes/class-setup.php:1481
 #: includes/class-setup.php:1665
@@ -740,218 +741,246 @@ msgstr ""
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: includes/class-admin.php:805
+#: includes/class-admin.php:808
 msgid "First steps"
 msgstr ""
 
-#: includes/class-admin.php:807
+#: includes/class-admin.php:810
 msgid "Go to AMK Settings → Setup and click \"Build my website\". It is safe to click again later: it only adds what is missing and never overwrites your changes."
 msgstr ""
 
-#: includes/class-admin.php:808
+#: includes/class-admin.php:811
 msgid "Work through the \"What's left to do\" list on AMK Settings → Overview. Each item ticks itself when it is done."
 msgstr ""
 
-#: includes/class-admin.php:809
+#: includes/class-admin.php:812
 msgid "Check your business details in AMK Settings → Settings (phone, email, reply time, term dates). Every page uses them, so you only change them once."
 msgstr ""
 
-#: includes/class-admin.php:813
+#: includes/class-admin.php:816
 msgid "Editing pages"
 msgstr ""
 
-#: includes/class-admin.php:815
+#: includes/class-admin.php:818
 msgid "Open a page in Pages and click \"Edit with Elementor\". Every section is one AMK widget: click it and change the text on the left."
 msgstr ""
 
-#: includes/class-admin.php:816
+#: includes/class-admin.php:819
 msgid "Text in [square brackets] is a reminder for you. Visitors never see it, so a section stays hidden until you replace the brackets with real words."
 msgstr ""
 
-#: includes/class-admin.php:817
+#: includes/class-admin.php:820
 msgid "Put *stars* around words in a heading to give them the gold highlight."
 msgstr ""
 
-#: includes/class-admin.php:818
+#: includes/class-admin.php:821
 msgid "Links can be a normal web address or a shortcut: amk:cta (discovery call), amk:join (membership checkout), amk:page:classes#timetable, amk:contact:discovery-call, amk:phone, amk:email."
 msgstr ""
 
-#: includes/class-admin.php:819
+#: includes/class-admin.php:822
 msgid "Each widget has an \"Animations\" switch in its Style tab. Visitors who ask their device for reduced motion never see animations."
 msgstr ""
 
-#: includes/class-admin.php:820
+#: includes/class-admin.php:823
 msgid "The header and footer on all other pages (shop, basket, checkout, account) come from AMK Settings → Settings and Appearance → Menus."
 msgstr ""
 
-#: includes/class-admin.php:824
-#: includes/class-settings.php:151
+#: includes/class-admin.php:827
+#: includes/class-settings.php:152
 msgid "Classes, timetable and masterclasses"
 msgstr ""
 
-#: includes/class-admin.php:826
+#: includes/class-admin.php:829
 msgid "AMK Classes → Class groups: day, time, places and the Google Meet link. \"Places left\" and \"Filling fast / Full\" update by themselves from the students you assign."
 msgstr ""
 
-#: includes/class-admin.php:827
+#: includes/class-admin.php:830
 msgid "AMK Classes → Masterclasses: date, time, price and places. A WooCommerce product is created for each one so people can reserve a place; sold-out and past masterclasses hide themselves."
 msgstr ""
 
-#: includes/class-admin.php:828
+#: includes/class-admin.php:831
 msgid "Students see the \"Join class\" button on their dashboard only for their own group, from a few minutes before the start time."
 msgstr ""
 
-#: includes/class-admin.php:832
+#: includes/class-admin.php:835
 msgid "Students, parents and enrolment"
 msgstr ""
 
-#: includes/class-admin.php:834
+#: includes/class-admin.php:837
 msgid "Paying for the AMK Student Membership enrols a student automatically, and cancels access when the subscription ends."
 msgstr ""
 
-#: includes/class-admin.php:835
+#: includes/class-admin.php:838
 msgid "To enrol someone by hand (bank transfer, cash), open Users → the student → \"AMK enrolment\", tick \"Enrolled by hand\" and choose an end date. Access ends by itself on that date."
 msgstr ""
 
-#: includes/class-admin.php:836
+#: includes/class-admin.php:839
 msgid "Assign each student to their class group on the same screen. Parents are linked automatically when they register with the parent email the student gave, or by hand on the parent's profile."
 msgstr ""
 
-#: includes/class-admin.php:837
+#: includes/class-admin.php:840
 msgid "Students and parents never see the WordPress dashboard; they use the Student dashboard page."
 msgstr ""
 
-#: includes/class-admin.php:841
+#: includes/class-admin.php:844
 msgid "Courses, lessons and videos"
 msgstr ""
 
-#: includes/class-admin.php:843
+#: includes/class-admin.php:846
 msgid "AMK Learning → Courses: \"Who can watch\" sets Public, Free account or Students. A single lesson can override this."
 msgstr ""
 
-#: includes/class-admin.php:844
-msgid "AMK Learning → Video links: paste all the Google Drive links on one screen and click \"Save all\"."
+#: includes/class-admin.php:847
+msgid "AMK Learning → Video links: paste all the video links (Google Drive, YouTube, Vimeo or Bunny Stream) on one screen and click \"Save all\"."
 msgstr ""
 
-#: includes/class-admin.php:845
+#: includes/class-admin.php:848
 msgid "Worksheets and view-only PDFs are added on the lesson screen. They are stored privately and only people who can watch the lesson can open them."
 msgstr ""
 
-#: includes/class-admin.php:846
+#: includes/class-admin.php:849
 msgid "Drag lessons on the course screen to change their order."
 msgstr ""
 
-#: includes/class-admin.php:850
-msgid "Private folders and feedback"
-msgstr ""
-
-#: includes/class-admin.php:852
-msgid "Students upload work from their dashboard. You get an email, and the file appears in AMK Students → Student folders."
-msgstr ""
-
 #: includes/class-admin.php:853
-msgid "Write feedback and set the status to \"Marked\". The student (and their parent, if linked) gets an email."
+msgid "Vimeo videos"
 msgstr ""
 
-#: includes/class-admin.php:854
-msgid "Files are stored outside the public uploads area and are only sent to the student, their linked parents and you."
+#: includes/class-admin.php:855
+msgid "Paste the Vimeo link or the whole embed code in AMK Learning → Video links or on the lesson screen. The page shows \"Detected: Vimeo\" and keeps the private part of unlisted links by itself."
+msgstr ""
+
+#: includes/class-admin.php:856
+msgid "Vimeo lessons always play in the AMK player: play/pause, 10 seconds back and forward, progress bar, time, volume, speed, captions (when the video has them) and full screen. Students cannot click through to vimeo.com."
+msgstr ""
+
+#: includes/class-admin.php:857
+msgid "In Vimeo choose Privacy → \"Embed only\" (best) or \"Unlisted\", \"Where can this be embedded?\" → \"Specific domains\" with your website, and turn downloads off. Embed only and Unlisted need a paid plan; on the Free plan the video must be Public."
 msgstr ""
 
 #: includes/class-admin.php:858
+msgid "Hide the title, byline, portrait, Like, Watch later and Share once for all videos with an embed preset: profile picture → Settings → Videos → Embed presets → \"+ Add new preset\" → tick \"Also apply to all existing videos\"."
+msgstr ""
+
+#: includes/class-admin.php:859
+msgid "What the Free plan cannot hide: Vimeo's own controls, its Like, Watch later and Share buttons and its logo. The AMK player crops and covers them so they cannot be tapped, but parts of them can show for a moment while the video loads. Creator and higher plans hide the controls and buttons; the logo needs Professional or higher."
+msgstr ""
+
+#: includes/class-admin.php:860
+msgid "AMK Settings → Video → Vimeo: optional access token and \"Check video\", which warns about downloads, privacy, embedding and Vimeo's buttons. Full guide: docs/VIDEO-SETUP.md in the plugin folder."
+msgstr ""
+
+#: includes/class-admin.php:864
+msgid "Private folders and feedback"
+msgstr ""
+
+#: includes/class-admin.php:866
+msgid "Students upload work from their dashboard. You get an email, and the file appears in AMK Students → Student folders."
+msgstr ""
+
+#: includes/class-admin.php:867
+msgid "Write feedback and set the status to \"Marked\". The student (and their parent, if linked) gets an email."
+msgstr ""
+
+#: includes/class-admin.php:868
+msgid "Files are stored outside the public uploads area and are only sent to the student, their linked parents and you."
+msgstr ""
+
+#: includes/class-admin.php:872
 #: includes/class-hub.php:561
-#: includes/class-settings.php:153
+#: includes/class-settings.php:154
 #: includes/class-setup.php:1057
 msgid "Resources shop"
 msgstr ""
 
-#: includes/class-admin.php:860
+#: includes/class-admin.php:874
 msgid "Resources are WooCommerce products in the \"Resources\" category. Price £0 = free download. Tag them \"Language\" or \"Literature\" for the subject filter."
 msgstr ""
 
-#: includes/class-admin.php:861
+#: includes/class-admin.php:875
 msgid "Add the PDF under Product data → Downloadable files. Downloads are protected and only work for the buyer."
 msgstr ""
 
-#: includes/class-admin.php:862
+#: includes/class-admin.php:876
 msgid "The resources created by the setup are Drafts until you add the real file and click Publish."
 msgstr ""
 
-#: includes/class-admin.php:866
+#: includes/class-admin.php:880
 #: includes/class-cpts.php:227
 msgid "Payments"
 msgstr ""
 
-#: includes/class-admin.php:868
+#: includes/class-admin.php:882
 msgid "Checkout shows two choices only: Stripe (card, Apple Pay, Google Pay and Klarna for one-off purchases) and PayPal. Connect both under WooCommerce → Settings → Payments."
 msgstr ""
 
-#: includes/class-admin.php:869
+#: includes/class-admin.php:883
 msgid "Klarna is never offered for the monthly membership, because it cannot take repeat payments."
 msgstr ""
 
-#: includes/class-admin.php:870
+#: includes/class-admin.php:884
 msgid "The step-by-step guide is in the plugin folder: docs/SETUP-PAYMENTS.md."
 msgstr ""
 
-#: includes/class-admin.php:874
+#: includes/class-admin.php:888
 msgid "Enquiries, reviews and newsletter"
 msgstr ""
 
-#: includes/class-admin.php:876
+#: includes/class-admin.php:890
 msgid "Every enquiry is saved in AMK Inbox → Enquiries even if an email fails. Set where they are emailed in AMK Settings → Email delivery and send a test email."
 msgstr ""
 
-#: includes/class-admin.php:877
+#: includes/class-admin.php:891
 msgid "If emails do not arrive, install a free SMTP plugin (for example \"WP Mail SMTP\") and connect it to your email account."
 msgstr ""
 
-#: includes/class-admin.php:878
+#: includes/class-admin.php:892
 msgid "Reviews from the \"Leave a review\" form arrive as Pending in AMK Content → Testimonials. Only publish real reviews, in the reviewer's own words."
 msgstr ""
 
-#: includes/class-admin.php:879
+#: includes/class-admin.php:893
 msgid "Newsletter sign-ups are in AMK Inbox → Subscribers with the consent wording and date. Use \"Export CSV\" to copy them into your mailing tool."
 msgstr ""
 
-#: includes/class-admin.php:883
+#: includes/class-admin.php:897
 #: includes/widgets/legal.php:90
 msgid "Legal pages"
 msgstr ""
 
-#: includes/class-admin.php:885
+#: includes/class-admin.php:899
 msgid "The Privacy Policy, Cookie Policy and Terms & Conditions are STARTER TEXT. Have them checked (for example by a solicitor) before the website goes live."
 msgstr ""
 
-#: includes/class-admin.php:886
+#: includes/class-admin.php:900
 msgid "Notes in [square brackets] are only shown to you in the editor."
 msgstr ""
 
-#: includes/class-admin.php:890
+#: includes/class-admin.php:904
 msgid "If something goes wrong"
 msgstr ""
 
-#: includes/class-admin.php:892
+#: includes/class-admin.php:906
 msgid "Elementor slow or freezing: AMK Settings → Troubleshooting → switch off widget groups one by one."
 msgstr ""
 
-#: includes/class-admin.php:893
+#: includes/class-admin.php:907
 msgid "Page looks unstyled after a change: Elementor → Tools → Regenerate CSS & Data."
 msgstr ""
 
-#: includes/class-admin.php:894
+#: includes/class-admin.php:908
 msgid "Plugin updates may improve the starter text. Only text you never changed is updated, and you can undo it in AMK Settings → Troubleshooting."
 msgstr ""
 
-#: includes/class-admin.php:898
+#: includes/class-admin.php:912
 msgid "How to use your website"
 msgstr ""
 
-#: includes/class-admin.php:898
+#: includes/class-admin.php:912
 #: includes/widgets/legal.php:118
 msgid "Contents"
 msgstr ""
 
-#: includes/class-admin.php:910
+#: includes/class-admin.php:924
 msgid "Designed & developed by OROGO ADVERTISING."
 msgstr ""
 
@@ -1597,8 +1626,8 @@ msgid "Students started"
 msgstr ""
 
 #: includes/class-cpts.php:504
-#: includes/class-player.php:456
-#: includes/class-settings.php:224
+#: includes/class-player.php:1058
+#: includes/class-settings.php:225
 msgid "Video"
 msgstr ""
 
@@ -1854,7 +1883,8 @@ msgstr ""
 #: includes/class-features.php:587
 #: includes/class-features.php:589
 #: includes/class-features.php:594
-#: includes/class-settings.php:569
+#: includes/class-player.php:279
+#: includes/class-settings.php:636
 #: includes/widgets/class-widget-base.php:184
 msgid "On"
 msgstr ""
@@ -3422,341 +3452,597 @@ msgstr ""
 msgid "View only (opens in the browser)"
 msgstr ""
 
-#: includes/class-lms.php:611
+#: includes/class-lms.php:612
 msgid "Drag lessons to change their order (or use the arrows). The order is saved straight away."
 msgstr ""
 
-#: includes/class-lms.php:617
+#: includes/class-lms.php:618
 msgid "video"
 msgstr ""
 
-#: includes/class-lms.php:617
+#: includes/class-lms.php:618
 msgid "no video"
 msgstr ""
 
-#: includes/class-lms.php:618
+#: includes/class-lms.php:619
 msgid "Move up"
 msgstr ""
 
-#: includes/class-lms.php:618
+#: includes/class-lms.php:619
 msgid "Move down"
 msgstr ""
 
-#: includes/class-lms.php:620
+#: includes/class-lms.php:621
 msgid "+ Add a lesson to this course"
 msgstr ""
 
 #. translators: %s lesson title
-#: includes/class-player.php:183
+#: includes/class-player.php:203
 #, php-format
 msgid "Play video: %s"
 msgstr ""
 
-#: includes/class-player.php:188
+#: includes/class-player.php:208
 msgid "Tap to watch"
 msgstr ""
 
-#: includes/class-player.php:231
+#: includes/class-player.php:251
 msgid "Play"
 msgstr ""
 
-#: includes/class-player.php:232
+#: includes/class-player.php:252
 msgid "Pause"
 msgstr ""
 
-#: includes/class-player.php:233
+#: includes/class-player.php:253
 msgid "Played"
 msgstr ""
 
-#: includes/class-player.php:234
+#: includes/class-player.php:254
 msgid "Loaded"
 msgstr ""
 
-#: includes/class-player.php:235
+#: includes/class-player.php:255
 msgid "Current time"
 msgstr ""
 
-#: includes/class-player.php:236
+#: includes/class-player.php:256
 msgid "Length"
 msgstr ""
 
-#: includes/class-player.php:237
+#: includes/class-player.php:257
 msgid "Volume"
 msgstr ""
 
-#: includes/class-player.php:238
+#: includes/class-player.php:258
 msgid "Mute"
 msgstr ""
 
-#: includes/class-player.php:239
+#: includes/class-player.php:259
 msgid "Unmute"
 msgstr ""
 
-#: includes/class-player.php:240
+#: includes/class-player.php:260
 #: includes/class-plugin.php:133
 msgid "Full screen"
 msgstr ""
 
-#: includes/class-player.php:241
+#: includes/class-player.php:261
 msgid "Exit full screen"
 msgstr ""
 
-#: includes/class-player.php:243
+#: includes/class-player.php:263
 msgid "Back"
 msgstr ""
 
-#: includes/class-player.php:244
+#: includes/class-player.php:264
 msgid "Speed"
 msgstr ""
 
-#: includes/class-player.php:245
+#: includes/class-player.php:265
 msgid "Normal"
 msgstr ""
 
-#: includes/class-player.php:246
+#: includes/class-player.php:266
 msgid "Seek"
 msgstr ""
 
 #. translators: Plyr placeholders, keep {currentTime} and {duration}
-#: includes/class-player.php:248
+#: includes/class-player.php:268
 msgid "{currentTime} of {duration}"
 msgstr ""
 
 #. translators: Plyr placeholder, keep {title}
-#: includes/class-player.php:250
+#: includes/class-player.php:270
 msgid "Player for {title}"
 msgstr ""
 
-#: includes/class-player.php:321
+#. translators: Plyr placeholder, keep {seektime}
+#: includes/class-player.php:272
+msgid "Back {seektime} seconds"
+msgstr ""
+
+#. translators: Plyr placeholder, keep {seektime}
+#: includes/class-player.php:274
+msgid "Forward {seektime} seconds"
+msgstr ""
+
+#: includes/class-player.php:275
+msgid "Captions"
+msgstr ""
+
+#: includes/class-player.php:276
+msgid "Captions on"
+msgstr ""
+
+#: includes/class-player.php:277
+msgid "Captions off"
+msgstr ""
+
+#: includes/class-player.php:278
+#: includes/widgets/class-widget-base.php:185
+msgid "Off"
+msgstr ""
+
+#: includes/class-player.php:282
+#: includes/class-player.php:367
+msgid "Loading the video…"
+msgstr ""
+
+#: includes/class-player.php:283
+msgid "Sorry, this video cannot play right now. Please refresh the page, or try again later."
+msgstr ""
+
+#: includes/class-player.php:284
+msgid "This video cannot play on this website because of its Vimeo privacy settings. Please let us know."
+msgstr ""
+
+#: includes/class-player.php:285
+msgid "Please refresh the page (or log in again) to watch this video."
+msgstr ""
+
+#: includes/class-player.php:286
+msgid "You have watched most of this lesson. Mark it complete when you are ready."
+msgstr ""
+
+#. translators: %s time, e.g. 3:25
+#: includes/class-player.php:288
+#, php-format
+msgid "Carrying on from %s"
+msgstr ""
+
+#: includes/class-player.php:369
+msgid "Please turn on JavaScript in your browser to watch this video."
+msgstr ""
+
+#. translators: 1: video title, 2: Vimeo account type
+#: includes/class-player.php:688
+#, php-format
+msgid "Vimeo found \"%1$s\" and allows it on this website (account type: %2$s)."
+msgstr ""
+
+#: includes/class-player.php:690
+msgid "Free Vimeo plan: Vimeo does not let a free video hide its own controls, its Like, Watch later and Share buttons or its logo (only paid plans can). The AMK player still covers and crops Vimeo's player, so students cannot tap any of them, but parts of Vimeo's player can show for a moment while the video loads. Creator and higher plans hide Vimeo's controls and buttons; the logo needs Professional or higher."
+msgstr ""
+
+#: includes/class-player.php:692
+msgid "This Vimeo plan can hide Vimeo's controls but not its logo (that needs Professional, Studio or Enterprise). The AMK player covers the logo so it cannot be tapped."
+msgstr ""
+
+#. translators: %s website host
+#: includes/class-player.php:697
+#, php-format
+msgid "Vimeo does not allow this video to play on this website. In Vimeo open the video → Share / Embed → \"Where can this video be embedded?\" and choose \"Anywhere\", or \"Specific domains\" with %s added."
+msgstr ""
+
+#: includes/class-player.php:700
+msgid "Vimeo cannot find this video, or it is private. Check the link (for an unlisted video paste the whole link, including the part after the number). Videos set to \"Private\" cannot play on a website: choose \"Embed only\" or \"Unlisted\" (paid plans) or \"Public\"."
+msgstr ""
+
+#: includes/class-player.php:703
+msgid "Could not reach Vimeo from this website just now. Try again in a minute."
+msgstr ""
+
+#: includes/class-player.php:706
+msgid "Vimeo gave an unexpected answer. Try again in a minute."
+msgstr ""
+
+#: includes/class-player.php:708
+msgid "The video's title and the owner's name and picture are hidden on every plan (title=0, byline=0, portrait=0), and the AMK controls replace Vimeo's."
+msgstr ""
+
+#: includes/class-player.php:710
+msgid "Add a Vimeo access token (AMK Settings → Video) to also check downloads, privacy and Vimeo's embed buttons."
+msgstr ""
+
+#: includes/class-player.php:716
+msgid "Vimeo says the access token is not valid. Create a new one (developer.vimeo.com → My apps → your app → Generate an access token, with the \"Private\" scope) and paste it again."
+msgstr ""
+
+#: includes/class-player.php:718
+msgid "The token cannot read this video's settings. It must come from the Vimeo account that owns the video and have the \"Private\" scope."
+msgstr ""
+
+#: includes/class-player.php:720
+msgid "Could not read the video's settings from Vimeo just now. Try again in a minute."
+msgstr ""
+
+#: includes/class-player.php:754
+msgid "Downloads are on: people who find the video on Vimeo can download it. In Vimeo open the video → Settings → Privacy and turn downloads off."
+msgstr ""
+
+#: includes/class-player.php:756
+msgid "Downloads are off."
+msgstr ""
+
+#: includes/class-player.php:759
+msgid "The video is public on vimeo.com: it is on your Vimeo profile, in search results and in Vimeo's \"More videos\" end screen, so anyone can find and watch it there. On a paid plan choose \"Embed only\" (best for course videos) or \"Unlisted\"."
+msgstr ""
+
+#: includes/class-player.php:761
+msgid "Privacy: \"Embed only\" (it plays only where it is embedded, not on vimeo.com)."
+msgstr ""
+
+#: includes/class-player.php:763
+msgid "Privacy: \"Unlisted\" (only people with the link can find it)."
+msgstr ""
+
+#: includes/class-player.php:765
+msgid "The video has a password, so students would be asked for it. Choose \"Embed only\" or \"Unlisted\" instead."
+msgstr ""
+
+#: includes/class-player.php:767
+msgid "The video is private, so it cannot play on a website for students. Choose \"Embed only\" or \"Unlisted\" (paid plans), or \"Public\"."
+msgstr ""
+
+#: includes/class-player.php:771
+msgid "Embedding is switched off (\"Nowhere\"), so the video cannot play on this website. Choose \"Anywhere\" or \"Specific domains\"."
+msgstr ""
+
+#. translators: %s website host
+#: includes/class-player.php:785
+#, php-format
+msgid "Embedding is limited to specific domains, and %s is not on the list. Add it in Vimeo (video → Share / Embed → Specific domains)."
+msgstr ""
+
+#: includes/class-player.php:787
+msgid "Embedding: only on your own website (Specific domains), the safest setting."
+msgstr ""
+
+#: includes/class-player.php:790
+msgid "Embedding: \"Anywhere\". On Core and higher plans, \"Specific domains\" with only your website is safer: other websites then cannot show the video."
+msgstr ""
+
+#: includes/class-player.php:795
+msgid "Like"
+msgstr ""
+
+#: includes/class-player.php:796
+msgid "Watch later"
+msgstr ""
+
+#: includes/class-player.php:797
+msgid "Share"
+msgstr ""
+
+#: includes/class-player.php:798
+msgid "Embed"
+msgstr ""
+
+#. translators: %s list of buttons
+#: includes/class-player.php:806
+#, php-format
+msgid "Vimeo's own buttons are switched on in the embed settings: %s. The AMK player covers them, but switch them off in Vimeo if your plan allows (video → Appearance → Embed), or use an embed preset (see the steps on this page)."
+msgstr ""
+
+#: includes/class-player.php:810
+msgid "The Vimeo logo is switched on: switch it off in Vimeo (video → Appearance → Embed → Branding)."
+msgstr ""
+
+#: includes/class-player.php:812
+msgid "Vimeo shows its logo on this plan; the AMK player covers it."
+msgstr ""
+
+#: includes/class-player.php:850
+msgid "Choose a lesson that has a Vimeo video."
+msgstr ""
+
+#: includes/class-player.php:855
+msgid "This video is ready for the AMK player."
+msgstr ""
+
+#: includes/class-player.php:856
+msgid "This video plays in the AMK player. Please read the notes below."
+msgstr ""
+
+#: includes/class-player.php:857
+msgid "This video cannot play on the website yet."
+msgstr ""
+
+#: includes/class-player.php:861
+msgid "Now save the settings so the website keeps this token."
+msgstr ""
+
+#: includes/class-player.php:912
 msgid "The browser stopped loading the video."
 msgstr ""
 
-#: includes/class-player.php:322
+#: includes/class-player.php:913
 msgid "Network error while loading the video."
 msgstr ""
 
-#: includes/class-player.php:323
+#: includes/class-player.php:914
 msgid "The video could not be decoded (file format or a damaged file)."
 msgstr ""
 
-#: includes/class-player.php:324
+#: includes/class-player.php:915
 msgid "The video could not be loaded: Google refused the request (API key, sharing, downloads switched off for viewers, or a request limit) or the browser cannot play this file type."
 msgstr ""
 
-#: includes/class-player.php:325
+#: includes/class-player.php:916
 msgid "The video reported an error."
 msgstr ""
 
-#: includes/class-player.php:326
+#: includes/class-player.php:917
 msgid "The video did not load within 8 seconds."
 msgstr ""
 
-#: includes/class-player.php:327
+#: includes/class-player.php:918
 msgid "The video did not start within 8 seconds of pressing play."
 msgstr ""
 
-#: includes/class-player.php:328
+#: includes/class-player.php:919
 msgid "The player script did not load (blocked by a browser extension or a speed/optimisation plugin)."
 msgstr ""
 
-#: includes/class-player.php:329
+#: includes/class-player.php:920
 msgid "The YouTube player was not ready within 8 seconds."
 msgstr ""
 
-#: includes/class-player.php:330
+#: includes/class-player.php:921
 msgid "YouTube: the video link is not valid."
 msgstr ""
 
-#: includes/class-player.php:331
+#: includes/class-player.php:922
 msgid "YouTube: the video cannot play in this browser."
 msgstr ""
 
-#: includes/class-player.php:332
+#: includes/class-player.php:923
 msgid "YouTube: the video was not found, or it is private."
 msgstr ""
 
-#: includes/class-player.php:333
-#: includes/class-player.php:334
+#: includes/class-player.php:924
+#: includes/class-player.php:925
 msgid "YouTube: the owner does not allow this video to be embedded."
 msgstr ""
 
-#: includes/class-player.php:340
+#: includes/class-player.php:926
+msgid "Vimeo: the website could not give the player the video (the page may have been open too long, or the visitor was logged out)."
+msgstr ""
+
+#: includes/class-player.php:927
+msgid "Vimeo: the player was not ready within 10 seconds (Vimeo blocked, or a slow connection)."
+msgstr ""
+
+#: includes/class-player.php:928
+msgid "Vimeo: the player script did not load (blocked by a browser extension or a speed/optimisation plugin)."
+msgstr ""
+
+#: includes/class-player.php:929
+msgid "Vimeo: the video's privacy settings do not allow it on this website (check \"Where can this video be embedded?\")."
+msgstr ""
+
+#: includes/class-player.php:930
+msgid "Vimeo: the video has a password."
+msgstr ""
+
+#: includes/class-player.php:931
+msgid "Vimeo: the video was not found (deleted, or a wrong link)."
+msgstr ""
+
+#: includes/class-player.php:932
+msgid "Vimeo: the video could not be played on this device (Vimeo reported a playback error)."
+msgstr ""
+
+#: includes/class-player.php:933
+#: includes/class-player.php:942
+msgid "Vimeo: the player reported an error."
+msgstr ""
+
+#: includes/class-player.php:939
 msgid "YouTube reported an error."
 msgstr ""
 
-#: includes/class-player.php:447
-msgid "Video player: switches to the Drive / YouTube player"
+#: includes/class-player.php:1049
+msgid "Video player: switches to the Drive / YouTube player, and Vimeo errors"
 msgstr ""
 
-#: includes/class-player.php:448
-msgid "When the AMK video player cannot play a lesson video, the lesson switches to the provider's own player by itself and the reason is listed here (newest first, last 100). No names or IP addresses are kept."
+#: includes/class-player.php:1050
+msgid "When the AMK video player cannot play a lesson video, the lesson switches to the provider's own player by itself and the reason is listed here (newest first, last 100). Vimeo lessons have no such switch (Vimeo always plays in the AMK player): the student sees a message and the reason is listed here. No names or IP addresses are kept."
 msgstr ""
 
-#: includes/class-player.php:450
+#: includes/class-player.php:1052
 msgid "The list was cleared."
 msgstr ""
 
-#: includes/class-player.php:453
+#: includes/class-player.php:1055
 msgid "Nothing to show: no video has needed to switch."
 msgstr ""
 
-#: includes/class-player.php:456
+#: includes/class-player.php:1058
 msgid "Reason"
 msgstr ""
 
-#: includes/class-player.php:456
+#: includes/class-player.php:1058
 msgid "Device"
 msgstr ""
 
-#: includes/class-player.php:468
+#: includes/class-player.php:1074
 msgid "Clear the list"
 msgstr ""
 
 #. translators: %s technical error
-#: includes/class-player.php:502
+#: includes/class-player.php:1108
 #, php-format
 msgid "Could not reach Google from this website (%s). Try again in a minute."
 msgstr ""
 
-#: includes/class-player.php:527
+#: includes/class-player.php:1133
 msgid "Google says this API key is not valid. Copy the key again from Google Cloud Console → APIs & Services → Credentials and paste it in AMK Settings → Video."
 msgstr ""
 
-#: includes/class-player.php:530
+#: includes/class-player.php:1136
 msgid "No API key was sent. Paste the key in AMK Settings → Video and save."
 msgstr ""
 
 #. translators: 1: website address, 2: host
-#: includes/class-player.php:534
+#: includes/class-player.php:1140
 #, php-format
 msgid "The key's website restriction does not allow this website (%1$s). In Google Cloud Console open the key, and under \"Website restrictions\" add %2$s/* and www.%2$s/*."
 msgstr ""
 
-#: includes/class-player.php:537
+#: includes/class-player.php:1143
 msgid "The key is limited to other APIs. In Google Cloud Console open the key, and under \"API restrictions\" tick \"Google Drive API\"."
 msgstr ""
 
-#: includes/class-player.php:540
+#: includes/class-player.php:1146
 msgid "The Google Drive API is not switched on for this Google Cloud project. Open APIs & Services → Library → \"Google Drive API\" → Enable, wait a few minutes and test again."
 msgstr ""
 
-#: includes/class-player.php:546
+#: includes/class-player.php:1152
 msgid "Google's download limit for this file has been reached (too many plays in a short time). The Drive player is used until the limit resets, usually within 24 hours."
 msgstr ""
 
-#: includes/class-player.php:549
+#: includes/class-player.php:1155
 msgid "Google's request limit for this API key has been reached. The Drive player is used until it resets."
 msgstr ""
 
-#: includes/class-player.php:552
+#: includes/class-player.php:1158
 msgid "Google cannot find this file with this key. In Drive, open the file → Share → under \"General access\" choose \"Anyone with the link\" (files shared only with named people cannot use the AMK player)."
 msgstr ""
 
 #. translators: 1: HTTP status, 2: Google's message
-#: includes/class-player.php:555
+#: includes/class-player.php:1161
 #, php-format
 msgid "Google answered with error %1$d: %2$s"
 msgstr ""
 
-#: includes/class-player.php:555
+#: includes/class-player.php:1161
 msgid "no details"
 msgstr ""
 
-#: includes/class-player.php:564
+#: includes/class-player.php:1170
 msgid "Downloading is switched off for viewers of this file, so Google does not let the AMK player stream it: the Drive player is used instead. To use the AMK player, in Drive open Share → ⚙ and tick \"Viewers and commenters can see the option to download, print and copy\". Note that anyone with the link can then download the video."
 msgstr ""
 
-#: includes/class-player.php:591
+#: includes/class-player.php:1197
 msgid "No Google Drive API key is saved (AMK Settings → Video)."
 msgstr ""
 
-#: includes/class-player.php:596
+#: includes/class-player.php:1202
 msgid "This lesson has no Google Drive video."
 msgstr ""
 
 #. translators: %s file type, e.g. application/pdf
-#: includes/class-player.php:623
+#: includes/class-player.php:1229
 #, php-format
 msgid "This Drive file is not a video (%s)."
 msgstr ""
 
-#: includes/class-player.php:639
+#: includes/class-player.php:1245
 msgid "The AMK player can stream this video."
 msgstr ""
 
-#: includes/class-player.php:691
+#: includes/class-player.php:1297
 msgid "YouTube – AMK player ✓"
 msgstr ""
 
-#: includes/class-player.php:696
+#: includes/class-player.php:1305
 msgid "Drive – fallback player"
 msgstr ""
 
-#: includes/class-player.php:698
+#: includes/class-player.php:1307
 msgid "The AMK player is switched off (AMK Settings → Video)."
 msgstr ""
 
-#: includes/class-player.php:701
+#: includes/class-player.php:1310
 msgid "No Google Drive API key yet (AMK Settings → Video)."
 msgstr ""
 
-#: includes/class-player.php:705
+#: includes/class-player.php:1314
 msgid "Checking the AMK player…"
 msgstr ""
 
-#: includes/class-player.php:707
+#: includes/class-player.php:1316
 msgid "Check again"
 msgstr ""
 
-#: includes/class-player.php:709
+#: includes/class-player.php:1318
 msgid "Drive – custom player ✓"
 msgstr ""
 
 #. translators: %s file type, e.g. video/quicktime
-#: includes/class-player.php:712
+#: includes/class-player.php:1321
 #, php-format
 msgid "Not an MP4 file (%s): it may not play in every browser. Where it does not, the Drive player takes over by itself. For the best result upload an MP4 (H.264)."
 msgstr ""
 
-#: includes/class-player.php:729
+#: includes/class-player.php:1349
+msgid "Checking the Vimeo video…"
+msgstr ""
+
+#: includes/class-player.php:1351
+#: includes/class-settings.php:541
+msgid "Check video"
+msgstr ""
+
+#: includes/class-player.php:1353
+msgid "Vimeo – cannot play yet"
+msgstr ""
+
+#: includes/class-player.php:1355
+msgid "Vimeo – AMK player ✓"
+msgstr ""
+
+#: includes/class-player.php:1379
 msgid "Lesson not found."
 msgstr ""
 
-#: includes/class-player.php:750
+#: includes/class-player.php:1405
 msgid "Paste the API key first (or save it), then test."
 msgstr ""
 
-#: includes/class-player.php:753
+#: includes/class-player.php:1408
 msgid "Choose a lesson that has a Google Drive video."
 msgstr ""
 
-#: includes/class-player.php:758
+#: includes/class-player.php:1413
 msgid "The key works."
 msgstr ""
 
 #. translators: 1: file name, 2: file type
-#: includes/class-player.php:761
+#: includes/class-player.php:1416
 #, php-format
 msgid "Google let the AMK player read \"%1$s\" (%2$s), so this lesson will use the AMK player."
 msgstr ""
 
-#: includes/class-player.php:767
+#: includes/class-player.php:1422
 msgid "This file is not an MP4: it may not play in every browser. Where it does not, the Drive player takes over by itself."
 msgstr ""
 
-#: includes/class-player.php:770
+#: includes/class-player.php:1425
 msgid "Now save the settings so the website uses this key."
 msgstr ""
 
-#: includes/class-player.php:774
+#: includes/class-player.php:1429
 msgid "The key does not work yet."
 msgstr ""
 
-#: includes/class-player.php:774
+#: includes/class-player.php:1429
 msgid "The key works, but this video cannot use the AMK player."
 msgstr ""
 
-#: includes/class-player.php:776
+#: includes/class-player.php:1431
 msgid "Visitors still see the video: the Drive player is used for it."
 msgstr ""
 
@@ -3824,473 +4110,585 @@ msgstr ""
 msgid "Leave this field empty"
 msgstr ""
 
-#: includes/class-settings.php:148
+#: includes/class-settings.php:149
 msgid "Header and Footer"
 msgstr ""
 
-#: includes/class-settings.php:149
+#: includes/class-settings.php:150
 msgid "Home page widgets"
 msgstr ""
 
-#: includes/class-settings.php:150
+#: includes/class-settings.php:151
 msgid "Page widgets (heroes, cards, banners)"
 msgstr ""
 
-#: includes/class-settings.php:152
+#: includes/class-settings.php:153
 msgid "Courses, lesson player and dashboard"
 msgstr ""
 
-#: includes/class-settings.php:154
+#: includes/class-settings.php:155
 msgid "Forms, login, newsletter, reviews and booking"
 msgstr ""
 
-#: includes/class-settings.php:155
+#: includes/class-settings.php:156
 msgid "Legal documents and help tabs"
 msgstr ""
 
-#: includes/class-settings.php:166
+#: includes/class-settings.php:167
 msgid "Subscriptions for WooCommerce by WP Swings (free plugin) — recommended"
 msgstr ""
 
-#: includes/class-settings.php:167
+#: includes/class-settings.php:168
 msgid "Built-in Stripe Billing (no extra plugin, Stripe Billing fee per payment)"
 msgstr ""
 
-#: includes/class-settings.php:171
+#: includes/class-settings.php:172
 msgid "Business details"
 msgstr ""
 
-#: includes/class-settings.php:173
+#: includes/class-settings.php:174
 msgid "Business name"
 msgstr ""
 
-#: includes/class-settings.php:174
+#: includes/class-settings.php:175
 msgid "Tutor first name (used in texts such as \"Only you & Andrea\")"
 msgstr ""
 
-#: includes/class-settings.php:175
+#: includes/class-settings.php:176
 msgid "Website address"
 msgstr ""
 
-#: includes/class-settings.php:176
+#: includes/class-settings.php:177
 msgid "Phone (shown as typed; links dial +44 automatically)"
 msgstr ""
 
-#: includes/class-settings.php:177
+#: includes/class-settings.php:178
 msgid "Public email"
 msgstr ""
 
-#: includes/class-settings.php:177
+#: includes/class-settings.php:178
 msgid "Please confirm this address: Gmail addresses normally end in @gmail.com."
 msgstr ""
 
-#: includes/class-settings.php:178
+#: includes/class-settings.php:179
 msgid "Reply time (Contact page)"
 msgstr ""
 
-#: includes/class-settings.php:179
+#: includes/class-settings.php:180
 msgid "Main call to action label"
 msgstr ""
 
-#: includes/class-settings.php:180
+#: includes/class-settings.php:181
 msgid "Booking link (Calendly / Microsoft Bookings)"
 msgstr ""
 
-#: includes/class-settings.php:180
+#: includes/class-settings.php:181
 msgid "Leave empty: discovery-call buttons open the Contact form with \"Free discovery call\" selected."
 msgstr ""
 
-#: includes/class-settings.php:181
+#: includes/class-settings.php:182
 msgid "Google review link"
 msgstr ""
 
-#: includes/class-settings.php:181
+#: includes/class-settings.php:182
 msgid "Leave empty to hide the \"Review us on Google\" button."
 msgstr ""
 
-#: includes/class-settings.php:182
+#: includes/class-settings.php:183
 msgid "Instagram link"
 msgstr ""
 
-#: includes/class-settings.php:183
+#: includes/class-settings.php:184
 msgid "Facebook link"
 msgstr ""
 
-#: includes/class-settings.php:184
+#: includes/class-settings.php:185
 msgid "LinkedIn link"
 msgstr ""
 
-#: includes/class-settings.php:184
+#: includes/class-settings.php:185
 msgid "Icons with an empty link are hidden from visitors."
 msgstr ""
 
-#: includes/class-settings.php:188
+#: includes/class-settings.php:189
 msgid "Header and footer"
 msgstr ""
 
-#: includes/class-settings.php:190
+#: includes/class-settings.php:191
 msgid "Show the top announcement bar"
 msgstr ""
 
-#: includes/class-settings.php:191
+#: includes/class-settings.php:192
 msgid "Announcement label"
 msgstr ""
 
-#: includes/class-settings.php:192
+#: includes/class-settings.php:193
 msgid "Announcement text"
 msgstr ""
 
-#: includes/class-settings.php:193
+#: includes/class-settings.php:194
 msgid "Announcement link"
 msgstr ""
 
-#: includes/class-settings.php:193
+#: includes/class-settings.php:194
 msgid "A full link, or amk:page:classes#masterclasses to link to a site page."
 msgstr ""
 
-#: includes/class-settings.php:194
+#: includes/class-settings.php:195
 msgid "Logo image (optional — the \"A\" monogram is used when empty)"
 msgstr ""
 
-#: includes/class-settings.php:195
+#: includes/class-settings.php:196
 msgid "Footer about text"
 msgstr ""
 
-#: includes/class-settings.php:196
+#: includes/class-settings.php:197
 msgid "Copyright text (the year is added automatically)"
 msgstr ""
 
-#: includes/class-settings.php:197
+#: includes/class-settings.php:198
 #: includes/widgets/layout.php:145
 msgid "Show \"Designed & developed by OROGO ADVERTISING\""
 msgstr ""
 
-#: includes/class-settings.php:198
+#: includes/class-settings.php:199
 msgid "Use AMK header and footer on all non-Elementor pages (basket, checkout, my account, courses, lessons, 404, search)"
 msgstr ""
 
-#: includes/class-settings.php:202
+#: includes/class-settings.php:203
 msgid "Classes and learning"
 msgstr ""
 
-#: includes/class-settings.php:204
+#: includes/class-settings.php:205
 msgid "Term name"
 msgstr ""
 
-#: includes/class-settings.php:205
+#: includes/class-settings.php:206
 msgid "Term start"
 msgstr ""
 
-#: includes/class-settings.php:206
+#: includes/class-settings.php:207
 msgid "Term end"
 msgstr ""
 
-#: includes/class-settings.php:207
+#: includes/class-settings.php:208
 msgid "Session length"
 msgstr ""
 
-#: includes/class-settings.php:208
+#: includes/class-settings.php:209
 msgid "\"Join class\" button appears this many minutes before the start"
 msgstr ""
 
-#: includes/class-settings.php:211
+#: includes/class-settings.php:212
 msgid "Free resources"
 msgstr ""
 
-#: includes/class-settings.php:214
+#: includes/class-settings.php:215
 msgid "Quick £0 checkout with email only (works for everyone, no account needed)"
 msgstr ""
 
-#: includes/class-settings.php:215
+#: includes/class-settings.php:216
 msgid "Direct download for logged-in free accounts (others use the quick checkout)"
 msgstr ""
 
-#: includes/class-settings.php:218
+#: includes/class-settings.php:219
 msgid "Private folder: allowed file types"
 msgstr ""
 
-#: includes/class-settings.php:218
+#: includes/class-settings.php:219
 msgid "Comma separated. Supported: docx, doc, pdf, jpg, jpeg, png, pptx, txt."
 msgstr ""
 
-#: includes/class-settings.php:219
+#: includes/class-settings.php:220
 msgid "Private folder: maximum file size (MB)"
 msgstr ""
 
-#: includes/class-settings.php:220
+#: includes/class-settings.php:221
 msgid "Private folder: storage path outside the web root (optional, advanced)"
 msgstr ""
 
-#: includes/class-settings.php:220
+#: includes/class-settings.php:221
 msgid "Example: /home/account/amk-private. Leave empty to use wp-content/uploads/amk-private (protected by .htaccess and index.php — see readme for the Nginx rule)."
 msgstr ""
 
-#: includes/class-settings.php:228
+#: includes/class-settings.php:229
 msgid "AMK video player"
 msgstr ""
 
-#: includes/class-settings.php:229
+#: includes/class-settings.php:230
 msgid "One player for every lesson, in AMK colours: play, progress bar, time, volume, speed and full screen. Google Drive videos need the API key below; YouTube videos need nothing. If a video cannot play in the AMK player, the lesson switches to the Drive or YouTube player by itself and the reason is listed in AMK → Troubleshooting."
 msgstr ""
 
-#: includes/class-settings.php:231
-#: includes/class-settings.php:251
+#: includes/class-settings.php:232
+#: includes/class-settings.php:252
 msgid "On (recommended)"
 msgstr ""
 
-#: includes/class-settings.php:232
+#: includes/class-settings.php:233
 msgid "Off: always use the Drive / YouTube player"
 msgstr ""
 
-#: includes/class-settings.php:235
+#: includes/class-settings.php:236
 msgid "Google Drive API key"
 msgstr ""
 
-#: includes/class-settings.php:235
+#: includes/class-settings.php:236
 msgid "Without a key, Google Drive videos keep using the Drive player. How to create the key: see the steps below."
 msgstr ""
 
-#: includes/class-settings.php:238
+#: includes/class-settings.php:239
 msgid "Hide Drive pop-out button"
 msgstr ""
 
-#: includes/class-settings.php:239
+#: includes/class-settings.php:240
 msgid "A transparent cover over the small pop-out button in the top-right corner of Google Drive videos. It covers nothing else: play, the progress bar and full screen always work. It does not stop anyone sharing a Drive link."
 msgstr ""
 
-#: includes/class-settings.php:241
+#: includes/class-settings.php:242
 msgid "On computers only (recommended: phones show Drive's own mobile player)"
 msgstr ""
 
-#: includes/class-settings.php:242
+#: includes/class-settings.php:243
 msgid "On computers, tablets and phones"
 msgstr ""
 
-#: includes/class-settings.php:243
+#: includes/class-settings.php:244
 msgid "Never"
 msgstr ""
 
-#: includes/class-settings.php:248
+#: includes/class-settings.php:249
 msgid "Mobile theatre mode for Drive"
 msgstr ""
 
-#: includes/class-settings.php:249
+#: includes/class-settings.php:250
 msgid "On phones and tablets (a touch screen up to 1024 px wide) a Drive lesson shows a picture with a large play button. A tap opens the video on a black full-screen layer, where Google's own Drive player is built at full size. ✕, the phone's Back button or Esc closes it. Computers, touch-screen laptops and desktop windows of any width keep the Drive player on the page, unchanged. YouTube and the AMK player are not affected."
 msgstr ""
 
-#: includes/class-settings.php:252
+#: includes/class-settings.php:253
 msgid "Off: show the Drive player on the page on every device"
 msgstr ""
 
-#: includes/class-settings.php:255
-msgid "Bunny Stream library ID (optional)"
+#: includes/class-settings.php:256
+msgid "Vimeo access token (optional)"
 msgstr ""
 
 #: includes/class-settings.php:256
+msgid "Vimeo videos play in the AMK player without a token. The token is only used by \"Check video\" below, to read a video's privacy, download and embed settings. Administrators only; it is never sent to visitors."
+msgstr ""
+
+#: includes/class-settings.php:257
+msgid "Bunny Stream library ID (optional)"
+msgstr ""
+
+#: includes/class-settings.php:258
 msgid "Bunny Stream token authentication key (optional, enables signed video links)"
 msgstr ""
 
-#: includes/class-settings.php:260
+#: includes/class-settings.php:262
 msgid "Payments and subscriptions"
 msgstr ""
 
-#: includes/class-settings.php:262
+#: includes/class-settings.php:264
 msgid "Subscription system"
 msgstr ""
 
-#: includes/class-settings.php:263
+#: includes/class-settings.php:265
 msgid "Grace period after a failed or cancelled subscription (days)"
 msgstr ""
 
-#: includes/class-settings.php:264
+#: includes/class-settings.php:266
 msgid "The business is VAT registered (prices entered including VAT)"
 msgstr ""
 
-#: includes/class-settings.php:265
+#: includes/class-settings.php:267
 msgid "Stripe Billing only: secret key (sk_test_… / sk_live_…)"
 msgstr ""
 
-#: includes/class-settings.php:266
+#: includes/class-settings.php:268
 msgid "Stripe Billing only: webhook signing secret (whsec_…)"
 msgstr ""
 
 #. translators: %s webhook URL
-#: includes/class-settings.php:266
+#: includes/class-settings.php:268
 #, php-format
 msgid "Webhook URL: %s"
 msgstr ""
 
 #. translators: %s webhook URL
-#: includes/class-settings.php:267
+#: includes/class-settings.php:269
 msgid "Stripe Billing only: recurring Price ID (price_…)"
 msgstr ""
 
-#: includes/class-settings.php:271
+#: includes/class-settings.php:273
 msgid "Notifications"
 msgstr ""
 
-#: includes/class-settings.php:273
+#: includes/class-settings.php:275
 msgid "Send an automatic reply to people who send an enquiry"
 msgstr ""
 
-#: includes/class-settings.php:274
+#: includes/class-settings.php:276
 msgid "Email me for each new newsletter subscriber"
 msgstr ""
 
-#: includes/class-settings.php:275
+#: includes/class-settings.php:277
 msgid "Email me when a student uploads a file"
 msgstr ""
 
-#: includes/class-settings.php:276
+#: includes/class-settings.php:278
 msgid "Email the student when I add feedback"
 msgstr ""
 
-#: includes/class-settings.php:277
+#: includes/class-settings.php:279
 msgid "Email the student when I add a file to their folder"
 msgstr ""
 
-#: includes/class-settings.php:278
+#: includes/class-settings.php:280
 msgid "Also email linked parents when I add feedback"
 msgstr ""
 
-#: includes/class-settings.php:279
+#: includes/class-settings.php:281
 msgid "Email the parent/guardian when a student registers"
 msgstr ""
 
-#: includes/class-settings.php:280
+#: includes/class-settings.php:282
 msgid "Use AMK colours in WooCommerce emails"
 msgstr ""
 
-#: includes/class-settings.php:281
+#: includes/class-settings.php:283
 msgid "Delete saved enquiries after this many days"
 msgstr ""
 
-#: includes/class-settings.php:448
+#: includes/class-settings.php:451
 msgid "How to create the Google Drive API key (about 5 minutes)"
 msgstr ""
 
-#: includes/class-settings.php:450
+#: includes/class-settings.php:453
 msgid "Open console.cloud.google.com and sign in with a Google account (the one that owns the videos is easiest)."
 msgstr ""
 
-#: includes/class-settings.php:451
+#: includes/class-settings.php:454
 msgid "Create a project: click the project list at the top → \"New project\" → name it, for example, \"AMK website\" → Create. Make sure the new project is selected."
 msgstr ""
 
-#: includes/class-settings.php:452
+#: includes/class-settings.php:455
 msgid "Switch on the Drive API: menu → \"APIs & Services\" → \"Library\" → search for \"Google Drive API\" → open it → \"Enable\"."
 msgstr ""
 
-#: includes/class-settings.php:453
+#: includes/class-settings.php:456
 msgid "Create the key: \"APIs & Services\" → \"Credentials\" → \"Create credentials\" → \"API key\". Copy the key that appears (it starts with AIza)."
 msgstr ""
 
 #. translators: %s website host, e.g. amkenglishtutoring.co.uk
-#: includes/class-settings.php:455
+#: includes/class-settings.php:458
 #, php-format
 msgid "Restrict the key (click the key's name, or \"Edit API key\"): under \"Application restrictions\" choose \"Websites\" and add %1$s/* and www.%1$s/*. Under \"API restrictions\" choose \"Restrict key\" and tick only \"Google Drive API\". Save. Changes can take up to 5 minutes."
 msgstr ""
 
-#: includes/class-settings.php:456
+#: includes/class-settings.php:459
 msgid "Paste the key in the \"Google Drive API key\" field above, click \"Save Changes\", then press \"Test key\" below."
 msgstr ""
 
-#: includes/class-settings.php:457
+#: includes/class-settings.php:460
 msgid "In Google Drive, every lesson video must be shared as \"Anyone with the link – Viewer\", and viewers must be allowed to download it (Share → ⚙ → tick \"Viewers and commenters can see the option to download, print and copy\"). Videos with downloading switched off keep using the Drive player."
 msgstr ""
 
-#: includes/class-settings.php:462
+#: includes/class-settings.php:465
 msgid "Good to know:"
 msgstr ""
 
-#: includes/class-settings.php:462
+#: includes/class-settings.php:465
 msgid "The key is part of the video address in the lesson page, so anyone who can watch a lesson can see it. That is normal for this kind of key: the website and API restrictions above stop it being used elsewhere. Anyone who can watch a lesson can also save the video file from the AMK player, as with most web videos, so for paid lessons Bunny Stream with token security is safer. Google also limits how often one file can be streamed: if a video gets very many plays in a short time, Google stops serving it for a while and the lesson switches to the Drive player by itself. MP4 files (H.264 video, AAC sound) play in every browser."
 msgstr ""
 
-#: includes/class-settings.php:464
-#: includes/class-settings.php:474
+#: includes/class-settings.php:467
+#: includes/class-settings.php:477
 msgid "Test key"
 msgstr ""
 
-#: includes/class-settings.php:467
+#: includes/class-settings.php:470
 msgid "Add a Google Drive video to a lesson first (Courses → Video links); the test checks one lesson's video."
 msgstr ""
 
-#: includes/class-settings.php:470
+#: includes/class-settings.php:473
+#: includes/class-settings.php:537
 msgid "Check the video of this lesson:"
 msgstr ""
 
-#: includes/class-settings.php:475
+#: includes/class-settings.php:478
 msgid "Uses the key typed in the field above, or the saved key when the field is empty."
 msgstr ""
 
-#: includes/class-settings.php:509
-msgid "Saved. Only an administrator can see or change this."
+#: includes/class-settings.php:487
+#: includes/class-video.php:25
+msgid "Vimeo"
 msgstr ""
 
-#: includes/class-settings.php:509
-msgid "Not set. Only an administrator can set this."
+#: includes/class-settings.php:488
+msgid "Paste a Vimeo link (vimeo.com/123456789, an unlisted link vimeo.com/123456789/abcdef1234, player.vimeo.com/video/…?h=…) or the whole embed code on the Video links screen or the lesson screen. It shows \"Detected: Vimeo\". Vimeo lessons always play in the AMK player: students see only the AMK controls (play, ±10 seconds, progress bar, time, volume, speed, captions when the video has them, full screen), never Vimeo's, and nothing in the player leads to vimeo.com. The video number is not in the lesson page: the player asks the website for it, and only people who may watch the lesson get it."
 msgstr ""
 
-#: includes/class-settings.php:512
-msgid "Saved — leave empty to keep"
+#: includes/class-settings.php:489
+msgid "Settings to choose in Vimeo for each lesson video"
+msgstr ""
+
+#: includes/class-settings.php:491
+msgid "Privacy: \"Embed only\" (best: the video plays only where it is embedded, not on vimeo.com; formerly \"Hide from Vimeo\") or \"Unlisted\" (only people with the link). Both need a paid plan. On the Free plan only \"Public\" can play on a website. Not \"Private\" or a password: those cannot play for students."
+msgstr ""
+
+#. translators: %s website host
+#: includes/class-settings.php:493
+#, php-format
+msgid "Privacy → \"Where can this video be embedded?\": \"Specific domains\" with %s (Core and higher: other websites then cannot show it), otherwise \"Anywhere\"."
+msgstr ""
+
+#: includes/class-settings.php:494
+msgid "Downloads: off."
+msgstr ""
+
+#: includes/class-settings.php:495
+msgid "Appearance → Embed (paid plans): switch off the title, byline (owner's name) and portrait (owner's picture), Like, Watch later, Share and Embed, the Vimeo logo (Professional and higher), and choose an end screen with nothing after the video (\"Empty\" or \"Loop\"). The AMK player also hides the title, name and picture itself on every plan."
+msgstr ""
+
+#: includes/class-settings.php:496
+msgid "Captions: open the video in your Vimeo Library → Languages → + → upload a WebVTT or SRT file and switch it on. The CC button then appears in the AMK player by itself."
+msgstr ""
+
+#: includes/class-settings.php:501
+msgid "Set it once for every upload: an embed preset"
+msgstr ""
+
+#: includes/class-settings.php:503
+msgid "In Vimeo click your profile picture → Settings → Videos → \"Embed presets\" → \"+ Add new preset\"."
+msgstr ""
+
+#: includes/class-settings.php:504
+msgid "Choose the settings above (no title, byline, portrait, Like, Watch later, Share, Embed or logo; an empty end screen), name it, for example, \"AMK lessons\" and save. Tick \"Also apply to all existing videos\" to change the videos you already have."
+msgstr ""
+
+#: includes/class-settings.php:505
+msgid "Make it the default preset so new uploads get it, or pick it per video: open the video → Appearance → Embed tab → \"Embed preset\" → \"AMK lessons\" → Save."
+msgstr ""
+
+#: includes/class-settings.php:506
+msgid "Presets exist on every Vimeo account, but the options in them depend on the plan: on the Free plan most of them cannot be changed."
+msgstr ""
+
+#: includes/class-settings.php:511
+msgid "Free and paid Vimeo plans"
+msgstr ""
+
+#: includes/class-settings.php:513
+msgid "Every plan: the AMK player hides the title, owner's name and picture, and uses its own controls. Students cannot tap anything of Vimeo's."
 msgstr ""
 
 #: includes/class-settings.php:514
-msgid "Remove saved value"
+msgid "Free plan: Vimeo ignores the request to hide its own controls, Like, Watch later, Share and logo. The AMK player crops Vimeo's player and covers it so none of them can be tapped, but parts can show for a moment while the video loads. The video must be \"Public\" (on the Free plan \"Private\" cannot be embedded), so it is on your Vimeo profile, in search results and in Vimeo's \"More videos\" list, where anyone can find it. \"Specific domains\" is not available."
+msgstr ""
+
+#: includes/class-settings.php:515
+msgid "Creator, Core, Professional, Studio and Enterprise: Vimeo's own controls and buttons can be hidden (the AMK player asks for this). \"Specific domains\" needs Core or higher."
+msgstr ""
+
+#: includes/class-settings.php:516
+msgid "Professional, Studio and Enterprise: the Vimeo logo can be hidden too."
+msgstr ""
+
+#: includes/class-settings.php:521
+msgid "Optional: the access token for \"Check video\""
+msgstr ""
+
+#: includes/class-settings.php:523
+msgid "Sign in at developer.vimeo.com with the Vimeo account that owns the videos → \"My apps\" → \"Create an app\" (any name, for example \"AMK website check\")."
+msgstr ""
+
+#: includes/class-settings.php:524
+msgid "In the app → \"Generate an access token\" → \"Authenticated (you)\" → tick the scopes \"Public\" and \"Private\" only → Generate. Copy the token."
+msgstr ""
+
+#: includes/class-settings.php:525
+msgid "Paste it in \"Vimeo access token\" above and save. The website only reads with it; it never changes your videos."
+msgstr ""
+
+#: includes/class-settings.php:531
+msgid "Check video (Vimeo)"
+msgstr ""
+
+#: includes/class-settings.php:534
+msgid "Add a Vimeo video to a lesson first (Courses → Video links); the check reads one lesson's video."
 msgstr ""
 
 #: includes/class-settings.php:542
-msgid "AMK Troubleshooting"
+msgid "Without a token it checks that Vimeo lets the video play on this website and which plan it is on. With a token (typed above, or saved) it also checks privacy, downloads and Vimeo's embed buttons and logo."
 msgstr ""
 
-#: includes/class-settings.php:544
-msgid "If the Elementor editor becomes slow or freezes, switch off widget groups here one by one to find the cause — no need to deactivate the plugin. Switched-off widgets disappear from the editor and render nothing on the site."
+#: includes/class-settings.php:576
+msgid "Saved. Only an administrator can see or change this."
 msgstr ""
 
-#: includes/class-settings.php:548
-msgid "Switch off widget groups"
+#: includes/class-settings.php:576
+msgid "Not set. Only an administrator can set this."
 msgstr ""
 
-#: includes/class-settings.php:559
-msgid "Load AMK front-end styles inside the Elementor editor"
-msgstr ""
-
-#: includes/class-settings.php:560
-msgid "Load Fraunces and Inter from Google Fonts (switch off if your theme loads them)"
-msgstr ""
-
-#: includes/class-settings.php:561
-msgid "Automatic content updates after a plugin update (only changes text you never edited)"
-msgstr ""
-
-#: includes/class-settings.php:577
-msgid "System check"
+#: includes/class-settings.php:579
+msgid "Saved — leave empty to keep"
 msgstr ""
 
 #: includes/class-settings.php:581
-#: includes/class-settings.php:582
+msgid "Remove saved value"
+msgstr ""
+
+#: includes/class-settings.php:609
+msgid "AMK Troubleshooting"
+msgstr ""
+
+#: includes/class-settings.php:611
+msgid "If the Elementor editor becomes slow or freezes, switch off widget groups here one by one to find the cause — no need to deactivate the plugin. Switched-off widgets disappear from the editor and render nothing on the site."
+msgstr ""
+
+#: includes/class-settings.php:615
+msgid "Switch off widget groups"
+msgstr ""
+
+#: includes/class-settings.php:626
+msgid "Load AMK front-end styles inside the Elementor editor"
+msgstr ""
+
+#: includes/class-settings.php:627
+msgid "Load Fraunces and Inter from Google Fonts (switch off if your theme loads them)"
+msgstr ""
+
+#: includes/class-settings.php:628
+msgid "Automatic content updates after a plugin update (only changes text you never edited)"
+msgstr ""
+
+#: includes/class-settings.php:644
+msgid "System check"
+msgstr ""
+
+#: includes/class-settings.php:648
+#: includes/class-settings.php:649
 #: includes/class-setup.php:109
 msgid "Not active"
 msgstr ""
 
-#: includes/class-settings.php:583
+#: includes/class-settings.php:650
 msgid "not available"
 msgstr ""
 
-#: includes/class-settings.php:584
+#: includes/class-settings.php:651
 msgid "Protected"
 msgstr ""
 
-#: includes/class-settings.php:584
+#: includes/class-settings.php:651
 msgid "Check: protection files missing"
 msgstr ""
 
-#: includes/class-settings.php:585
+#: includes/class-settings.php:652
 msgid "Scheduled"
 msgstr ""
 
-#: includes/class-settings.php:585
+#: includes/class-settings.php:652
 msgid "Not scheduled"
 msgstr ""
 
@@ -5912,51 +6310,47 @@ msgstr ""
 msgid "YouTube"
 msgstr ""
 
-#: includes/class-video.php:25
-msgid "Vimeo"
-msgstr ""
-
 #: includes/class-video.php:26
 msgid "Bunny Stream"
 msgstr ""
 
-#: includes/class-video.php:117
+#: includes/class-video.php:141
 msgid "This is a link to a Drive folder. Open the video file itself in Drive, choose Share → Copy link, and paste that link."
 msgstr ""
 
-#: includes/class-video.php:119
+#: includes/class-video.php:143
 msgid "This is not a Google Drive file link. It should look like https://drive.google.com/file/d/…/view"
 msgstr ""
 
-#: includes/class-video.php:201
+#: includes/class-video.php:270
 msgid "This is not a YouTube video link."
 msgstr ""
 
-#: includes/class-video.php:204
+#: includes/class-video.php:273
 msgid "This is not a Vimeo video link."
 msgstr ""
 
-#: includes/class-video.php:207
+#: includes/class-video.php:276
 msgid "Paste the Bunny embed link (iframe.mediadelivery.net/embed/LIBRARY/VIDEO) or LIBRARY/VIDEO."
 msgstr ""
 
-#: includes/class-video.php:209
+#: includes/class-video.php:278
 msgid "Choose a video provider."
 msgstr ""
 
-#: includes/class-video.php:332
+#: includes/class-video.php:404
 msgid "In Google Drive set this video to \"Anyone with the link – Viewer\" and turn off downloading for viewers (Share → ⚙ → untick \"Viewers and commenters can see the option to download\"). Note: anyone who gets a Drive link can share it, so Drive is best for free courses; paid lessons are safest on Bunny Stream or a paid Vimeo plan."
 msgstr ""
 
-#: includes/class-video.php:334
+#: includes/class-video.php:406
 msgid "Upload as \"Unlisted\". Unlisted links can still be shared, so use YouTube for free courses only."
 msgstr ""
 
-#: includes/class-video.php:336
-msgid "In Vimeo: Privacy → \"Hide from Vimeo\", \"Embed: Specific domains\" = amkenglishtutoring.co.uk, and turn downloads off."
+#: includes/class-video.php:408
+msgid "Paste the Vimeo link or the whole embed code (unlisted links with their private part work too). Vimeo lessons always play in the AMK player. In Vimeo: Privacy → \"Embed only\" or \"Unlisted\" (paid plans), embedding on your website only (\"Specific domains\", Core and higher), downloads off. Full steps: AMK Settings → Video → Vimeo."
 msgstr ""
 
-#: includes/class-video.php:338
+#: includes/class-video.php:410
 msgid "In Bunny Stream add amkenglishtutoring.co.uk to \"Allowed domains\" and switch on \"Embed view token authentication\" (paste the key in AMK Settings → Video)."
 msgstr ""
 
@@ -6082,10 +6476,6 @@ msgstr ""
 
 #: includes/widgets/class-widget-base.php:123
 msgid "A page address (https://…) or a shortcut: amk:cta (discovery call), amk:join (membership checkout), amk:page:classes, amk:contact:discovery-call. Leave empty to hide."
-msgstr ""
-
-#: includes/widgets/class-widget-base.php:185
-msgid "Off"
 msgstr ""
 
 #: includes/widgets/class-widget-base.php:228
