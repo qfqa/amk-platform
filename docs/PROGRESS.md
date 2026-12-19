@@ -109,8 +109,17 @@
   - Tests: server 767/767; browser watch.js 60/60 (stand-in AMK/Drive player, Bunny player.js stand-in, Drive own player; desktop + Pixel 7 + iPhone layout); full earlier browser suite re-run: run 64, admin-roles 140, access-admin 35, mobile 39, player 108, player-visual 36, custom stand-in 84, custom real 99, theatre stand-in 251, theatre real 257, Vimeo stand-in 127, Vimeo real 92 (all passed).
   - ZIP: dist/amk-platform-v1.2.0.zip.
 
+- v2.0.0 (19 Dec 2026): AMK Studio, phase 1.
+  - /studio app (includes/class-studio.php, includes/class-studio-api.php, assets/studio/, Preact + htm bundled in assets/vendor/preact): sidebar with badges, Home, Courses & videos (wizard, lesson list with reorder/duplicate/move/publish/delete + Undo, lesson editor Details/Video/Who can watch/Files with autosave, live link detection and Drive length, Save & next), course settings with completion rules, "?" guides and Help centre, toasts with 10-second Undo, confirm dialogs. Other sections show "Coming to Studio soon" with their classic screen.
+  - Site Managers land in Studio after log in and from the screens it replaces (Dashboard, AMK Overview, Courses, Lessons, Video links); blocked screens go to Studio Home with a message. Admins keep wp-admin, with the toolbar link and "Open WordPress admin".
+  - REST amk/v1: login + nonce + capability on every route, per-user rate limits (changes 120/min, link checks 300/min, uploads 30/10 min), 422 errors naming the field.
+  - Not done in this phase: Quiz step, Mux and direct upload to Mux/Bunny (need the client's keys), first-login tour (phase 5), Studio JS strings are English only (not yet translatable), sections of phases 2–5.
+  - Tests: server 867/867 (dev, and the clean site after a ZIP upgrade from 1.2.0); studio.js 89/89 (dev with the final code, and the clean site); earlier suites re-run: run 64, admin-roles 140 (updated for the Studio redirects), access-admin 35, mobile 39, player 108, player-visual 36, custom stand-in 84, custom real 99, theatre stand-in 251, theatre real 257, Vimeo stand-in 127, Vimeo real 92, watch 60 (all passed). Screenshots: docs/studio-screenshots/.
+  - ZIP: dist/amk-platform-v2.0.0.zip.
+
 ## In progress
-- Waiting for details: "resource categories"; the Instagram link (later). (Studio's resource wizard lists the four categories named in the Studio brief: Language Paper 1, Language Paper 2, Literature Paper 1, Literature Paper 2.)
+- AMK Studio phase 2 (Students and Messages) is next, when the user says to continue.
+- Waiting for details: "resource categories"; the Instagram link (later). (Studio's resource wizard, phase 4, is planned with the four categories named in the Studio brief: Language Paper 1, Language Paper 2, Literature Paper 1, Literature Paper 2.)
 
 ## AMK Studio (requested 19 Dec 2026, brief: AMK-Studio-Prompt.md; designs: amk-design-reference/studio/)
 A full-screen management app at /studio for administrators and the AMK Site Manager, on a REST namespace amk/v1 (nonce, capability, sanitising, rate limits), bundled JS (no CDN), AMK navy/gold with Fraunces + Inter. It is too large for one release, so it ships in phases; each phase is a release with tests, ZIP and a Roman Urdu report.

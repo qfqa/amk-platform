@@ -2418,6 +2418,8 @@ foreach ( array( $wt_s, $wt_s2 ) as $u ) {
 delete_user_meta( $wt_s2, AMK_Player::VIMEO_PROG );
 
 /* ------------------------------------------------------------------ */
+require __DIR__ . '/studio.php';
+
 // Clean up.
 foreach ( array_unique( AMK_Test::$posts ) as $p ) {
 	wp_delete_post( $p, true );

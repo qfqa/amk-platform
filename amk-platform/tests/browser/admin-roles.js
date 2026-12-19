@@ -107,7 +107,8 @@ async function menuTexts( page ) {
 	console.log( '\nSite Manager: what they see' );
 	const sm = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
 	const sp = await wpLogin( sm, ENV.AMK_SM_USER, ENV.AMK_SM_PASS );
-	await sp.goto( BASE + '/wp-admin/', { waitUntil: 'load' } );
+	// Since 2.0.0 the Dashboard opens AMK Studio for Site Managers, so the WordPress menu is read on Profile.
+	await sp.goto( BASE + '/wp-admin/profile.php', { waitUntil: 'load' } );
 	const sMenu = await menuTexts( sp );
 	ok( sMenu.includes( 'Dashboard' ) && sMenu.includes( 'WooCommerce' ) && sMenu.includes( 'Profile' ), 'Sees Dashboard, WooCommerce and Profile (' + sMenu.join( ', ' ) + ')' );
 	ok( want.every( ( w ) => sMenu.includes( w ) ), 'Sees all six AMK menus' );
@@ -127,14 +128,24 @@ async function menuTexts( page ) {
 	const blocked = [ 'plugins.php', 'plugin-install.php', 'plugin-editor.php', 'themes.php', 'theme-editor.php', 'customize.php', 'nav-menus.php', 'widgets.php', 'users.php', 'user-new.php', 'user-edit.php?user_id=1', 'tools.php', 'import.php', 'export.php', 'site-health.php', 'options-general.php', 'options-reading.php', 'options-permalink.php', 'options.php', 'update-core.php', 'edit.php', 'edit.php?post_type=page', 'post-new.php?post_type=page', 'post-new.php', 'post-new.php?post_type=post', 'edit-comments.php', 'upload.php', 'admin.php?page=wc-settings', 'admin.php?page=wc-status', 'admin.php?page=wc-addons', 'admin.php?page=elementor', 'edit.php?post_type=elementor_library', 'admin.php?page=amk-site-manager' ];
 	for ( const p of blocked ) {
 		await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
+		// Since 2.0.0 Site Managers land on AMK Studio's Home with a message instead of the AMK Overview.
+		const inStudio = sp.url().includes( '/studio/' ) && await sp.waitForFunction( () => [ ...document.querySelectorAll( '.st-toast__text' ) ].some( ( t ) => /isn't available for your account/.test( t.textContent ) ), null, { timeout: 8000 } ).then( () => true ).catch( () => false );
 		const url = sp.url();
 		const body = await sp.content();
-		const isBlocked = url.includes( 'page=amk&amk_blocked=1' ) && body.includes( 'not available to Site Managers' );
+		const isBlocked = inStudio || ( url.includes( 'page=amk&amk_blocked=1' ) && body.includes( 'not available to Site Managers' ) );
 		ok( isBlocked, 'Blocked: ' + p + ( isBlocked ? '' : ' (ended at ' + url.replace( BASE, '' ) + ')' ) );
 	}
 
 	console.log( '\nSite Manager: allowed screens work' );
-	const allowed = [ 'index.php', 'profile.php', 'admin.php?page=amk', 'admin.php?page=amk-setup', 'admin.php?page=amk-settings', 'admin.php?page=amk-features', 'admin.php?page=amk-troubleshooting', 'admin.php?page=amk-help', 'admin.php?page=amk-students', 'admin.php?page=amk-folders', 'admin.php?page=amk-timetable', 'admin.php?page=amk-legal', 'admin.php?page=amk-video-links', 'edit.php?post_type=amk_course', 'edit.php?post_type=amk_lesson', 'post-new.php?post_type=amk_course', 'edit.php?post_type=amk_class_group', 'edit.php?post_type=amk_masterclass', 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'post-new.php?post_type=amk_faq', 'post-new.php?post_type=amk_class_group', 'post-new.php?post_type=amk_lesson', 'edit.php?post_type=amk_enquiry', 'edit.php?post_type=amk_subscriber', 'edit.php?post_type=product', 'post-new.php?post_type=product', 'edit.php?post_type=shop_coupon', 'edit.php?post_type=shop_order', 'admin.php?page=wc-reports', 'edit-tags.php?taxonomy=product_cat&post_type=product' ];
+	// Screens AMK Studio replaces (2.0.0) open Studio for Site Managers.
+	const toStudio = { 'index.php': '/studio/', 'admin.php?page=amk': '/studio/', 'admin.php?page=amk-video-links': '#/courses', 'edit.php?post_type=amk_course': '#/courses', 'edit.php?post_type=amk_lesson': '#/courses', 'post-new.php?post_type=amk_course': '#/courses', 'post-new.php?post_type=amk_lesson': '#/courses' };
+	for ( const [ p, hash ] of Object.entries( toStudio ) ) {
+		await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
+		await sp.waitForSelector( '.st-app', { timeout: 15000 } ).catch( () => {} );
+		const url = sp.url();
+		ok( url.includes( '/studio/' ) && url.includes( hash ), 'Opens AMK Studio: ' + p + ' (ended at ' + url.replace( BASE, '' ) + ')' );
+	}
+	const allowed = [ 'profile.php', 'admin.php?page=amk-setup', 'admin.php?page=amk-settings', 'admin.php?page=amk-features', 'admin.php?page=amk-troubleshooting', 'admin.php?page=amk-help', 'admin.php?page=amk-students', 'admin.php?page=amk-folders', 'admin.php?page=amk-timetable', 'admin.php?page=amk-legal', 'edit.php?post_type=amk_class_group', 'edit.php?post_type=amk_masterclass', 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'post-new.php?post_type=amk_faq', 'post-new.php?post_type=amk_class_group', 'edit.php?post_type=amk_enquiry', 'edit.php?post_type=amk_subscriber', 'edit.php?post_type=product', 'post-new.php?post_type=product', 'edit.php?post_type=shop_coupon', 'edit.php?post_type=shop_order', 'admin.php?page=wc-reports', 'edit-tags.php?taxonomy=product_cat&post_type=product' ];
 	for ( const p of allowed ) {
 		const r = await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
 		const url = sp.url();
@@ -281,7 +292,7 @@ async function menuTexts( page ) {
 		await adm2.close();
 		const smf = await browser.newContext();
 		const smp = await wpLogin( smf, ENV.AMK_SM_USER, ENV.AMK_SM_PASS );
-		ok( smp.url().includes( '/wp-admin/' ), 'Site Manager can log in while Login is OFF' );
+		ok( smp.url().includes( '/studio/' ), 'Site Manager can log in while Login is OFF (lands in AMK Studio)' );
 		await smf.close();
 	}
 
