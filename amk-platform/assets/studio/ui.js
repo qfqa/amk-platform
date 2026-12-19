@@ -29,6 +29,11 @@ const PATHS = {
 	check: 'M5 12l5 5L20 7',
 	plus: 'M12 5v14M5 12h14',
 	play: 'M7 4v16l13-8z',
+	search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',
+	download: 'M12 4v12M6 10l6 6 6-6M4 20h16',
+	file: 'M14 3H6v18h12V7zM14 3v4h4',
+	user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+	trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
 };
 
 export const Icon = ( { name, size = 20, label } ) => html`<svg aria-hidden=${ label ? null : 'true' } role=${ label ? 'img' : null } aria-label=${ label || null } width=${ size } height=${ size } viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="st-icon"><path d=${ PATHS[ name ] || '' } /></svg>`;
@@ -236,4 +241,94 @@ export function useDebounced( value, ms ) {
 
 export const go = ( route ) => {
 	window.location.hash = '#/' + route.replace( /^\/+/, '' );
+};
+
+/**
+ * Page buttons for long lists: "Previous", "Page 2 of 5", "Next".
+ */
+export const Pager = ( { page, pages, onPage, label = 'Pages' } ) => ( pages > 1 ? html`<nav class="st-pager" aria-label=${ label }>
+	<button type="button" class="st-btn st-btn--ghost st-btn--sm" disabled=${ page <= 1 } onClick=${ () => onPage( page - 1 ) }><${ Icon } name="back" size=${ 16 } /> Previous</button>
+	<span class="st-pager__now" aria-live="polite">Page ${ page } of ${ pages }</span>
+	<button type="button" class="st-btn st-btn--ghost st-btn--sm" disabled=${ page >= pages } onClick=${ () => onPage( page + 1 ) }>Next <span class="st-flip"><${ Icon } name="back" size=${ 16 } /></span></button>
+</nav>` : null );
+
+/**
+ * Tabs (role=tablist) with arrow keys. tabs: [{ key, label, count }].
+ */
+export const Tabs = ( { label, tabs, value, onPick, idBase } ) => {
+	const onKey = ( e ) => {
+		const keys = tabs.map( ( t ) => t.key );
+		const i = keys.indexOf( value );
+		let n = -1;
+		if ( 'ArrowRight' === e.key ) {
+			n = ( i + 1 ) % keys.length;
+		} else if ( 'ArrowLeft' === e.key ) {
+			n = ( i - 1 + keys.length ) % keys.length;
+		} else if ( 'Home' === e.key ) {
+			n = 0;
+		} else if ( 'End' === e.key ) {
+			n = keys.length - 1;
+		}
+		if ( n > -1 ) {
+			e.preventDefault();
+			onPick( keys[ n ] );
+			const el = e.currentTarget.querySelector( '[data-k="' + keys[ n ] + '"]' );
+			if ( el ) {
+				el.focus();
+			}
+		}
+	};
+	return html`<div class="st-tabs" role="tablist" aria-label=${ label } onKeyDown=${ onKey }>
+		${ tabs.map( ( t ) => html`<button type="button" role="tab" id=${ idBase + '-tab-' + t.key } data-k=${ t.key } aria-selected=${ t.key === value ? 'true' : 'false' } aria-controls=${ idBase + '-panel' } tabIndex=${ t.key === value ? 0 : -1 } class=${ 'st-tab' + ( t.key === value ? ' is-on' : '' ) } onClick=${ () => onPick( t.key ) }>${ t.label }${ t.count ? html` <span class="st-tab__count">${ t.count }</span>` : null }</button>` ) }
+	</div>`;
+};
+
+/**
+ * Filter buttons (aria-pressed). chips: [{ key, label, count }].
+ */
+export const Chips = ( { label, chips, value, onPick } ) => html`<div class="st-chips" role="group" aria-label=${ label }>
+	${ chips.map( ( c ) => html`<button type="button" class=${ 'st-chip' + ( c.key === value ? ' is-on' : '' ) } aria-pressed=${ c.key === value ? 'true' : 'false' } onClick=${ () => onPick( c.key ) }>${ c.label }${ undefined !== c.count ? html` <span class="st-chip__count">(${ c.count })</span>` : null }</button>` ) }
+</div>`;
+
+/**
+ * A search box that reports after typing stops.
+ */
+export const SearchBox = ( { label, value, onInput, placeholder } ) => {
+	const id = useId( 'st-s' );
+	return html`<div class="st-search" role="search">
+		<label for=${ id } class="st-sr">${ label }</label>
+		<${ Icon } name="search" size=${ 18 } />
+		<input id=${ id } type="search" class="st-input" value=${ value } placeholder=${ placeholder || label } onInput=${ ( e ) => onInput( e.currentTarget.value ) } />
+	</div>`;
+};
+
+/**
+ * Save text as a file on the user's computer (CSV reports).
+ */
+export function saveFile( filename, text, type = 'text/csv;charset=utf-8' ) {
+	const url = URL.createObjectURL( new Blob( [ text ], { type } ) );
+	const a = document.createElement( 'a' );
+	a.href = url;
+	a.download = filename;
+	document.body.appendChild( a );
+	a.click();
+	a.remove();
+	setTimeout( () => URL.revokeObjectURL( url ), 2000 );
+}
+
+/** True when the screen is too narrow to show a list and its detail side by side. */
+export const narrow = () => window.matchMedia( '(max-width: 1279px)' ).matches;
+
+/** Scroll the Studio page back to the top (used when a narrow screen swaps list for detail). */
+export const toTop = () => {
+	const m = document.getElementById( 'st-main' );
+	if ( m ) {
+		m.scrollTop = 0;
+	}
+	window.scrollTo( 0, 0 );
+};
+
+export const today = () => {
+	const d = new Date();
+	return d.getFullYear() + '-' + String( d.getMonth() + 1 ).padStart( 2, '0' ) + '-' + String( d.getDate() ).padStart( 2, '0' );
 };

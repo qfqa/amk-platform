@@ -196,7 +196,7 @@ class AMK_Studio {
 		$base = AMK_URL . 'assets/studio/';
 		$ver  = AMK_VERSION;
 		$map  = array();
-		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'help' ) as $m ) {
+		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'messages', 'help' ) as $m ) {
 			$map[ $base . $m . '.js' ] = $base . $m . '.js?ver=' . $ver;
 		}
 		$map[ AMK_URL . 'assets/vendor/preact/standalone.module.js' ] = AMK_URL . 'assets/vendor/preact/standalone.module.js?ver=' . $ver;

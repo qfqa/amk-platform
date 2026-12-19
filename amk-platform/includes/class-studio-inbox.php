@@ -141,6 +141,23 @@ class AMK_Studio_Inbox {
 	}
 
 	/**
+	 * IDs of private items whose title or chosen details contain the words (email, name, message).
+	 *
+	 * @param string   $type   Post type.
+	 * @param string   $search Words.
+	 * @param string[] $keys   Meta keys to look in.
+	 * @return int[] At least one ID (0 when nothing matches, so the list is empty).
+	 */
+	private static function search_ids( $type, $search, $keys ) {
+		global $wpdb;
+		$like = '%' . $wpdb->esc_like( $search ) . '%';
+		$in   = implode( ',', array_fill( 0, count( $keys ), '%s' ) );
+		$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT p.ID FROM {$wpdb->posts} p LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key IN ({$in}) WHERE p.post_type = %s AND p.post_status = 'private' AND ( p.post_title LIKE %s OR m.meta_value LIKE %s ) LIMIT 2000", array_merge( $keys, array( $type, $like, $like ) ) ) ); // phpcs:ignore WordPress.DB
+		$ids  = array_map( 'intval', (array) $ids );
+		return $ids ? $ids : array( 0 );
+	}
+
+	/**
 	 * GET /enquiries?view=open|replied|done|all&search=&page=.
 	 *
 	 * @param WP_REST_Request $req Request.
@@ -164,7 +181,7 @@ class AMK_Studio_Inbox {
 		);
 		$search = mb_substr( sanitize_text_field( (string) $req->get_param( 'search' ) ), 0, 80 );
 		if ( '' !== $search ) {
-			$args['s'] = $search;
+			$args['post__in'] = self::search_ids( 'amk_enquiry', $search, array( '_amk_email', '_amk_name', '_amk_topic_label', '_amk_fields' ) );
 		}
 		if ( isset( $map[ $view ] ) ) {
 			if ( 'new' === $map[ $view ] ) {
@@ -570,7 +587,7 @@ class AMK_Studio_Inbox {
 		);
 		$search = mb_substr( sanitize_text_field( (string) $req->get_param( 'search' ) ), 0, 80 );
 		if ( '' !== $search ) {
-			$args['s'] = $search;
+			$args['post__in'] = self::search_ids( 'amk_subscriber', $search, array( '_amk_email' ) );
 		}
 		$q = new WP_Query( $args );
 		update_user_meta( get_current_user_id(), 'amk_subscribers_seen', time() );

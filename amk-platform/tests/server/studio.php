@@ -40,7 +40,13 @@ foreach ( array( 'One', 'Two', 'Three' ) as $i => $t ) {
  */
 function amk_st_req( $uid, $method, $path, $body = null, $nonce = true ) {
 	amk_test_as( $uid );
+	$query = array();
+	if ( false !== strpos( $path, '?' ) ) {
+		list( $path, $qs ) = explode( '?', $path, 2 );
+		wp_parse_str( $qs, $query );
+	}
 	$r = new WP_REST_Request( $method, '/amk/v1' . $path );
+	$r->set_query_params( $query );
 	if ( true === $nonce ) {
 		$r->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 	} elseif ( is_string( $nonce ) ) {
@@ -294,7 +300,7 @@ AMK_Test::eq( AMK_Studio::replaced_screen( 'edit.php', array( 'post_type' => 'am
 AMK_Test::eq( AMK_Studio::replaced_screen( 'admin.php', array( 'page' => 'amk-video-links' ) ), 'courses', 'Site Manager: Video links opens Studio Courses' );
 AMK_Test::eq( AMK_Studio::replaced_screen( 'post.php', array( 'post' => $st_lid, 'action' => 'edit' ) ), 'courses/' . $st_c . '/lesson/' . $st_lid, 'Site Manager: editing a lesson opens it in Studio' );
 AMK_Test::eq( AMK_Studio::replaced_screen( 'admin.php', array( 'page' => 'amk', 'amk_blocked' => '1' ) ), 'blocked', 'A blocked screen still tells the Site Manager why (in Studio)' );
-AMK_Test::eq( AMK_Studio::replaced_screen( 'edit.php', array( 'post_type' => 'amk_enquiry' ) ), '', 'Screens Studio does not have yet stay in wp-admin' );
+AMK_Test::eq( AMK_Studio::replaced_screen( 'edit.php', array( 'post_type' => 'amk_class_group' ) ), '', 'Screens Studio does not have yet stay in wp-admin' );
 amk_test_as( $st_sm );
 $GLOBALS['pagenow']           = 'index.php';
 $_SERVER['REQUEST_METHOD']    = 'GET';
@@ -341,5 +347,7 @@ foreach ( glob( AMK_DIR . 'assets/studio/*.js' ) as $f ) {
 	$st_js .= file_get_contents( $f );
 }
 AMK_Test::ok( ! preg_match( '/\beval\s*\(|new Function\s*\(|innerHTML\s*=|https?:\/\/(?!docs\.google\.com)/', $st_js ), 'Studio JS: no eval, no innerHTML, no remote addresses' );
+
+require __DIR__ . '/studio-people.php';
 
 amk_test_as( $admin_id );

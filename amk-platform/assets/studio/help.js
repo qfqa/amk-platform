@@ -35,6 +35,52 @@ export const GUIDES = {
 			'Step 3: type the lesson titles, one per line (you can add more later), then choose whether to publish now or keep it as a draft.',
 		],
 	},
+	students: {
+		title: 'Students',
+		steps: [
+			'The list shows every student with their membership, course progress and anything that needs you. Use the buttons above it to show members, free accounts, work to review or students who need attention, or pick a class group.',
+			'Click a student to open their details. "Progress" shows real watch time for each lesson; ⚠ Skipped means a lesson was marked done without watching enough of the video. You can mark a lesson complete, or reset it so they start again.',
+			'"Private folder" holds files the student uploaded. Open a file, write your feedback and press "Send feedback": the student (and their parent, if linked) gets an email. You can also upload a file for them.',
+			'"Account" is for their name and email, class group, free access until a date, a password reset email, linking a parent, and private notes only staff can see.',
+			'"Download report" saves the students you are looking at as a spreadsheet (CSV).',
+			'Most changes show a message with "Undo" for 10 seconds. Studio asks first before anything permanent, such as removing access or deleting a file.',
+		],
+	},
+	addstudent: {
+		title: 'Add a student',
+		steps: [
+			'Type their name and email address. They will log in with this email.',
+			'Choose "Student with free access" for someone you teach who should see members-only courses without paying (you can set an end date), or "Free account" for free content only.',
+			'Optionally choose a class group and type a parent\'s email. If the parent already has an account it is linked straight away; if not, it is linked when they sign up with that email.',
+			'Press "Add student". We email them a link to set their own password. You never need to know it.',
+		],
+	},
+	import: {
+		title: 'Import students',
+		steps: [
+			'Download the template, or use your own spreadsheet with the same column names.',
+			'Save it as CSV (in Excel or Google Sheets: File → Save as / Download → CSV).',
+			'Choose the file and press "Check the file". Nothing is added yet: Studio lists every line and explains any problem, such as a missing email or an unknown class group.',
+			'When the list looks right, press "Add students". Lines with a problem are skipped, and everyone added gets an email to set a password.',
+		],
+	},
+	parents: {
+		title: 'Parents',
+		steps: [
+			'This list shows every parent account and the children linked to it. Click a child\'s name to open the student.',
+			'To link or unlink a parent, open the student and use Account → Parent.',
+		],
+	},
+	messages: {
+		title: 'Messages',
+		steps: [
+			'"Enquiries" are messages from the contact form. Unread ones are in bold with a gold dot. Click one to read it; it is marked as read.',
+			'Press "Reply" to answer by email from the website. If they answer back, it goes to your business email address. Replied enquiries move to "Replied".',
+			'"Mark done" when nothing more is needed. "Delete" can be undone for 10 seconds.',
+			'"Reviews" are sent from the website\'s review form. Approve one to show it on the website, hide it, or edit it to fix typos. Don\'t change what the person said.',
+			'"Subscribers" are people who joined the newsletter. Search, remove someone, or download the list as CSV for your email service.',
+		],
+	},
 	help: {
 		title: 'Help centre',
 		steps: [ 'Pick a guide below. Every screen also has a "?" button in its top corner that opens its own guide.' ],
