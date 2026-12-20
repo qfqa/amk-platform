@@ -8,6 +8,7 @@ import { Home } from './home.js';
 import { Courses } from './courses.js';
 import { Students } from './students.js';
 import { Classes } from './classes.js';
+import { Announcements } from './announcements.js';
 import { Messages } from './messages.js';
 import { HelpPanel, HelpCentre, GUIDES } from './help.js';
 
@@ -96,6 +97,9 @@ const App = () => {
 	} else if ( 'classes' === key && item ) {
 		screen = html`<${ Classes } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
 		guide = { register: 'register', masterclasses: 'masterclasses', term: 'term' }[ parts[ 1 ] ] || 'classes';
+	} else if ( 'announcements' === key && item ) {
+		screen = html`<${ Announcements } parts=${ parts.slice( 1 ) } />`;
+		guide = 'announcements';
 	} else if ( 'messages' === key && item ) {
 		screen = html`<${ Messages } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
 		guide = 'messages';

@@ -47,6 +47,7 @@ require_once AMK_DIR . 'includes/class-lms.php';
 require_once AMK_DIR . 'includes/class-watch.php';
 require_once AMK_DIR . 'includes/class-quiz.php';
 require_once AMK_DIR . 'includes/class-attendance.php';
+require_once AMK_DIR . 'includes/class-announcements.php';
 require_once AMK_DIR . 'includes/class-auth.php';
 require_once AMK_DIR . 'includes/class-folders.php';
 require_once AMK_DIR . 'includes/class-woo.php';

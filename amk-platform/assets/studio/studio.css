@@ -581,3 +581,18 @@ a.st-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration
 	.st-gcard__actions .st-btn { flex: 1; }
 	.st-due .st-btn { width: 100%; }
 }
+
+/* Announcements (2.2.0) */
+.st-annwrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.st-annlist { list-style: none; margin: 0; padding: 0; }
+.st-annrow { padding: 14px 0; border-bottom: 1px solid var(--st-line); display: flex; flex-direction: column; gap: 6px; }
+.st-annrow:last-child { border-bottom: 0; }
+.st-annrow__top { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; }
+.st-annrow__main { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.st-annrow__pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.st-annrow p { margin: 0; }
+.st-annrow__tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.st-annrow__msg { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--st-bg); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+@media (max-width: 1279px) {
+	.st-annwrap { grid-template-columns: minmax(0, 1fr); }
+}

@@ -89,7 +89,7 @@ class AMK_Emails {
 	 * @param string|array $to      Recipient(s).
 	 * @param string       $subject Subject.
 	 * @param string       $body    HTML body (already escaped).
-	 * @param array        $args    reply_to, attachments, plain_heading.
+	 * @param array        $args    reply_to, attachments, plain_heading, headers (List-Unsubscribe only).
 	 * @return array ok (bool), error (string)
 	 */
 	public static function send( $to, $subject, $body, $args = array() ) {
@@ -109,6 +109,12 @@ class AMK_Emails {
 		if ( ! empty( $args['reply_to'] ) && is_email( $args['reply_to'] ) ) {
 			$name      = ! empty( $args['reply_to_name'] ) ? self::header_safe( $args['reply_to_name'] ) . ' ' : '';
 			$headers[] = 'Reply-To: ' . $name . '<' . $args['reply_to'] . '>';
+		}
+		foreach ( isset( $args['headers'] ) ? (array) $args['headers'] : array() as $h ) {
+			$h = trim( preg_replace( '/[\r\n]+/', ' ', (string) $h ) );
+			if ( preg_match( '/^List-Unsubscribe(-Post)?: /', $h ) ) {
+				$headers[] = $h; // Only the unsubscribe headers are passed through.
+			}
 		}
 		$html = self::wrap( $subject, $body );
 		$ok   = wp_mail( $to, self::header_safe( $subject ), $html, $headers, isset( $args['attachments'] ) ? $args['attachments'] : array() );

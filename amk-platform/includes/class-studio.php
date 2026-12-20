@@ -93,7 +93,7 @@ class AMK_Studio {
 			'resources'     => array( __( 'Resources', 'amk-platform' ), 'manage_woocommerce', false, admin_url( 'edit.php?post_type=product' ) ),
 			'orders'        => array( __( 'Orders & payments', 'amk-platform' ), 'manage_woocommerce', false, admin_url( 'edit.php?post_type=shop_order' ) ),
 			'messages'      => array( __( 'Messages', 'amk-platform' ), 'manage_amk_inbox', true, admin_url( 'edit.php?post_type=amk_enquiry' ) ),
-			'announcements' => array( __( 'Announcements', 'amk-platform' ), 'manage_amk_students', false, '' ),
+			'announcements' => array( __( 'Announcements', 'amk-platform' ), 'manage_amk_students', true, '' ),
 			'website'       => array( __( 'Website content', 'amk-platform' ), 'manage_amk_content', false, admin_url( 'edit.php?post_type=amk_faq' ) ),
 			'settings'      => array( __( 'Settings', 'amk-platform' ), 'manage_amk_settings', false, admin_url( 'admin.php?page=amk-settings' ) ),
 			'help'          => array( __( 'Help', 'amk-platform' ), 'read', true, admin_url( 'admin.php?page=amk-help' ) ),
@@ -198,7 +198,7 @@ class AMK_Studio {
 		$base = AMK_URL . 'assets/studio/';
 		$ver  = AMK_VERSION;
 		$map  = array();
-		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'classes', 'messages', 'help' ) as $m ) {
+		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'classes', 'messages', 'announcements', 'help' ) as $m ) {
 			$map[ $base . $m . '.js' ] = $base . $m . '.js?ver=' . $ver;
 		}
 		$map[ AMK_URL . 'assets/vendor/preact/standalone.module.js' ] = AMK_URL . 'assets/vendor/preact/standalone.module.js?ver=' . $ver;

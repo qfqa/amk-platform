@@ -677,6 +677,9 @@ class AMK_Hub {
 			$html .= '</div>';
 		}
 
+		// Announcements sent to this person (last 60 days).
+		$html .= AMK_Announcements::dashboard_html( $uid );
+
 		// Courses.
 		$ids     = $student || ! $parent ? AMK_LMS::started_courses( $uid ) : array();
 		$courses = array();

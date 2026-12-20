@@ -76,6 +76,7 @@ final class AMK_Plugin {
 		AMK_Watch::init();
 		AMK_Quiz::init();
 		AMK_Attendance::init();
+		AMK_Announcements::init();
 		AMK_Progress::init();
 		AMK_Studio::init();
 		AMK_Studio_API::init();

@@ -118,6 +118,16 @@ export const GUIDES = {
 			'Press "Save term dates". The change can be undone for 10 seconds.',
 		],
 	},
+	announcements: {
+		title: 'Announcements',
+		steps: [
+			'Write a subject and a message. The subject is also the email\'s subject line.',
+			'Choose who gets it: everyone with an account, members only, one class group, or the parents of a class group. Studio shows how many people that is as you choose.',
+			'Switch on "Important class information" for things everyone must know, such as a cancelled class. It goes to everyone, even people who unsubscribed. Other announcements carry an unsubscribe link.',
+			'Send it now, or choose "Schedule" and pick a date and time. Studio asks before sending, because emails cannot be unsent.',
+			'It shows on each person\'s dashboard for 60 days and goes out by email in batches. "History" shows how many emails were sent and any that failed. A scheduled announcement can be cancelled before it goes.',
+		],
+	},
 	help: {
 		title: 'Help centre',
 		steps: [ 'Pick a guide below. Every screen also has a "?" button in its top corner that opens its own guide.' ],
