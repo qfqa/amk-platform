@@ -810,7 +810,7 @@ class AMK_Admin {
 		}
 		$sections = array(
 			'studio'     => array(
-				__( 'AMK Studio (new in 2.0.0; Students and Messages in 2.1.0)', 'amk-platform' ),
+				__( 'AMK Studio (new in 2.0.0; Students and Messages in 2.1.0; Quizzes, Classes and Announcements in 2.2.0)', 'amk-platform' ),
 				array(
 					__( 'AMK Studio is a simpler place to run the website: open yoursite/studio, or "AMK Studio" in the black bar at the top. Site Managers go straight there when they log in; administrators keep WordPress admin and have an "Open WordPress admin" link in Studio.', 'amk-platform' ),
 					__( 'Home shows what needs your attention, a few numbers, the launch checklist and recent activity.', 'amk-platform' ),
@@ -819,7 +819,10 @@ class AMK_Admin {
 					__( 'Course settings in Studio hold the course\'s own completion rules (minimum watched, Lock Mark complete, Lock Next lesson, Prevent skipping ahead).', 'amk-platform' ),
 					__( 'Students: click a student to see their real watch time, review files in their private folder and send feedback (they and their parent get an email), or change their account: free access until a date, password email, parent link and private notes. "Add student" and "Import" create accounts; each person is emailed a link to set a password.', 'amk-platform' ),
 					__( 'Messages: read and reply to enquiries (your reply is emailed from the website and their answer comes back to your business email), approve or hide reviews, and manage newsletter subscribers. Approving reviews needs the Site Manager switch in AMK Settings → Site Manager.', 'amk-platform' ),
-					__( 'Classes, quizzes, resources, orders, announcements and the website text are still being moved into Studio: for now Studio links to their usual WordPress screens. The "?" button at the top of each Studio screen explains it.', 'amk-platform' ),
+					__( 'Quizzes: in a lesson, open the "Quiz" step and add up to 10 multiple-choice questions. Choose the pass mark, the number of tries and whether students must pass to complete the lesson. Scores show in Students → Progress, with "Reset quiz".', 'amk-platform' ),
+					__( 'Classes & attendance: class groups (with their students and Google Meet link), masterclasses (the booking follows the price and places), term dates and holidays, and a timetable preview. To take the register, open "Register", choose the class and date, tap Present, Late or Absent and press "Save register". Parents see their child\'s attendance on their dashboard.', 'amk-platform' ),
+					__( 'Announcements: write a message, choose who gets it (everyone, members, one class group or its parents) and send it now or at a set time. It shows on their dashboard and goes by email with an unsubscribe link; tick "Important class information" for things everyone must know, such as a cancelled class.', 'amk-platform' ),
+					__( 'Resources, orders and the website text are still being moved into Studio: for now Studio links to their usual WordPress screens. The "?" button at the top of each Studio screen explains it.', 'amk-platform' ),
 				),
 			),
 			'start'      => array(

@@ -537,7 +537,7 @@ class AMK_Studio_Classes {
 			$clean = esc_url_raw( $url, array( 'https' ) );
 			$host  = (string) wp_parse_url( $clean, PHP_URL_HOST );
 			if ( '' === $clean || 0 !== strpos( $clean, 'https://' ) || ! filter_var( $clean, FILTER_VALIDATE_URL ) || false === strpos( $host, '.' ) ) {
-				return AMK_Studio_API::invalid( 'meetUrl', __( 'The class link must be a full web address starting with https://, e.g. https://meet.google.com/abc-defg-hij.', 'amk-platform' ) );
+				return AMK_Studio_API::invalid( 'meetUrl', __( 'The class link must be a full web address that starts with https, e.g. https://meet.google.com/abc-defg-hij.', 'amk-platform' ) );
 			}
 			$url = $clean;
 		}

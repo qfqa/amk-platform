@@ -22,7 +22,8 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    Since 2.0.0 the Site Manager's Dashboard, AMK Overview, Courses, Lessons and Video links open AMK Studio, and a
    blocked screen lands on Studio's Home with a message: the test checks that instead of the old AMK Overview notice.
    Since 2.1.0 AMK Students, Student folders, Enquiries, Subscribers and the reviews waiting for approval open Studio
-   too; the classic Students screen (enrol / end date) is checked as the administrator.
+   too; the classic Students screen (enrol / end date) is checked as the administrator. Since 2.2.0 Class groups,
+   Masterclasses and the Timetable screen open Studio as well.
 
 5. Mobile audit (1.0.3, run on every version): every page in every state at 360, 375, 390, 414 and 768 px.
    Needs WP-CLI for the test site, because it creates its own test data (free user, student, parent, courses,
@@ -139,7 +140,7 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    - AMK Students → Progress: lesson row, ⚠️ Skipped (marked complete by an admin at 50%), "Estimated (Drive)", CSV download (and refused with a wrong nonce), reset.
    Server checks (tests/server/run.php, "Watch-time tracking" and "Progress report"): interval merging, seeking forward, rewatching, 2×, cap at the length, forged %, replay, too-fast jumps, sessions, estimates, rules and course overrides, Lock Next lesson, lengths (typed, fetched, reported), the AJAX door (login, nonce, access, rate limit), legacy completions, Skipped flags, CSV formula guard, reset and admin actions (capability, nonce), the parent summary.
 
-13. AMK Studio (2.0.0 and 2.1.0), with real log ins, on desktop Chrome 1440 px, a 390 px phone (Chromium) and iPhone 15 (WebKit):
+13. AMK Studio (2.0.0, 2.1.0 and 2.2.0), with real log ins, on desktop Chrome 1440 px, a 390 px phone (Chromium) and iPhone 15 (WebKit):
    `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" AMK_SM_USER=<site manager> AMK_SM_PASS=... AMK_ADMIN_USER=... AMK_ADMIN_PASS=... AMK_STUDENT_USER=... AMK_STUDENT_PASS=... [AMK_SHOTS=<folder>] node tests/browser/studio.js`
    It creates a "Studio test course …" through the wizard and deletes it at the end. Before each part it clears
    the Studio rate-limit counters for the test (one test user makes several minutes' worth of changes in seconds;
@@ -162,9 +163,23 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
      Undo → delete → Undo; reviews: without the Site Manager switch Approve is off and explained; with it, edit and
      approve → the review appears on the website's Reviews page; subscribers: search, remove and Undo, CSV.
      Emails are recorded by `tests/fixtures/amk-test-mail.php` (copy it to wp-content/mu-plugins on a test site only).
+   - Quizzes, Classes & attendance, Announcements (2.2.0), with its own two students, a parent and a course (deleted
+     at the end; settings restored): the Site Manager writes a 2-question quiz in the lesson's Quiz step (problems
+     flagged as you type, autosave, 2 tries, must pass); the student opens the lesson's Quiz tab (no answers or
+     explanations in the page), an unanswered question is flagged, a wrong answer gives 50% with "1 try left" and the
+     lesson stays incomplete, the right answers give 100%, show the explanations and complete the lesson (checked on
+     the server). The classic Class groups list opens Studio; a new class group (empty form, end before start and an
+     http Meet link flagged), a student added by search, the register taken (Late with a note) → the parent's
+     dashboard shows Late, the note and 100%; Students → Progress shows attendance and quizzes 1 / 1. A masterclass
+     (past date and a wrong price flagged, saved hidden), term dates (an unnamed holiday flagged), the timetable
+     preview. An announcement to the new class group (empty form flagged, live count "1 person", confirm) → only that
+     student is emailed, only that student sees it on their dashboard, the other student and the parent do not. The
+     "?" guides for Classes, the register and Announcements; 44 px targets on the register.
    - Student and visitor: /studio answers 403 or asks to log in; the API refuses them.
    - Phones: menu tucked away and closing after a choice, one column at a time with a Back link, no sideways
-     scrolling, 44 px targets, the Undo message fits. Reduced motion switches animations off.
+     scrolling, 44 px targets, the Undo message fits; the 2.2.0 screens (Classes, a group, the register, masterclasses,
+     a masterclass, term dates, timetable, Announcements, Progress, the Quiz step) have no sideways scrolling and the
+     register and Announcements have 44 px targets. Reduced motion switches animations off.
    The server tests (`tests/server/studio.php`, run by run.php) check every Studio API route for visitors, students,
    free accounts, parents, a wrong or missing nonce, Site Managers and administrators, the rate limits, validation
    (422 with the field), undo and restore, files, Home numbers, the Studio page headers and redirects, and that the
@@ -177,3 +192,18 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    (semicolons, byte-order mark, column names, dates), enquiries (search, read, done, reply with Reply-To and the
    quote, a failed email reported, delete and restore), reviews (the Site Manager switch, edit, approve → on the
    website, Undo) and subscribers (search, CSV, remove, restore, 409 after subscribing again).
+   `tests/server/studio-phase3.php` (2.2.0) adds quizzes, classes and announcements: staff with only the Classes
+   capability may use /classes but not /announcements, inbox-only staff may not use /classes; the quiz checks (11
+   questions, one or five answers, the same answer twice, no correct answer, pass mark, tries), answers never in the
+   page before an attempt, an unanswered question, fail with a try left (answers still hidden), pass → the lesson is
+   complete, out of tries → 409, best score, Students → Progress and the parent summary, Reset quiz, a quiz without
+   "must pass"; class groups (end before start, http Meet link), parents cannot be added, the register (future date
+   refused, other groups' students ignored, a changed mark replaces the old one), attendance % (present + late out of
+   all marked, no marks = none, not 0%), Progress and the parent dashboard (another parent sees nothing), CSV formula
+   guard, term dates and holidays, "due today" on Home and the badge at a set time, before the class and in half term,
+   Next live class after half term, delete and Undo, past marks kept, registers removed with the group; masterclasses
+   (past date, price, booking product, attendees from a paid WooCommerce order, delete stops selling, Undo, hidden on
+   the website); announcements (a private post type, audiences, empty audience refused, sent only to the chosen group,
+   the parents of a group, escaped on the dashboard, List-Unsubscribe headers, signed links, the unsubscribe page only
+   asks, one-click, forged links refused, important messages still sent, scheduling limits, cancel, the daily catch-up,
+   batches of 25, history pages, delete and Undo, 60 days / 3 on the dashboard).

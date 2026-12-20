@@ -559,7 +559,7 @@ a.st-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration
 .st-regrow__note .st-input { width: 100%; }
 .st-marks { border: 0; margin: 0; padding: 0; display: flex; gap: 6px; }
 .st-mark { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 84px; padding: 0 12px; border-radius: 10px; border: 1.5px solid var(--st-line-2); background: #fff; font-weight: 600; font-size: 14px; cursor: pointer; color: var(--st-navy); }
-.st-mark input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.st-mark input { position: absolute; top: -1.5px; left: -1.5px; width: calc(100% + 3px); height: calc(100% + 3px); margin: 0; opacity: 0; -webkit-appearance: none; appearance: none; cursor: pointer; }
 .st-mark:focus-within { outline: 3px solid var(--st-gold); outline-offset: 2px; }
 .st-mark--present.is-on { background: var(--st-teal); border-color: var(--st-teal); color: #fff; }
 .st-mark--late.is-on { background: var(--st-gold); border-color: var(--st-gold); color: var(--st-navy); }

@@ -96,7 +96,7 @@ const checkGroup = ( f ) => {
 		e.placesTaken = 'Places taken can\'t be more than the places in total.';
 	}
 	if ( f.meetUrl && ! /^https:\/\/[^\s.]+\.[^\s]+$/i.test( f.meetUrl.trim() ) ) {
-		e.meetUrl = 'The class link must be a full web address starting with https://, e.g. https://meet.google.com/abc-defg-hij.';
+		e.meetUrl = 'The class link must be a full web address that starts with https, e.g. https://meet.google.com/abc-defg-hij.';
 	}
 	return e;
 };
