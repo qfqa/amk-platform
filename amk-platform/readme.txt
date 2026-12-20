@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 2.2.0 =
+New in AMK Studio: Quizzes, Classes & attendance and Announcements. Add a short multiple-choice quiz to any lesson (it can be required to complete the lesson). Manage class groups, masterclasses, term dates and holidays in Studio, and take the register on a phone in a few taps: parents see their child's attendance on their dashboard. Send announcements to everyone, members, one class group or its parents, now or at a set time; they show on dashboards and go by email with an unsubscribe link. Site Managers now open Class groups, Masterclasses and the Timetable in Studio. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 2.1.0 =
 New in AMK Studio: Students and Messages. Students shows every student with their membership, progress and what needs you; open one to see real watch time, review their private-folder files and send feedback (the student and parent are emailed), or manage their account (free access until a date, password email, parent link, private notes). Add students one by one or import a spreadsheet. Messages holds enquiries (read, reply by email, done), reviews waiting for approval and newsletter subscribers. Site Managers now open these in Studio. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -115,6 +118,18 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 2.2.0 =
+* New: lesson quizzes. Up to 10 multiple-choice questions per lesson (2 to 4 answers each, one correct, an optional explanation), a pass mark (empty = AMK Settings → Learning, 70% unless changed), a number of tries (0 = no limit) and "Must pass to complete". Students find the quiz in a "Quiz" tab on the lesson page. Answers are marked on the server: the correct answers and explanations are never in the page before an attempt, and they show only once the quiz is passed or no tries are left. Scores are kept in a new table {prefix}amk_quiz (best score, every attempt), submissions are rate-limited, and passing a "must pass" quiz completes the lesson (together with the watch-time rule). Without JavaScript the quiz still works as a normal form.
+* Studio lesson editor: a new "Quiz" step to write the questions (problems are flagged as you type, nothing half-finished is saved). Students → Progress shows each quiz score and a "Reset quiz" button (asks first); the parent summary includes quiz results.
+* New in AMK Studio: Classes & attendance. Class groups as cards (day, time, places, attendance %), a group editor with its students (add by search, remove with Undo) and the Google Meet link (https only). Masterclasses: add, edit, hide while you get them ready, delete with Undo; the booking product follows the price and places, and "Who has booked" lists paid orders. Term dates with up to 12 holidays (half term etc.). A timetable preview shows the class list as the website shows it.
+* The register: choose a class and date (recent classes are one tap away), mark Present, Late or Absent with an optional note, "Mark everyone else present", Save with Undo. A register can be taken on the day of the class or after it, not before; holidays and days outside the term say "No register is needed". Students who left a group keep their old marks. Attendance % = present + late out of every class marked. Download attendance as CSV (cells guarded against spreadsheet formulas).
+* Home "Needs your attention" and the Classes badge show classes held today without attendance taken (once the start time has passed). Parents see their child's attendance (%, recent classes with notes) on their dashboard; Studio Students → Progress shows it too. "Next live class" on the dashboard now skips holidays and looks up to 10 weeks ahead.
+* New in AMK Studio: Announcements. Write a subject and message, choose who gets it (everyone with an account, members only, one class group, or the parents of a class group) with a live count, and send now or schedule up to 90 days ahead (asks first). It shows on each person's dashboard for 60 days and goes by email in batches of 25 a minute (WP-Cron, with a daily catch-up if a scheduled send was missed). Emails carry an unsubscribe link and the List-Unsubscribe / one-click headers; the link is signed per person, opening it only asks, and the choice can be undone on the same page. "Important class information" reaches everyone, even people who unsubscribed, without an unsubscribe link. History with sent / failed counts, Cancel for scheduled announcements and Delete with Undo. Announcements are a private post type (not public, no REST, no front-end address, create_posts do_not_allow).
+* Site Managers are now also sent to Studio from Class groups, Masterclasses and the Timetable screen.
+* REST API amk/v1: new routes for classes, groups, members, masterclasses, term dates, the register, attendance export and announcements, with the same protection as before (logged in, REST nonce, capability per route: manage_amk_classes for classes, manage_amk_students for announcements; rate limits; field-level errors). The permission test covers every amk/v1 route for guests, students, free accounts, parents, Site Managers and administrators.
+* Database version 4: new tables {prefix}amk_quiz and {prefix}amk_attendance (created on update).
+* Tests: new server tests tests/server/studio-phase3.php (quiz checks, hidden answers, fail/pass/complete, tries; who may use the class and announcement routes; groups, register, attendance %, holidays, "due today", the parent view, CSV safety, masterclasses with bookings; announcement audiences, only the chosen group receives it, unsubscribe and one-click, important messages, scheduling, catch-up and batches), and quiz, register → parent and announcement → one group workflows in tests/browser/studio.js at 1440 px, 390 px and iPhone 15. Screenshots in docs/studio-screenshots. The server tests now remove the enquiry kept after the "mail failure" check.
 
 = 2.1.0 =
 * New in AMK Studio: Students. A list of every student with their class group, membership (active member, free access until a date, grace period, payment failed, free account), course progress and what needs you (files to review, a failed payment, free access ending within 14 days, ⚠ skipped lessons). Filters for all, members, free accounts, work to review, needs attention and class group; search by name or email; 20 per page; "Download report" saves the list as CSV (cells guarded against spreadsheet formulas).

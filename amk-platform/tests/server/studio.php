@@ -59,6 +59,20 @@ function amk_st_req( $uid, $method, $path, $body = null, $nonce = true ) {
 	return rest_do_request( $r );
 }
 
+/**
+ * Start a test user's Studio change allowance afresh (the suite makes far
+ * more changes per minute than a person could; the limit itself is tested above).
+ *
+ * @param int ...$uids Users.
+ */
+function amk_st_fresh_limits( ...$uids ) {
+	foreach ( $uids as $uid ) {
+		foreach ( array( 'write', 'check', 'upload' ) as $b ) {
+			delete_transient( 'amk_rl_studio_' . $b . '_' . substr( hash( 'sha256', amk_ip_hash() . '|u' . $uid ), 0, 32 ) );
+		}
+	}
+}
+
 // Every route, every method: who may pass the permission check (no side effects: the check alone).
 $st_routes = rest_get_server()->get_routes( 'amk/v1' );
 $st_pairs  = AMK_Studio_API::route_caps();
@@ -301,7 +315,7 @@ AMK_Test::eq( AMK_Studio::replaced_screen( 'edit.php', array( 'post_type' => 'am
 AMK_Test::eq( AMK_Studio::replaced_screen( 'admin.php', array( 'page' => 'amk-video-links' ) ), 'courses', 'Site Manager: Video links opens Studio Courses' );
 AMK_Test::eq( AMK_Studio::replaced_screen( 'post.php', array( 'post' => $st_lid, 'action' => 'edit' ) ), 'courses/' . $st_c . '/lesson/' . $st_lid, 'Site Manager: editing a lesson opens it in Studio' );
 AMK_Test::eq( AMK_Studio::replaced_screen( 'admin.php', array( 'page' => 'amk', 'amk_blocked' => '1' ) ), 'blocked', 'A blocked screen still tells the Site Manager why (in Studio)' );
-AMK_Test::eq( AMK_Studio::replaced_screen( 'edit.php', array( 'post_type' => 'amk_class_group' ) ), '', 'Screens Studio does not have yet stay in wp-admin' );
+AMK_Test::eq( AMK_Studio::replaced_screen( 'edit.php', array( 'post_type' => 'amk_faq' ) ), '', 'Screens Studio does not have yet stay in wp-admin (FAQs)' );
 amk_test_as( $st_sm );
 $GLOBALS['pagenow']           = 'index.php';
 $_SERVER['REQUEST_METHOD']    = 'GET';
@@ -347,8 +361,11 @@ $st_js = '';
 foreach ( glob( AMK_DIR . 'assets/studio/*.js' ) as $f ) {
 	$st_js .= file_get_contents( $f );
 }
-AMK_Test::ok( ! preg_match( '/\beval\s*\(|new Function\s*\(|innerHTML\s*=|https?:\/\/(?!docs\.google\.com)/', $st_js ), 'Studio JS: no eval, no innerHTML, no remote addresses' );
+AMK_Test::ok( ! preg_match( '/\beval\s*\(|new Function\s*\(|innerHTML\s*=|https?:\/\/(?!docs\.google\.com|meet\.google\.com\/abc-defg-hij)/', $st_js ), 'Studio JS: no eval, no innerHTML, no remote addresses (only example text in hints)' );
 
+amk_st_fresh_limits( $st_sm, $st_admin );
 require __DIR__ . '/studio-people.php';
+amk_st_fresh_limits( $st_sm, $st_admin );
+require __DIR__ . '/studio-phase3.php';
 
 amk_test_as( $admin_id );

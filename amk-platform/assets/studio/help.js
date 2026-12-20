@@ -81,6 +81,53 @@ export const GUIDES = {
 			'"Subscribers" are people who joined the newsletter. Search, remove someone, or download the list as CSV for your email service.',
 		],
 	},
+	classes: {
+		title: 'Classes & attendance',
+		steps: [
+			'"Class groups" lists your weekly classes. Each one shows its students, places and attendance. Press "New class group" to add one: give it a name, a day and a time.',
+			'Open a group with "Edit group & students" to change its details, add students (search by name or email, then press Add) or take a student out. Taking someone out can be undone for 10 seconds.',
+			'"What the website shows" sets the label on the website timetable: Open, Filling fast or Full. Leave it on Automatic and it follows the places left.',
+			'The Google Meet link is only shown to students in that group, on their dashboard, shortly before the class starts.',
+			'"Timetable preview" shows how the timetable looks to visitors on the website.',
+		],
+	},
+	register: {
+		title: 'Take the register',
+		steps: [
+			'Choose the class group and the date. The last few class days are shown as buttons, with ✓ where the register is already taken.',
+			'Mark each student Present, Late or Absent. Add a short note if you need to, for example "left early". "Mark everyone else present" saves time.',
+			'Press "Save register". Attendance % (present and late, out of every class marked) appears on the student\'s Progress tab and on their parent\'s dashboard.',
+			'Holidays and days outside the term need no register. Home shows "classes today without attendance taken" until you take it.',
+			'"Download attendance" saves the marks as a spreadsheet (CSV) for one group or all, between two dates if you like.',
+		],
+	},
+	masterclasses: {
+		title: 'Masterclasses',
+		steps: [
+			'A masterclass is a one-off session people book and pay for. Press "New masterclass", then type the title, date, time, price and places.',
+			'Booking happens through the website shop. When places run out it shows "Sold out", and finished masterclasses leave the website by themselves.',
+			'Open a masterclass to see who has booked, with their order number.',
+			'Switch off "Show on the website" to keep a masterclass hidden while you get it ready.',
+		],
+	},
+	term: {
+		title: 'Term dates and holidays',
+		steps: [
+			'Type the term name and its first and last day. Students\' "Next live class" only counts classes inside these dates.',
+			'Add each holiday, such as half term, with its first and last day. No class happens and no register is needed on those days.',
+			'Press "Save term dates". The change can be undone for 10 seconds.',
+		],
+	},
+	announcements: {
+		title: 'Announcements',
+		steps: [
+			'Write a subject and a message. The subject is also the email\'s subject line.',
+			'Choose who gets it: everyone with an account, members only, one class group, or the parents of a class group. Studio shows how many people that is as you choose.',
+			'Switch on "Important class information" for things everyone must know, such as a cancelled class. It goes to everyone, even people who unsubscribed. Other announcements carry an unsubscribe link.',
+			'Send it now, or choose "Schedule" and pick a date and time. Studio asks before sending, because emails cannot be unsent.',
+			'It shows on each person\'s dashboard for 60 days and goes out by email in batches. "History" shows how many emails were sent and any that failed. A scheduled announcement can be cancelled before it goes.',
+		],
+	},
 	help: {
 		title: 'Help centre',
 		steps: [ 'Pick a guide below. Every screen also has a "?" button in its top corner that opens its own guide.' ],

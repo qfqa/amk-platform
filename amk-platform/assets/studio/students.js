@@ -2,7 +2,7 @@
  * AMK Studio: Students (list, detail with Progress / Private folder / Account, add, import, parents).
  */
 import { html, useState, useEffect, useRef } from '../vendor/preact/standalone.module.js';
-import { get, post, del, upload } from './api.js';
+import { get, post, del, upload, boot } from './api.js';
 import { Icon, Spinner, toast, toastError, confirmBox, TextInput, TextArea, Choices, Pager, Tabs, Chips, SearchBox, saveFile, narrow, toTop, today, useDebounced, go } from './ui.js';
 
 const refreshBadges = ( onBadges ) => get( 'badges' ).then( onBadges ).catch( () => {} );
@@ -100,12 +100,15 @@ const Progress = ( { s, onChanged } ) => {
 		if ( 'reset' === op && ! await confirmBox( { title: 'Reset this lesson?', text: 'This clears ' + s.first + '\'s watch time and completion for "' + row.title + '". It cannot be undone.', yes: 'Reset lesson', danger: true } ) ) {
 			return;
 		}
+		if ( 'quizreset' === op && ! await confirmBox( { title: 'Reset this quiz?', text: 'This removes ' + s.first + '\'s quiz scores for "' + row.title + '" and gives them all their tries back. It cannot be undone.', yes: 'Reset quiz', danger: true } ) ) {
+			return;
+		}
 		setBusy( row.id );
 		try {
 			const d = await post( 'students/' + s.id + '/lessons/' + row.id, { op } );
 			setData( d );
 			onChanged();
-			if ( 'reset' === op ) {
+			if ( 'reset' === op || 'quizreset' === op ) {
 				toast( d.message );
 			} else {
 				toast( d.message, { undo: async () => {
@@ -123,6 +126,14 @@ const Progress = ( { s, onChanged } ) => {
 	}
 	return html`<div class="st-stack">
 		<p class="st-muted st-small">Real watch time for each lesson. ⚠ Skipped means the lesson was marked done without watching enough of the video.</p>
+		${ ( data.quizzes || data.attendance ) && html`<div class="st-psum">
+			${ data.attendance && html`<div class="st-psum__item"><span class="st-psum__label">Attendance</span><strong class="st-psum__val">${ null === data.attendance.percent ? '—' : data.attendance.percent + '%' }</strong><span class="st-muted st-small">${ data.attendance.text }</span></div>` }
+			${ data.quizzes && html`<div class="st-psum__item"><span class="st-psum__label">Quizzes</span><strong class="st-psum__val">${ data.quizzes.passed } / ${ data.quizzes.quizzes }</strong><span class="st-muted st-small">${ data.quizzes.text }</span></div>` }
+		</div>` }
+		${ data.attendance && data.attendance.recent.length > 0 && html`<section class="st-pcourse" aria-label="Recent classes">
+			<div class="st-pcourse__head"><h3 class="st-h3">Recent classes</h3>${ boot.caps.classes && html`<a class="st-link st-small" href="#/classes/register">Open the register</a>` }</div>
+			<ul class="st-att">${ data.attendance.recent.map( ( a ) => html`<li><span>${ a.dateText } · ${ a.group }</span><span class=${ 'st-attpill st-attpill--' + a.status }>${ a.label }</span>${ a.note && html`<span class="st-muted st-small">${ a.note }</span>` }</li>` ) }</ul>
+		</section>` }
 		${ data.courses.length ? data.courses.map( ( c ) => html`<section class="st-pcourse" aria-label=${ c.title }>
 			<div class="st-pcourse__head"><h3 class="st-h3">${ c.title }</h3><span class="st-muted st-small">${ c.done } of ${ c.lessons } completed${ c.skipped ? ' · ' + c.skipped + ' skipped' : '' }</span></div>
 			<${ Bar } percent=${ c.percent } label=${ c.percent + '% of this course completed' } />
@@ -133,13 +144,14 @@ const Progress = ( { s, onChanged } ) => {
 				</div>
 				${ null !== w.percent && html`<${ Bar } percent=${ w.percent } bad=${ !! w.flag } label=${ w.percent + '% watched' } />` }
 				<span class="st-muted st-small">${ w.line }${ w.how ? ' · ' + w.how : '' }${ w.last ? ' · Last watched ' + w.last : '' }</span>
+				${ w.quiz && html`<span class=${ 'st-small st-quizline' + ( w.quiz.passed ? ' is-ok' : '' ) }>${ w.quiz.text }</span>` }
 				<div class="st-watch__tools">
 					${ w.completed ? html`<button type="button" class="st-btn st-btn--ghost st-btn--sm" disabled=${ busy === w.id } onClick=${ () => act( w, 'uncomplete' ) }>Mark not complete</button>` : html`<button type="button" class="st-btn st-btn--ghost st-btn--sm" disabled=${ busy === w.id } onClick=${ () => act( w, 'complete' ) }>Mark complete</button>` }
 					${ ( w.watched || w.completed ) && html`<button type="button" class="st-btn st-btn--text-danger" disabled=${ busy === w.id } onClick=${ () => act( w, 'reset' ) }>Reset lesson</button>` }
+					${ w.quiz && w.quiz.tries > 0 && html`<button type="button" class="st-btn st-btn--text-danger" disabled=${ busy === w.id } onClick=${ () => act( w, 'quizreset' ) }>Reset quiz</button>` }
 				</div>
 			</li>` ) }</ul>
 		</section>` ) : html`<p class="st-empty">${ s.first || s.name } hasn't started any courses yet. Their watch time appears here as soon as they watch a lesson.</p>` }
-		<p class="st-note">Quiz scores and attendance will show here once Quizzes and Classes move into Studio. For now they are in the classic screens.</p>
 	</div>`;
 };
 

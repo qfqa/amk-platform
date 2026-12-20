@@ -24,6 +24,7 @@ final class AMK_Test {
 	public static $posts = array();
 	public static $mail = array();
 	public static $mail_ok = true;
+	public static $backup = array();
 
 	public static function ok( $cond, $name ) {
 		if ( $cond ) {
@@ -98,6 +99,38 @@ $settings_backup = get_option( AMK_Settings::OPTION );
 $features_backup = get_option( AMK_Features::OPTION );
 delete_option( AMK_Features::OPTION );
 $driver_backup   = AMK_Subscriptions::driver();
+
+/**
+ * Remove what the tests made and put the settings back. Called at the end and, if a check
+ * stops the run part-way (a fatal error), on shutdown, so a broken run leaves nothing behind.
+ */
+function amk_test_cleanup() {
+	static $done = false;
+	if ( $done || ! AMK_Test::$backup ) {
+		return;
+	}
+	$done = true;
+	foreach ( array_unique( AMK_Test::$posts ) as $p ) {
+		wp_delete_post( $p, true );
+	}
+	require_once ABSPATH . 'wp-admin/includes/user.php';
+	foreach ( array_unique( AMK_Test::$users ) as $u ) {
+		if ( $u && ! is_wp_error( $u ) ) {
+			wp_delete_user( $u );
+		}
+	}
+	update_option( AMK_Settings::OPTION, AMK_Test::$backup['settings'] );
+	if ( false === AMK_Test::$backup['features'] ) {
+		delete_option( AMK_Features::OPTION );
+	} else {
+		update_option( AMK_Features::OPTION, AMK_Test::$backup['features'] );
+	}
+}
+AMK_Test::$backup = array(
+	'settings' => $settings_backup,
+	'features' => $features_backup,
+);
+register_shutdown_function( 'amk_test_cleanup' );
 $_SERVER['REMOTE_ADDR'] = '203.0.113.' . wp_rand( 1, 250 );
 
 /* ------------------------------------------------------------------ */
@@ -353,6 +386,11 @@ if ( ! empty( $res['id'] ) ) {
 AMK_Test::$mail_ok = false;
 $fail = AMK_Forms::process_enquiry( array_merge( $good, array( 'amk_token' => AMK_Test::token_ok( 'enquiry' ) ) ) );
 AMK_Test::ok( ! $fail['ok'] && 'mail_failed' === $fail['code'] && ! empty( $fail['saved'] ), 'Mail failure is reported honestly (and the enquiry is still saved)' );
+foreach ( get_posts( array( 'post_type' => 'amk_enquiry', 'post_status' => 'any', 'numberposts' => 1, 'orderby' => 'ID', 'order' => 'DESC', 'fields' => 'ids' ) ) as $kept ) {
+	if ( empty( $res['id'] ) || $kept > (int) $res['id'] ) {
+		AMK_Test::$posts[] = $kept; // The enquiry kept after the mail failure.
+	}
+}
 AMK_Test::$mail_ok = true;
 
 AMK_Test::settings( array( 'enquiry_recipients' => '', 'email' => '' ) );
@@ -2426,22 +2464,8 @@ delete_user_meta( $wt_s2, AMK_Player::VIMEO_PROG );
 /* ------------------------------------------------------------------ */
 require __DIR__ . '/studio.php';
 
-// Clean up.
-foreach ( array_unique( AMK_Test::$posts ) as $p ) {
-	wp_delete_post( $p, true );
-}
-require_once ABSPATH . 'wp-admin/includes/user.php';
-foreach ( array_unique( AMK_Test::$users ) as $u ) {
-	if ( $u && ! is_wp_error( $u ) ) {
-		wp_delete_user( $u );
-	}
-}
-update_option( AMK_Settings::OPTION, $settings_backup );
-if ( false === $features_backup ) {
-	delete_option( AMK_Features::OPTION );
-} else {
-	update_option( AMK_Features::OPTION, $features_backup );
-}
+// Clean up (also runs on shutdown, see amk_test_cleanup()).
+amk_test_cleanup();
 
 $total = AMK_Test::$pass + count( AMK_Test::$fail );
 echo "\n" . AMK_Test::$pass . " of {$total} checks passed.\n";

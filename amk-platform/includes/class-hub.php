@@ -254,7 +254,11 @@ class AMK_Hub {
 		$pct     = $uid ? AMK_LMS::percent( $uid, $course ) : 0;
 		$next    = isset( $ids[ $pos + 1 ] ) ? $ids[ $pos + 1 ] : 0;
 		$tab     = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification
-		$tab     = in_array( $tab, array( 'overview', 'files', 'notes' ), true ) ? $tab : 'overview';
+		$tab     = in_array( $tab, array( 'overview', 'files', 'notes', 'quiz' ), true ) ? $tab : 'overview';
+		$quiz    = AMK_Quiz::has( $lesson );
+		if ( 'quiz' === $tab && ! $quiz ) {
+			$tab = 'overview';
+		}
 		// 1.2.0: "Lock Next lesson" — an earlier lesson must be completed first.
 		$blocked = $uid && $access ? AMK_Watch::blocked_by( $uid, $lesson ) : 0;
 		$rules   = AMK_Watch::rules( $course );
@@ -292,11 +296,13 @@ class AMK_Hub {
 		$is_done = in_array( $lesson, $done, true );
 		if ( $uid && $access && ! $blocked ) {
 			$can     = $is_done || AMK_Watch::can_complete( $uid, $lesson );
+			$qblock  = ! $is_done && AMK_Quiz::blocks( $uid, $lesson );
 			$html   .= '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="amk-inline-form" data-amk-progress>';
 			$html   .= '<input type="hidden" name="action" value="amk_progress"><input type="hidden" name="lesson" value="' . (int) $lesson . '"><input type="hidden" name="nonce" value="' . esc_attr( wp_create_nonce( 'amk_lms' ) ) . '">';
 			$html   .= '<input type="hidden" name="done" value="' . ( $is_done ? '0' : '1' ) . '">';
 			// Locked until the minimum is watched (the server checks again when it is pressed).
-			$lock    = ! $can ? ' disabled aria-describedby="amk-watch-msg-' . (int) $lesson . '" title="' . esc_attr( sprintf( /* translators: %d percent */ __( 'Watch at least %d%% of the video first', 'amk-platform' ), $rules['min'] ) ) . '"' : '';
+			$why     = $qblock && AMK_Watch::can_complete_watch( $uid, $lesson ) ? __( 'Pass the quiz first', 'amk-platform' ) : sprintf( /* translators: %d percent */ __( 'Watch at least %d%% of the video first', 'amk-platform' ), $rules['min'] );
+			$lock    = ! $can ? ' disabled aria-describedby="' . esc_attr( $watch ? 'amk-watch-msg-' . (int) $lesson : 'amk-quiz-status-' . (int) $lesson ) . '" title="' . esc_attr( $why ) . '"' : '';
 			$html   .= '<button type="submit" class="amk-btn ' . ( $is_done ? 'amk-btn--done' : 'amk-btn--outline' ) . ( $can ? '' : ' is-locked' ) . '" aria-pressed="' . ( $is_done ? 'true' : 'false' ) . '" data-label-done="' . esc_attr__( '✓ Completed', 'amk-platform' ) . '" data-label-todo="' . esc_attr__( 'Mark complete', 'amk-platform' ) . '"' . $lock . '>' . ( $can ? '' : AMK_Icons::get( 'lock', 14 ) ) . esc_html( $is_done ? __( '✓ Completed', 'amk-platform' ) : __( 'Mark complete', 'amk-platform' ) ) . '</button></form>';
 		}
 		if ( $next ) {
@@ -314,6 +320,9 @@ class AMK_Hub {
 				'overview' => __( 'Overview', 'amk-platform' ),
 				'files'    => __( 'Resources', 'amk-platform' ),
 			);
+			if ( $quiz ) {
+				$tabs['quiz'] = __( 'Quiz', 'amk-platform' );
+			}
 			if ( $uid ) {
 				$tabs['notes'] = __( 'My notes', 'amk-platform' );
 			}
@@ -339,6 +348,9 @@ class AMK_Hub {
 				$fh .= '<li class="amk-filerow"><span>' . AMK_Icons::get( 'link', 18 ) . esc_html__( 'Lesson document', 'amk-platform' ) . '</span><a href="' . esc_url( $gdoc ) . '" target="_blank" rel="noopener">' . esc_html__( 'Open', 'amk-platform' ) . '</a></li>';
 			}
 			$html .= '<div class="amk-tabs__panel" role="tabpanel" id="amk-panel-files" aria-labelledby="amk-tab-files"' . ( 'files' === $tab ? '' : ' hidden' ) . '>' . ( $fh ? '<ul class="amk-filelist">' . $fh . '</ul>' : '<p class="amk-muted">' . esc_html__( 'There are no extra resources for this lesson.', 'amk-platform' ) . '</p>' ) . '</div>';
+			if ( $quiz ) {
+				$html .= '<div class="amk-tabs__panel" role="tabpanel" id="amk-panel-quiz" aria-labelledby="amk-tab-quiz"' . ( 'quiz' === $tab ? '' : ' hidden' ) . '>' . AMK_Quiz::panel( $uid, $lesson ) . '</div>';
+			}
 			if ( $uid ) {
 				$note  = AMK_LMS::get_note( $uid, $lesson );
 				$html .= '<div class="amk-tabs__panel" role="tabpanel" id="amk-panel-notes" aria-labelledby="amk-tab-notes"' . ( 'notes' === $tab ? '' : ' hidden' ) . '>';
@@ -665,6 +677,9 @@ class AMK_Hub {
 			$html .= '</div>';
 		}
 
+		// Announcements sent to this person (last 60 days).
+		$html .= AMK_Announcements::dashboard_html( $uid );
+
 		// Courses.
 		$ids     = $student || ! $parent ? AMK_LMS::started_courses( $uid ) : array();
 		$courses = array();
@@ -706,7 +721,7 @@ class AMK_Hub {
 					continue;
 				}
 				$fb    = AMK_Folders::latest_feedback( $cid );
-				$html .= '<div class="amk-box" data-amk-child="' . (int) $cid . '"><strong>' . esc_html( $cu->display_name ) . '</strong>' . AMK_Progress::parent_html( $cid );
+				$html .= '<div class="amk-box" data-amk-child="' . (int) $cid . '"><strong>' . esc_html( $cu->display_name ) . '</strong>' . AMK_Attendance::parent_html( $cid ) . AMK_Progress::parent_html( $cid );
 				if ( $fb ) {
 					$html .= '<div class="amk-feedback-card"><span class="amk-muted">' . esc_html( $fb->original_name . ' · ' . wp_date( 'j M Y', strtotime( $fb->feedback_at . ' UTC' ) ) ) . '</span><p>' . esc_html( wp_trim_words( $fb->feedback, 40 ) ) . '</p></div>';
 				}

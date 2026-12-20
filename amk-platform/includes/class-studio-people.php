@@ -777,6 +777,7 @@ class AMK_Studio_People {
 			return $u;
 		}
 		$courses = array();
+		$qall    = array();
 		foreach ( AMK_Progress::courses_of( $u->ID, AMK_Progress::filters( array() ) ) as $c ) {
 			$rows    = AMK_Progress::lessons( $u->ID, $c );
 			$s       = AMK_Progress::summary( $rows );
@@ -792,7 +793,16 @@ class AMK_Studio_People {
 					'how'       => $r['completed'] ? AMK_Progress::how( $r['how'] ) : '',
 					'flag'      => $r['flag'],
 					'last'      => $r['last'] ? AMK_Progress::when( $r['last'] ) : '',
+					'quiz'      => null === $r['quiz'] ? null : array(
+						'best'   => $r['quiz']['best'],
+						'passed' => $r['quiz']['passed'],
+						'tries'  => $r['quiz']['tries'],
+						'text'   => AMK_Progress::quiz_text( $r['quiz'] ),
+					),
 				);
+				if ( null !== $r['quiz'] ) {
+					$qall[] = $r['quiz'];
+				}
 			}
 			$courses[] = array(
 				'id'      => $c,
@@ -807,14 +817,46 @@ class AMK_Studio_People {
 		return rest_ensure_response(
 			array(
 				'courses'    => $courses,
-				'quizzes'    => null,
-				'attendance' => null,
+				'quizzes'    => self::quiz_summary( $qall ),
+				'attendance' => AMK_Attendance::summary( $u->ID, 8 ),
 			)
 		);
 	}
 
 	/**
-	 * POST /students/{id}/lessons/{lesson} {op: reset|complete|uncomplete}.
+	 * Quiz summary for the Progress tab.
+	 *
+	 * @param array $all Quiz results of the lessons shown (best, passed, tries).
+	 * @return array|null quizzes, taken, passed, average, text
+	 */
+	private static function quiz_summary( $all ) {
+		if ( ! $all ) {
+			return null;
+		}
+		$taken  = 0;
+		$passed = 0;
+		$sum    = 0;
+		foreach ( $all as $q ) {
+			if ( $q['tries'] ) {
+				++$taken;
+				$sum += (int) $q['best'];
+			}
+			$passed += $q['passed'] ? 1 : 0;
+		}
+		$avg = $taken ? (int) round( $sum / $taken ) : null;
+		/* translators: 1 quizzes passed 2 quizzes 3 average best score */
+		$text = $taken ? sprintf( __( '%1$d of %2$d quizzes passed · average best score %3$d%%', 'amk-platform' ), $passed, count( $all ), $avg ) : sprintf( /* translators: %d quizzes */ _n( '%d quiz, not taken yet', '%d quizzes, none taken yet', count( $all ), 'amk-platform' ), count( $all ) );
+		return array(
+			'quizzes' => count( $all ),
+			'taken'   => $taken,
+			'passed'  => $passed,
+			'average' => $avg,
+			'text'    => $text,
+		);
+	}
+
+	/**
+	 * POST /students/{id}/lessons/{lesson} {op: reset|quizreset|complete|uncomplete}.
 	 *
 	 * @param WP_REST_Request $req Request.
 	 * @return WP_REST_Response|WP_Error
@@ -832,6 +874,9 @@ class AMK_Studio_People {
 		if ( 'reset' === $op ) {
 			AMK_Watch::reset( $u->ID, $lesson );
 			$msg = __( 'Lesson reset: watch time and completion cleared.', 'amk-platform' );
+		} elseif ( 'quizreset' === $op ) {
+			AMK_Quiz::reset( $u->ID, $lesson );
+			$msg = __( 'Quiz reset: the student can take it again from the start.', 'amk-platform' );
 		} elseif ( 'complete' === $op || 'uncomplete' === $op ) {
 			AMK_Watch::set_complete( $u->ID, $lesson, 'complete' === $op, 'admin' );
 			$msg = 'complete' === $op ? __( 'Marked complete.', 'amk-platform' ) : __( 'No longer marked complete.', 'amk-platform' );

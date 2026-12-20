@@ -99,6 +99,21 @@ const undoLast = async ( page ) => {
 	await page.locator( '.st-toast__undo' ).last().click();
 	return page.waitForFunction( ( n ) => [ ...document.querySelectorAll( '.st-toast__text' ) ].filter( ( t ) => 'Undone.' === t.textContent.trim() ).length > n, before, { timeout: 10000 } ).then( () => true ).catch( () => false );
 };
+// A Studio field by its label ("(optional)" may follow it).
+const lab = ( page, text ) => page.getByLabel( new RegExp( '^' + text.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) + '( \\(optional\\))?$' ) );
+// Close every message (for a tidy screenshot).
+const closeToasts = async ( page ) => {
+	while ( await page.locator( '.st-toast__x' ).count() ) {
+		await page.locator( '.st-toast__x' ).first().click().catch( () => {} );
+		await page.waitForTimeout( 120 );
+	}
+};
+// Close the "?" guide with Escape once it has focus (its key handler is added as it opens).
+const closeHelp = async ( page ) => {
+	await page.waitForFunction( () => document.activeElement && document.activeElement.classList.contains( 'st-help' ), null, { timeout: 5000 } ).catch( () => {} );
+	await page.keyboard.press( 'Escape' );
+	return page.waitForFunction( () => ! document.querySelector( '.st-help' ), null, { timeout: 5000 } ).then( () => true ).catch( () => false );
+};
 const openStep = async ( page, label ) => {
 	await page.click( `.st-step:has-text("${ label }")` );
 	await page.waitForSelector( `.st-step.is-on:has-text("${ label }")`, { timeout: 8000 } );
@@ -386,8 +401,8 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 
 	// Progress tab.
 	await page.click( '[role=tab]:has-text("Progress")' );
-	await page.waitForSelector( '.st-note' );
-	ok( /\/progress$/.test( page.url() ) && /Quiz scores and attendance/.test( await page.locator( '.st-pdetail__panel' ).innerText() ), 'Progress tab: watch time, and an honest note that quiz scores and attendance come later' );
+	await page.waitForFunction( () => /Real watch time/.test( ( document.querySelector( '.st-pdetail__panel' ) || {} ).textContent || '' ), null, { timeout: 10000 } ).catch( () => {} );
+	ok( /\/progress$/.test( page.url() ) && /Real watch time/.test( await page.locator( '.st-pdetail__panel' ).innerText() ), 'Progress tab: real watch time for each lesson' );
 	await shot( page, 'desktop-1440-student-progress' );
 
 	// Account tab: edit + undo, free access + remove (confirm) + undo, password email.
@@ -542,13 +557,234 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await page.waitForSelector( '.st-plist' );
 	await page.click( '.st-help-btn' );
 	ok( /How to: Students/.test( await page.locator( '.st-help h2' ).innerText() ), 'The "?" on Students opens the Students guide' );
-	await page.keyboard.press( 'Escape' );
+	ok( await closeHelp( page ), '… and Escape closes it' );
 	const p2small = await smallTargets( page );
 	ok( 0 === p2small.length, 'Students: every button and link is at least 44 px' + ( p2small.length ? ' (' + p2small.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
 
 	// Clean up phase 2 data.
 	wp( `foreach ( array( ${ kid }, ${ par }, ${ newId || 0 }, ${ impId || 0 } ) as $u ) { if ( $u ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( $u ); } } foreach ( array( ${ enqId }, ${ revId }, ${ subId } ) as $p ) { wp_delete_post( $p, true ); } $s = unserialize( base64_decode( '${ settingsBackup }' ), array( 'allowed_classes' => false ) ); update_option( AMK_Settings::OPTION, is_array( $s ) ? $s : array() ); $c = unserialize( base64_decode( '${ capsBackup }' ), array( 'allowed_classes' => false ) ); if ( is_array( $c ) ) { update_option( AMK_Caps::OPTION, $c ); } else { delete_option( AMK_Caps::OPTION ); }` );
 	resetRate();
+
+	/* ---------------- Quizzes, Classes & attendance, Announcements (2.2.0) ---------------- */
+	console.log( '\nQuizzes, Classes & attendance, Announcements (2.2.0)' );
+	resetRate();
+	const t3 = Date.now().toString( 36 );
+	const p3Pass = 'P3-test-pass-' + t3;
+	const p3Settings = wp( `echo base64_encode( serialize( get_option( AMK_Settings::OPTION ) ) );` );
+	wp( `delete_option( 'amk_test_mail_log' ); delete_option( AMK_Attendance::BREAKS ); $o = (array) get_option( AMK_Settings::OPTION, array() ); $o['term_start'] = ''; $o['term_end'] = ''; update_option( AMK_Settings::OPTION, $o );` );
+	const mkUser = ( login, role, first ) => parseInt( wp( `echo (int) wp_insert_user( array( 'user_login' => '${ login }${ t3 }', 'user_email' => '${ login }-${ t3 }@example.test', 'user_pass' => '${ p3Pass }', 'first_name' => '${ first }', 'last_name' => 'P3${ t3 }', 'display_name' => '${ first } P3${ t3 }', 'role' => '${ role }' ) );` ), 10 );
+	const kidA = mkUser( 'p3a', 'amk_student', 'Ava' );
+	const kidB = mkUser( 'p3b', 'amk_student', 'Ben' );
+	const parA = mkUser( 'p3p', 'amk_parent', 'Paula' );
+	wp( `AMK_Students::enrol( ${ kidA }, '' ); AMK_Students::enrol( ${ kidB }, '' ); AMK_Access::link_parent( ${ parA }, ${ kidA } );` );
+	const qCourse = parseInt( wp( `echo (int) wp_insert_post( array( 'post_type' => 'amk_course', 'post_status' => 'publish', 'post_title' => 'P3 quiz course ${ t3 }', 'meta_input' => array( '_amk_access' => 'students' ) ) );` ), 10 );
+	const qLesson = parseInt( wp( `echo (int) wp_insert_post( array( 'post_type' => 'amk_lesson', 'post_status' => 'publish', 'post_title' => 'P3 quiz lesson ${ t3 }', 'meta_input' => array( '_amk_course_id' => ${ qCourse } ) ) );` ), 10 );
+	ok( kidA > 0 && kidB > 0 && parA > 0 && qCourse > 0 && qLesson > 0, 'Test data: two students, a parent of the first, a course with a lesson' );
+	const p3Mail = ( email ) => 'yes' === wp( `foreach ( (array) get_option( 'amk_test_mail_log', array() ) as $m ) { if ( false !== strpos( is_array( $m['to'] ) ? implode( ',', $m['to'] ) : (string) $m['to'], '${ email }' ) ) { echo 'yes'; return; } } echo 'no';` );
+
+	// Quiz: written in Studio.
+	await page.goto( STUDIO + '#/courses/' + qCourse + '/lesson/' + qLesson );
+	await page.waitForSelector( '.st-editor .st-steps' );
+	await openStep( page, 'Quiz' );
+	ok( /No quiz on this lesson yet/.test( await page.locator( '.st-editor' ).innerText() ), 'Quiz step: "No quiz on this lesson yet"' );
+	for ( const [ i, q, a, b ] of [ [ 0, 'Which word is a verb?', 'run', 'blue' ], [ 1, 'Which is a simile?', 'as brave as a lion', 'the lion roared' ] ] ) {
+		await page.click( 'button:has-text("+ Add a question")' );
+		const li = page.locator( '.st-quizq' ).nth( i );
+		await li.locator( 'textarea' ).first().fill( q );
+		await li.locator( '.st-quiza input.st-input' ).nth( 0 ).fill( a );
+		if ( 0 === i ) {
+			ok( /fill in every answer/i.test( await li.innerText() ), 'Quiz step: an empty answer is flagged as you type' );
+		}
+		await li.locator( '.st-quiza input.st-input' ).nth( 1 ).fill( b );
+		if ( 0 === i ) {
+			ok( /choose the correct answer/i.test( await li.innerText() ), 'Quiz step: a question without a correct answer is flagged' );
+		}
+		await li.locator( 'input[type=radio]' ).nth( 0 ).check();
+		await li.locator( 'textarea' ).nth( 1 ).fill( 'Explanation ' + ( i + 1 ) + ' ' + t3 );
+	}
+	await lab( page, 'Tries' ).fill( '2' );
+	await page.locator( '.st-toggle', { hasText: 'Must pass to complete' } ).click();
+	ok( await saved( page ), 'Quiz step: saves by itself ("All changes saved")' );
+	await page.waitForTimeout( 600 );
+	await saved( page );
+	ok( '2|2|1' === wp( `$z = AMK_Quiz::get( ${ qLesson } ); echo count( $z['questions'] ) . '|' . $z['tries'] . '|' . (int) $z['must_pass'];` ), '… server: 2 questions, 2 tries, must pass to complete' );
+	await shot( page, 'desktop-1440-lesson-quiz' );
+
+	// Quiz: the student fails, then passes → the lesson is complete.
+	const qctx = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
+	const qp = await login( qctx, 'p3a' + t3, p3Pass, false );
+	const qerrs = [];
+	qp.on( 'pageerror', ( e ) => qerrs.push( e.message ) );
+	const lessonUrl = wp( `echo get_permalink( ${ qLesson } );` );
+	await qp.goto( lessonUrl + ( lessonUrl.includes( '?' ) ? '&' : '?' ) + 'tab=quiz#amk-lesson-tabs' );
+	await qp.waitForSelector( '[data-amk-quiz] form', { timeout: 15000 } );
+	const qhtml = await qp.content();
+	ok( ! qhtml.includes( 'Explanation 1 ' + t3 ) && ! /data-correct/.test( qhtml ), 'Lesson page: the quiz shows, without the answers or explanations in the page' );
+	ok( /Pass this quiz to complete the lesson/.test( await qp.locator( '[data-amk-quiz]' ).innerText() ), 'Lesson page: "Pass this quiz to complete the lesson."' );
+	await qp.locator( '.amk-quiz__a', { hasText: /^run$/ } ).click();
+	await qp.locator( '.amk-quiz__form button[type=submit]' ).click();
+	ok( /Please answer question 2/.test( await qp.locator( '[data-amk-quiz-status]' ).innerText() ), 'Submitting with a question unanswered: "Please answer question 2."' );
+	await qp.locator( '.amk-quiz__a', { hasText: 'the lion roared' } ).click();
+	await qp.locator( '.amk-quiz__form button[type=submit]' ).click();
+	await qp.waitForFunction( () => /%/.test( document.querySelector( '[data-amk-quiz-status]' ).textContent ), null, { timeout: 10000 } ).catch( () => {} );
+	const failText = await qp.locator( '[data-amk-quiz-status]' ).innerText();
+	ok( /50%/.test( failText ) && /1 try left/.test( await qp.locator( '[data-amk-quiz]' ).innerText() ), 'Fail: 50%, "1 try left" (' + failText.replace( /\s+/g, ' ' ).slice( 0, 80 ) + ')' );
+	ok( ! await qp.locator( '[data-amk-q-explain]:not([hidden])' ).count(), '… the correct answers and explanations stay hidden' );
+	ok( 'no' === wp( `echo in_array( ${ qLesson }, AMK_LMS::completed( ${ kidA }, ${ qCourse } ), true ) ? 'yes' : 'no';` ), '… server: the lesson is not complete' );
+	await shot( qp, 'site-1440-quiz-failed' );
+	await qp.locator( '.amk-quiz__a', { hasText: 'as brave as a lion' } ).click();
+	await qp.locator( '.amk-quiz__form button[type=submit]' ).click();
+	await qp.waitForFunction( () => /100%/.test( document.querySelector( '[data-amk-quiz-status]' ).textContent ), null, { timeout: 10000 } ).catch( () => {} );
+	ok( /100%/.test( await qp.locator( '[data-amk-quiz-status]' ).innerText() ) && await qp.locator( '[data-amk-q-explain]:not([hidden])' ).count() === 2, 'Pass: 100%, and the explanations now show' );
+	ok( 'yes' === wp( `echo in_array( ${ qLesson }, AMK_LMS::completed( ${ kidA }, ${ qCourse } ), true ) ? 'yes' : 'no';` ), '… server: passing completed the lesson' );
+	await shot( qp, 'site-1440-quiz-passed' );
+	ok( 0 === qerrs.length, 'Lesson page: no JavaScript errors' + ( qerrs.length ? ': ' + qerrs.slice( 0, 2 ).join( ' | ' ) : '' ) );
+
+	// Classes: a new group in Studio, a student added, the register taken.
+	const regDate = wp( `echo wp_date( 'Y-m-d', time() - 2 * DAY_IN_SECONDS );` );
+	const regDay = wp( `echo strtolower( wp_date( 'l', time() - 2 * DAY_IN_SECONDS ) );` );
+	await page.goto( BASE + '/wp-admin/edit.php?post_type=amk_class_group' );
+	await page.waitForSelector( '.st-gcards, .st-page .st-empty', { timeout: 15000 } ).catch( () => {} );
+	ok( /#\/classes$/.test( page.url() ), 'The classic Class groups list opens Studio Classes' );
+	await page.goto( STUDIO + '#/classes/groups/new' );
+	await page.waitForSelector( 'h2:has-text("New class group")' );
+	await page.click( 'button:has-text("Add class group")' );
+	ok( /Give the class a name|class a name/i.test( await page.locator( '.st-field__error' ).first().innerText().catch( () => '' ) ), 'New group: saving with nothing filled in shows what is missing' );
+	await lab( page, 'Class name' ).fill( 'P3 Group ' + t3 );
+	await lab( page, 'Day' ).selectOption( regDay );
+	await lab( page, 'Start time' ).fill( '17:00' );
+	await lab( page, 'End time' ).fill( '16:00' );
+	ok( /after the start time/.test( await page.locator( '.st-field', { hasText: 'End time' } ).innerText() ), 'New group: an end time before the start time is flagged as you type' );
+	await lab( page, 'End time' ).fill( '18:00' );
+	await lab( page, 'Places in total' ).fill( '6' );
+	await lab( page, 'Google Meet link' ).fill( 'http://meet.google.com/abc' );
+	ok( /starts with https/.test( await page.locator( '.st-field', { hasText: 'Google Meet link' } ).innerText() ), 'New group: a Meet link without https is flagged' );
+	await lab( page, 'Google Meet link' ).fill( 'https://meet.google.com/abc-defg-hij' );
+	await page.click( 'button:has-text("Add class group")' );
+	await page.waitForURL( /#\/classes\/groups\/\d+$/, { timeout: 10000 } ).catch( () => {} );
+	const gid = parseInt( ( page.url().match( /groups\/(\d+)$/ ) || [ 0, 0 ] )[ 1 ], 10 );
+	ok( gid > 0 && regDay === wp( `echo get_post_meta( ${ gid }, '_amk_day', true );` ), 'New group saved and opened (' + regDay + ', 5–6 pm)' );
+	await lab( page, 'Find a student' ).fill( 'P3' + t3 );
+	await page.waitForSelector( `button[aria-label="Add Ava P3${ t3 }"]`, { timeout: 10000 } );
+	await page.click( `button[aria-label="Add Ava P3${ t3 }"]` );
+	await page.waitForSelector( `button[aria-label="Take Ava P3${ t3 } out of this group"]`, { timeout: 10000 } );
+	await closeToasts( page );
+	ok( 'yes' === wp( `echo in_array( ${ gid }, AMK_Access::groups_of( ${ kidA } ), true ) ? 'yes' : 'no';` ), 'Add a student to the group' );
+	await shot( page, 'desktop-1440-group-editor' );
+	await page.goto( STUDIO + '#/classes/register/' + gid + '/' + regDate );
+	await page.waitForSelector( '.st-reglist .st-regrow', { timeout: 10000 } );
+	ok( /Not taken yet/.test( await page.locator( '.st-regwrap' ).innerText() ), 'Register: "Not taken yet"' );
+	await page.locator( '.st-regrow', { hasText: 'Ava' } ).locator( '.st-mark--late' ).click();
+	await page.locator( '.st-regrow', { hasText: 'Ava' } ).locator( 'input[type=text]' ).fill( 'Bus was late ' + t3 );
+	await page.click( 'button:has-text("Save register")' );
+	ok( await waitToast( page, /Register saved/ ), 'Save register: a message with Undo' );
+	ok( 'late' === wp( `$m = AMK_Attendance::marks( ${ gid }, '${ regDate }' ); echo isset( $m[ ${ kidA } ] ) ? $m[ ${ kidA } ]['status'] : '';` ), '… server: Ava is marked Late' );
+	await closeToasts( page );
+	await page.locator( '.st-reglist' ).scrollIntoViewIfNeeded();
+	await shot( page, 'desktop-1440-register' );
+	const pctx = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
+	const pp3 = await login( pctx, 'p3p' + t3, p3Pass, false );
+	await pp3.goto( BASE + '/dashboard/' );
+	await pp3.waitForSelector( '.amk-patt', { timeout: 15000 } ).catch( () => {} );
+	const patt = await pp3.locator( '.amk-patt' ).innerText().catch( () => '' );
+	ok( /Late/.test( patt ) && patt.includes( 'Bus was late ' + t3 ) && /100%/.test( patt ), 'The parent sees it on their dashboard: Late, the note, attendance 100%' );
+	await pp3.locator( '.amk-patt' ).scrollIntoViewIfNeeded().catch( () => {} );
+	await shot( pp3, 'site-1440-parent-attendance' );
+	await pctx.close();
+	await page.goto( STUDIO + '#/students/' + kidA + '/progress' );
+	await page.waitForSelector( '.st-psum', { timeout: 10000 } ).catch( () => {} );
+	const psum = await page.locator( '.st-psum' ).innerText().catch( () => '' );
+	ok( /attendance/i.test( psum ) && /100%/.test( psum ) && /quizzes/i.test( psum ) && /1 \/ 1/.test( psum ), 'Studio Students → Progress: attendance 100% and quizzes 1 / 1' );
+	await closeToasts( page );
+	await shot( page, 'desktop-1440-student-progress-quiz-attendance' );
+
+	// Masterclasses, term dates, timetable.
+	await page.goto( STUDIO + '#/classes/masterclasses/new' );
+	await page.waitForSelector( 'h2:has-text("New masterclass")' );
+	await lab( page, 'Title' ).fill( 'P3 Masterclass ' + t3 );
+	await lab( page, 'Date' ).fill( '2020-01-01' );
+	ok( /still to come/.test( await page.locator( '.st-field', { hasText: 'Date' } ).first().innerText() ), 'Masterclass: a date in the past is flagged' );
+	await lab( page, 'Date' ).fill( wp( `echo wp_date( 'Y-m-d', time() + 30 * DAY_IN_SECONDS );` ) );
+	await lab( page, 'Start time' ).fill( '10:00' );
+	await lab( page, 'Price (£)' ).fill( 'ten' );
+	ok( /price in pounds/.test( await page.locator( '.st-field', { hasText: 'Price' } ).innerText() ), 'Masterclass: a price that is not a number is flagged' );
+	await lab( page, 'Price (£)' ).fill( '12.50' );
+	await page.locator( '.st-toggle', { hasText: 'Show on the website' } ).click();
+	await page.click( 'button:has-text("Add masterclass")' );
+	await page.waitForURL( /#\/classes\/masterclasses\/\d+$/, { timeout: 10000 } ).catch( () => {} );
+	const mcId = parseInt( ( page.url().match( /masterclasses\/(\d+)$/ ) || [ 0, 0 ] )[ 1 ], 10 );
+	ok( mcId > 0 && 'draft' === wp( `echo get_post_status( ${ mcId } );` ), 'Masterclass added (hidden while it is got ready)' );
+	await shot( page, 'desktop-1440-masterclass' );
+	await page.goto( STUDIO + '#/classes/masterclasses' );
+	await page.waitForSelector( '.st-mclist, .st-page .st-empty' );
+	await shot( page, 'desktop-1440-masterclasses' );
+	await page.goto( STUDIO + '#/classes/term' );
+	await page.waitForSelector( 'h2:has-text("Term dates")' );
+	await page.click( 'button:has-text("Add a holiday")' );
+	await page.locator( '.st-break input[type=date]' ).first().fill( wp( `echo wp_date( 'Y-m-d', time() + 60 * DAY_IN_SECONDS );` ) );
+	await page.click( 'button:has-text("Save term dates")' );
+	ok( /Give this holiday a name/.test( await page.locator( 'form' ).innerText() ), 'Term dates: a holiday without a name is flagged' );
+	await page.locator( '.st-break button' ).click();
+	await shot( page, 'desktop-1440-term' );
+	await page.goto( STUDIO + '#/classes/timetable' );
+	await page.waitForSelector( '.st-ttable, .st-page .st-empty' );
+	ok( ( await page.locator( '.st-page' ).innerText() ).includes( 'P3 Group ' + t3 ), 'Timetable preview lists the new group' );
+	await shot( page, 'desktop-1440-timetable' );
+	await page.goto( STUDIO + '#/classes' );
+	await page.waitForSelector( '.st-gcards' );
+	await shot( page, 'desktop-1440-classes' );
+
+	// Announcements: to one class group → only that group.
+	resetRate();
+	wp( `delete_option( 'amk_test_mail_log' );` );
+	await page.goto( STUDIO + '#/announcements' );
+	await page.waitForSelector( 'form[aria-label="Write an announcement"]' );
+	await page.click( 'button:has-text("Send announcement")' );
+	ok( /subject/i.test( await page.locator( '.st-field__error' ).first().innerText().catch( () => '' ) ), 'Announcement: sending an empty form says what is missing' );
+	await lab( page, 'Subject' ).fill( 'P3 news ' + t3 );
+	await lab( page, 'Message' ).fill( 'Bring your poetry anthology on Monday.' );
+	await page.click( '.st-choice:has-text("A class group")' );
+	await lab( page, 'Class group' ).selectOption( String( gid ) );
+	await page.waitForFunction( () => /goes to 1 person/.test( document.querySelector( 'form[aria-label="Write an announcement"]' ).textContent ), null, { timeout: 10000 } ).catch( () => {} );
+	ok( /goes to 1 person/.test( await page.locator( 'form[aria-label="Write an announcement"]' ).innerText() ), 'Announcement: the live count says "goes to 1 person"' );
+	await shot( page, 'desktop-1440-announcement-write' );
+	await page.click( 'button:has-text("Send announcement")' );
+	await page.click( '[role=alertdialog] button:has-text("Send now")' );
+	ok( await waitToast( page, /Sent to 1 person/ ), 'Send: "Sent to 1 person"' );
+	ok( p3Mail( 'p3a-' + t3 + '@example.test' ) && ! p3Mail( 'p3b-' + t3 + '@example.test' ) && ! p3Mail( 'p3p-' + t3 + '@example.test' ), '… only the group member was emailed (not the other student, not the parent)' );
+	await page.waitForSelector( '.st-annrow' );
+	await closeToasts( page );
+	await page.locator( '.st-annlist' ).scrollIntoViewIfNeeded();
+	await shot( page, 'desktop-1440-announcements' );
+	for ( const [ who, sees ] of [ [ 'p3a', true ], [ 'p3b', false ] ] ) {
+		const c = await browser.newContext();
+		const sp3 = await login( c, who + t3, p3Pass, false );
+		await sp3.goto( BASE + '/dashboard/' );
+		await sp3.waitForSelector( '.amk-dash, .amk-hub, main', { timeout: 15000 } ).catch( () => {} );
+		const has = ( await sp3.content() ).includes( 'P3 news ' + t3 );
+		ok( has === sees, ( sees ? 'The group member sees the announcement on their dashboard' : 'A student outside the group does not see it' ) );
+		if ( sees ) {
+			await sp3.locator( '.amk-ann' ).scrollIntoViewIfNeeded().catch( () => {} );
+			await shot( sp3, 'site-1440-student-announcement' );
+		}
+		await c.close();
+	}
+	await qctx.close();
+
+	// Help for the new screens.
+	for ( const [ hash, re ] of [ [ 'classes', /How to: Classes & attendance/ ], [ 'classes/register/' + gid, /How to: Take the register/ ], [ 'announcements', /How to: Announcements/ ] ] ) {
+		await page.goto( STUDIO + '#/' + hash );
+		await page.waitForSelector( '.st-help-btn' );
+		await page.waitForTimeout( 300 );
+		await page.click( '.st-help-btn' );
+		ok( re.test( await page.locator( '.st-help h2' ).innerText() ), 'The "?" on ' + hash.replace( /\/\d+$/, '' ) + ' opens its guide (' + await page.locator( '.st-help h2' ).innerText() + ')' );
+		await closeHelp( page );
+	}
+	await page.goto( STUDIO + '#/classes/register/' + gid + '/' + regDate );
+	await page.waitForSelector( '.st-reglist' );
+	const p3small = await smallTargets( page );
+	ok( 0 === p3small.length, 'Register: every button and link is at least 44 px' + ( p3small.length ? ' (' + p3small.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
+	const p3cleanup = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( array( ${ kidA }, ${ kidB }, ${ parA } ) as $u ) { wp_delete_user( $u ); } foreach ( array( ${ qLesson }, ${ qCourse }, ${ gid || 0 }, ${ mcId || 0 } ) as $p ) { if ( $p ) { $pid = (int) get_post_meta( $p, '_amk_product_id', true ); wp_delete_post( $p, true ); if ( $pid ) { wp_delete_post( $pid, true ); } } } foreach ( get_posts( array( 'post_type' => AMK_Announcements::PT, 'post_status' => 'any', 'numberposts' => -1, 's' => '${ t3 }', 'fields' => 'ids' ) ) as $p ) { wp_delete_post( $p, true ); } delete_option( AMK_Attendance::BREAKS ); $s = unserialize( base64_decode( '${ p3Settings }' ), array( 'allowed_classes' => false ) ); update_option( AMK_Settings::OPTION, is_array( $s ) ? $s : array() );`;
 	await page.goto( STUDIO + '#/help' );
 	await page.waitForSelector( '.st-grid-cards' );
 	ok( await page.locator( '.st-grid-cards .st-card' ).count() >= 3, 'Help centre lists the guides' );
@@ -658,6 +894,36 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 		await pp.goto( STUDIO + '#/messages/reviews' );
 		await pp.waitForSelector( '.st-reviews, .st-page .st-empty' );
 		await shot( pp, label + '-reviews' );
+		// 2.2.0 screens.
+		resetRate();
+		for ( const [ hash, sel, name ] of [
+			[ 'classes', '.st-gcards', 'classes' ],
+			[ 'classes/groups/' + gid, '.st-geditor', 'group-editor' ],
+			[ 'classes/register/' + gid + '/' + regDate, '.st-reglist', 'register' ],
+			[ 'classes/masterclasses', '.st-mclist, .st-page .st-empty', 'masterclasses' ],
+			[ 'classes/masterclasses/' + mcId, '.st-geditor', 'masterclass' ],
+			[ 'classes/term', '.st-narrowform', 'term' ],
+			[ 'classes/timetable', '.st-ttable, .st-page .st-empty', 'timetable' ],
+			[ 'announcements', 'form[aria-label="Write an announcement"]', 'announcements' ],
+			[ 'students/' + kidA + '/progress', '.st-psum', 'student-progress-quiz-attendance' ],
+		] ) {
+			await pp.goto( STUDIO + '#/' + hash );
+			await pp.waitForSelector( sel, { timeout: 15000 } ).catch( () => {} );
+			await pp.waitForTimeout( 250 );
+			const side = await sideways( pp );
+			ok( side <= 0, label + ': ' + name + ' has no sideways scrolling' + ( side > 0 ? ' (' + side + ' px)' : '' ) );
+			await shot( pp, label + '-' + name );
+			if ( 'register' === name || 'announcements' === name ) {
+				const s3 = await smallTargets( pp );
+				ok( 0 === s3.length, label + ': ' + name + ' buttons are at least 44 px' + ( s3.length ? ' (' + s3.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
+			}
+		}
+		await pp.goto( STUDIO + '#/courses/' + qCourse + '/lesson/' + qLesson );
+		await pp.waitForSelector( '.st-editor .st-steps' );
+		await openStep( pp, 'Quiz' );
+		await pp.waitForSelector( '.st-quizq' );
+		ok( await sideways( pp ) <= 0, label + ': quiz step has no sideways scrolling' );
+		await shot( pp, label + '-lesson-quiz' );
 		await pp.goto( STUDIO + '#/courses/new' );
 		await pp.waitForSelector( '.st-wizard' );
 		ok( await sideways( pp ) <= 0, label + ': new-course wizard has no sideways scrolling' );
@@ -680,6 +946,7 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 
 	// Clean up.
 	wp( `foreach ( AMK_LMS::lesson_ids( ${ courseId }, false ) as $l ) { wp_delete_post( $l, true ); } wp_delete_post( ${ courseId }, true );` );
+	wp( p3cleanup );
 	await browser.close();
 	console.log( '\n' + pass + ' of ' + ( pass + fails.length ) + ' checks passed.' );
 	if ( fails.length ) {

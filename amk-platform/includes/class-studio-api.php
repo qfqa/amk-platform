@@ -214,6 +214,9 @@ class AMK_Studio_API {
 		if ( current_user_can( 'manage_amk_students' ) ) {
 			$out['students'] = AMK_Folders::count_awaiting();
 		}
+		if ( current_user_can( 'manage_amk_classes' ) ) {
+			$out['classes'] = count( AMK_Attendance::due_today() );
+		}
 		if ( current_user_can( 'manage_amk_inbox' ) ) {
 			$inbox            = AMK_Admin::inbox_counts( true );
 			$out['messages']  = (int) $inbox['enquiries'] + self::pending_reviews();
@@ -288,6 +291,12 @@ class AMK_Studio_API {
 			}
 			$numbers[] = array( (string) count( get_users( array( 'role' => 'amk_student', 'fields' => 'ID' ) ) ), __( 'Enrolled students', 'amk-platform' ) );
 			$numbers[] = array( (string) count( get_users( array( 'role' => 'amk_free', 'fields' => 'ID' ) ) ), __( 'Free accounts', 'amk-platform' ) );
+		}
+		if ( current_user_can( 'manage_amk_classes' ) ) {
+			$due = AMK_Studio_Classes::attention();
+			if ( $due ) {
+				$attention[] = $due;
+			}
 		}
 		if ( current_user_can( 'manage_amk_inbox' ) ) {
 			$inbox = AMK_Admin::inbox_counts( true );
@@ -881,6 +890,7 @@ class AMK_Studio_API {
 			'access'        => (string) get_post_meta( $l->ID, '_amk_access', true ),
 			'accessLabel'   => AMK_Access::label( AMK_Access::resolve( $l ) ),
 			'editMe'        => (bool) get_post_meta( $l->ID, '_amk_edit_me', true ),
+			'hasQuiz'       => AMK_Quiz::has( $l->ID ),
 		);
 	}
 
@@ -920,6 +930,14 @@ class AMK_Studio_API {
 		$out['files']        = $files;
 		$out['url']          = esc_url_raw( get_permalink( $l ) );
 		$out['next']         = ( false !== $pos && isset( $ids[ $pos + 1 ] ) ) ? (int) $ids[ $pos + 1 ] : 0;
+		$quiz                = AMK_Quiz::get( $l->ID );
+		$out['quiz']         = array(
+			'questions' => $quiz['questions'],
+			'pass'      => '' === (string) $quiz['pass'] ? '' : (string) $quiz['pass'],
+			'tries'     => (string) $quiz['tries'],
+			'must_pass' => (bool) $quiz['must_pass'],
+		);
+		$out['quizSitePass'] = AMK_Quiz::site_pass();
 		return $out;
 	}
 
@@ -980,7 +998,7 @@ class AMK_Studio_API {
 	}
 
 	/**
-	 * POST /lessons/{id}: title, summary, status, access, link, hms, gdoc, editMe.
+	 * POST /lessons/{id}: title, summary, status, access, link, hms, gdoc, editMe, quiz.
 	 *
 	 * @param WP_REST_Request $req Request.
 	 * @return WP_REST_Response|WP_Error
@@ -1048,6 +1066,14 @@ class AMK_Studio_API {
 			}
 			$before['hms'] = $cur['hms'];
 		}
+		$quiz = null;
+		if ( array_key_exists( 'quiz', $p ) ) {
+			$quiz = AMK_Quiz::sanitize( $p['quiz'] );
+			if ( is_wp_error( $quiz ) ) {
+				return $quiz;
+			}
+			$before['quiz'] = $cur['quiz'];
+		}
 		$link = null;
 		if ( array_key_exists( 'link', $p ) ) {
 			$raw  = AMK_Video::clean_input( (string) $p['link'] );
@@ -1068,6 +1094,9 @@ class AMK_Studio_API {
 		}
 		if ( null !== $gdoc ) {
 			update_post_meta( $l->ID, '_amk_gdoc_url', $gdoc );
+		}
+		if ( null !== $quiz ) {
+			AMK_Quiz::save( $l->ID, $quiz );
 		}
 		if ( array_key_exists( 'editMe', $p ) ) {
 			$before['editMe'] = $cur['editMe'];
@@ -1165,7 +1194,7 @@ class AMK_Studio_API {
 		if ( is_wp_error( $id ) ) {
 			return new WP_Error( 'amk_save', __( 'The copy could not be made. Please try again.', 'amk-platform' ), array( 'status' => 500 ) );
 		}
-		foreach ( array( '_amk_course_id', '_amk_access', '_amk_video_provider', '_amk_video', '_amk_video_input', '_amk_video_rkey', '_amk_video_was', '_amk_duration', '_amk_duration_s', '_amk_duration_src', '_amk_gdoc_url', '_amk_vimeo_meta' ) as $k ) {
+		foreach ( array( '_amk_course_id', '_amk_access', '_amk_video_provider', '_amk_video', '_amk_video_input', '_amk_video_rkey', '_amk_video_was', '_amk_duration', '_amk_duration_s', '_amk_duration_src', '_amk_gdoc_url', '_amk_vimeo_meta', AMK_Quiz::META ) as $k ) {
 			$v = get_post_meta( $l->ID, $k, true );
 			if ( '' !== $v && null !== $v ) {
 				update_post_meta( $id, $k, $v );

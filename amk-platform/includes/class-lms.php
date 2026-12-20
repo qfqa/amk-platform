@@ -287,7 +287,7 @@ class AMK_LMS {
 			$state = AMK_Watch::state( $uid, $lesson );
 			/* translators: %d percent */
 			$need = __( 'Watch at least %d%% of the video to complete this lesson.', 'amk-platform' );
-			$msg  = AMK_Watch::blocked_by( $uid, $lesson ) ? __( 'Please complete the earlier lessons first.', 'amk-platform' ) : sprintf( $need, $state['min'] );
+			$msg  = AMK_Watch::blocked_by( $uid, $lesson ) ? __( 'Please complete the earlier lessons first.', 'amk-platform' ) : ( AMK_Quiz::blocks( $uid, $lesson ) ? __( 'Pass the quiz to complete this lesson.', 'amk-platform' ) : sprintf( $need, $state['min'] ) );
 			$ajax ? wp_send_json_error( array( 'message' => $msg, 'watch' => $state ), 403 ) : wp_die( esc_html( $msg ), 403 );
 		}
 		AMK_Watch::set_complete( $uid, $lesson, $done, 'student' );
@@ -882,10 +882,13 @@ class AMK_LMS {
 				continue;
 			}
 			$from = ( $term_start && $term_start > $now ) ? $term_start : $now->setTime( 0, 0 );
-			for ( $i = 0; $i < 8; $i++ ) {
+			for ( $i = 0; $i < 70; $i++ ) {
 				$d = $from->modify( '+' . $i . ' days' );
 				if ( strtolower( $d->format( 'l' ) ) !== $day ) {
 					continue;
+				}
+				if ( AMK_Attendance::break_on( $d->format( 'Y-m-d' ) ) ) {
+					continue; // Holiday: no class that week.
 				}
 				list( $sh, $sm ) = array_map( 'intval', explode( ':', $start ) );
 				list( $eh, $em ) = $end ? array_map( 'intval', explode( ':', $end ) ) : array( $sh + 1, $sm );

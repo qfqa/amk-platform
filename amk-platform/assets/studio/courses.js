@@ -11,6 +11,7 @@ const STEPS = [
 	[ 'video', 'Video' ],
 	[ 'access', 'Who can watch' ],
 	[ 'files', 'Files' ],
+	[ 'quiz', 'Quiz' ],
 ];
 const ACCESS_DESC = {
 	'': 'Follows the course: free courses are open to everyone allowed in, paid courses to students only.',
@@ -271,6 +272,7 @@ const LessonList = ( { course, courses, lessonId, onCourse, onBadges, reloadList
 				<span class="st-muted st-small">${ lessonMeta( l ) }</span>
 				<span class="st-lrow__pills">
 					${ l.hasVideo ? html`<${ Pill } tone="teal">✓ Video added<//>` : html`<${ Pill } tone="red">+ Add video<//>` }
+					${ l.hasQuiz && html`<${ Pill } tone="navy">Quiz<//>` }
 					${ 'draft' === l.status && html`<${ Pill } tone="grey">Draft<//>` }
 				</span>
 			</a>
@@ -287,9 +289,9 @@ const LessonList = ( { course, courses, lessonId, onCourse, onBadges, reloadList
 /* ---------------------------------------------------------------------
  * Lesson editor (right)
  * ------------------------------------------------------------------- */
-const FIELDS = [ 'title', 'summary', 'gdoc', 'link', 'hms' ];
+const FIELDS = [ 'title', 'summary', 'gdoc', 'link', 'hms', 'quiz' ];
 // Which step each field is on, so a problem on another step can be pointed out.
-const FIELD_STEP = { title: 'details', summary: 'details', gdoc: 'details', link: 'video', hms: 'video' };
+const FIELD_STEP = { title: 'details', summary: 'details', gdoc: 'details', link: 'video', hms: 'video', quiz: 'quiz' };
 const same = ( a, b ) => JSON.stringify( a ) === JSON.stringify( b );
 
 const checkTitle = ( t ) => ( ! t.trim() ? 'Give the lesson a title.' : t.length > 150 ? 'Keep the title under 150 characters.' : '' );
@@ -307,6 +309,132 @@ const checkHms = ( h ) => {
 	}
 	return '';
 };
+// Quiz: the same rules as the server, so problems show while typing (and nothing half-finished is saved).
+const QUIZ_MAX = 10;
+const questionProblem = ( q ) => {
+	const answers = q.answers.map( ( a ) => a.trim() );
+	if ( ! q.q.trim() ) {
+		return 'type the question.';
+	}
+	if ( q.q.length > 500 ) {
+		return 'keep the question under 500 characters.';
+	}
+	if ( answers.length < 2 ) {
+		return 'add at least two answers.';
+	}
+	if ( answers.some( ( a ) => ! a ) ) {
+		return 'fill in every answer, or remove the empty one.';
+	}
+	if ( answers.some( ( a ) => a.length > 200 ) ) {
+		return 'keep each answer under 200 characters.';
+	}
+	if ( new Set( answers.map( ( a ) => a.toLowerCase() ) ).size !== answers.length ) {
+		return 'two answers are the same.';
+	}
+	if ( q.correct < 0 || q.correct >= answers.length ) {
+		return 'choose the correct answer.';
+	}
+	if ( q.explain.length > 1000 ) {
+		return 'keep the explanation under 1,000 characters.';
+	}
+	return '';
+};
+const checkQuiz = ( z ) => {
+	if ( z.questions.length > QUIZ_MAX ) {
+		return 'A quiz can have up to ' + QUIZ_MAX + ' questions.';
+	}
+	for ( let i = 0; i < z.questions.length; i++ ) {
+		const p = questionProblem( z.questions[ i ] );
+		if ( p ) {
+			return 'Question ' + ( i + 1 ) + ': ' + p;
+		}
+	}
+	const pass = String( z.pass ).trim();
+	if ( pass && ( ! /^\d{1,3}$/.test( pass ) || +pass < 1 || +pass > 100 ) ) {
+		return 'The pass mark is a whole number from 1 to 100, or leave it empty to use AMK Settings.';
+	}
+	const tries = String( z.tries ).trim();
+	if ( tries && ( ! /^\d{1,2}$/.test( tries ) || +tries > 20 ) ) {
+		return 'Tries: use a whole number from 1 to 20, or 0 for no limit.';
+	}
+	if ( z.must_pass && ! z.questions.length ) {
+		return 'Add at least one question before you switch on "Must pass to complete".';
+	}
+	return '';
+};
+const blankQuestion = () => ( { q: '', answers: [ '', '' ], correct: -1, explain: '' } );
+
+const QuizStep = ( { quiz, sitePass, error, onChange, url } ) => {
+	const qs = quiz.questions;
+	const setQ = ( i, patch ) => onChange( { ...quiz, questions: qs.map( ( q, k ) => ( k === i ? { ...q, ...patch } : q ) ) } );
+	const setAnswer = ( i, j, v ) => setQ( i, { answers: qs[ i ].answers.map( ( a, k ) => ( k === j ? v : a ) ) } );
+	const addAnswer = ( i ) => setQ( i, { answers: [ ...qs[ i ].answers, '' ] } );
+	const removeAnswer = ( i, j ) => {
+		const q = qs[ i ];
+		const correct = q.correct === j ? -1 : q.correct > j ? q.correct - 1 : q.correct;
+		setQ( i, { answers: q.answers.filter( ( a, k ) => k !== j ), correct } );
+	};
+	const move = ( i, by ) => {
+		const n = [ ...qs ];
+		const [ x ] = n.splice( i, 1 );
+		n.splice( i + by, 0, x );
+		onChange( { ...quiz, questions: n } );
+	};
+	const removeQ = ( i ) => {
+		const before = quiz;
+		onChange( { ...quiz, questions: qs.filter( ( q, k ) => k !== i ), must_pass: qs.length > 1 ? quiz.must_pass : false } );
+		toast( 'Question ' + ( i + 1 ) + ' removed.', { undo: () => onChange( before ) } );
+	};
+	const add = () => {
+		onChange( { ...quiz, questions: [ ...qs, blankQuestion() ] } );
+		window.setTimeout( () => {
+			const all = document.querySelectorAll( '.st-quizq textarea' );
+			if ( all.length ) {
+				all[ all.length - 1 ].focus();
+			}
+		}, 30 );
+	};
+	return html`<div class="st-stack">
+		<p class="st-muted st-small">Up to ${ QUIZ_MAX } multiple-choice questions. Students find them in a "Quiz" tab on the lesson page; their answers are marked straight away and the score shows in Students → Progress.</p>
+		${ error && html`<p class="st-warn" role="alert">${ error }</p>` }
+		${ qs.length ? html`<ol class="st-quizlist">${ qs.map( ( q, i ) => {
+			const problem = questionProblem( q );
+			return html`<li class=${ 'st-quizq' + ( problem ? ' is-bad' : '' ) } key=${ i }>
+				<div class="st-quizq__head"><strong>Question ${ i + 1 }</strong>
+					<span class="st-quizq__tools">
+						<button type="button" class="st-iconbtn" onClick=${ () => move( i, -1 ) } disabled=${ 0 === i } aria-label=${ 'Move question ' + ( i + 1 ) + ' up' }>↑</button>
+						<button type="button" class="st-iconbtn" onClick=${ () => move( i, 1 ) } disabled=${ i === qs.length - 1 } aria-label=${ 'Move question ' + ( i + 1 ) + ' down' }>↓</button>
+						<button type="button" class="st-btn st-btn--text-danger st-btn--sm" onClick=${ () => removeQ( i ) }>Remove</button>
+					</span>
+				</div>
+				<${ TextArea } label="Question" value=${ q.q } rows=${ 2 } max=${ 500 } onInput=${ ( v ) => setQ( i, { q: v } ) } placeholder="e.g. Which technique is used in the first line?" />
+				<fieldset class="st-quizq__answers">
+					<legend class="st-field__label">Answers <span class="st-muted st-small">(choose the correct one)</span></legend>
+					${ q.answers.map( ( a, j ) => html`<div class=${ 'st-quiza' + ( q.correct === j ? ' is-correct' : '' ) }>
+						<label class="st-quiza__pick"><input type="radio" name=${ 'st-correct-' + i } checked=${ q.correct === j } onChange=${ () => setQ( i, { correct: j } ) } aria-label=${ 'Answer ' + ( j + 1 ) + ' is the correct one' } /><span aria-hidden="true">${ q.correct === j ? 'Correct' : '' }</span></label>
+						<input class="st-input" value=${ a } maxlength="200" aria-label=${ 'Question ' + ( i + 1 ) + ', answer ' + ( j + 1 ) } placeholder=${ 'Answer ' + ( j + 1 ) } onInput=${ ( e ) => setAnswer( i, j, e.currentTarget.value ) } />
+						${ q.answers.length > 2 ? html`<button type="button" class="st-iconbtn" onClick=${ () => removeAnswer( i, j ) } aria-label=${ 'Remove answer ' + ( j + 1 ) }><${ Icon } name="close" size=${ 16 } /></button>` : html`<span class="st-quiza__gap"></span>` }
+					</div>` ) }
+					${ q.answers.length < 4 && html`<button type="button" class="st-btn st-btn--ghost st-btn--sm st-self-start" onClick=${ () => addAnswer( i ) }>+ Add an answer</button>` }
+				</fieldset>
+				<${ TextArea } label="Explanation" optional=${ true } value=${ q.explain } rows=${ 2 } max=${ 1000 } onInput=${ ( v ) => setQ( i, { explain: v } ) } hint="Shown after the quiz is passed (or when no tries are left)." />
+				${ problem && html`<p class="st-field__error">Question ${ i + 1 }: ${ problem }</p>` }
+			</li>`;
+		} ) }</ol>` : html`<div class="st-card st-empty">No quiz on this lesson yet. Add a question to start one.</div>` }
+		<button type="button" class="st-btn st-btn--navy st-self-start" onClick=${ add } disabled=${ qs.length >= QUIZ_MAX }>+ Add a question</button>
+		${ qs.length >= QUIZ_MAX && html`<p class="st-muted st-small">That's the most a quiz can have (${ QUIZ_MAX }).</p>` }
+		<fieldset class="st-rules">
+			<legend class="st-h3">Quiz settings</legend>
+			<div class="st-two">
+				<${ TextInput } label="Pass mark (%)" value=${ String( quiz.pass ) } onInput=${ ( v ) => onChange( { ...quiz, pass: v } ) } placeholder=${ String( sitePass ) } hint=${ 'Empty = same as AMK Settings (' + sitePass + '%).' } />
+				<${ TextInput } label="Tries" value=${ String( quiz.tries ) } onInput=${ ( v ) => onChange( { ...quiz, tries: v } ) } placeholder="0" hint="0 = as many as they like." />
+			</div>
+			<${ Toggle } label="Must pass to complete" checked=${ quiz.must_pass } onChange=${ ( v ) => onChange( { ...quiz, must_pass: v } ) } hint="Students can only mark the lesson complete after passing. It works together with the watch-time rule, and is useful for Google Drive lessons, where watching can only be estimated." />
+		</fieldset>
+		${ qs.length > 0 && html`<a class="st-link" href=${ url + ( url.indexOf( '?' ) > -1 ? '&' : '?' ) + 'tab=quiz#amk-lesson-tabs' } target="_blank" rel="noopener">See the quiz on the website <${ Icon } name="external" size=${ 14 } /></a>` }
+	</div>`;
+};
+
 const checkGdoc = ( g ) => ( g.trim() && ! /^https:\/\/docs\.google\.com\//i.test( g.trim() ) ? 'Paste a Google Docs link (it starts with https://docs.google.com/).' : '' );
 
 const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
@@ -325,7 +453,7 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 
 	const take = ( l ) => {
 		setLesson( l );
-		const f = { title: l.title, summary: l.summary, gdoc: l.gdoc, link: l.link, hms: l.hms };
+		const f = { title: l.title, summary: l.summary, gdoc: l.gdoc, link: l.link, hms: l.hms, quiz: l.quiz };
 		setForm( f );
 		setSaved( f );
 	};
@@ -347,7 +475,7 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 
 	const set = ( k, v ) => {
 		setForm( ( f ) => ( { ...f, [ k ]: v } ) );
-		setErrors( ( e ) => ( { ...e, [ k ]: 'title' === k ? checkTitle( v ) : 'hms' === k ? checkHms( v ) : 'gdoc' === k ? checkGdoc( v ) : '' } ) );
+		setErrors( ( e ) => ( { ...e, [ k ]: 'title' === k ? checkTitle( v ) : 'hms' === k ? checkHms( v ) : 'gdoc' === k ? checkGdoc( v ) : 'quiz' === k ? checkQuiz( v ) : '' } ) );
 	};
 
 	// Live link detection.
@@ -407,6 +535,10 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 				if ( 'hms' in ch || 'link' in ch ) {
 					setForm( ( f ) => ( { ...f, hms: r.lesson.hms } ) );
 				}
+				if ( 'quiz' in ch ) {
+					// Keep what is being typed if it changed during the save; otherwise take the tidied quiz.
+					setForm( ( f ) => ( same( f.quiz, ch.quiz ) ? { ...f, quiz: r.lesson.quiz } : f ) );
+				}
 				setState( 'saved' );
 				onSaved( r.lesson );
 				if ( 'link' in ch ) {
@@ -416,7 +548,7 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 			} catch ( e ) {
 				setState( 'error' );
 				if ( e.field ) {
-					setErrors( ( er ) => ( { ...er, [ e.field ]: e.message } ) );
+					setErrors( ( er ) => ( { ...er, [ 0 === e.field.indexOf( 'quiz' ) ? 'quiz' : e.field ]: e.message } ) );
 				}
 				if ( ! quiet || ! e.field ) {
 					toastError( e );
@@ -581,6 +713,8 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 			<${ Select } label="How students get it" value=${ mode } onChange=${ setMode } options=${ { view: 'View only (opens in the browser)', download: 'Downloadable worksheet' } } />
 			${ lesson.files.length ? html`<ul class="st-files">${ lesson.files.map( ( f ) => html`<li><a href=${ f.url } target="_blank" rel="noopener">${ f.name }</a><span class="st-muted st-small">${ 'view' === f.mode ? 'View only' : 'Download' } · ${ f.size }</span><button type="button" class="st-btn st-btn--text-danger" onClick=${ () => removeFile( f ) }>Remove</button></li>` ) }</ul>` : html`<p class="st-muted st-small">No files on this lesson yet.</p>` }
 		</div>` }
+
+		${ 'quiz' === cur && html`<${ QuizStep } quiz=${ form.quiz } sitePass=${ lesson.quizSitePass } error=${ errors.quiz } url=${ lesson.url } onChange=${ ( v ) => set( 'quiz', v ) } />` }
 		</div>
 
 		<div class="st-editor__foot">

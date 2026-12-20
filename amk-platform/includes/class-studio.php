@@ -89,11 +89,11 @@ class AMK_Studio {
 			'home'          => array( __( 'Home', 'amk-platform' ), 'read', true, '' ),
 			'courses'       => array( __( 'Courses & videos', 'amk-platform' ), 'manage_amk_learning', true, admin_url( 'edit.php?post_type=amk_course' ) ),
 			'students'      => array( __( 'Students', 'amk-platform' ), 'manage_amk_students', true, admin_url( 'admin.php?page=amk-students' ) ),
-			'classes'       => array( __( 'Classes & attendance', 'amk-platform' ), 'manage_amk_classes', false, admin_url( 'edit.php?post_type=amk_class_group' ) ),
+			'classes'       => array( __( 'Classes & attendance', 'amk-platform' ), 'manage_amk_classes', true, admin_url( 'edit.php?post_type=amk_class_group' ) ),
 			'resources'     => array( __( 'Resources', 'amk-platform' ), 'manage_woocommerce', false, admin_url( 'edit.php?post_type=product' ) ),
 			'orders'        => array( __( 'Orders & payments', 'amk-platform' ), 'manage_woocommerce', false, admin_url( 'edit.php?post_type=shop_order' ) ),
 			'messages'      => array( __( 'Messages', 'amk-platform' ), 'manage_amk_inbox', true, admin_url( 'edit.php?post_type=amk_enquiry' ) ),
-			'announcements' => array( __( 'Announcements', 'amk-platform' ), 'manage_amk_students', false, '' ),
+			'announcements' => array( __( 'Announcements', 'amk-platform' ), 'manage_amk_students', true, '' ),
 			'website'       => array( __( 'Website content', 'amk-platform' ), 'manage_amk_content', false, admin_url( 'edit.php?post_type=amk_faq' ) ),
 			'settings'      => array( __( 'Settings', 'amk-platform' ), 'manage_amk_settings', false, admin_url( 'admin.php?page=amk-settings' ) ),
 			'help'          => array( __( 'Help', 'amk-platform' ), 'read', true, admin_url( 'admin.php?page=amk-help' ) ),
@@ -198,7 +198,7 @@ class AMK_Studio {
 		$base = AMK_URL . 'assets/studio/';
 		$ver  = AMK_VERSION;
 		$map  = array();
-		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'messages', 'help' ) as $m ) {
+		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'classes', 'messages', 'announcements', 'help' ) as $m ) {
 			$map[ $base . $m . '.js' ] = $base . $m . '.js?ver=' . $ver;
 		}
 		$map[ AMK_URL . 'assets/vendor/preact/standalone.module.js' ] = AMK_URL . 'assets/vendor/preact/standalone.module.js?ver=' . $ver;
@@ -258,6 +258,15 @@ class AMK_Studio {
 			$sid = isset( $get['student'] ) ? absint( $get['student'] ) : 0;
 			return $sid ? 'students/' . $sid . '/folder' : 'students/filter/review';
 		}
+		if ( in_array( $pagenow, array( 'edit.php', 'admin.php' ), true ) && 'amk-timetable' === $page ) {
+			return 'classes/timetable';
+		}
+		if ( in_array( $pagenow, array( 'edit.php', 'post-new.php' ), true ) && 'amk_class_group' === $pt ) {
+			return 'classes';
+		}
+		if ( in_array( $pagenow, array( 'edit.php', 'post-new.php' ), true ) && 'amk_masterclass' === $pt ) {
+			return 'classes/masterclasses';
+		}
 		if ( 'edit.php' === $pagenow && 'amk_enquiry' === $pt ) {
 			return 'messages';
 		}
@@ -279,6 +288,12 @@ class AMK_Studio {
 			}
 			if ( 'amk_enquiry' === $pt ) {
 				return 'messages/enquiries/' . $id;
+			}
+			if ( 'amk_class_group' === $pt ) {
+				return 'classes/groups/' . $id;
+			}
+			if ( 'amk_masterclass' === $pt ) {
+				return 'classes/masterclasses/' . $id;
 			}
 		}
 		return '';
