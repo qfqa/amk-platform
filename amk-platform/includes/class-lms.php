@@ -882,10 +882,13 @@ class AMK_LMS {
 				continue;
 			}
 			$from = ( $term_start && $term_start > $now ) ? $term_start : $now->setTime( 0, 0 );
-			for ( $i = 0; $i < 8; $i++ ) {
+			for ( $i = 0; $i < 70; $i++ ) {
 				$d = $from->modify( '+' . $i . ' days' );
 				if ( strtolower( $d->format( 'l' ) ) !== $day ) {
 					continue;
+				}
+				if ( AMK_Attendance::break_on( $d->format( 'Y-m-d' ) ) ) {
+					continue; // Holiday: no class that week.
 				}
 				list( $sh, $sm ) = array_map( 'intval', explode( ':', $start ) );
 				list( $eh, $em ) = $end ? array_map( 'intval', explode( ':', $end ) ) : array( $sh + 1, $sm );

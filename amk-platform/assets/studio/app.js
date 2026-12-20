@@ -7,6 +7,7 @@ import { Icon, Overlays, toast } from './ui.js';
 import { Home } from './home.js';
 import { Courses } from './courses.js';
 import { Students } from './students.js';
+import { Classes } from './classes.js';
 import { Messages } from './messages.js';
 import { HelpPanel, HelpCentre, GUIDES } from './help.js';
 
@@ -62,7 +63,7 @@ const App = () => {
 			const p = route();
 			setParts( p );
 			setMenu( false );
-			if ( mainRef.current && ! [ 'courses', 'students', 'messages' ].includes( p[ 0 ] ) ) {
+			if ( mainRef.current && ! [ 'courses', 'students', 'classes', 'messages' ].includes( p[ 0 ] ) ) {
 				mainRef.current.scrollTop = 0;
 			}
 		};
@@ -92,6 +93,9 @@ const App = () => {
 	} else if ( 'students' === key && item ) {
 		screen = html`<${ Students } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
 		guide = { new: 'addstudent', import: 'import', parents: 'parents' }[ parts[ 1 ] ] || 'students';
+	} else if ( 'classes' === key && item ) {
+		screen = html`<${ Classes } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
+		guide = { register: 'register', masterclasses: 'masterclasses', term: 'term' }[ parts[ 1 ] ] || 'classes';
 	} else if ( 'messages' === key && item ) {
 		screen = html`<${ Messages } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
 		guide = 'messages';

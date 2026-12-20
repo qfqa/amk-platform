@@ -718,7 +718,7 @@ class AMK_Hub {
 					continue;
 				}
 				$fb    = AMK_Folders::latest_feedback( $cid );
-				$html .= '<div class="amk-box" data-amk-child="' . (int) $cid . '"><strong>' . esc_html( $cu->display_name ) . '</strong>' . AMK_Progress::parent_html( $cid );
+				$html .= '<div class="amk-box" data-amk-child="' . (int) $cid . '"><strong>' . esc_html( $cu->display_name ) . '</strong>' . AMK_Attendance::parent_html( $cid ) . AMK_Progress::parent_html( $cid );
 				if ( $fb ) {
 					$html .= '<div class="amk-feedback-card"><span class="amk-muted">' . esc_html( $fb->original_name . ' · ' . wp_date( 'j M Y', strtotime( $fb->feedback_at . ' UTC' ) ) ) . '</span><p>' . esc_html( wp_trim_words( $fb->feedback, 40 ) ) . '</p></div>';
 				}

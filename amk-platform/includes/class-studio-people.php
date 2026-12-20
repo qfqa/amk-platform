@@ -818,7 +818,7 @@ class AMK_Studio_People {
 			array(
 				'courses'    => $courses,
 				'quizzes'    => self::quiz_summary( $qall ),
-				'attendance' => null,
+				'attendance' => AMK_Attendance::summary( $u->ID, 8 ),
 			)
 		);
 	}

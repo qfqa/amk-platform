@@ -2,7 +2,7 @@
  * AMK Studio: Students (list, detail with Progress / Private folder / Account, add, import, parents).
  */
 import { html, useState, useEffect, useRef } from '../vendor/preact/standalone.module.js';
-import { get, post, del, upload } from './api.js';
+import { get, post, del, upload, boot } from './api.js';
 import { Icon, Spinner, toast, toastError, confirmBox, TextInput, TextArea, Choices, Pager, Tabs, Chips, SearchBox, saveFile, narrow, toTop, today, useDebounced, go } from './ui.js';
 
 const refreshBadges = ( onBadges ) => get( 'badges' ).then( onBadges ).catch( () => {} );
@@ -131,8 +131,8 @@ const Progress = ( { s, onChanged } ) => {
 			${ data.quizzes && html`<div class="st-psum__item"><span class="st-psum__label">Quizzes</span><strong class="st-psum__val">${ data.quizzes.passed } / ${ data.quizzes.quizzes }</strong><span class="st-muted st-small">${ data.quizzes.text }</span></div>` }
 		</div>` }
 		${ data.attendance && data.attendance.recent.length > 0 && html`<section class="st-pcourse" aria-label="Recent classes">
-			<div class="st-pcourse__head"><h3 class="st-h3">Recent classes</h3><a class="st-link st-small" href="#/classes/register">Open the register</a></div>
-			<ul class="st-att">${ data.attendance.recent.map( ( a ) => html`<li><span>${ a.date } · ${ a.group }</span><span class=${ 'st-attpill st-attpill--' + a.status }>${ a.label }</span>${ a.note && html`<span class="st-muted st-small">${ a.note }</span>` }</li>` ) }</ul>
+			<div class="st-pcourse__head"><h3 class="st-h3">Recent classes</h3>${ boot.caps.classes && html`<a class="st-link st-small" href="#/classes/register">Open the register</a>` }</div>
+			<ul class="st-att">${ data.attendance.recent.map( ( a ) => html`<li><span>${ a.dateText } · ${ a.group }</span><span class=${ 'st-attpill st-attpill--' + a.status }>${ a.label }</span>${ a.note && html`<span class="st-muted st-small">${ a.note }</span>` }</li>` ) }</ul>
 		</section>` }
 		${ data.courses.length ? data.courses.map( ( c ) => html`<section class="st-pcourse" aria-label=${ c.title }>
 			<div class="st-pcourse__head"><h3 class="st-h3">${ c.title }</h3><span class="st-muted st-small">${ c.done } of ${ c.lessons } completed${ c.skipped ? ' · ' + c.skipped + ' skipped' : '' }</span></div>

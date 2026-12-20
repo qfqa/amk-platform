@@ -137,15 +137,15 @@ async function menuTexts( page ) {
 	}
 
 	console.log( '\nSite Manager: allowed screens work' );
-	// Screens AMK Studio replaces (2.0.0) open Studio for Site Managers.
-	const toStudio = { 'index.php': '/studio/', 'admin.php?page=amk': '/studio/', 'admin.php?page=amk-video-links': '#/courses', 'edit.php?post_type=amk_course': '#/courses', 'edit.php?post_type=amk_lesson': '#/courses', 'post-new.php?post_type=amk_course': '#/courses', 'post-new.php?post_type=amk_lesson': '#/courses', 'admin.php?page=amk-students': '#/students', 'admin.php?page=amk-folders': '#/students/filter/review', 'edit.php?post_type=amk_enquiry': '#/messages', 'edit.php?post_type=amk_subscriber': '#/messages/subscribers', 'edit.php?post_type=amk_testimonial&post_status=pending': '#/messages/reviews' };
+	// Screens AMK Studio replaces (2.0.0–2.2.0) open Studio for Site Managers.
+	const toStudio = { 'index.php': '/studio/', 'admin.php?page=amk': '/studio/', 'admin.php?page=amk-video-links': '#/courses', 'edit.php?post_type=amk_course': '#/courses', 'edit.php?post_type=amk_lesson': '#/courses', 'post-new.php?post_type=amk_course': '#/courses', 'post-new.php?post_type=amk_lesson': '#/courses', 'admin.php?page=amk-students': '#/students', 'admin.php?page=amk-folders': '#/students/filter/review', 'edit.php?post_type=amk_enquiry': '#/messages', 'edit.php?post_type=amk_subscriber': '#/messages/subscribers', 'edit.php?post_type=amk_testimonial&post_status=pending': '#/messages/reviews', 'edit.php?post_type=amk_class_group': '#/classes', 'post-new.php?post_type=amk_class_group': '#/classes', 'edit.php?post_type=amk_masterclass': '#/classes/masterclasses', 'admin.php?page=amk-timetable': '#/classes/timetable' };
 	for ( const [ p, hash ] of Object.entries( toStudio ) ) {
 		await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
 		await sp.waitForSelector( '.st-app', { timeout: 15000 } ).catch( () => {} );
 		const url = sp.url();
 		ok( url.includes( '/studio/' ) && url.includes( hash ), 'Opens AMK Studio: ' + p + ' (ended at ' + url.replace( BASE, '' ) + ')' );
 	}
-	const allowed = [ 'profile.php', 'admin.php?page=amk-setup', 'admin.php?page=amk-settings', 'admin.php?page=amk-features', 'admin.php?page=amk-troubleshooting', 'admin.php?page=amk-help', 'admin.php?page=amk-timetable', 'admin.php?page=amk-legal', 'edit.php?post_type=amk_class_group', 'edit.php?post_type=amk_masterclass', 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'post-new.php?post_type=amk_faq', 'post-new.php?post_type=amk_class_group', 'edit.php?post_type=product', 'post-new.php?post_type=product', 'edit.php?post_type=shop_coupon', 'edit.php?post_type=shop_order', 'admin.php?page=wc-reports', 'edit-tags.php?taxonomy=product_cat&post_type=product' ];
+	const allowed = [ 'profile.php', 'admin.php?page=amk-setup', 'admin.php?page=amk-settings', 'admin.php?page=amk-features', 'admin.php?page=amk-troubleshooting', 'admin.php?page=amk-help', 'admin.php?page=amk-legal', 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'post-new.php?post_type=amk_faq', 'edit.php?post_type=product', 'post-new.php?post_type=product', 'edit.php?post_type=shop_coupon', 'edit.php?post_type=shop_order', 'admin.php?page=wc-reports', 'edit-tags.php?taxonomy=product_cat&post_type=product' ];
 	for ( const p of allowed ) {
 		const r = await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
 		const url = sp.url();

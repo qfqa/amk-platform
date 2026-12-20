@@ -214,6 +214,9 @@ class AMK_Studio_API {
 		if ( current_user_can( 'manage_amk_students' ) ) {
 			$out['students'] = AMK_Folders::count_awaiting();
 		}
+		if ( current_user_can( 'manage_amk_classes' ) ) {
+			$out['classes'] = count( AMK_Attendance::due_today() );
+		}
 		if ( current_user_can( 'manage_amk_inbox' ) ) {
 			$inbox            = AMK_Admin::inbox_counts( true );
 			$out['messages']  = (int) $inbox['enquiries'] + self::pending_reviews();
@@ -288,6 +291,12 @@ class AMK_Studio_API {
 			}
 			$numbers[] = array( (string) count( get_users( array( 'role' => 'amk_student', 'fields' => 'ID' ) ) ), __( 'Enrolled students', 'amk-platform' ) );
 			$numbers[] = array( (string) count( get_users( array( 'role' => 'amk_free', 'fields' => 'ID' ) ) ), __( 'Free accounts', 'amk-platform' ) );
+		}
+		if ( current_user_can( 'manage_amk_classes' ) ) {
+			$due = AMK_Studio_Classes::attention();
+			if ( $due ) {
+				$attention[] = $due;
+			}
 		}
 		if ( current_user_can( 'manage_amk_inbox' ) ) {
 			$inbox = AMK_Admin::inbox_counts( true );
