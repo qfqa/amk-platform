@@ -139,7 +139,18 @@
 
 ## In progress
 
-Nothing in progress. Next: AMK Studio phase 4 (Resources and Orders & payments), when the user asks.
+AMK Studio phase 4 (2.3.0, started 20 Dec 2026): Resources and Orders & payments.
+- Server: includes/class-studio-shop.php (AMK_Studio_Shop), routes only when WooCommerce is active, capability manage_woocommerce (+ edit_products / edit_shop_orders / edit_shop_coupons per action), rate limit on every change.
+  - Resources = products in product_cat "resources". The four categories (Language Paper 1 / 2, Literature Paper 1 / 2) are child categories of "resources"; the language / literature and free / premium tags are kept in step so the website filters keep working. PDF stored in uploads/woocommerce_uploads/amk-resources/ (validated with AMK_Storage::validate, PDF only, 50 MB); replacing the file keeps the download id so earlier buyers get the new file. Cover image → media library (JPG/PNG/WebP, resized by WordPress). Download limit / expiry. Delete = trash with Undo (restore keeps the status).
+  - Orders: list (paid = processing + completed, refunded, failed, cancelled), detail, refund full or part through wc_create_refund (gateway refund when the gateway supports it, otherwise recorded only and said so), resend order details (customer invoice email), private note.
+  - Subscriptions (WP Swings driver): list (active, on hold, failed renewal = on hold with a failed renewal order, cancelled), "Send payment reminder" email with the order's pay link, next payment date; WP Swings free has no automatic retry (said plainly). Stripe Billing driver: link to the Stripe dashboard instead.
+  - Membership plans: the membership products (monthly / termly / annual), name, price, billing period, what it includes, on/off. Renewals use the price saved on each subscription (WP Swings line_total), so a price change only affects new subscribers: warning shows how many people pay the old price.
+  - Discount codes: WC_Coupon, percent or fixed, expiry, usage limit, products/plans, delete with Undo.
+  - Payment connections: AMK_Setup::stripe_ready() / paypal_ready(); Connect links to WooCommerce payment settings for administrators only (Site Managers are kept out of WooCommerce settings: they see "ask the administrator"); dashboard links for payouts and fees.
+  - Home: failed renewals in "Needs your attention", Orders badge = failed renewals; "Upload a resource" tile opens the wizard.
+  - Site Managers sent to Studio from the product, order and coupon screens.
+- JS: assets/studio/resources.js, assets/studio/orders.js; help guides.
+- Tests: tests/server/studio-shop.php (permission matrix covers the new routes automatically), browser block in tests/browser/studio.js (resource wizard → product on the website → add to basket; refund; coupon at checkout), screenshots, regression, version 2.3.0, ZIP, PR, merge, report.
 
 ## AMK Studio (requested 19 Dec 2026, brief: AMK-Studio-Prompt.md; designs: amk-design-reference/studio/)
 A full-screen management app at /studio for administrators and the AMK Site Manager, on a REST namespace amk/v1 (nonce, capability, sanitising, rate limits), bundled JS (no CDN), AMK navy/gold with Fraunces + Inter. It is too large for one release, so it ships in phases; each phase is a release with tests, ZIP and a Roman Urdu report.
