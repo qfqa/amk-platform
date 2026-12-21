@@ -810,7 +810,7 @@ class AMK_Admin {
 		}
 		$sections = array(
 			'studio'     => array(
-				__( 'AMK Studio (new in 2.0.0; Students and Messages in 2.1.0; Quizzes, Classes and Announcements in 2.2.0)', 'amk-platform' ),
+				__( 'AMK Studio (new in 2.0.0; Students and Messages in 2.1.0; Quizzes, Classes and Announcements in 2.2.0; Resources and Orders & payments in 2.3.0)', 'amk-platform' ),
 				array(
 					__( 'AMK Studio is a simpler place to run the website: open yoursite/studio, or "AMK Studio" in the black bar at the top. Site Managers go straight there when they log in; administrators keep WordPress admin and have an "Open WordPress admin" link in Studio.', 'amk-platform' ),
 					__( 'Home shows what needs your attention, a few numbers, the launch checklist and recent activity.', 'amk-platform' ),
@@ -822,7 +822,9 @@ class AMK_Admin {
 					__( 'Quizzes: in a lesson, open the "Quiz" step and add up to 10 multiple-choice questions. Choose the pass mark, the number of tries and whether students must pass to complete the lesson. Scores show in Students → Progress, with "Reset quiz".', 'amk-platform' ),
 					__( 'Classes & attendance: class groups (with their students and Google Meet link), masterclasses (the booking follows the price and places), term dates and holidays, and a timetable preview. To take the register, open "Register", choose the class and date, tap Present, Late or Absent and press "Save register". Parents see their child\'s attendance on their dashboard.', 'amk-platform' ),
 					__( 'Announcements: write a message, choose who gets it (everyone, members, one class group or its parents) and send it now or at a set time. It shows on their dashboard and goes by email with an unsubscribe link; tick "Important class information" for things everyone must know, such as a cancelled class.', 'amk-platform' ),
-					__( 'Resources, orders and the website text are still being moved into Studio: for now Studio links to their usual WordPress screens. The "?" button at the top of each Studio screen explains it.', 'amk-platform' ),
+					__( 'Resources: "Upload a resource" takes you through six steps (title, category, free or premium and price, the PDF, a cover picture, publish). Studio makes the shop product for you. Click a resource to change its details, replace the PDF (people who bought it get the new file), set download limits or delete it (with Undo).', 'amk-platform' ),
+					__( 'Orders & payments: open an order to see what was bought, refund it in full or in part (Stripe and PayPal send the money back automatically; for other methods, send it back yourself), resend the receipt or add a private note. Subscriptions shows failed membership payments with "Send payment reminder". Membership plans, Discount codes and Payment connections are in the same screen; connecting Stripe or PayPal is for the administrator.', 'amk-platform' ),
+					__( 'The website text is still being moved into Studio: for now Studio links to its usual WordPress screens. The "?" button at the top of each Studio screen explains it.', 'amk-platform' ),
 				),
 			),
 			'start'      => array(

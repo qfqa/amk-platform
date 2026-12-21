@@ -255,7 +255,7 @@ const Wizard = ( { cats, maxFile, onDone } ) => {
 				${ err.category && html`<p class="st-field__error" role="alert">${ err.category }</p>` }` }
 			${ 3 === step && html`
 				<${ Choices } label="Free or premium?" name="free" value=${ f.free ? 'free' : 'premium' } onChange=${ ( v ) => set( 'free', 'free' === v ) } options=${ [ { value: 'free', label: 'Free', desc: 'Anyone can download it (it still goes through a quick free checkout, so you get their email).' }, { value: 'premium', label: 'Premium', desc: 'People pay before they can download it.' } ] } />
-				${ ! f.free && html`<${ TextInput } label="Price (£)" value=${ f.price } onInput=${ ( v ) => set( 'price', v ) } error=${ err.price } placeholder="4.99" hint="In pounds, e.g. 4.99." />` }` }
+				${ ! f.free && html`<${ TextInput } label="Price (£)" inputMode="decimal" value=${ f.price } onInput=${ ( v ) => set( 'price', v ) } error=${ err.price } placeholder="4.99" hint="In pounds, e.g. 4.99." />` }` }
 			${ 4 === step && html`<${ FilePick } label="Choose the PDF" hint=${ 'PDF only · up to ' + maxFile + ' MB · stored safely: only buyers can download it' } accept=".pdf,application/pdf" file=${ file } onPick=${ ( x ) => {
 				setFile( x );
 				setErr( { file: pdfError( x, maxFile ) } );
@@ -402,7 +402,7 @@ const Editor = ( { id, cats, maxFile, onGone } ) => {
 				<${ TextArea } label="Short description" optional=${ true } value=${ f.short } onInput=${ ( v ) => set( 'short', v ) } error=${ err.short } rows=${ 3 } max=${ 400 } />
 				<${ Select } label="Category" value=${ f.category } onChange=${ ( v ) => set( 'category', v ) } error=${ err.category } options=${ { '': 'Choose a category', ...cats } } />
 				<${ Choices } label="Free or premium?" name="free" value=${ f.free ? 'free' : 'premium' } onChange=${ ( v ) => set( 'free', 'free' === v ) } options=${ [ { value: 'free', label: 'Free' }, { value: 'premium', label: 'Premium (paid)' } ] } />
-				${ ! f.free && html`<${ TextInput } label="Price (£)" value=${ f.price } onInput=${ ( v ) => set( 'price', v ) } error=${ err.price } placeholder="4.99" />` }
+				${ ! f.free && html`<${ TextInput } label="Price (£)" inputMode="decimal" value=${ f.price } onInput=${ ( v ) => set( 'price', v ) } error=${ err.price } placeholder="4.99" />` }
 				<${ TextInput } label="Line above the title on the card" optional=${ true } value=${ f.cardLine } onInput=${ ( v ) => set( 'cardLine', v ) } error=${ err.cardLine } max=${ 60 } hint=${ 'Empty = "PDF · ' + ( cats[ f.category ] || 'category' ) + '".' } />
 				<fieldset class="st-rules">
 					<legend class="st-h3">Download limits</legend>

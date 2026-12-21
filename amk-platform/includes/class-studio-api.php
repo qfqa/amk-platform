@@ -380,6 +380,7 @@ class AMK_Studio_API {
 		$start  = wp_date( 'Y-m-01 00:00:00' );
 		$orders = wc_get_orders(
 			array(
+				'type'         => 'shop_order', // Not refunds (they have the same statuses).
 				'status'       => array( 'wc-processing', 'wc-completed' ),
 				'date_created' => '>=' . strtotime( get_gmt_from_date( $start ) ),
 				'limit'        => 500,
@@ -442,7 +443,7 @@ class AMK_Studio_API {
 			}
 		}
 		if ( function_exists( 'wc_get_orders' ) && current_user_can( 'view_woocommerce_reports' ) ) {
-			foreach ( wc_get_orders( array( 'limit' => 5, 'status' => array( 'wc-processing', 'wc-completed' ) ) ) as $o ) {
+			foreach ( wc_get_orders( array( 'type' => 'shop_order', 'limit' => 5, 'status' => array( 'wc-processing', 'wc-completed' ) ) ) as $o ) {
 				$names = array();
 				foreach ( $o->get_items() as $it ) {
 					$names[] = $it->get_name();

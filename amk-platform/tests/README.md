@@ -23,7 +23,8 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    blocked screen lands on Studio's Home with a message: the test checks that instead of the old AMK Overview notice.
    Since 2.1.0 AMK Students, Student folders, Enquiries, Subscribers and the reviews waiting for approval open Studio
    too; the classic Students screen (enrol / end date) is checked as the administrator. Since 2.2.0 Class groups,
-   Masterclasses and the Timetable screen open Studio as well.
+   Masterclasses and the Timetable screen open Studio as well, and since 2.3.0 Products, Add product, Coupons and
+   WooCommerce Orders.
 
 5. Mobile audit (1.0.3, run on every version): every page in every state at 360, 375, 390, 414 and 768 px.
    Needs WP-CLI for the test site, because it creates its own test data (free user, student, parent, courses,
@@ -140,7 +141,7 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    - AMK Students → Progress: lesson row, ⚠️ Skipped (marked complete by an admin at 50%), "Estimated (Drive)", CSV download (and refused with a wrong nonce), reset.
    Server checks (tests/server/run.php, "Watch-time tracking" and "Progress report"): interval merging, seeking forward, rewatching, 2×, cap at the length, forged %, replay, too-fast jumps, sessions, estimates, rules and course overrides, Lock Next lesson, lengths (typed, fetched, reported), the AJAX door (login, nonce, access, rate limit), legacy completions, Skipped flags, CSV formula guard, reset and admin actions (capability, nonce), the parent summary.
 
-13. AMK Studio (2.0.0, 2.1.0 and 2.2.0), with real log ins, on desktop Chrome 1440 px, a 390 px phone (Chromium) and iPhone 15 (WebKit):
+13. AMK Studio (2.0.0, 2.1.0, 2.2.0 and 2.3.0), with real log ins, on desktop Chrome 1440 px, a 390 px phone (Chromium) and iPhone 15 (WebKit):
    `AMK_URL=... AMK_WP="wp --path=/path/to/wordpress" AMK_SM_USER=<site manager> AMK_SM_PASS=... AMK_ADMIN_USER=... AMK_ADMIN_PASS=... AMK_STUDENT_USER=... AMK_STUDENT_PASS=... [AMK_SHOTS=<folder>] node tests/browser/studio.js`
    It creates a "Studio test course …" through the wizard and deletes it at the end. Before each part it clears
    the Studio rate-limit counters for the test (one test user makes several minutes' worth of changes in seconds;
@@ -175,11 +176,24 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
      preview. An announcement to the new class group (empty form flagged, live count "1 person", confirm) → only that
      student is emailed, only that student sees it on their dashboard, the other student and the parent do not. The
      "?" guides for Classes, the register and Announcements; 44 px targets on the register.
+   - Resources, Orders & payments (2.3.0), as the Site Manager, with its own resource, discount code, order and failed
+     membership payment (deleted at the end; the cheque payment settings restored): the upload wizard (no title
+     flagged, a text file refused, a cover picture, the summary) publishes a WooCommerce product (checked on the
+     server: purchasable, downloadable, £2.75, category, cover); download limit saved; delete with Undo; the student
+     sees it on the website's Resources page and can put it in the basket; a discount code made in Studio (shown in
+     capitals, 20% off this resource only) takes £2.75 to £2.20 in the basket and at checkout, and the order is placed
+     (paid by cheque: the test mail plugin allows cheque while the option amk_test_offline_payments is set). In the
+     order: resend receipt (emailed), a private note, a part refund of more than was paid refused, a part refund of £1
+     (asks first; "Part refunded" with the reason), then the rest → Refunded. With WP Swings subscriptions: the Home
+     item and Orders banner for a failed membership payment, Failed renewal lists the member, "Send payment reminder"
+     emails them; a plan price change warns that existing members keep their price and Cancel changes nothing.
+     Payments: no Connect button for the Site Manager, links to the Stripe and PayPal dashboards. The "?" guides.
    - Student and visitor: /studio answers 403 or asks to log in; the API refuses them.
    - Phones: menu tucked away and closing after a choice, one column at a time with a Back link, no sideways
      scrolling, 44 px targets, the Undo message fits; the 2.2.0 screens (Classes, a group, the register, masterclasses,
-     a masterclass, term dates, timetable, Announcements, Progress, the Quiz step) have no sideways scrolling and the
-     register and Announcements have 44 px targets. Reduced motion switches animations off.
+     a masterclass, term dates, timetable, Announcements, Progress, the Quiz step) and the 2.3.0 screens (Resources,
+     the wizard, a resource, Orders, an order, Subscriptions, Plans, Discount codes, Payments) have no sideways
+     scrolling, and the register, Announcements, an order, a resource and Discount codes have 44 px targets. Reduced motion switches animations off.
    The server tests (`tests/server/studio.php`, run by run.php) check every Studio API route for visitors, students,
    free accounts, parents, a wrong or missing nonce, Site Managers and administrators, the rate limits, validation
    (422 with the field), undo and restore, files, Home numbers, the Studio page headers and redirects, and that the
@@ -207,3 +221,18 @@ Each runner prints ✓/✗ per check and exits with code 1 when anything fails.
    the parents of a group, escaped on the dashboard, List-Unsubscribe headers, signed links, the unsubscribe page only
    asks, one-click, forged links refused, important messages still sent, scheduling limits, cancel, the daily catch-up,
    batches of 25, history pages, delete and Undo, 60 days / 3 on the dashboard).
+   `tests/server/studio-shop.php` (2.3.0, needs WooCommerce) adds Resources and Orders & payments: guests, students,
+   free accounts, parents and inbox-only staff are refused on every shop route; the resource checks (title, category,
+   price, download limit and days, card line, publishing without a PDF), PDF and picture checks (PHP file, a picture
+   named .pdf, text named .png, SVG), uploads that did not arrive in the request refused; the wizard makes a published,
+   purchasable, downloadable product with the right category and tags, the PDF in the protected folder ("deny from
+   all") and the cover with alt text; edit (price, limits, title → download label, category and subject tag, free),
+   replace the PDF (same download id, old file deleted). Orders: search and filters, refund checks (no amount, 0, more
+   than paid), a failed order (409), part then full refund (Part refunded, Refunded, downloads stop, 409 again, noted),
+   stock put back, a refund through a stand-in gateway that supports refunds, resend receipt, notes (HTML removed, no
+   email). With WP Swings: failed renewals, the Home badge and item, the Failed renewal list, reminders (active
+   membership 409, students refused, the "Pay now" email, 10-minute block); plans (members and different prices, the
+   main plan can't be switched off, checks, a price change leaves existing members' price alone, a new annual plan).
+   Discount codes: checks, capitals, duplicates, 20% off one resource in a real WooCommerce basket, not on another
+   product, edit to £1.50 off, delete stops the code, Undo. Payments (dashboard links, Connect for administrators
+   only), the Site Manager redirects, delete and Undo, and the PDF deleted with the product.

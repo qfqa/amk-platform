@@ -137,15 +137,15 @@ async function menuTexts( page ) {
 	}
 
 	console.log( '\nSite Manager: allowed screens work' );
-	// Screens AMK Studio replaces (2.0.0–2.2.0) open Studio for Site Managers.
-	const toStudio = { 'index.php': '/studio/', 'admin.php?page=amk': '/studio/', 'admin.php?page=amk-video-links': '#/courses', 'edit.php?post_type=amk_course': '#/courses', 'edit.php?post_type=amk_lesson': '#/courses', 'post-new.php?post_type=amk_course': '#/courses', 'post-new.php?post_type=amk_lesson': '#/courses', 'admin.php?page=amk-students': '#/students', 'admin.php?page=amk-folders': '#/students/filter/review', 'edit.php?post_type=amk_enquiry': '#/messages', 'edit.php?post_type=amk_subscriber': '#/messages/subscribers', 'edit.php?post_type=amk_testimonial&post_status=pending': '#/messages/reviews', 'edit.php?post_type=amk_class_group': '#/classes', 'post-new.php?post_type=amk_class_group': '#/classes', 'edit.php?post_type=amk_masterclass': '#/classes/masterclasses', 'admin.php?page=amk-timetable': '#/classes/timetable' };
+	// Screens AMK Studio replaces (2.0.0–2.3.0) open Studio for Site Managers.
+	const toStudio = { 'index.php': '/studio/', 'admin.php?page=amk': '/studio/', 'admin.php?page=amk-video-links': '#/courses', 'edit.php?post_type=amk_course': '#/courses', 'edit.php?post_type=amk_lesson': '#/courses', 'post-new.php?post_type=amk_course': '#/courses', 'post-new.php?post_type=amk_lesson': '#/courses', 'admin.php?page=amk-students': '#/students', 'admin.php?page=amk-folders': '#/students/filter/review', 'edit.php?post_type=amk_enquiry': '#/messages', 'edit.php?post_type=amk_subscriber': '#/messages/subscribers', 'edit.php?post_type=amk_testimonial&post_status=pending': '#/messages/reviews', 'edit.php?post_type=amk_class_group': '#/classes', 'post-new.php?post_type=amk_class_group': '#/classes', 'edit.php?post_type=amk_masterclass': '#/classes/masterclasses', 'admin.php?page=amk-timetable': '#/classes/timetable', 'edit.php?post_type=product': '#/resources', 'post-new.php?post_type=product': '#/resources/new', 'edit.php?post_type=shop_coupon': '#/orders/coupons', 'edit.php?post_type=shop_order': '#/orders', 'admin.php?page=wc-orders': '#/orders' };
 	for ( const [ p, hash ] of Object.entries( toStudio ) ) {
 		await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
 		await sp.waitForSelector( '.st-app', { timeout: 15000 } ).catch( () => {} );
 		const url = sp.url();
 		ok( url.includes( '/studio/' ) && url.includes( hash ), 'Opens AMK Studio: ' + p + ' (ended at ' + url.replace( BASE, '' ) + ')' );
 	}
-	const allowed = [ 'profile.php', 'admin.php?page=amk-setup', 'admin.php?page=amk-settings', 'admin.php?page=amk-features', 'admin.php?page=amk-troubleshooting', 'admin.php?page=amk-help', 'admin.php?page=amk-legal', 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'post-new.php?post_type=amk_faq', 'edit.php?post_type=product', 'post-new.php?post_type=product', 'edit.php?post_type=shop_coupon', 'edit.php?post_type=shop_order', 'admin.php?page=wc-reports', 'edit-tags.php?taxonomy=product_cat&post_type=product' ];
+	const allowed = [ 'profile.php', 'admin.php?page=amk-setup', 'admin.php?page=amk-settings', 'admin.php?page=amk-features', 'admin.php?page=amk-troubleshooting', 'admin.php?page=amk-help', 'admin.php?page=amk-legal', 'edit.php?post_type=amk_testimonial', 'edit.php?post_type=amk_faq', 'post-new.php?post_type=amk_faq', 'admin.php?page=wc-reports', 'edit-tags.php?taxonomy=product_cat&post_type=product' ];
 	for ( const p of allowed ) {
 		const r = await sp.goto( BASE + '/wp-admin/' + p, { waitUntil: 'load' } );
 		const url = sp.url();
@@ -154,11 +154,6 @@ async function menuTexts( page ) {
 		// Visible notices added by other plugins (not this screen's own content).
 		const foreign = await sp.$$eval( '#wpbody-content .notice, #wpbody-content .update-nag, #wpbody-content .error', ( ns ) => ns.filter( ( n ) => n.offsetParent !== null && ! n.closest( '.amk-admin' ) && ! /amk/i.test( n.className ) && ! /Settings saved|reports are being moved|WooCommerce 4\.0/.test( n.textContent ) ).map( ( n ) => n.textContent.trim().slice( 0, 60 ) ) );
 		ok( fine && foreign.length === 0, 'Works: ' + p + ( fine ? '' : ' (ended at ' + url.replace( BASE, '' ) + ')' ) + ( foreign.length ? ' — foreign notice: ' + foreign[ 0 ] : '' ) );
-	}
-	{
-		const r = await sp.goto( BASE + '/wp-admin/admin.php?page=wc-orders', { waitUntil: 'load' } );
-		const r2 = r.ok() ? r : null;
-		ok( !! r2 && ! sp.url().includes( 'amk_blocked' ), 'Works: WooCommerce orders screen' );
 	}
 	{
 		await sp.goto( BASE + '/wp-admin/admin.php?page=amk-settings', { waitUntil: 'load' } );

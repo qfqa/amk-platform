@@ -184,7 +184,7 @@ export const Field = ( { label, hint, error, optional, children, id: given } ) =
 	</div>`;
 };
 
-export const TextInput = ( { label, hint, error, optional, value, onInput, type = 'text', placeholder, max, autoFocus, id } ) => html`<${ Field } label=${ label } hint=${ hint } error=${ error } optional=${ optional } id=${ id }>${ ( f ) => html`<input id=${ f.id } class="st-input" type=${ type } value=${ value } placeholder=${ placeholder || '' } maxlength=${ max || null } aria-invalid=${ f.invalid } aria-describedby=${ f.describedBy } autoFocus=${ autoFocus } onInput=${ ( e ) => onInput( e.currentTarget.value ) } />` }<//>`;
+export const TextInput = ( { label, hint, error, optional, value, onInput, type = 'text', placeholder, max, autoFocus, id, inputMode } ) => html`<${ Field } label=${ label } hint=${ hint } error=${ error } optional=${ optional } id=${ id }>${ ( f ) => html`<input id=${ f.id } class="st-input" type=${ type } value=${ value } placeholder=${ placeholder || '' } maxlength=${ max || null } inputmode=${ inputMode || null } aria-invalid=${ f.invalid } aria-describedby=${ f.describedBy } autoFocus=${ autoFocus } onInput=${ ( e ) => onInput( e.currentTarget.value ) } />` }<//>`;
 
 export const TextArea = ( { label, hint, error, optional, value, onInput, rows = 4, placeholder, max } ) => html`<${ Field } label=${ label } hint=${ hint } error=${ error } optional=${ optional }>${ ( f ) => html`<textarea id=${ f.id } class="st-input" rows=${ rows } placeholder=${ placeholder || '' } maxlength=${ max || null } aria-invalid=${ f.invalid } aria-describedby=${ f.describedBy } value=${ value } onInput=${ ( e ) => onInput( e.currentTarget.value ) }></textarea>` }<//>`;
 

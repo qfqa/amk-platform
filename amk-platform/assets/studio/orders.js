@@ -126,10 +126,10 @@ const Refund = ( { o, onDone } ) => {
 			setKind( v );
 			setErr( '' );
 		} } options=${ [ { value: 'full', label: 'Full refund', desc: o.remainingText + ( o.refunded ? ' (what is left)' : '' ) }, { value: 'part', label: 'Part refund', desc: 'Choose the amount.' } ] } />
-		${ 'part' === kind && html`<${ TextInput } label="Amount (£)" value=${ amount } onInput=${ ( v ) => {
+		${ 'part' === kind && html`<${ TextInput } label="Amount (£)" inputMode="decimal" value=${ amount } onInput=${ ( v ) => {
 			setAmount( v );
 			setErr( check( v ) );
-		} } error=${ err } placeholder="5.00" hint=${ 'Up to ' + o.remainingText + '.' } />` }
+		} } error=${ err } hint=${ 'In pounds, up to ' + o.remainingText + '.' } />` }
 		<${ TextInput } label="Reason" optional=${ true } value=${ reason } onInput=${ setReason } max=${ 200 } hint="Kept with the order. The customer sees it on their receipt." />
 		${ 'full' === kind && o.hasStock && html`<${ Toggle } label="Give the place back, so someone else can book it" checked=${ restock } onChange=${ setRestock } />` }
 		<button type="button" class="st-btn st-btn--danger st-self-start" onClick=${ go2 } disabled=${ busy }>${ busy ? 'Refunding…' : 'Refund' }</button>
@@ -364,10 +364,10 @@ const PlanCard = ( { p, periods, onSaved, isNew, onCancel } ) => {
 		${ ! isNew && html`<p class="st-muted st-small">${ p.members } ${ 1 === p.members ? 'person pays' : 'people pay' } for this plan now${ p.otherPrice ? ' (' + p.otherPrice + ' at an older price)' : '' }.</p>` }
 		<${ TextInput } label="Plan name" value=${ f.name } onInput=${ ( v ) => set( 'name', v ) } error=${ err.name } max=${ 120 } />
 		<div class="st-two">
-			<${ TextInput } label="Price (£)" value=${ f.price } onInput=${ ( v ) => set( 'price', v ) } error=${ err.price } placeholder="49" />
+			<${ TextInput } label="Price (£)" inputMode="decimal" value=${ f.price } onInput=${ ( v ) => set( 'price', v ) } error=${ err.price } placeholder="49" />
 			<${ Select } label="How often they pay" value=${ f.period } onChange=${ ( v ) => set( 'period', v ) } options=${ periods } />
 		</div>
-		<${ TextArea } label="What it includes" optional=${ true } value=${ f.includes } onInput=${ ( v ) => set( 'includes', v ) } error=${ err.includes } rows=${ 3 } max=${ 600 } hint="Shown with the price on the website." />
+		<${ TextArea } label="What it includes" optional=${ true } value=${ f.includes } onInput=${ ( v ) => set( 'includes', v ) } error=${ err.includes } rows=${ 3 } max=${ 600 } hint="Shown with the price on the website. {session} shows the class length from Settings." />
 		<${ Toggle } label="On sale (people can join this plan)" checked=${ f.published } onChange=${ ( v ) => set( 'published', v ) } hint=${ p.main ? 'This plan is sold by the website\'s "Join" buttons, so it stays on sale.' : '' } />
 		${ err.published && html`<p class="st-field__error" role="alert">${ err.published }</p>` }
 		${ ! isNew && p.members > 0 && html`<p class="st-warn st-small">A new price only applies to people who join after you save. People who already pay keep their current price.</p>` }
@@ -536,7 +536,7 @@ const Coupons = () => {
 			setOpen( null );
 			load();
 		} } onClose=${ () => setOpen( null ) } />` }
-		${ data.coupons.length ? html`<section class="st-card"><ul class="st-clist">${ data.coupons.map( ( c ) => open === c.id ? html`<li key=${ c.id }><${ CouponForm } c=${ c } data=${ data } onSaved=${ () => {
+		${ data.coupons.length ? html`<section class="st-card"><ul class="st-codes">${ data.coupons.map( ( c ) => open === c.id ? html`<li key=${ c.id }><${ CouponForm } c=${ c } data=${ data } onSaved=${ () => {
 			setOpen( null );
 			load();
 		} } onClose=${ () => setOpen( null ) } /></li>` : html`<li key=${ c.id } class="st-crow">
@@ -600,6 +600,14 @@ const Payments = () => {
 export const Orders = ( { parts } ) => {
 	const first = parts[ 0 ] || '';
 	const tab = TABS.find( ( t ) => t.key === first ) ? first : 'list';
+	useEffect( () => {
+		// On a phone the tab row scrolls sideways: keep the open tab in view.
+		const on = document.querySelector( '.st-scrolltabs .st-tab.is-on' );
+		const row = on && on.parentElement;
+		if ( row && row.scrollWidth > row.clientWidth ) {
+			row.scrollLeft = on.offsetLeft - ( row.clientWidth - on.offsetWidth ) / 2;
+		}
+	}, [ tab ] );
 	let body;
 	if ( /^\d+$/.test( first ) ) {
 		body = html`<${ OrderDetail } key=${ first } id=${ first } />`;
@@ -619,7 +627,7 @@ export const Orders = ( { parts } ) => {
 			<h1 class="st-serif st-h1">Orders & payments</h1>
 			<p class="st-muted">Orders, refunds, memberships, discount codes and how customers pay.</p>
 		</div></header>
-		<${ Tabs } label="Orders & payments" tabs=${ TABS } value=${ tab } onPick=${ ( k ) => go( 'list' === k ? 'orders' : 'orders/' + k ) } idBase="st-ord" />
+		<div class="st-scrolltabs"><${ Tabs } label="Orders & payments" tabs=${ TABS } value=${ tab } onPick=${ ( k ) => go( 'list' === k ? 'orders' : 'orders/' + k ) } idBase="st-ord" /></div>
 		<div id="st-ord-panel" role="tabpanel" aria-labelledby=${ 'st-ord-tab-' + tab }>${ body }</div>
 	</div>`;
 };

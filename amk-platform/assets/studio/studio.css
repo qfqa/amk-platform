@@ -622,7 +622,7 @@ a.st-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration
 .st-reditor p .st-icon { vertical-align: -4px; }
 
 /* Orders & payments (2.3.0) */
-.st-olist, .st-slist, .st-clist, .st-notes { list-style: none; margin: 0; padding: 0; }
+.st-olist, .st-slist, .st-codes, .st-notes { list-style: none; margin: 0; padding: 0; }
 .st-orow { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; padding: 12px 6px; border-bottom: 1px solid var(--st-line); text-decoration: none; color: var(--st-text); min-height: 44px; border-radius: 8px; }
 .st-olist li:last-child .st-orow { border-bottom: 0; }
 .st-orow:hover { background: var(--st-bg); }
@@ -633,6 +633,12 @@ a.st-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration
 .st-ohead p { margin: 2px 0 0; }
 .st-odetail { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .st-otable tfoot th, .st-otable tfoot td { border-top: 1px solid var(--st-line); }
+.st-otable tbody th, .st-otable tfoot th { text-transform: none; letter-spacing: 0; font-size: inherit; font-weight: 600; color: var(--st-text); }
+.st-scrolltabs { min-width: 0; }
+@media (max-width: 899px) {
+	.st-scrolltabs .st-tabs { overflow-x: auto; scrollbar-width: thin; }
+	.st-scrolltabs .st-tab { flex: 1 0 auto; white-space: nowrap; padding: 10px 12px; }
+}
 .st-otable td:last-child, .st-otable th:last-child { text-align: right; white-space: nowrap; }
 .st-notes li { padding: 10px 12px; border-radius: 10px; background: var(--st-bg); margin-bottom: 8px; }
 .st-notes li.is-customer { background: var(--st-blue-soft); }
@@ -648,7 +654,7 @@ a.st-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration
 .st-plan__pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 .st-plan p { margin: 0; }
 .st-crow { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--st-line); }
-.st-clist li:last-child { border-bottom: 0; }
+.st-codes li:last-child { border-bottom: 0; }
 .st-crow__main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 260px; overflow-wrap: anywhere; }
 .st-crow__side { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .st-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 15px; letter-spacing: 1px; }
@@ -663,6 +669,7 @@ a.st-chip { display: inline-flex; align-items: center; gap: 4px; text-decoration
 @media (max-width: 899px) {
 	.st-rgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 	.st-rcard__body { padding: 12px; }
+	.st-rcard__media { aspect-ratio: 16 / 9; }
 	.st-pays, .st-plans { grid-template-columns: minmax(0, 1fr); }
 	.st-summary div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 	.st-orow__side { justify-content: flex-start; }

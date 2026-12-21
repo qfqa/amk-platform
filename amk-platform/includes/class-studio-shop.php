@@ -29,6 +29,40 @@ class AMK_Studio_Shop {
 	 */
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
+		add_action( 'before_delete_post', array( __CLASS__, 'forget_file' ) );
+	}
+
+	/**
+	 * Subscriptions with a failed renewal, worked out once per request (see failed_renewals()).
+	 *
+	 * @var int[]|null
+	 */
+	private static $failed = null;
+
+	/**
+	 * Work the failed renewals out again (after a change in the same request, and in tests).
+	 */
+	public static function flush() {
+		self::$failed = null;
+	}
+
+	/**
+	 * When a resource is deleted for good (emptied from the bin), delete its stored PDF too.
+	 * Only files in Studio's own folder are touched.
+	 *
+	 * @param int $post_id Post being deleted.
+	 */
+	public static function forget_file( $post_id ) {
+		if ( 'product' !== get_post_type( $post_id ) || ! function_exists( 'wc_get_product' ) ) {
+			return;
+		}
+		$p = wc_get_product( $post_id );
+		if ( ! $p ) {
+			return;
+		}
+		foreach ( $p->get_downloads() as $dl ) {
+			self::remove_file( self::path_of( $dl->get_file() ) );
+		}
 	}
 
 	/**
@@ -786,9 +820,13 @@ class AMK_Studio_Shop {
 		$files = $p->get_downloads();
 		if ( $files ) {
 			// Keep the file's label in step with the title.
-			$dl = reset( $files );
-			if ( $dl->get_name() !== $p->get_name() ) {
+			$old = reset( $files );
+			if ( $old->get_name() !== $p->get_name() ) {
+				// A new object: WooCommerce only saves downloads it sees as changed.
+				$dl = new WC_Product_Download();
+				$dl->set_id( $old->get_id() );
 				$dl->set_name( $p->get_name() );
+				$dl->set_file( $old->get_file() );
 				$p->set_downloads( array( $dl ) );
 				$p->save();
 			}
@@ -1326,21 +1364,19 @@ class AMK_Studio_Shop {
 	 * @return int[]
 	 */
 	public static function failed_renewals() {
-		static $cache = null;
-		if ( null !== $cache && ! ( defined( 'AMK_TESTING' ) && AMK_TESTING ) ) {
-			return $cache;
+		if ( null !== self::$failed ) {
+			return self::$failed;
 		}
-		$cache = array();
+		self::$failed = array();
 		if ( ! class_exists( 'WooCommerce' ) || ! self::wps() ) {
-			return $cache;
+			return self::$failed;
 		}
-		$driver = AMK_Subscriptions::driver();
-		foreach ( $driver->subscription_ids() as $sid ) {
+		foreach ( AMK_Subscriptions::driver()->subscription_ids() as $sid ) {
 			if ( 'on-hold' === (string) self::sm( $sid, 'wps_subscription_status' ) && self::unpaid_renewal( $sid ) ) {
-				$cache[] = (int) $sid;
+				self::$failed[] = (int) $sid;
 			}
 		}
-		return $cache;
+		return self::$failed;
 	}
 
 	/**
@@ -1904,13 +1940,19 @@ class AMK_Studio_Shop {
 		}
 		$expired = $exp && $exp->getTimestamp() < time();
 		$status  = $expired ? array( 'expired', __( 'Expired', 'amk-platform' ), 'grey' ) : ( $limit && $used >= $limit ? array( 'used', __( 'Used up', 'amk-platform' ), 'grey' ) : array( 'active', __( 'Active', 'amk-platform' ), 'teal' ) );
+		if ( 'percent' === $type ) {
+			/* translators: %s: a number, e.g. 20 (shown as "20% off") */
+			$amount_text = sprintf( __( '%s%% off', 'amk-platform' ), wc_format_decimal( $amount, 2, true ) );
+		} else {
+			/* translators: %s: an amount of money, e.g. £5 */
+			$amount_text = sprintf( __( '%s off', 'amk-platform' ), self::money( $amount ) );
+		}
 		return array(
 			'id'          => $c->get_id(),
 			'code'        => strtoupper( $c->get_code() ),
 			'type'        => $type,
 			'amount'      => wc_format_decimal( $amount, 2, true ),
-			/* translators: %s: amount */
-			'amountText'  => 'percent' === $type ? sprintf( __( '%s%% off', 'amk-platform' ), wc_format_decimal( $amount, 2, true ) ) : sprintf( __( '%s off', 'amk-platform' ), self::money( $amount ) ),
+			'amountText'  => $amount_text,
 			'expires'     => $exp ? wp_date( 'Y-m-d', $exp->getTimestamp() ) : '',
 			'expiresText' => $exp ? self::day( $exp->getTimestamp() ) : '',
 			'usageLimit'  => $limit ? (string) $limit : '',
