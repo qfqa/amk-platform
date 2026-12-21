@@ -94,7 +94,7 @@ class AMK_Studio {
 			'orders'        => array( __( 'Orders & payments', 'amk-platform' ), 'manage_woocommerce', true, admin_url( 'edit.php?post_type=shop_order' ) ),
 			'messages'      => array( __( 'Messages', 'amk-platform' ), 'manage_amk_inbox', true, admin_url( 'edit.php?post_type=amk_enquiry' ) ),
 			'announcements' => array( __( 'Announcements', 'amk-platform' ), 'manage_amk_students', true, '' ),
-			'website'       => array( __( 'Website content', 'amk-platform' ), 'manage_amk_content', false, admin_url( 'edit.php?post_type=amk_faq' ) ),
+			'website'       => array( __( 'Website content', 'amk-platform' ), 'manage_amk_content', true, admin_url( 'edit.php?post_type=amk_faq' ) ),
 			'settings'      => array( __( 'Settings', 'amk-platform' ), 'manage_amk_settings', false, admin_url( 'admin.php?page=amk-settings' ) ),
 			'help'          => array( __( 'Help', 'amk-platform' ), 'read', true, admin_url( 'admin.php?page=amk-help' ) ),
 		);
@@ -198,7 +198,7 @@ class AMK_Studio {
 		$base = AMK_URL . 'assets/studio/';
 		$ver  = AMK_VERSION;
 		$map  = array();
-		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'classes', 'messages', 'announcements', 'resources', 'orders', 'help' ) as $m ) {
+		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'classes', 'messages', 'announcements', 'resources', 'orders', 'website', 'help' ) as $m ) {
 			$map[ $base . $m . '.js' ] = $base . $m . '.js?ver=' . $ver;
 		}
 		$map[ AMK_URL . 'assets/vendor/preact/standalone.module.js' ] = AMK_URL . 'assets/vendor/preact/standalone.module.js?ver=' . $ver;
@@ -291,6 +291,13 @@ class AMK_Studio {
 		if ( 'edit.php' === $pagenow && 'amk_enquiry' === $pt ) {
 			return 'messages';
 		}
+		if ( in_array( $pagenow, array( 'edit.php', 'post-new.php' ), true ) && 'amk_faq' === $pt ) {
+			return 'website/faqs';
+		}
+		if ( 'admin.php' === $pagenow && 'amk-legal' === $page ) {
+			$doc = isset( $get['doc'] ) ? sanitize_key( $get['doc'] ) : '';
+			return in_array( $doc, array( 'terms', 'privacy', 'cookies' ), true ) ? 'website/legal/' . $doc : 'website/legal';
+		}
 		if ( 'edit.php' === $pagenow && 'amk_subscriber' === $pt ) {
 			return 'messages/subscribers';
 		}
@@ -309,6 +316,9 @@ class AMK_Studio {
 			}
 			if ( 'amk_enquiry' === $pt ) {
 				return 'messages/enquiries/' . $id;
+			}
+			if ( 'amk_faq' === $pt ) {
+				return 'website/faqs';
 			}
 			if ( 'amk_class_group' === $pt ) {
 				return 'classes/groups/' . $id;

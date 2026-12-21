@@ -127,6 +127,7 @@ abstract class AMK_Widget_Base extends Widget_Base {
 	 * Build controls from the schema + shared style controls.
 	 */
 	protected function register_controls() {
+		$this->studio_controls();
 		foreach ( $this->schema() as $key => $section ) {
 			$this->start_controls_section(
 				'sec_' . $key,
@@ -141,6 +142,70 @@ abstract class AMK_Widget_Base extends Widget_Base {
 			$this->end_controls_section();
 		}
 		$this->shared_style_controls();
+	}
+
+	/**
+	 * "Use the text from AMK Studio" for widgets whose text Studio edits (Website content).
+	 */
+	protected function studio_controls() {
+		$pages = class_exists( 'AMK_Studio_Site' ) ? AMK_Studio_Site::studio_widgets() : array();
+		if ( ! array_key_exists( $this->get_name(), $pages ) ) {
+			return;
+		}
+		$where = array(
+			''      => __( 'On every page, the "Last updated" date comes from AMK Studio → Website content → Legal pages when it is set there. The text of the document is the same everywhere.', 'amk-platform' ),
+			'home'  => __( 'On the Home page this section shows the text and photos from AMK Studio → Website content. The settings below are used for anything not changed in Studio, and everywhere when this is off. On other pages this switch does nothing.', 'amk-platform' ),
+			'about' => __( 'On the About page this section shows the text and photos from AMK Studio → Website content. The settings below are used for anything not changed in Studio, and everywhere when this is off. On other pages this switch does nothing.', 'amk-platform' ),
+		);
+		$this->start_controls_section(
+			'sec_amk_studio',
+			array(
+				'label' => __( 'AMK Studio', 'amk-platform' ),
+				'tab'   => Controls_Manager::TAB_CONTENT,
+			)
+		);
+		$this->add_control(
+			'amk_studio',
+			array(
+				'label'        => __( 'Use the text from AMK Studio', 'amk-platform' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'default'      => 'yes',
+				'return_value' => 'yes',
+			)
+		);
+		$this->add_control(
+			'amk_studio_note',
+			array(
+				'type'            => Controls_Manager::RAW_HTML,
+				'raw'             => esc_html( $where[ $pages[ $this->get_name() ] ] ),
+				'content_classes' => 'elementor-descriptor',
+			)
+		);
+		$this->end_controls_section();
+	}
+
+	/**
+	 * Default values of the content controls (for AMK Studio, which shows what a widget shows).
+	 *
+	 * @return array
+	 */
+	public function amk_defaults() {
+		$out = array();
+		foreach ( $this->schema() as $section ) {
+			foreach ( $section[1] as $id => $def ) {
+				if ( isset( $def['type'] ) && 'media' === $def['type'] ) {
+					$out[ $id ] = array(
+						'url' => AMK_URL . 'assets/images/' . ( isset( $def['file'] ) ? $def['file'] : 'student-writing.jpg' ),
+						'id'  => '',
+					);
+				} elseif ( isset( $def['type'] ) && 'switcher' === $def['type'] ) {
+					$out[ $id ] = isset( $def['default'] ) ? $def['default'] : '';
+				} elseif ( array_key_exists( 'default', $def ) ) {
+					$out[ $id ] = $def['default'];
+				}
+			}
+		}
+		return $out;
 	}
 
 	/**
@@ -284,7 +349,10 @@ abstract class AMK_Widget_Base extends Widget_Base {
 		if ( AMK_Settings::group_disabled( $this->group() ) ) {
 			return;
 		}
-		$s    = $this->get_settings_for_display();
+		$s = $this->get_settings_for_display();
+		if ( class_exists( 'AMK_Studio_Site' ) ) {
+			$s = AMK_Studio_Site::apply( $this->get_name(), $s );
+		}
 		$html = $this->html( $s );
 		if ( '' === $html ) {
 			return;

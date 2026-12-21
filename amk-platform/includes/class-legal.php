@@ -43,6 +43,56 @@ class AMK_Legal {
 	}
 
 	/**
+	 * The "last updated" date set in AMK Studio for a document.
+	 *
+	 * @param string $key Document key.
+	 * @param bool   $raw Y-m-d (true) or as shown on the website, e.g. 21 December 2026 (false).
+	 * @return string '' when not set.
+	 */
+	public static function updated( $key, $raw = false ) {
+		$saved = get_option( self::OPTION, array() );
+		$date  = is_array( $saved ) && isset( $saved[ $key ]['updated'] ) ? (string) $saved[ $key ]['updated'] : '';
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $date ) ) {
+			return '';
+		}
+		if ( $raw ) {
+			return $date;
+		}
+		$ts = strtotime( $date . ' 12:00:00' );
+		return $ts ? wp_date( 'j F Y', $ts, new DateTimeZone( 'UTC' ) ) : '';
+	}
+
+	/**
+	 * Save a document from AMK Studio. Sections that are exactly the starter text are not
+	 * stored, so later improvements to the starter text still reach the website.
+	 *
+	 * @param string     $key      Document key.
+	 * @param array|null $sections Sections (title, body), or null to go back to the starter text.
+	 * @param string     $date     Last updated (Y-m-d) or ''.
+	 */
+	public static function store( $key, $sections, $date ) {
+		$starter = self::starter();
+		if ( ! isset( $starter[ $key ] ) ) {
+			return;
+		}
+		$saved = get_option( self::OPTION, array() );
+		$saved = is_array( $saved ) ? $saved : array();
+		$doc   = array();
+		if ( is_array( $sections ) && $sections !== $starter[ $key ]['sections'] ) {
+			$doc['sections'] = array_values( $sections );
+		}
+		if ( '' !== (string) $date ) {
+			$doc['updated'] = (string) $date;
+		}
+		if ( $doc ) {
+			$saved[ $key ] = $doc;
+		} else {
+			unset( $saved[ $key ] );
+		}
+		update_option( self::OPTION, $saved, false );
+	}
+
+	/**
 	 * Sections as editable text: "## Heading" lines, then the body.
 	 *
 	 * @param array $sections Sections.
@@ -95,9 +145,15 @@ class AMK_Legal {
 				unset( $saved[ $key ] );
 			} else {
 				$text            = isset( $_POST['text'] ) ? wp_unslash( $_POST['text'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- sanitised per section.
-				$sections        = self::from_text( $text );
-				$saved[ $key ] = array( 'sections' => $sections );
-				if ( ! $sections ) {
+				$sections = self::from_text( $text );
+				$date     = isset( $saved[ $key ]['updated'] ) ? (string) $saved[ $key ]['updated'] : '';
+				$saved[ $key ] = array_filter(
+					array(
+						'sections' => $sections,
+						'updated'  => $date,
+					)
+				);
+				if ( ! $saved[ $key ] ) {
 					unset( $saved[ $key ] );
 				}
 			}

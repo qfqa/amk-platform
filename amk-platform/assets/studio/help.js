@@ -203,6 +203,73 @@ export const GUIDES = {
 			'"Payments and fees" and "Payouts to your bank" open your Stripe or PayPal dashboard, where the money, fees and payouts are.',
 		],
 	},
+	website: {
+		title: 'Website content',
+		steps: [
+			'Change the words and photos on your website here, without opening Elementor. Pick a tab: Top bar, Home, About, Contact & social, FAQs, Legal pages or Photos.',
+			'"Still to fill in" lists parts of the website that still show example text in [square brackets]. Visitors never see that text, so the part stays hidden until you replace it.',
+			'Each form has its own Save button. After saving, press "Preview" to open the page in a new tab.',
+		],
+	},
+	topbar: {
+		title: 'The top bar',
+		steps: [
+			'Switch "Show the announcement bar" on or off. It sits at the very top of every page.',
+			'Type a short announcement and, if you like, a small gold label such as "New:".',
+			'Choose what opens when people click it: one of your pages, your booking link, or another web address.',
+		],
+	},
+	webhome: {
+		title: 'The Home page',
+		steps: [
+			'Change the big heading, the text under it and the two buttons. Put *stars* around words to show them in gold.',
+			'"Key numbers" are the small facts under the buttons, e.g. "8–10 · students per group". Use real facts only. Leave a number out rather than guess it.',
+			'The main photo is in the Photos tab; the AQA badge is in Contact & social.',
+		],
+	},
+	about: {
+		title: 'The About page',
+		steps: [
+			'Write your introduction and your story, one paragraph per box. Add or remove paragraphs with the buttons under them.',
+			'"Years teaching" shows as "12+ years" on the About and Home pages. Leave it empty to hide it.',
+			'Add up to three qualifications, e.g. "PGCE · Qualified teacher". A card only shows when it is filled in, so nothing made-up appears on the website.',
+			'{tutor} in a heading shows your first name.',
+		],
+	},
+	contact: {
+		title: 'Contact details, social links and the AQA badge',
+		steps: [
+			'Your phone, email and reply time show on the Contact page and in the footer. The email is also where enquiries are sent unless you choose otherwise in Settings.',
+			'Paste your Calendly or Microsoft Bookings link to make the "Book a discovery call" buttons open it. Leave it empty and they open the contact form.',
+			'Paste the full address of your Instagram, Facebook or LinkedIn page. An icon without a link is hidden.',
+			'Switch the AQA badge off to hide it from the Home page.',
+		],
+	},
+	faqs: {
+		title: 'FAQs',
+		steps: [
+			'"Add a question" opens a short form: the question, the answer and where it belongs (general, classes, payments or courses).',
+			'Use the arrows to change the order. The order here is the order on the website.',
+			'Switch "Show on the website" off to hide a question without deleting it. Delete removes it; you can undo for 10 seconds.',
+		],
+	},
+	legal: {
+		title: 'Legal pages',
+		steps: [
+			'Pick Terms & Conditions, Privacy Policy or Cookie Policy. Each page is a list of sections with a title and text.',
+			'Text in [square brackets] is a note for you. Visitors never see it. {business}, {tutor}, {email} and {phone} are filled in from your details.',
+			'Set "Last updated" to the day you last checked the page. It can\'t be in the future.',
+			'"Go back to the starter text" removes your changes after asking you to confirm. Please have the pages checked before the website opens.',
+		],
+	},
+	photos: {
+		title: 'Photos',
+		steps: [
+			'Press "Replace photo" and choose a JPG or PNG (up to 10 MB). WordPress makes the smaller sizes for phones by itself.',
+			'Type a short description of the photo for people who use screen readers, then press "Save description".',
+			'"Use the original photo" puts back the photo chosen when the page was built. Your upload stays in the media library.',
+		],
+	},
 	help: {
 		title: 'Help centre',
 		steps: [ 'Pick a guide below. Every screen also has a "?" button in its top corner that opens its own guide.' ],

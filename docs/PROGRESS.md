@@ -149,7 +149,17 @@
 
 ## In progress
 
-Nothing in progress. Next: phase 5 (Website content, Settings, first-login tour) when asked.
+Phase 5 (2.4.0, started 21 Dec 2026): Website content, Settings, first-login tour.
+- Plan:
+  - Server: includes/class-studio-site.php (AMK_Studio_Site), REST amk/v1 routes /site/* (manage_amk_content) and /settings/* (manage_amk_settings; secrets, Site Manager users and "Launch everything" checks as today).
+  - Website content store: option amk_site_content, holding only what was changed in Studio, per slot. The slots are: Home hero, About hero, About story, About fact cards, Tutor intro and the CTA photo. Widgets get a switch "Use the text from AMK Studio" (on by default). It applies only to that widget on its own page (Home or About), so the same widget on other pages is unchanged. Nothing is copied: a field not changed in Studio keeps the widget's Elementor value.
+  - Years teaching feeds the About badge, the fact card and the Tutor intro tick. Qualifications become fact cards. A card shows only when it is filled.
+  - Top bar, contact, social, booking link: the existing amk_settings keys. FAQs: the amk_faq posts (add, edit, group, reorder, publish, delete with Undo). Legal: amk_legal_texts (sections, reset to the starter text), plus a new "last updated" date the Legal widget shows. Photos: uploaded through Studio (JPG/PNG/WebP, no SVG, WordPress resizes them), each with alt text. Every section has a Preview button.
+  - Home "Needs your attention": placeholder details still in [brackets].
+  - Settings cards with a status: Payments (links to Orders → Payments and Plans), Feature switches (with explanations and "Launch everything"), Video services (Drive key, YouTube, Vimeo token, Bunny, Mux "not connected"), each with Test. Also Learning rules, Email (sender, recipients, test email, notifications: new enquiry, new upload, new member, failed payment), Users (Site Managers: add or remove, administrators only) and Studio (your name and photo).
+  - Tour: a first-login guided tour (skippable, restart from the Help centre, stored per user).
+  - Site Managers are sent to Studio from AMK Settings, Feature switches, FAQs, Legal text, Site Manager and Help.
+  - Tests: permission matrix for every new route, hero text / FAQ → the site, feature switch off → the site, settings round trips, tour, screenshots at 1440 and 390 px, full regression.
 
 ## AMK Studio (requested 19 Dec 2026, brief: AMK-Studio-Prompt.md; designs: amk-design-reference/studio/)
 A full-screen management app at /studio for administrators and the AMK Site Manager, on a REST namespace amk/v1 (nonce, capability, sanitising, rate limits), bundled JS (no CDN), AMK navy/gold with Fraunces + Inter. It is too large for one release, so it ships in phases; each phase is a release with tests, ZIP and a Roman Urdu report.
