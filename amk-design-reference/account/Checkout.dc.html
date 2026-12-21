@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout – AMK English Tutoring</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#12233F}
+.serif{font-family:'Fraunces',Georgia,serif}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;background:#F4F6FA;width:100%;min-height:1000px">
+<header style="background:#FFFFFF;border-bottom:1px solid #E6E9F0;padding:16px clamp(18px,4.4vw,64px);display:flex;justify-content:space-between;align-items:center">
+<a href="#" style="display:flex;align-items:center;gap:10px;text-decoration:none"><span class="serif" style="width:40px;height:40px;border-radius:12px;background:#12233F;color:#F2B035;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">A</span><span class="serif" style="font-size:19px;font-weight:700">AMK English Tutoring</span></a>
+<span style="display:flex;gap:8px;align-items:center;font-size:14px;color:#3F4A5E"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure checkout</span>
+</header>
+
+<div style="max-width:1120px;margin:0 auto;padding:40px clamp(18px,3vw,32px) 64px;display:flex;flex-wrap:wrap-reverse;gap:28px;align-items:flex-start">
+<form style="flex:1.5 1 480px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<h1 class="serif" style="margin:0;font-size:34px;font-weight:600">Checkout</h1>
+
+<section style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;gap:12px;align-items:center"><span style="width:30px;height:30px;border-radius:50%;background:#12233F;color:#F2B035;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">1</span><h2 style="margin:0;font-size:18px">Your details</h2></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+<div style="grid-column:1 / -1;display:flex;flex-direction:column;gap:6px"><label for="c-email" style="font-size:14px;font-weight:600">Email</label><input id="c-email" type="email" placeholder="you@example.com" style="font:400 16px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:13px 14px"><span style="font-size:12px;color:#5A6478">Your receipt and login details go here.</span></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="c-first" style="font-size:14px;font-weight:600">First name</label><input id="c-first" type="text" style="font:400 16px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:13px 14px"></div>
+<div style="display:flex;flex-direction:column;gap:6px"><label for="c-last" style="font-size:14px;font-weight:600">Last name</label><input id="c-last" type="text" style="font:400 16px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:12px;padding:13px 14px"></div>
+</div>
+</section>
+
+<section style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;gap:12px;align-items:center"><span style="width:30px;height:30px;border-radius:50%;background:#12233F;color:#F2B035;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">2</span><h2 style="margin:0;font-size:18px">Payment</h2></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<button type="button" style="cursor:pointer;background:#000000;color:#FFFFFF;border:0;border-radius:12px;font:600 16px Inter,sans-serif;min-height:50px">Apple Pay</button>
+<button type="button" style="cursor:pointer;background:#FFFFFF;color:#12233F;border:1.5px solid #CBD2E0;border-radius:12px;font:600 16px Inter,sans-serif;min-height:50px">Google Pay</button>
+</div>
+<div style="display:flex;align-items:center;gap:12px;font-size:13px;color:#5A6478"><span style="flex:1;height:1px;background:#E6E9F0"></span>or pay with<span style="flex:1;height:1px;background:#E6E9F0"></span></div>
+<div style="display:flex;flex-direction:column;gap:10px" role="radiogroup" aria-label="Payment method">
+<sc-for list="{{methods}}" as="m" hint-placeholder-count="2">
+<div style="{{m.boxStyle}}">
+<button type="button" role="radio" aria-checked="{{m.on}}" onClick="{{m.pick}}" style="width:100%;cursor:pointer;background:none;border:0;display:flex;gap:12px;align-items:center;padding:14px 16px;font:600 15px Inter,sans-serif;color:#12233F;min-height:52px;text-align:left"><span style="{{m.ring}}"></span><span style="flex:1">{{m.label}}</span><span style="font-size:12px;color:#5A6478;font-weight:500">{{m.note}}</span></button>
+<sc-if value="{{m.showCard}}" hint-placeholder-val="{{false}}">
+<div style="padding:0 16px 16px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px">
+<div style="grid-column:1 / -1;border:1.5px solid #CBD2E0;border-radius:10px;padding:13px 14px;font-size:15px;color:#8C9BB8">Card number · 1234 1234 1234 1234</div>
+<div style="border:1.5px solid #CBD2E0;border-radius:10px;padding:13px 14px;font-size:15px;color:#8C9BB8">MM / YY</div>
+<div style="border:1.5px solid #CBD2E0;border-radius:10px;padding:13px 14px;font-size:15px;color:#8C9BB8">CVC</div>
+<div style="border:1.5px solid #CBD2E0;border-radius:10px;padding:13px 14px;font-size:15px;color:#8C9BB8">Postcode</div>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.55;color:#3F4A5E"><input type="checkbox" style="width:20px;height:20px;margin-top:1px">I agree to the <a href="#">terms and conditions</a>. The membership renews every month until I cancel. I can cancel any time from my dashboard.</label>
+<label style="display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.55;color:#3F4A5E"><input type="checkbox" style="width:20px;height:20px;margin-top:1px">Email me when new resources and masterclasses go live (optional).</label>
+<button type="button" style="cursor:pointer;background:#F2B035;color:#12233F;border:0;border-radius:14px;font:700 17px Inter,sans-serif;min-height:56px">{{payLabel}}</button>
+<span style="font-size:12px;color:#5A6478;text-align:center">Payments are processed securely by Stripe and PayPal. We never see your card details.</span>
+</form>
+
+<aside style="flex:1 1 320px;min-width:0;background:#FFFFFF;border:1px solid #E6E9F0;border-radius:20px;overflow:hidden">
+<div style="background:#12233F;color:#FFFFFF;padding:22px 24px;display:flex;flex-direction:column;gap:6px"><span style="font-size:13px;color:#C9D3E6">Order summary</span><strong class="serif" style="font-size:22px;font-weight:600">AMK Student Membership</strong><span style="font-size:14px;color:#C9D3E6">Billed monthly · cancel any time</span></div>
+<div style="padding:22px 24px;display:flex;flex-direction:column;gap:14px;font-size:14px">
+<span>✓ All paid courses and lessons</span><span>✓ Private folder with feedback</span><span>✓ Progress updates for parents</span>
+<div style="border-top:1px solid #F0F2F6;padding-top:14px;display:flex;gap:8px">
+<label for="c-coupon" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Discount code</label>
+<input id="c-coupon" type="text" placeholder="Discount code" style="flex:1;min-width:0;font:400 15px Inter,sans-serif;border:1.5px solid #CBD2E0;border-radius:10px;padding:11px 12px">
+<button type="button" style="cursor:pointer;background:#FFFFFF;border:1.5px solid #12233F;color:#12233F;border-radius:10px;font:600 14px Inter,sans-serif;padding:0 14px;min-height:44px">Apply</button>
+</div>
+<div style="display:flex;justify-content:space-between"><span style="color:#5A6478">Today</span><strong>£49.00</strong></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#5A6478">Then every month</span><span>£49.00</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#5A6478">Next payment</span><span>22 January 2027</span></div>
+<div style="border-top:1px solid #F0F2F6;padding-top:14px;display:flex;justify-content:space-between;align-items:baseline"><strong style="font-size:16px">Total today</strong><strong class="serif" style="font-size:28px">£49.00</strong></div>
+</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { m: 'card' }; }
+  renderVals() {
+    const m = this.state.m;
+    const methods = [['card','Card','Visa, Mastercard, Amex'],['paypal','PayPal','You’ll log in to PayPal']].map(([id,label,note]) => {
+      const on = m === id;
+      return { label, note, on, showCard: on && id === 'card', pick: () => this.setState({ m: id }),
+        boxStyle: 'border-radius:14px;' + (on ? 'border:2px solid #12233F;background:#FBFCFE' : 'border:1px solid #E6E9F0;background:#FFFFFF'),
+        ring: 'flex:none;width:18px;height:18px;border-radius:50%;box-sizing:border-box;' + (on ? 'border:6px solid #12233F' : 'border:2px solid #CBD2E0') };
+    });
+    return { methods, payLabel: m === 'paypal' ? 'Continue to PayPal' : 'Pay £49.00 and join' };
+  }
+}
+</script>
+</body>
+</html>
