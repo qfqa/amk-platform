@@ -28,9 +28,10 @@ export const Home = ( { badges, onBadges } ) => {
 	const tiles = [
 		has( 'courses' ) && { route: 'courses', icon: 'courses', title: 'Add a lesson video', sub: 'Paste a link, done', dark: true },
 		has( 'courses' ) && { route: 'courses/new', icon: 'book', title: 'Create a course', sub: 'Guided in 3 steps' },
-		has( 'resources' ) && { route: 'resources', icon: 'upload', title: 'Upload a resource', sub: 'PDF, price, category' },
+		has( 'resources' ) && { route: 'resources/new', icon: 'upload', title: 'Upload a resource', sub: 'PDF, price, category' },
 		has( 'students' ) && { route: 'students', icon: 'review', title: 'Review student work', sub: badges.students ? badges.students + ' waiting' : 'Nothing waiting', warn: !! badges.students },
 		has( 'messages' ) && { route: 'messages', icon: 'messages', title: 'Reply to messages', sub: badges.messages ? badges.messages + ' new' : 'Nothing new', warn: !! badges.messages },
+		has( 'announcements' ) && { route: 'announcements', icon: 'announcements', title: 'Send an announcement', sub: 'Dashboard and email' },
 	].filter( Boolean );
 
 	const list = data && data.checklist;

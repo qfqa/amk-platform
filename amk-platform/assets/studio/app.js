@@ -10,6 +10,8 @@ import { Students } from './students.js';
 import { Classes } from './classes.js';
 import { Announcements } from './announcements.js';
 import { Messages } from './messages.js';
+import { Resources } from './resources.js';
+import { Orders } from './orders.js';
 import { HelpPanel, HelpCentre, GUIDES } from './help.js';
 
 const route = () => {
@@ -64,7 +66,7 @@ const App = () => {
 			const p = route();
 			setParts( p );
 			setMenu( false );
-			if ( mainRef.current && ! [ 'courses', 'students', 'classes', 'messages' ].includes( p[ 0 ] ) ) {
+			if ( mainRef.current && ! [ 'courses', 'students', 'classes', 'messages', 'orders' ].includes( p[ 0 ] ) ) {
 				mainRef.current.scrollTop = 0;
 			}
 		};
@@ -103,6 +105,12 @@ const App = () => {
 	} else if ( 'messages' === key && item ) {
 		screen = html`<${ Messages } parts=${ parts.slice( 1 ) } onBadges=${ setBadges } />`;
 		guide = 'messages';
+	} else if ( 'resources' === key && item ) {
+		screen = html`<${ Resources } parts=${ parts.slice( 1 ) } />`;
+		guide = 'new' === parts[ 1 ] ? 'resourcewizard' : 'resources';
+	} else if ( 'orders' === key && item ) {
+		screen = html`<${ Orders } parts=${ parts.slice( 1 ) } />`;
+		guide = { subscriptions: 'subscriptions', plans: 'plans', coupons: 'coupons', payments: 'payments' }[ parts[ 1 ] ] || ( /^\d+$/.test( parts[ 1 ] || '' ) ? 'refund' : 'orders' );
 	} else if ( 'help' === key ) {
 		screen = html`<${ HelpCentre } onHelp=${ setHelp } />`;
 	} else if ( item ) {

@@ -83,6 +83,7 @@ final class AMK_Plugin {
 		AMK_Studio_People::init();
 		AMK_Studio_Classes::init();
 		AMK_Studio_Inbox::init();
+		AMK_Studio_Shop::init();
 		AMK_Player::init();
 		AMK_Auth::init();
 		AMK_Folders::init();

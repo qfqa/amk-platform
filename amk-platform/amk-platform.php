@@ -65,6 +65,7 @@ require_once AMK_DIR . 'includes/class-studio-api.php';
 require_once AMK_DIR . 'includes/class-studio-people.php';
 require_once AMK_DIR . 'includes/class-studio-classes.php';
 require_once AMK_DIR . 'includes/class-studio-inbox.php';
+require_once AMK_DIR . 'includes/class-studio-shop.php';
 require_once AMK_DIR . 'includes/class-features.php';
 require_once AMK_DIR . 'includes/class-plugin.php';
 
