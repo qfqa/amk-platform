@@ -232,11 +232,14 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	ok( /Mux videos are not connected/.test( await page.locator( '.st-editor .st-field__error' ).innerText().catch( () => '' ) ), 'Video: a Mux link says Mux is not connected yet' );
 	// A slow host: the link is still saving while the length is typed. The typed length must not be lost.
 	const lessonSave = ( u ) => /amk\/v1\/lessons\/\d+(\?|&|$)/.test( decodeURIComponent( u.toString() ) );
+	let slowOpen = 0;
 	const slowSave = async ( route ) => {
+		slowOpen++;
 		if ( 'POST' === route.request().method() ) {
 			await new Promise( ( r ) => setTimeout( r, 2500 ) );
 		}
-		await route.continue();
+		await route.continue().catch( () => {} );
+		slowOpen--;
 	};
 	await page.route( lessonSave, slowSave );
 	await link.fill( 'https://drive.google.com/file/d/1StudioTestDriveVideo0000000000001/view?usp=sharing' );
@@ -251,6 +254,9 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	const kept = [ await page.locator( '.st-hms input' ).nth( 1 ).inputValue(), await page.locator( '.st-hms input' ).nth( 2 ).inputValue() ].join( ':' );
 	ok( sawSaving && stillSaving && '12:30' === kept, 'Video: a length typed while the link is still saving is kept' + ( '12:30' === kept && sawSaving && stillSaving ? '' : ' (saw saving: ' + sawSaving + ', typed during it: ' + stillSaving + ', fields after: ' + kept + ')' ) );
 	await saved( page );
+	for ( let i = 0; slowOpen > 0 && i < 50; i++ ) {
+		await page.waitForTimeout( 200 );
+	}
 	await page.unroute( lessonSave, slowSave );
 	await page.locator( '.st-hms input' ).nth( 1 ).fill( '75' );
 	ok( /up to 59/.test( await page.locator( '.st-length .st-field__error' ).innerText().catch( () => '' ) ), 'Video: 75 minutes is flagged as you type' );
