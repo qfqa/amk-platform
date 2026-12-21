@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AMK Hub – Parent dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6FA}
+a{color:#12233F}
+.serif{font-family:'Fraunces',Georgia,serif}
+@media (max-width:860px){.hub-side{width:100% !important;min-height:auto !important;flex-direction:row !important;flex-wrap:wrap;gap:6px !important}.hub-logo{display:none !important}}
+</style>
+</helmet>
+<div style="font-family:'Inter',system-ui,sans-serif;color:#12233F;display:flex;flex-wrap:wrap;min-height:1000px;background:#F4F6FA">
+<aside class="hub-side" style="flex:none;width:260px;min-height:1000px;box-sizing:border-box;background:#12233F;padding:22px 14px;display:flex;flex-direction:column;gap:4px">
+<a href="#" class="hub-logo" style="display:flex;align-items:center;gap:12px;text-decoration:none;padding:0 8px 22px"><span class="serif" style="width:40px;height:40px;border-radius:12px;background:#F2B035;color:#12233F;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700">A</span><span class="serif" style="font-size:18px;font-weight:700;color:#FFFFFF">AMK Hub</span></a>
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7"><button type="button" onClick="{{n.pick}}" style="{{n.style}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.icon}}"></path></svg>{{n.label}}</button></sc-for>
+<a href="#" style="margin-top:auto;color:#C9D3E6;text-decoration:none;font-size:14px;padding:12px">Log out</a>
+</aside>
+
+<main style="flex:1 1 600px;min-width:0;padding:32px clamp(18px,3.4vw,48px);box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+<header style="display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:14px;color:#5A6478">Parent account · <span style="font-weight:600;background:#EAF0FB;padding:2px 8px;border-radius:999px;font-size:12px">Example data</span></span><h1 class="serif" style="margin:0;font-size:32px;font-weight:600">{{title}}</h1></div>
+<div style="display:flex;gap:6px;background:#FFFFFF;border:1px solid #E6E9F0;padding:5px;border-radius:12px" role="group" aria-label="Choose child">
+<sc-for list="{{kids}}" as="k" hint-placeholder-count="2"><button type="button" onClick="{{k.pick}}" style="{{k.style}}">{{k.name}}</button></sc-for>
+</div>
+</header>
+
+<sc-if value="{{isOverview}}" hint-placeholder-val="{{true}}">
+<div style="display:flex;flex-direction:column;gap:22px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px">
+<div style="background:#12233F;color:#FFFFFF;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#C9D3E6">Watched this week</span><strong class="serif" style="font-size:30px;color:#F2B035">{{c.week}}</strong></div>
+<div style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6478">Lessons completed</span><strong class="serif" style="font-size:30px">{{c.done}}</strong></div>
+<div style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6478">Class attendance</span><strong class="serif" style="font-size:30px">{{c.att}}</strong></div>
+<div style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;color:#5A6478">Next live class</span><strong style="font-size:16px;line-height:1.35">{{c.next}}</strong></div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start">
+<section style="flex:2 1 420px;min-width:0;background:#FFFFFF;border:1px solid #E6E9F0;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:17px">Course progress</h2><button type="button" onClick="{{goProgress}}" style="border:0;background:none;cursor:pointer;font:600 14px Inter,sans-serif;color:#12233F;min-height:40px">See every lesson →</button></div>
+<sc-for list="{{c.courses}}" as="cr" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:8px;padding-top:12px;border-top:1px solid #F0F2F6">
+<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><strong>{{cr.title}}</strong><span style="color:#5A6478">{{cr.line}}</span></div>
+<div style="height:8px;border-radius:9px;background:#E6E9F0"><div style="{{cr.bar}}"></div></div>
+</div>
+</sc-for>
+</section>
+<section style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:22px">
+<div style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px">
+<h2 style="margin:0;font-size:17px">Latest feedback from Andrea</h2>
+<div style="border-left:3px solid #F2B035;padding-left:12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:12px;color:#5A6478">{{c.fbFile}}</span><span style="font-size:14px;line-height:1.6">{{c.fb}}</span></div>
+<button type="button" onClick="{{goFolder}}" style="align-self:flex-start;border:0;background:none;cursor:pointer;font:600 14px Inter,sans-serif;color:#12233F;padding:0;min-height:40px">Open folder →</button>
+</div>
+<div style="background:#FDF1D8;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:8px"><h2 style="margin:0;font-size:17px">Announcement</h2><span style="font-size:14px;line-height:1.6;color:#5C3B00">Mock exam practice this Saturday 10–11:30 am. Please make sure your child has a pen and paper ready.</span></div>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isProgress}}" hint-placeholder-val="{{false}}">
+<section style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:20px;overflow-x:auto">
+<table style="width:100%;min-width:640px;border-collapse:collapse;font-size:14px">
+<thead><tr style="text-align:left;color:#5A6478;font-size:12px;text-transform:uppercase;letter-spacing:.6px"><th style="padding:16px 20px">Lesson</th><th style="padding:16px 20px">Watched</th><th style="padding:16px 20px">Quiz</th><th style="padding:16px 20px">Status</th><th style="padding:16px 20px">Last watched</th></tr></thead>
+<tbody>
+<sc-for list="{{c.lessons}}" as="l" hint-placeholder-count="5">
+<tr style="border-top:1px solid #F0F2F6"><td style="padding:14px 20px;font-weight:600">{{l.t}}</td><td style="padding:14px 20px">{{l.w}}</td><td style="padding:14px 20px">{{l.q}}</td><td style="padding:14px 20px"><span style="{{l.ss}}">{{l.s}}</span></td><td style="padding:14px 20px;color:#5A6478">{{l.d}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</section>
+</sc-if>
+
+<sc-if value="{{isFolder}}" hint-placeholder-val="{{false}}">
+<section style="display:flex;flex-direction:column;gap:12px">
+<span style="font-size:14px;color:#5A6478">You can read files and feedback. Only your child and Andrea can add or change files.</span>
+<div style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:3px"><strong style="font-size:15px">{{c.fbFile}}</strong><span style="font-size:13px;color:#0B5B55;font-weight:600">Feedback added</span></div><a href="#" style="font-weight:600;font-size:14px">View</a></div>
+<div style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:16px;padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column;gap:3px"><strong style="font-size:15px">Week 6 class notes.pdf</strong><span style="font-size:13px;color:#5A6478">Added by Andrea</span></div><a href="#" style="font-weight:600;font-size:14px">View</a></div>
+</section>
+</sc-if>
+
+<sc-if value="{{isAttendance}}" hint-placeholder-val="{{false}}">
+<section style="background:#FFFFFF;border:1px solid #E6E9F0;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F0F2F6;padding-bottom:10px"><span>Wed 17 Dec · Literature</span><strong style="color:#0B5B55">Present</strong></div>
+<div style="display:flex;justify-content:space-between;border-bottom:1px solid #F0F2F6;padding-bottom:10px"><span>Wed 10 Dec · Literature</span><strong style="color:#7A4A00">Late</strong></div>
+<div style="display:flex;justify-content:space-between"><span>Wed 3 Dec · Literature</span><strong style="color:#0B5B55">Present</strong></div>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kid: 0, view: 'overview' }; }
+  renderVals() {
+    const st = this.state;
+    const kids = [
+      { name:'Ella', week:'2 h 15 m', done:'9 of 21', att:'92%', next:'Wed 7 Jan, 5:00 pm · Literature', fbFile:'Macbeth essay – draft 2.docx', fb:'Great use of quotations. Next step: explain the effect of each quote in more detail.',
+        courses:[['Language Paper 1',72,'4 of 6 lessons · 41 min watched'],['Poetry Anthology',40,'2 of 5 lessons · 23 min watched'],['Set Text Essay Mastery',30,'3 of 10 lessons · 71 min watched']] },
+      { name:'Jack', week:'35 m', done:'2 of 21', att:'75%', next:'Thu 8 Jan, 5:00 pm · Language', fbFile:'Paper 1 Q4 practice.docx', fb:'Good start. Try to use the full 15 minutes on this question.',
+        courses:[['Language Paper 1',33,'2 of 6 lessons · 15 min watched'],['Poetry Anthology',0,'Not started'],['Set Text Essay Mastery',0,'Not started']] }
+    ];
+    const c = kids[st.kid];
+    const kidBtns = kids.map((k, i) => ({ name: k.name, pick: () => this.setState({ kid: i }),
+      style: 'border:0;cursor:pointer;font:600 14px Inter,sans-serif;padding:9px 16px;border-radius:8px;min-height:40px;' + (st.kid === i ? 'background:#12233F;color:#FFFFFF' : 'background:transparent;color:#12233F') }));
+    const defs = [
+      ['overview','Overview','M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['progress', c.name + '’s progress','M4 20V10M10 20V4M16 20v-7M22 20H2'],
+      ['folder', c.name + '’s folder','M3 6h6l2 2h10v11H3z'],
+      ['attendance','Attendance','M4 5h16v16H4zM4 10h16M9 15l2 2 4-4'],
+      ['m1','Membership & payments','M4 6h16v12H4zM4 10h16'],
+      ['m2','Resources','M12 3v12M7 10l5 5 5-5M4 21h16'],
+      ['m3','Account settings','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0']
+    ];
+    const live = ['overview','progress','folder','attendance'];
+    const nav = defs.map(([id,label,icon]) => ({ label, icon, pick: () => live.includes(id) && this.setState({ view: id }),
+      style: 'width:100%;text-align:left;border:0;cursor:pointer;display:flex;gap:12px;align-items:center;font:600 15px Inter,sans-serif;padding:12px;border-radius:10px;min-height:44px;' + (st.view === id ? 'background:#F2B035;color:#12233F' : 'background:transparent;color:#FFFFFF') }));
+    const base = [['How Paper 1 works','6:24 of 6:40 (96%)','3/3','Completed'],['Q1: Finding information','7:30 of 8:15 (91%)','2/3','Completed'],['Q2: Language analysis','4:45 of 12:30 (38%)','–','In progress'],['Q3: Structure','1:20 of 11:05 (12%)','–','In progress'],['Q4: Evaluation','Not started','–','Not started']];
+    const lessons = base.map(([t,w,q,s], i) => ({ t, w: st.kid === 1 && i > 1 ? 'Not started' : w, q: st.kid === 1 && i > 1 ? '–' : q, s: st.kid === 1 && i > 1 ? 'Not started' : s, d: i < 4 && !(st.kid === 1 && i > 1) ? (18 - i * 2) + ' Dec' : '–',
+      ss: 'font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;' + (s === 'Completed' && !(st.kid === 1 && i > 1) ? 'background:#E2F3F1;color:#0B5B55' : s === 'In progress' && !(st.kid === 1 && i > 1) ? 'background:#FDF1D8;color:#7A4A00' : 'background:#F0F2F6;color:#5A6478') }));
+    const titles = { overview: 'How ' + c.name + ' is doing', progress: c.name + '’s progress', folder: c.name + '’s folder', attendance: c.name + '’s attendance' };
+    return { kids: kidBtns, nav, title: titles[st.view],
+      c: { ...c, lessons, courses: c.courses.map(([title,p,line]) => ({ title, line, bar: 'height:8px;border-radius:9px;background:#0F766E;width:' + p + '%' })) },
+      isOverview: st.view === 'overview', isProgress: st.view === 'progress', isFolder: st.view === 'folder', isAttendance: st.view === 'attendance',
+      goProgress: () => this.setState({ view: 'progress' }), goFolder: () => this.setState({ view: 'folder' }) };
+  }
+}
+</script>
+</body>
+</html>
