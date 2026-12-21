@@ -450,7 +450,9 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await shot( page, 'desktop-1440-confirm-remove-access' );
 	await page.click( '.st-modal button:has-text("Remove access")' );
 	ok( await waitToast( page, /Access removed/ ) && 'no' === wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ), '… then removes it' );
-	ok( await undoLast( page ) && 'yes' === wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ) && until === wp( `echo get_user_meta( ${ kid }, 'amk_manual_end', true );` ), '… and Undo gives it back with the same end date' );
+	const accUndo = await undoLast( page );
+	const accBack = wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ) + '|' + wp( `echo get_user_meta( ${ kid }, 'amk_manual_end', true );` );
+	ok( accUndo && 'yes|' + until === accBack, '… and Undo gives it back with the same end date' + ( accUndo && 'yes|' + until === accBack ? '' : ' (undone: ' + accUndo + ', now: ' + accBack + ', expected end: ' + until + ')' ) );
 	const kctx = await browser.newContext();
 	const kp = await login( kctx, 'st2kid' + tag, kidPass, false );
 	await kp.goto( wp( `echo get_permalink( amk_page_id( 'dashboard' ) );` ) );
@@ -620,14 +622,16 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 		}
 		await li.locator( '.st-quiza input.st-input' ).nth( 1 ).fill( b );
 		if ( 0 === i ) {
-			ok( /choose the correct answer/i.test( await li.innerText() ), 'Quiz step: a question without a correct answer is flagged' );
+			const flagged = await li.locator( 'text=/choose the correct answer/i' ).waitFor( { timeout: 3000 } ).then( () => true ).catch( () => false );
+			ok( flagged, 'Quiz step: a question without a correct answer is flagged' + ( flagged ? '' : ' (shows: ' + ( await li.innerText().catch( () => '' ) ).replace( /\s+/g, ' ' ).slice( 0, 300 ) + ' | quiz step text: ' + ( await page.locator( '.st-editor' ).innerText().catch( () => '' ) ).replace( /\s+/g, ' ' ).slice( 0, 300 ) + ')' ) );
 		}
 		await li.locator( 'input[type=radio]' ).nth( 0 ).check();
 		await li.locator( 'textarea' ).nth( 1 ).fill( 'Explanation ' + ( i + 1 ) + ' ' + t3 );
 	}
 	await lab( page, 'Tries' ).fill( '2' );
 	await page.locator( '.st-toggle', { hasText: 'Must pass to complete' } ).click();
-	ok( await saved( page ), 'Quiz step: saves by itself ("All changes saved")' );
+	const qSaved = await saved( page );
+	ok( qSaved, 'Quiz step: saves by itself ("All changes saved")' + ( qSaved ? '' : ' (shows: ' + await page.locator( '.st-savestate' ).innerText().catch( () => '' ) + ')' ) );
 	await page.waitForTimeout( 600 );
 	await saved( page );
 	ok( '2|2|1' === wp( `$z = AMK_Quiz::get( ${ qLesson } ); echo count( $z['questions'] ) . '|' . $z['tries'] . '|' . (int) $z['must_pass'];` ), '… server: 2 questions, 2 tries, must pass to complete' );
