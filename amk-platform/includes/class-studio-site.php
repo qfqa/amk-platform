@@ -2,6 +2,12 @@
 /**
  * AMK Studio REST API: Website content (2.4.0).
  *
+ * @package AMK_Platform
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/*
  * Top bar, contact and social links are the existing AMK settings. FAQs are the
  * amk_faq posts and legal pages the amk_legal_texts option. The Home and About
  * texts and photos are kept in the option amk_site_content: only what was changed
@@ -13,11 +19,7 @@
  *
  * Every route uses AMK_Studio_API::perm(): logged in, REST nonce, manage_amk_content,
  * rate limit on changes.
- *
- * @package AMK_Platform
  */
-
-defined( 'ABSPATH' ) || exit;
 
 /**
  * Website content for AMK Studio.
@@ -188,8 +190,12 @@ class AMK_Studio_Site {
 		if ( '' === (string) $years ) {
 			return '';
 		}
+		if ( 'tick' === $what ) {
+			/* translators: %d: number of years */
+			return sprintf( __( '%d+ years teaching', 'amk-platform' ), (int) $years );
+		}
 		/* translators: %d: number of years */
-		return sprintf( 'tick' === $what ? __( '%d+ years teaching', 'amk-platform' ) : __( '%d+ years', 'amk-platform' ), (int) $years );
+		return sprintf( __( '%d+ years', 'amk-platform' ), (int) $years );
 	}
 
 	/**

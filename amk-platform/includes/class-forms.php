@@ -346,11 +346,12 @@ class AMK_Forms {
 			. AMK_Emails::table( $fields )
 			. '<p>' . esc_html__( 'Reply to this email to answer directly.', 'amk-platform' ) . '</p>';
 		/* translators: 1 topic 2 name */
-		$result = AMK_Emails::send( $recipients, sprintf( __( 'New enquiry: %1$s — %2$s', 'amk-platform' ), $topic_label, $f['name'] ), $body, array( 'reply_to' => $f['email'], 'reply_to_name' => $f['name'] ) );
-		if ( $id ) {
+		// The email can be switched off (Studio → Settings → Email) only while the enquiry is kept in Messages.
+		$result = ( amk_setting_on( 'notify_new_enquiry' ) || ! $id ) ? AMK_Emails::send( $recipients, sprintf( __( 'New enquiry: %1$s — %2$s', 'amk-platform' ), $topic_label, $f['name'] ), $body, array( 'reply_to' => $f['email'], 'reply_to_name' => $f['name'] ) ) : null;
+		if ( $id && $result ) {
 			AMK_Submissions::set_email_status( $id, $result );
 		}
-		if ( ! $result['ok'] ) {
+		if ( $result && ! $result['ok'] ) {
 			return array(
 				'ok'      => false,
 				'code'    => 'mail_failed',

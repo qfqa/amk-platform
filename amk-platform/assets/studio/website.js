@@ -162,7 +162,7 @@ const TopBar = ( { data, onSaved } ) => {
 			<${ TextInput } label="Small label" optional=${ true } value=${ f.label } onInput=${ ( v ) => set( 'label', v ) } max=${ 20 } hint='Shown in gold before the text, e.g. "New:".' />
 			<${ Select } label="When people click it, open" value=${ f.pick } onChange=${ ( v ) => set( 'pick', v ) } options=${ options } />
 		</div>
-		${ 'custom' === f.pick && html`<${ TextInput } label="Web address" value=${ f.custom } onInput=${ ( v ) => set( 'custom', v ) } error=${ err.link } placeholder="https://" inputMode="url" />` }
+		${ 'custom' === f.pick && html`<${ TextInput } label="Web address" value=${ f.custom } onInput=${ ( v ) => set( 'custom', v ) } error=${ err.link } inputMode="url" />` }
 		<${ TextInput } label="Announcement" value=${ f.text } onInput=${ ( v ) => set( 'text', v ) } error=${ err.text } max=${ 120 } hint="One short sentence, e.g. Spring Term 2027 masterclasses: places now open." />
 		<${ Foot } busy=${ busy } preview=${ data.preview.home } />
 	</form>`;
@@ -312,7 +312,7 @@ const Contact = ( { data, onSaved } ) => {
 			<${ TextInput } label="Email" type="email" value=${ f.email } onInput=${ ( v ) => set( 'email', v ) } error=${ err.email } hint=${ /@gmail\.co\.uk$/i.test( f.email ) ? 'Please check: Gmail addresses normally end in @gmail.com.' : '' } />
 		</div>
 		<${ TextInput } label="How quickly you reply" optional=${ true } value=${ f.replyTime } onInput=${ ( v ) => set( 'replyTime', v ) } error=${ err.replyTime } max=${ 80 } placeholder="Usually within one working day" />
-		<${ TextInput } label="Booking link (Calendly or Microsoft Bookings)" optional=${ true } value=${ f.booking } onInput=${ ( v ) => set( 'booking', v ) } error=${ err.booking } inputMode="url" placeholder="https://" hint='Leave empty: the "Book a discovery call" buttons open the contact form instead.' />
+		<${ TextInput } label="Booking link (Calendly or Microsoft Bookings)" optional=${ true } value=${ f.booking } onInput=${ ( v ) => set( 'booking', v ) } error=${ err.booking } inputMode="url" hint='Leave empty: the "Book a discovery call" buttons open the contact form instead.' />
 		<${ TextInput } label="Booking button text" value=${ f.cta } onInput=${ ( v ) => set( 'cta', v ) } error=${ err.cta } max=${ 60 } />
 		<${ Foot } busy=${ busy } preview=${ data.preview.contact } />
 	</form>`;
@@ -336,9 +336,9 @@ const Social = ( { data, onSaved } ) => {
 	return html`<form class="st-card st-stack" onSubmit=${ save } novalidate aria-label="Social links">
 		<h2 class="st-h2">Social links</h2>
 		<p class="st-muted st-small">The icons in the footer. An icon without a link is hidden.</p>
-		<${ TextInput } label="Instagram" optional=${ true } value=${ f.instagram } onInput=${ ( v ) => set( 'instagram', v ) } error=${ err.instagram } inputMode="url" placeholder="https://www.instagram.com/…" />
-		<${ TextInput } label="Facebook" optional=${ true } value=${ f.facebook } onInput=${ ( v ) => set( 'facebook', v ) } error=${ err.facebook } inputMode="url" placeholder="https://www.facebook.com/…" />
-		<${ TextInput } label="LinkedIn" optional=${ true } value=${ f.linkedin } onInput=${ ( v ) => set( 'linkedin', v ) } error=${ err.linkedin } inputMode="url" placeholder="https://www.linkedin.com/in/…" />
+		<${ TextInput } label="Instagram" optional=${ true } value=${ f.instagram } onInput=${ ( v ) => set( 'instagram', v ) } error=${ err.instagram } inputMode="url" placeholder="www.instagram.com/…" />
+		<${ TextInput } label="Facebook" optional=${ true } value=${ f.facebook } onInput=${ ( v ) => set( 'facebook', v ) } error=${ err.facebook } inputMode="url" placeholder="www.facebook.com/…" />
+		<${ TextInput } label="LinkedIn" optional=${ true } value=${ f.linkedin } onInput=${ ( v ) => set( 'linkedin', v ) } error=${ err.linkedin } inputMode="url" placeholder="www.linkedin.com/in/…" />
 		<${ Foot } busy=${ busy } preview=${ data.preview.home } />
 	</form>`;
 };

@@ -110,6 +110,9 @@ class AMK_Settings {
 			'autoreply_on'         => '1',
 			'newsletter_notify'    => '0',
 			'notify_admin_upload'  => '1',
+			'notify_new_enquiry'   => '1',
+			'notify_new_member'    => '1',
+			'notify_failed_payment' => '1',
 			'notify_student_feedback' => '1',
 			'notify_student_upload'   => '1',
 			'notify_parent_feedback'  => '1',
@@ -295,9 +298,12 @@ class AMK_Settings {
 			'emails'        => array(
 				'title'  => __( 'Notifications', 'amk-platform' ),
 				'fields' => array(
+					'notify_new_enquiry'      => array( 'checkbox', __( 'Email me each new enquiry (enquiries are always kept in Messages)', 'amk-platform' ) ),
 					'autoreply_on'            => array( 'checkbox', __( 'Send an automatic reply to people who send an enquiry', 'amk-platform' ) ),
 					'newsletter_notify'       => array( 'checkbox', __( 'Email me for each new newsletter subscriber', 'amk-platform' ) ),
 					'notify_admin_upload'     => array( 'checkbox', __( 'Email me when a student uploads a file', 'amk-platform' ) ),
+					'notify_new_member'       => array( 'checkbox', __( 'Email me when someone becomes a member', 'amk-platform' ) ),
+					'notify_failed_payment'   => array( 'checkbox', __( 'Email me when a membership payment fails', 'amk-platform' ) ),
 					'notify_student_feedback' => array( 'checkbox', __( 'Email the student when I add feedback', 'amk-platform' ) ),
 					'notify_student_upload'   => array( 'checkbox', __( 'Email the student when I add a file to their folder', 'amk-platform' ) ),
 					'notify_parent_feedback'  => array( 'checkbox', __( 'Also email linked parents when I add feedback', 'amk-platform' ) ),

@@ -270,6 +270,54 @@ export const GUIDES = {
 			'"Use the original photo" puts back the photo chosen when the page was built. Your upload stays in the media library.',
 		],
 	},
+	settings: {
+		title: 'Settings',
+		steps: [
+			'Each card shows "Done" or "Needs action". Open a card to see what it needs.',
+			'Payments shows whether Stripe and PayPal are connected and the membership price. Only the administrator can connect them.',
+			'"Learning rules" sets how much of a video counts as watched, the quiz pass mark and what stays locked until a lesson is complete.',
+			'"Your profile" changes your name and photo in AMK Studio.',
+		],
+	},
+	features: {
+		title: 'Feature switches',
+		steps: [
+			'Switch a part of the website off while you get it ready, e.g. "Paid courses" before the first course is finished. Visitors see a short "coming soon" message instead.',
+			'You and other Site Managers can still use everything, so you can check it before it opens.',
+			'When you are ready, press "Launch everything" to switch every part on at once. You can undo for 10 seconds.',
+		],
+	},
+	video: {
+		title: 'Video services',
+		steps: [
+			'Each service shows how many lessons use it. Press "Test" to check that the website can play its videos: the test uses one of your lessons.',
+			'YouTube needs no key. Google Drive works without a key too, but with one the videos play in the AMK player, which tracks how much each student watched.',
+			'Only the administrator can paste or replace keys. Saved keys are never shown again.',
+		],
+	},
+	learning: {
+		title: 'Learning rules',
+		steps: [
+			'"Watched to complete a lesson" is the share of the video a student must really play before the lesson counts as complete. Skipping ahead doesn\'t count.',
+			'"Quiz pass mark" is used by every lesson quiz unless the lesson sets its own.',
+			'The two locks stop students marking a lesson complete too early, or opening the next lesson before finishing this one.',
+		],
+	},
+	email: {
+		title: 'Email',
+		steps: [
+			'"Who gets the website\'s emails" is where enquiries and notifications go. Leave it empty to use your public email address.',
+			'Choose which emails you want: new enquiries, uploads, new members and failed payments. Enquiries are kept in Messages even if you don\'t want the email.',
+			'Press "Send a test email" after any change. If it doesn\'t arrive, look in the spam folder.',
+		],
+	},
+	users: {
+		title: 'Site Manager users',
+		steps: [
+			'Only the administrator sees this card. Type a name and an email and press "Add Site Manager": WordPress emails them a link to choose a password.',
+			'"Remove" takes away their access after asking you to confirm. Their account stays, without access.',
+		],
+	},
 	help: {
 		title: 'Help centre',
 		steps: [ 'Pick a guide below. Every screen also has a "?" button in its top corner that opens its own guide.' ],
@@ -304,8 +352,8 @@ export const HelpPanel = ( { screen, onClose } ) => {
 	</aside>`;
 };
 
-export const HelpCentre = ( { onHelp } ) => html`<div class="st-page">
-	<header class="st-pagehead"><div><h1 class="st-serif">Help centre</h1><p class="st-muted">Step-by-step guides for every part of Studio.</p></div></header>
+export const HelpCentre = ( { onHelp, onTour } ) => html`<div class="st-page">
+	<header class="st-pagehead"><div><h1 class="st-serif">Help centre</h1><p class="st-muted">Step-by-step guides for every part of Studio.</p></div><button type="button" class="st-btn st-btn--ghost" onClick=${ onTour }>Start the tour again</button></header>
 	<div class="st-grid-cards">
 		${ Object.entries( GUIDES ).filter( ( [ k ] ) => ! [ 'help', 'soon' ].includes( k ) ).map( ( [ k, g ] ) => html`<section class="st-card">
 			<h2 class="st-h2">${ g.title }</h2>
