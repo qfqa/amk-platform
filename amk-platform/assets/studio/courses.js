@@ -523,6 +523,7 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 			return true;
 		}
 		setState( 'saving' );
+		const sentHms = form.hms;
 		const run = saving.current.then( async () => {
 			try {
 				const r = await post( 'lessons/' + id, ch );
@@ -533,7 +534,8 @@ const LessonEditor = ( { id, courseId, step, onSaved, onBadges } ) => {
 					return n;
 				} );
 				if ( 'hms' in ch || 'link' in ch ) {
-					setForm( ( f ) => ( { ...f, hms: r.lesson.hms } ) );
+					// Keep a length typed while this was saving; otherwise show the length as saved.
+					setForm( ( f ) => ( same( f.hms, sentHms ) ? { ...f, hms: r.lesson.hms } : f ) );
 				}
 				if ( 'quiz' in ch ) {
 					// Keep what is being typed if it changed during the save; otherwise take the tidied quiz.

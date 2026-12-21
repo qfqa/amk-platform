@@ -221,6 +221,9 @@ class AMK_Studio_API {
 			$inbox            = AMK_Admin::inbox_counts( true );
 			$out['messages']  = (int) $inbox['enquiries'] + self::pending_reviews();
 		}
+		if ( class_exists( 'WooCommerce' ) && current_user_can( 'manage_woocommerce' ) ) {
+			$out['orders'] = count( AMK_Studio_Shop::failed_renewals() );
+		}
 		return $out;
 	}
 
@@ -322,6 +325,19 @@ class AMK_Studio_API {
 				);
 			}
 		}
+		if ( class_exists( 'WooCommerce' ) && current_user_can( 'manage_woocommerce' ) ) {
+			$failed = count( AMK_Studio_Shop::failed_renewals() );
+			if ( $failed ) {
+				$attention[] = array(
+					'tone'   => 'red',
+					/* translators: %d: number of memberships */
+					'title'  => sprintf( _n( '%d membership payment failed', '%d membership payments failed', $failed, 'amk-platform' ), $failed ),
+					'detail' => __( 'The membership is on hold until it is paid. Send the member a payment reminder.', 'amk-platform' ),
+					'action' => __( 'See who', 'amk-platform' ),
+					'route'  => 'orders/subscriptions/failed',
+				);
+			}
+		}
 		$sales = self::sales_this_month();
 		if ( null !== $sales ) {
 			$numbers[] = array( $sales, __( 'Sales this month', 'amk-platform' ) );
@@ -364,6 +380,7 @@ class AMK_Studio_API {
 		$start  = wp_date( 'Y-m-01 00:00:00' );
 		$orders = wc_get_orders(
 			array(
+				'type'         => 'shop_order', // Not refunds (they have the same statuses).
 				'status'       => array( 'wc-processing', 'wc-completed' ),
 				'date_created' => '>=' . strtotime( get_gmt_from_date( $start ) ),
 				'limit'        => 500,
@@ -426,7 +443,7 @@ class AMK_Studio_API {
 			}
 		}
 		if ( function_exists( 'wc_get_orders' ) && current_user_can( 'view_woocommerce_reports' ) ) {
-			foreach ( wc_get_orders( array( 'limit' => 5, 'status' => array( 'wc-processing', 'wc-completed' ) ) ) as $o ) {
+			foreach ( wc_get_orders( array( 'type' => 'shop_order', 'limit' => 5, 'status' => array( 'wc-processing', 'wc-completed' ) ) ) as $o ) {
 				$names = array();
 				foreach ( $o->get_items() as $it ) {
 					$names[] = $it->get_name();

@@ -354,7 +354,7 @@ AMK_Test::ok( 0 === strpos( $r, 'redirect:' ) && false !== strpos( $r, 'wp-login
 set_query_var( AMK_Studio::QV, '' );
 
 // Every Studio PHP file starts with the ABSPATH check; JS has no eval and no remote code.
-foreach ( array( 'includes/class-studio.php', 'includes/class-studio-api.php' ) as $f ) {
+foreach ( array( 'includes/class-studio.php', 'includes/class-studio-api.php', 'includes/class-studio-shop.php' ) as $f ) {
 	AMK_Test::ok( false !== strpos( substr( file_get_contents( AMK_DIR . $f ), 0, 600 ), "defined( 'ABSPATH' ) || exit;" ), $f . ': ABSPATH check at the top' );
 }
 $st_js = '';
@@ -367,5 +367,7 @@ amk_st_fresh_limits( $st_sm, $st_admin );
 require __DIR__ . '/studio-people.php';
 amk_st_fresh_limits( $st_sm, $st_admin );
 require __DIR__ . '/studio-phase3.php';
+amk_st_fresh_limits( $st_sm, $st_admin );
+require __DIR__ . '/studio-shop.php';
 
 amk_test_as( $admin_id );

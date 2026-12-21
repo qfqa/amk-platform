@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 2.3.0 =
+New in AMK Studio: Resources and Orders & payments. Upload a resource in six short steps (title, category, free or premium and price, PDF, cover picture, publish): Studio makes the WooCommerce product and keeps the PDF in the protected shop folder. Edit any detail, replace the PDF (buyers keep access), set download limits and delete with Undo. See orders with Paid / Refunded / Failed / Cancelled filters, refund in full or in part (through Stripe or PayPal where they support it), resend a receipt and keep private notes. Subscriptions shows failed renewals with "Send payment reminder". Also: membership plans, discount codes and the Stripe / PayPal connection status. Site Managers now open Products, Coupons and Orders in Studio. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 2.2.0 =
 New in AMK Studio: Quizzes, Classes & attendance and Announcements. Add a short multiple-choice quiz to any lesson (it can be required to complete the lesson). Manage class groups, masterclasses, term dates and holidays in Studio, and take the register on a phone in a few taps: parents see their child's attendance on their dashboard. Send announcements to everyone, members, one class group or its parents, now or at a set time; they show on dashboards and go by email with an unsubscribe link. Site Managers now open Class groups, Masterclasses and the Timetable in Studio. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -118,6 +121,21 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 2.3.0 =
+* New in AMK Studio: Resources. A grid of every resource (WooCommerce products in the Resources category) with its category, Free / Premium, price, sales and an on/off switch for the website (with Undo). Search and filter by Language Paper 1, Language Paper 2, Literature Paper 1 and Literature Paper 2.
+* "Upload a resource": a six-step wizard (title and short description, category, free or premium and price, PDF, cover picture, publish now or save as a draft). Everything is sent in one go, so nothing half-made is left behind: Studio creates a virtual, downloadable WooCommerce product with the category, the free/premium and language/literature tags the website filters use, and the card line "PDF · category". PDFs are checked (type and content, up to 50 MB) and stored in uploads/woocommerce_uploads/amk-resources in a random folder with "deny from all"; cover pictures must be JPG or PNG (no SVG).
+* Resource editor: change any field, set downloads per buyer and the days the download link works, replace the PDF (the download id is kept, so people who bought it get the new file; the old file is deleted) or the picture, publish or hide, and delete with Undo. Publishing without a PDF is refused. When a resource is deleted for good, its stored PDF is deleted too.
+* New in AMK Studio: Orders & payments. Orders with All / Paid / Refunded / Failed / Cancelled filters and search (name, email or order number). An order shows what was bought, the customer (with a link to their student page) and its notes. Refund in full or in part through the WooCommerce refund API: when the payment method supports it (Stripe, PayPal) the money goes back automatically, otherwise Studio records the refund and says the money must be sent back by hand. A full refund can give a masterclass place back. Refunds ask first and are noted on the order with who made them. "Resend receipt" emails the order details again; private notes are for staff only.
+* Subscriptions (WP Swings): Active, On hold, Failed renewal and Cancelled, with the member, plan, price, start and next payment. A failed renewal shows the failed order and "Send payment reminder", which emails the member a secure "Pay now" link to that order (once every 10 minutes at most) and records when it was sent. Studio explains that the free subscriptions plugin does not retry failed payments by itself. Home "Needs your attention" and the Orders badge show failed membership payments.
+* Membership plans: name, price, how often members pay (every month, every term or every year) and what it includes. A price change applies to new members only; Studio warns how many people already pay and keep their price. The plan the website's "Join" buttons sell can't be switched off. Add a plan (e.g. termly or annual).
+* Discount codes (WooCommerce coupons): a percentage or an amount off, last day, number of uses and the products, plans or masterclasses it works on; edit, and delete with Undo. Codes are shown in capitals and work in any letter case.
+* Payment connections: Stripe and PayPal status (connected, test mode), "Connect" buttons that open the official setup screens (administrators only; Site Managers are told to ask the administrator), and links to payments, fees and payouts in the Stripe and PayPal dashboards. The membership renewals card shows which plugin takes renewals and whether PayPal renewals are connected.
+* Site Managers are now also sent to Studio from Products, Add product, Coupons and Orders (and from editing a product, coupon or order).
+* Fix: Studio Home "Sales this month" and "Recent activity" no longer count WooCommerce refunds as orders (Home stopped with an error once a refund existed).
+* Fix: in the lesson editor, a video length typed while the link was still saving is no longer cleared (it could be lost on a slow host; since 2.0.0).
+* REST API amk/v1: new routes for resources, orders, refunds, receipts, notes, subscriptions, reminders, plans, coupons and payments, all needing the shop manager capability (manage_woocommerce) plus the usual logged-in check, REST nonce, rate limits and field-level errors.
+* Tests: new server tests tests/server/studio-shop.php (who may use every shop route; resource checks and the wizard → purchasable product; file and picture checks; replace keeps the download id; part and full refunds, downloads stop after a refund, stock back, refunds through a gateway; receipt and notes; failed renewals and reminders; plan prices for new members only; discount code checks and the code in a real basket; payment links; Site Manager redirects) and a Resources / Orders workflow in tests/browser/studio.js (wizard → product on the website → basket, discount code made in Studio → checkout total, refund in the order screen, payment reminder, plan price warning) at 1440 px, 390 px and iPhone 15. tests/fixtures/amk-test-mail.php can allow the cheque payment method for a test checkout.
 
 = 2.2.0 =
 * New: lesson quizzes. Up to 10 multiple-choice questions per lesson (2 to 4 answers each, one correct, an optional explanation), a pass mark (empty = AMK Settings → Learning, 70% unless changed), a number of tries (0 = no limit) and "Must pass to complete". Students find the quiz in a "Quiz" tab on the lesson page. Answers are marked on the server: the correct answers and explanations are never in the page before an attempt, and they show only once the quiz is passed or no tries are left. Scores are kept in a new table {prefix}amk_quiz (best score, every attempt), submissions are rate-limited, and passing a "must pass" quiz completes the lesson (together with the watch-time rule). Without JavaScript the quiz still works as a normal form.

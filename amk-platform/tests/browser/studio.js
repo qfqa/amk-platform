@@ -230,14 +230,37 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await link.fill( 'https://stream.mux.com/abc123.m3u8' );
 	await page.waitForFunction( () => /Mux/.test( ( document.querySelector( '.st-editor .st-field__error' ) || {} ).textContent || '' ), null, { timeout: 8000 } ).catch( () => {} );
 	ok( /Mux videos are not connected/.test( await page.locator( '.st-editor .st-field__error' ).innerText().catch( () => '' ) ), 'Video: a Mux link says Mux is not connected yet' );
+	// A slow host: the link is still saving while the length is typed. The typed length must not be lost.
+	const lessonSave = ( u ) => /amk\/v1\/lessons\/\d+(\?|&|$)/.test( decodeURIComponent( u.toString() ) );
+	let slowOpen = 0;
+	const slowSave = async ( route ) => {
+		slowOpen++;
+		if ( 'POST' === route.request().method() ) {
+			await new Promise( ( r ) => setTimeout( r, 2500 ) );
+		}
+		await route.continue().catch( () => {} );
+		slowOpen--;
+	};
+	await page.route( lessonSave, slowSave );
 	await link.fill( 'https://drive.google.com/file/d/1StudioTestDriveVideo0000000000001/view?usp=sharing' );
 	await page.waitForSelector( '.st-detect__ok', { timeout: 8000 } ).catch( () => {} );
 	ok( /Google Drive video recognised/.test( await page.locator( '.st-detect__ok' ).innerText().catch( () => '' ) ), 'Video: a Google Drive link is recognised live' );
 	ok( await page.locator( '.st-hms' ).isVisible(), 'Video: Drive asks for the length (hours, minutes, seconds)' );
+	const sawSaving = await page.waitForFunction( () => 'Saving…' === ( document.querySelector( '.st-savestate' ) || {} ).textContent, null, { timeout: 8000 } ).then( () => true ).catch( () => false );
+	await page.locator( '.st-hms input' ).nth( 1 ).fill( '12' );
+	await page.locator( '.st-hms input' ).nth( 2 ).fill( '30' );
+	const stillSaving = 'Saving…' === await page.locator( '.st-savestate' ).innerText().catch( () => '' );
+	await page.waitForFunction( () => 'Saving…' !== ( document.querySelector( '.st-savestate' ) || {} ).textContent, null, { timeout: 10000 } ).catch( () => {} );
+	const kept = [ await page.locator( '.st-hms input' ).nth( 1 ).inputValue(), await page.locator( '.st-hms input' ).nth( 2 ).inputValue() ].join( ':' );
+	ok( sawSaving && stillSaving && '12:30' === kept, 'Video: a length typed while the link is still saving is kept' + ( '12:30' === kept && sawSaving && stillSaving ? '' : ' (saw saving: ' + sawSaving + ', typed during it: ' + stillSaving + ', fields after: ' + kept + ')' ) );
+	await saved( page );
+	for ( let i = 0; slowOpen > 0 && i < 50; i++ ) {
+		await page.waitForTimeout( 200 );
+	}
+	await page.unroute( lessonSave, slowSave );
 	await page.locator( '.st-hms input' ).nth( 1 ).fill( '75' );
 	ok( /up to 59/.test( await page.locator( '.st-length .st-field__error' ).innerText().catch( () => '' ) ), 'Video: 75 minutes is flagged as you type' );
 	await page.locator( '.st-hms input' ).nth( 1 ).fill( '12' );
-	await page.locator( '.st-hms input' ).nth( 2 ).fill( '30' );
 	ok( await saved( page ), 'Video: link and length save by themselves' );
 	ok( 'drive|750|manual' === wp( `echo AMK_Video::provider( ${ lessonIds[ 0 ] } ) . '|' . AMK_Watch::duration( ${ lessonIds[ 0 ] } ) . '|' . AMK_Watch::duration_source( ${ lessonIds[ 0 ] } );` ), '… server: Google Drive video, length 12:30 typed by hand' );
 	await shot( page, 'desktop-1440-lesson-video' );
@@ -333,9 +356,9 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	ok( 'draft' === wp( `echo get_post_status( ${ courseId } );` ) && 'draft' === wp( `echo get_post_status( ${ lessonIds[ 2 ] } );` ), 'Undo: course and lessons are back' );
 
 	// A section that is not built yet.
-	await page.goto( STUDIO + '#/resources' );
+	await page.goto( STUDIO + '#/website' );
 	await page.waitForSelector( '.st-soon' );
-	ok( /Coming to Studio soon/.test( await page.locator( '.st-soon' ).innerText() ) && await page.locator( '.st-soon a[href*="wp-admin"]' ).count() === 1, 'Resources (not built yet): "Coming to Studio soon" with the classic screen' );
+	ok( /Coming to Studio soon/.test( await page.locator( '.st-soon' ).innerText() ) && await page.locator( '.st-soon a[href*="wp-admin"]' ).count() === 1, 'Website content (not built yet): "Coming to Studio soon" with the classic screen' );
 
 	/* ---------------- Students and Messages (2.1.0) ---------------- */
 	console.log( '\nStudents and Messages (2.1.0)' );
@@ -427,7 +450,9 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await shot( page, 'desktop-1440-confirm-remove-access' );
 	await page.click( '.st-modal button:has-text("Remove access")' );
 	ok( await waitToast( page, /Access removed/ ) && 'no' === wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ), '… then removes it' );
-	ok( await undoLast( page ) && 'yes' === wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ) && until === wp( `echo get_user_meta( ${ kid }, 'amk_manual_end', true );` ), '… and Undo gives it back with the same end date' );
+	const accUndo = await undoLast( page );
+	const accBack = wp( `echo AMK_Access::is_student( ${ kid } ) ? 'yes' : 'no';` ) + '|' + wp( `echo get_user_meta( ${ kid }, 'amk_manual_end', true );` );
+	ok( accUndo && 'yes|' + until === accBack, '… and Undo gives it back with the same end date' + ( accUndo && 'yes|' + until === accBack ? '' : ' (undone: ' + accUndo + ', now: ' + accBack + ', expected end: ' + until + ')' ) );
 	const kctx = await browser.newContext();
 	const kp = await login( kctx, 'st2kid' + tag, kidPass, false );
 	await kp.goto( wp( `echo get_permalink( amk_page_id( 'dashboard' ) );` ) );
@@ -597,14 +622,16 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 		}
 		await li.locator( '.st-quiza input.st-input' ).nth( 1 ).fill( b );
 		if ( 0 === i ) {
-			ok( /choose the correct answer/i.test( await li.innerText() ), 'Quiz step: a question without a correct answer is flagged' );
+			const flagged = await li.locator( 'text=/choose the correct answer/i' ).waitFor( { timeout: 3000 } ).then( () => true ).catch( () => false );
+			ok( flagged, 'Quiz step: a question without a correct answer is flagged' + ( flagged ? '' : ' (shows: ' + ( await li.innerText().catch( () => '' ) ).replace( /\s+/g, ' ' ).slice( 0, 300 ) + ' | quiz step text: ' + ( await page.locator( '.st-editor' ).innerText().catch( () => '' ) ).replace( /\s+/g, ' ' ).slice( 0, 300 ) + ')' ) );
 		}
 		await li.locator( 'input[type=radio]' ).nth( 0 ).check();
 		await li.locator( 'textarea' ).nth( 1 ).fill( 'Explanation ' + ( i + 1 ) + ' ' + t3 );
 	}
 	await lab( page, 'Tries' ).fill( '2' );
 	await page.locator( '.st-toggle', { hasText: 'Must pass to complete' } ).click();
-	ok( await saved( page ), 'Quiz step: saves by itself ("All changes saved")' );
+	const qSaved = await saved( page );
+	ok( qSaved, 'Quiz step: saves by itself ("All changes saved")' + ( qSaved ? '' : ' (shows: ' + await page.locator( '.st-savestate' ).innerText().catch( () => '' ) + ')' ) );
 	await page.waitForTimeout( 600 );
 	await saved( page );
 	ok( '2|2|1' === wp( `$z = AMK_Quiz::get( ${ qLesson } ); echo count( $z['questions'] ) . '|' . $z['tries'] . '|' . (int) $z['must_pass'];` ), '… server: 2 questions, 2 tries, must pass to complete' );
@@ -785,6 +812,218 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	const p3small = await smallTargets( page );
 	ok( 0 === p3small.length, 'Register: every button and link is at least 44 px' + ( p3small.length ? ' (' + p3small.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
 	const p3cleanup = `require_once ABSPATH . 'wp-admin/includes/user.php'; foreach ( array( ${ kidA }, ${ kidB }, ${ parA } ) as $u ) { wp_delete_user( $u ); } foreach ( array( ${ qLesson }, ${ qCourse }, ${ gid || 0 }, ${ mcId || 0 } ) as $p ) { if ( $p ) { $pid = (int) get_post_meta( $p, '_amk_product_id', true ); wp_delete_post( $p, true ); if ( $pid ) { wp_delete_post( $pid, true ); } } } foreach ( get_posts( array( 'post_type' => AMK_Announcements::PT, 'post_status' => 'any', 'numberposts' => -1, 's' => '${ t3 }', 'fields' => 'ids' ) ) as $p ) { wp_delete_post( $p, true ); } delete_option( AMK_Attendance::BREAKS ); $s = unserialize( base64_decode( '${ p3Settings }' ), array( 'allowed_classes' => false ) ); update_option( AMK_Settings::OPTION, is_array( $s ) ? $s : array() );`;
+	/* ---------------- Resources, Orders & payments (2.3.0) ---------------- */
+	console.log( '\nResources, Orders & payments (2.3.0)' );
+	resetRate();
+	const t4 = Date.now().toString( 36 );
+	const r4Title = 'P4 Browser Pack ' + t4;
+	const p4Dir = fs.mkdtempSync( path.join( os.tmpdir(), 'amk-st4-' ) );
+	const cover = path.join( p4Dir, 'cover.png' );
+	fs.writeFileSync( cover, Buffer.from( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64' ) );
+	const notes = path.join( p4Dir, 'notes.txt' );
+	fs.writeFileSync( notes, 'Not a PDF' );
+	const p4Backup = wp( `echo base64_encode( serialize( get_option( 'woocommerce_cheque_settings', false ) ) );` );
+	const p4Wps = 'wps' === wp( `echo AMK_Subscriptions::driver()->id();` );
+	let r4Id = 0;
+	let p4Order = 0;
+	let p4Coupon = 0;
+	let p4Sub = [ 0, 0, 0 ];
+
+	// Upload wizard → WooCommerce product.
+	await page.goto( STUDIO + '#/resources' );
+	await page.waitForSelector( '.st-rgrid, .st-page .st-empty' );
+	await shot( page, 'desktop-1440-resources' );
+	await page.locator( 'a.st-btn:has-text("Upload a resource")' ).first().click();
+	await page.waitForSelector( '.st-wizard' );
+	await page.click( 'button:has-text("Next →")' );
+	ok( /title/i.test( await page.locator( '.st-field__error' ).first().innerText().catch( () => '' ) ), 'Upload wizard: asks for a title first' );
+	await lab( page, 'Title' ).fill( r4Title );
+	await lab( page, 'Short description' ).fill( 'Ten model answers with examiner notes.' );
+	await page.click( 'button:has-text("Next →")' );
+	await page.click( '.st-choice:has-text("Literature Paper 2")' );
+	await page.click( 'button:has-text("Next →")' );
+	await page.click( '.st-choice:has-text("Premium")' );
+	await lab( page, 'Price (£)' ).fill( '2.75' );
+	await page.click( 'button:has-text("Next →")' );
+	await page.setInputFiles( '.st-wizard input[type=file]', notes );
+	ok( /Choose a PDF/.test( await page.locator( '.st-field__error' ).first().innerText().catch( () => '' ) ), 'Upload wizard: a text file is refused ("Choose a PDF file")' );
+	await page.setInputFiles( '.st-wizard input[type=file]', pdf() );
+	await page.click( 'button:has-text("Next →")' );
+	await page.setInputFiles( '.st-wizard input[type=file]', cover );
+	await page.waitForSelector( '.st-rcover img' );
+	await shot( page, 'desktop-1440-resource-wizard' );
+	await page.click( 'button:has-text("Next →")' );
+	ok( /Literature Paper 2/.test( await page.locator( '.st-summary' ).innerText().catch( () => '' ) ) && /£2\.75/.test( await page.locator( '.st-summary' ).innerText().catch( () => '' ) ), 'Upload wizard: the last step sums it up (category, £2.75)' );
+	await shot( page, 'desktop-1440-resource-wizard-publish' );
+	await page.click( '.st-wizard button.st-btn--gold' );
+	await page.waitForSelector( '.st-reditor', { timeout: 30000 } ).catch( () => {} );
+	r4Id = parseInt( ( page.url().match( /#\/resources\/(\d+)/ ) || [ 0, 0 ] )[ 1 ], 10 );
+	ok( r4Id > 0 && await waitToast( page, /is on the website/ ), 'Upload wizard: publishes and opens the new resource' );
+	ok( 'yes' === wp( `$p = wc_get_product( ${ r4Id } ); echo $p && 'publish' === $p->get_status() && $p->is_purchasable() && $p->is_downloadable() && '2.75' === $p->get_price() && has_term( 'literature-paper-2', 'product_cat', ${ r4Id } ) && $p->get_image_id() ? 'yes' : 'no';` ), '… server: a published, purchasable, downloadable WooCommerce product at £2.75 in Literature Paper 2, with its cover' );
+	await closeToasts( page );
+	await lab( page, 'Downloads per buyer' ).fill( '5' );
+	await page.click( 'button:has-text("Save changes")' );
+	ok( await waitToast( page, /^Resource saved/ ) && '5' === wp( `echo wc_get_product( ${ r4Id } )->get_download_limit();` ), 'Resource editor: download limit saved (5 per buyer)' );
+	await closeToasts( page );
+	await shot( page, 'desktop-1440-resource-editor' );
+	const r4small = await smallTargets( page );
+	ok( 0 === r4small.length, 'Resource editor: every button and link is at least 44 px' + ( r4small.length ? ' (' + r4small.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
+	await page.click( 'button:has-text("Delete resource")' );
+	await page.click( '[role=alertdialog] button.st-btn--danger' );
+	ok( await waitToast( page, /deleted\./ ) && 'trash' === wp( `echo get_post_status( ${ r4Id } );` ), 'Delete resource: asks first, then it goes to the bin' );
+	ok( await undoLast( page ) && 'publish' === wp( `echo get_post_status( ${ r4Id } );` ), 'Undo: the resource is back on the website' );
+	await page.goto( STUDIO + '#/resources' );
+	await page.waitForSelector( '.st-rcard' );
+	ok( await page.locator( '.st-rcard', { hasText: r4Title } ).count() === 1, 'Resources grid lists it' );
+
+	// A student finds it on the website and puts it in the basket (an empty basket to start with).
+	wp( `global $wpdb; $u = get_user_by( 'login', '${ ENV.AMK_STUDENT_USER }' ); if ( $u ) { delete_user_meta( $u->ID, '_woocommerce_persistent_cart_' . get_current_blog_id() ); $wpdb->delete( $wpdb->prefix . 'woocommerce_sessions', array( 'session_key' => (string) $u->ID ) ); }` );
+	const bctx = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
+	const bp = await login( bctx, ENV.AMK_STUDENT_USER, ENV.AMK_STUDENT_PASS, false );
+	const resPage = wp( `echo amk_page_url( 'resources' );` );
+	const cartUrl = wp( 'echo wc_get_cart_url();' );
+	await bp.goto( resPage );
+	ok( ( await bp.content() ).includes( r4Title ), 'The new resource is on the website\'s Resources page' );
+	await bp.goto( BASE + '/?add-to-cart=' + r4Id );
+	await bp.goto( cartUrl );
+	ok( /£2\.75/.test( await bp.locator( '.order-total' ).innerText().catch( () => '' ) ) && ( await bp.content() ).includes( r4Title ), 'Basket: the resource can be bought (£2.75)' );
+
+	// Discount code made in Studio.
+	await page.goto( STUDIO + '#/orders/coupons' );
+	await page.waitForSelector( '.st-codes, .st-page .st-empty' );
+	await page.click( 'button:has-text("New discount code")' );
+	await lab( page, 'Code' ).fill( 'p4b' + t4 );
+	const code = ( 'p4b' + t4 ).toUpperCase();
+	ok( code === await lab( page, 'Code' ).inputValue(), 'Discount code: typed in capitals' );
+	await lab( page, 'Percentage off (%)' ).fill( '20' );
+	await page.locator( '.st-check', { hasText: r4Title } ).locator( 'input' ).check();
+	await shot( page, 'desktop-1440-coupon-form' );
+	const csmall = await smallTargets( page );
+	ok( 0 === csmall.length, 'Discount code form: every button and link is at least 44 px' + ( csmall.length ? ' (' + csmall.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
+	await page.click( 'button:has-text("Create code")' );
+	ok( await waitToast( page, /is ready to use at checkout/ ), 'Discount code: created ("ready to use at checkout")' );
+	p4Coupon = parseInt( wp( `echo wc_get_coupon_id_by_code( '${ code }' );` ), 10 );
+	ok( p4Coupon > 0 && 'percent|20|' + r4Id === wp( `$c = new WC_Coupon( ${ p4Coupon } ); echo $c->get_discount_type() . '|' . (float) $c->get_amount() . '|' . implode( ',', $c->get_product_ids() );` ), '… server: a WooCommerce coupon, 20% off this resource only' );
+	await closeToasts( page );
+	await shot( page, 'desktop-1440-coupons' );
+
+	// It works at checkout (paid by cheque on the test site).
+	await bp.goto( cartUrl );
+	await bp.fill( '#coupon_code', code.toLowerCase() );
+	await bp.click( 'button[name=apply_coupon]' );
+	await bp.waitForFunction( () => /£2\.20/.test( ( document.querySelector( '.order-total' ) || {} ).textContent || '' ), null, { timeout: 15000 } ).catch( () => {} );
+	ok( /£2\.20/.test( await bp.locator( '.order-total' ).innerText().catch( () => '' ) ), 'Basket: the code takes 20% off (£2.75 → £2.20)' );
+	wp( `$c = (array) get_option( 'woocommerce_cheque_settings', array() ); $c['enabled'] = 'yes'; update_option( 'woocommerce_cheque_settings', $c ); update_option( 'amk_test_offline_payments', 1 );` );
+	await bp.goto( wp( 'echo wc_get_checkout_url();' ) );
+	await bp.waitForSelector( '#billing_first_name' );
+	await bp.fill( '#billing_first_name', 'Sam' );
+	await bp.fill( '#billing_last_name', 'Checkout' + t4 );
+	await bp.fill( '#billing_postcode', 'SW1A 1AA' );
+	await bp.waitForFunction( () => /£2\.20/.test( ( document.querySelector( '.order-total' ) || {} ).textContent || '' ), null, { timeout: 15000 } ).catch( () => {} );
+	ok( /£2\.20/.test( await bp.locator( '.order-total' ).innerText().catch( () => '' ) ), 'Checkout: total £2.20 with the code' );
+	await bp.waitForSelector( '#payment_method_cheque', { state: 'attached', timeout: 15000 } ).catch( () => {} );
+	if ( await bp.locator( '#payment_method_cheque' ).isVisible() ) {
+		await bp.check( '#payment_method_cheque' );
+	}
+	if ( await bp.locator( '#terms' ).count() ) {
+		await bp.check( '#terms' );
+	}
+	await Promise.all( [ bp.waitForURL( /order-received/, { timeout: 30000 } ).catch( () => {} ), bp.click( '#place_order' ) ] );
+	p4Order = parseInt( ( bp.url().match( /order-received\/(\d+)/ ) || [ 0, 0 ] )[ 1 ], 10 );
+	ok( p4Order > 0 && '2.20|' + code.toLowerCase() === wp( `$o = wc_get_order( ${ p4Order } ); echo $o ? wc_format_decimal( $o->get_total(), 2 ) . '|' . implode( ',', $o->get_coupon_codes() ) : '';` ), 'Checkout: order placed for £2.20 with the code used' );
+	await bctx.close();
+	wp( `update_option( 'amk_test_offline_payments', 0 ); $o = wc_get_order( ${ p4Order } ); if ( $o ) { $o->payment_complete(); }` );
+
+	// The order in Studio: receipt, note, part refund, full refund.
+	resetRate();
+	wp( `delete_option( 'amk_test_mail_log' );` );
+	await page.goto( STUDIO + '#/orders' );
+	await page.waitForSelector( '.st-olist' );
+	await shot( page, 'desktop-1440-orders' );
+	await page.locator( '.st-orow', { hasText: '#' + p4Order } ).first().click();
+	await page.waitForSelector( '.st-odetail' );
+	ok( ( await page.locator( '.st-odetail' ).innerText() ).includes( r4Title ) && /£2\.20/.test( await page.locator( '.st-otable' ).innerText() ), 'Order detail: shows the item and the £2.20 total' );
+	await page.click( 'button:has-text("Resend receipt")' );
+	ok( await waitToast( page, /^Receipt emailed to/ ) && 'yes' === wp( `foreach ( (array) get_option( 'amk_test_mail_log', array() ) as $m ) { if ( false !== strpos( implode( ',', (array) $m['to'] ), '@' ) && false !== strpos( $m['subject'], '${ p4Order }' ) ) { echo 'yes'; return; } } echo 'no';` ), 'Resend receipt: the order email is sent again' );
+	await lab( page, 'Add a private note' ).fill( 'Checked the cheque ' + t4 );
+	await page.click( 'button:has-text("Add note")' );
+	ok( await waitToast( page, /^Note added/ ) && ( await page.locator( '.st-notes' ).innerText() ).includes( 'Checked the cheque ' + t4 ), 'Private note: added and listed' );
+	await closeToasts( page );
+	await page.click( '.st-choice:has-text("Part refund")' );
+	await lab( page, 'Amount (£)' ).fill( '5' );
+	await page.click( 'section[aria-label="Refund"] button.st-btn--danger' );
+	ok( /up to £2\.20/i.test( await page.locator( 'section[aria-label="Refund"] .st-field__error' ).first().innerText().catch( () => '' ) ), 'Part refund: more than was paid is refused before anything is sent' );
+	await lab( page, 'Amount (£)' ).fill( '1' );
+	await lab( page, 'Reason' ).fill( 'Wrong paper' );
+	await page.click( 'section[aria-label="Refund"] button.st-btn--danger' );
+	await page.waitForSelector( '[role=alertdialog]' );
+	ok( /Refund £1 to/.test( await page.locator( '[role=alertdialog]' ).innerText() ) && /can't be undone/.test( await page.locator( '[role=alertdialog]' ).innerText() ), 'Refund: asks first (it can\'t be undone)' );
+	await shot( page, 'desktop-1440-confirm-refund' );
+	await page.click( '[role=alertdialog] button:has-text("Refund £1")' );
+	ok( await waitToast( page, /Refund of £1 recorded/ ) && '1.00|completed' === wp( `$o = wc_get_order( ${ p4Order } ); echo wc_format_decimal( $o->get_total_refunded(), 2 ) . '|' . $o->get_status();` ), 'Part refund of £1: recorded through WooCommerce (cheque: the money is sent back by hand)' );
+	await page.waitForSelector( 'section[aria-label="Refunds"]' );
+	ok( /Part refunded/.test( await page.locator( '.st-ohead' ).innerText().catch( () => '' ) ) && /Wrong paper/.test( await page.locator( 'section[aria-label="Refunds"]' ).innerText() ), '… the order shows "Part refunded" and the refund with its reason' );
+	await closeToasts( page );
+	await page.evaluate( () => document.querySelector( '.st-ohead' ).scrollIntoView( { block: 'start' } ) );
+	await shot( page, 'desktop-1440-order' );
+	const osmall = await smallTargets( page );
+	ok( 0 === osmall.length, 'Order detail: every button and link is at least 44 px' + ( osmall.length ? ' (' + osmall.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
+	await page.click( '.st-choice:has-text("Full refund")' );
+	await page.click( 'section[aria-label="Refund"] button.st-btn--danger' );
+	await page.click( '[role=alertdialog] button:has-text("Refund £1.20")' );
+	ok( await waitToast( page, /Refund of £1\.20 recorded/ ) && 'refunded' === wp( `echo wc_get_order( ${ p4Order } )->get_status();` ), 'Full refund of the rest (£1.20): the order is Refunded' );
+	ok( /refunded in full/.test( await page.locator( '.st-odetail' ).innerText() ), '… and Studio says it has been refunded in full' );
+
+	// Failed membership payment → reminder.
+	if ( p4Wps ) {
+		p4Sub = wp( `$u = wp_insert_user( array( 'user_login' => 'p4mem${ t4 }', 'user_email' => 'p4mem${ t4 }@example.test', 'user_pass' => wp_generate_password( 16 ), 'role' => 'amk_free', 'first_name' => 'Mo', 'last_name' => 'Member' ) ); $mp = AMK_Subscriptions::membership_product_id(); $s = new WPS_Subscription(); $s->set_customer_id( $u ); $s->save(); $sid = $s->get_id(); foreach ( array( 'wps_customer_id' => $u, 'product_id' => $mp, 'product_name' => get_the_title( $mp ), 'wps_subscription_status' => 'on-hold', 'wps_recurring_total' => wc_get_product( $mp )->get_regular_price(), 'wps_sfw_subscription_number' => 1, 'wps_sfw_subscription_interval' => 'month', 'wps_schedule_start' => time() - 40 * DAY_IN_SECONDS, 'wps_next_payment_date' => time() + 20 * DAY_IN_SECONDS ) as $k => $v ) { wps_sfw_update_meta_data( $sid, $k, $v ); } $o = wc_create_order( array( 'customer_id' => $u ) ); $o->add_product( wc_get_product( $mp ), 1 ); $o->set_billing_first_name( 'Mo' ); $o->set_billing_email( 'p4mem${ t4 }@example.test' ); $o->calculate_totals(); $o->update_meta_data( 'wps_sfw_renewal_order', 'yes' ); $o->update_meta_data( 'wps_sfw_subscription', $sid ); $o->set_status( 'failed' ); $o->save(); wps_sfw_update_meta_data( $sid, 'wps_wsp_last_renewal_order_id', $o->get_id() ); echo $u . ',' . $sid . ',' . $o->get_id();` ).split( ',' ).map( Number );
+		await page.goto( STUDIO + '#/home' );
+		await page.waitForSelector( '.st-home__attention' );
+		ok( await page.waitForSelector( '.st-attn a[href="#/orders/subscriptions/failed"]', { timeout: 10000 } ).then( () => true ).catch( () => false ) && /membership payment failed/.test( await page.locator( '.st-attn' ).innerText() ), 'Home: a "membership payment failed" item that opens Failed renewals' );
+		await page.goto( STUDIO + '#/orders' );
+		await page.waitForSelector( '.st-olist, .st-page .st-empty' );
+		ok( await page.locator( 'a:has-text("Send payment reminders")' ).count() === 1, 'Orders: a banner about failed membership payments' );
+		await page.click( 'a:has-text("Send payment reminders")' );
+		await page.waitForSelector( '.st-srow' );
+		const srow = page.locator( '.st-srow', { hasText: 'p4mem' + t4 } );
+		ok( await srow.count() === 1 && /Failed renewal|failed/i.test( await srow.innerText() ), 'Subscriptions → Failed renewal lists the member' );
+		ok( /tried again|not tried again|retr/i.test( await page.locator( '.st-page' ).innerText() ), 'Failed renewals say when (or whether) the payment is tried again' );
+		wp( `delete_option( 'amk_test_mail_log' );` );
+		await srow.locator( 'button:has-text("Send payment reminder")' ).click();
+		ok( await waitToast( page, /^Payment reminder emailed to/ ) && mailTo( 'p4mem' + t4 + '@example.test' ), 'Send payment reminder: the member gets an email' );
+		ok( '' !== wp( `echo wps_sfw_get_meta_data( ${ p4Sub[ 1 ] }, '_amk_reminded', true );` ), '… and Studio records when it was sent' );
+		await closeToasts( page );
+		await shot( page, 'desktop-1440-subscriptions' );
+		// Plans: changing the price warns about existing members.
+		await page.goto( STUDIO + '#/orders/plans' );
+		await page.waitForSelector( '.st-plan' );
+		const main = page.locator( 'form.st-plan' ).first();
+		const oldPrice = await main.getByLabel( /^Price/ ).inputValue();
+		await main.getByLabel( /^Price/ ).fill( String( parseFloat( oldPrice ) + 1 ) );
+		await main.locator( 'button[type=submit]' ).click();
+		await page.waitForSelector( '[role=alertdialog]' );
+		ok( /already pay/.test( await page.locator( '[role=alertdialog]' ).innerText() ), 'Plans: changing the price warns that existing members keep their price' );
+		await shot( page, 'desktop-1440-confirm-plan-price' );
+		await page.click( '[role=alertdialog] button:has-text("Cancel")' );
+		ok( parseFloat( oldPrice ) === parseFloat( wp( `echo wc_get_product( AMK_Subscriptions::membership_product_id() )->get_regular_price();` ) ), '… Cancel changes nothing' );
+		await main.getByLabel( /^Price/ ).fill( oldPrice );
+		await shot( page, 'desktop-1440-plans' );
+	}
+	await page.goto( STUDIO + '#/orders/payments' );
+	await page.waitForSelector( '.st-pays' );
+	ok( /Only the website administrator can connect/.test( await page.locator( '.st-page' ).innerText() ) && await page.locator( 'a:has-text("Connect Stripe")' ).count() === 0, 'Payments: the Site Manager sees the status, and is told the administrator connects accounts' );
+	ok( await page.locator( 'a[href^="https://dashboard.stripe.com/"]' ).count() >= 1 && await page.locator( 'a[href^="https://www.paypal.com/"]' ).count() >= 1, 'Payments: payouts and fees link to the Stripe and PayPal dashboards' );
+	await shot( page, 'desktop-1440-payments' );
+	for ( const [ hash, re ] of [ [ 'resources', /Resources/ ], [ 'resources/new', /Upload a resource/ ], [ 'orders', /Orders/ ], [ 'orders/' + p4Order, /refunds, receipts and notes/ ], [ 'orders/coupons', /Discount codes/ ], [ 'orders/payments', /Payment connections/ ] ] ) {
+		await page.goto( STUDIO + '#/' + hash );
+		await page.waitForSelector( '.st-help-btn' );
+		await page.waitForTimeout( 300 );
+		await page.click( '.st-help-btn' );
+		ok( re.test( await page.locator( '.st-help h2' ).innerText() ), 'The "?" on ' + hash.replace( /\/\d+$/, '' ) + ' opens its guide (' + await page.locator( '.st-help h2' ).innerText() + ')' );
+		await closeHelp( page );
+	}
+	const p4cleanup = `foreach ( array( ${ p4Order }, ${ p4Sub[ 2 ] } ) as $i ) { $o = $i ? wc_get_order( $i ) : null; if ( $o ) { foreach ( $o->get_refunds() as $r ) { $r->delete( true ); } $o->delete( true ); } } if ( ${ p4Sub[ 1 ] } ) { $s = wc_get_order( ${ p4Sub[ 1 ] } ); if ( $s ) { $s->delete( true ); } } if ( ${ p4Sub[ 0 ] } ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( ${ p4Sub[ 0 ] } ); } if ( ${ p4Coupon } ) { wp_delete_post( ${ p4Coupon }, true ); } if ( ${ r4Id } ) { $img = get_post_thumbnail_id( ${ r4Id } ); wp_delete_post( ${ r4Id }, true ); if ( $img ) { wp_delete_attachment( $img, true ); } } delete_option( 'amk_test_offline_payments' ); $b = unserialize( base64_decode( '${ p4Backup }' ), array( 'allowed_classes' => false ) ); if ( false === $b ) { delete_option( 'woocommerce_cheque_settings' ); } else { update_option( 'woocommerce_cheque_settings', $b ); }`;
+
 	await page.goto( STUDIO + '#/help' );
 	await page.waitForSelector( '.st-grid-cards' );
 	ok( await page.locator( '.st-grid-cards .st-card' ).count() >= 3, 'Help centre lists the guides' );
@@ -906,6 +1145,15 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 			[ 'classes/timetable', '.st-ttable, .st-page .st-empty', 'timetable' ],
 			[ 'announcements', 'form[aria-label="Write an announcement"]', 'announcements' ],
 			[ 'students/' + kidA + '/progress', '.st-psum', 'student-progress-quiz-attendance' ],
+			[ 'resources', '.st-rgrid', 'resources' ],
+			[ 'resources/new', '.st-wizard', 'resource-wizard' ],
+			[ 'resources/' + r4Id, '.st-reditor', 'resource-editor' ],
+			[ 'orders', '.st-olist', 'orders' ],
+			[ 'orders/' + p4Order, '.st-odetail', 'order' ],
+			[ 'orders/subscriptions', '.st-slist, .st-page .st-empty', 'subscriptions' ],
+			[ 'orders/plans', '.st-plans', 'plans' ],
+			[ 'orders/coupons', '.st-codes, .st-page .st-empty', 'coupons' ],
+			[ 'orders/payments', '.st-pays', 'payments' ],
 		] ) {
 			await pp.goto( STUDIO + '#/' + hash );
 			await pp.waitForSelector( sel, { timeout: 15000 } ).catch( () => {} );
@@ -913,7 +1161,7 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 			const side = await sideways( pp );
 			ok( side <= 0, label + ': ' + name + ' has no sideways scrolling' + ( side > 0 ? ' (' + side + ' px)' : '' ) );
 			await shot( pp, label + '-' + name );
-			if ( 'register' === name || 'announcements' === name ) {
+			if ( [ 'register', 'announcements', 'order', 'resource-editor', 'coupons' ].includes( name ) ) {
 				const s3 = await smallTargets( pp );
 				ok( 0 === s3.length, label + ': ' + name + ' buttons are at least 44 px' + ( s3.length ? ' (' + s3.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
 			}
@@ -947,6 +1195,7 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	// Clean up.
 	wp( `foreach ( AMK_LMS::lesson_ids( ${ courseId }, false ) as $l ) { wp_delete_post( $l, true ); } wp_delete_post( ${ courseId }, true );` );
 	wp( p3cleanup );
+	wp( p4cleanup );
 	await browser.close();
 	console.log( '\n' + pass + ' of ' + ( pass + fails.length ) + ' checks passed.' );
 	if ( fails.length ) {

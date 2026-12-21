@@ -90,8 +90,8 @@ class AMK_Studio {
 			'courses'       => array( __( 'Courses & videos', 'amk-platform' ), 'manage_amk_learning', true, admin_url( 'edit.php?post_type=amk_course' ) ),
 			'students'      => array( __( 'Students', 'amk-platform' ), 'manage_amk_students', true, admin_url( 'admin.php?page=amk-students' ) ),
 			'classes'       => array( __( 'Classes & attendance', 'amk-platform' ), 'manage_amk_classes', true, admin_url( 'edit.php?post_type=amk_class_group' ) ),
-			'resources'     => array( __( 'Resources', 'amk-platform' ), 'manage_woocommerce', false, admin_url( 'edit.php?post_type=product' ) ),
-			'orders'        => array( __( 'Orders & payments', 'amk-platform' ), 'manage_woocommerce', false, admin_url( 'edit.php?post_type=shop_order' ) ),
+			'resources'     => array( __( 'Resources', 'amk-platform' ), 'manage_woocommerce', true, admin_url( 'edit.php?post_type=product' ) ),
+			'orders'        => array( __( 'Orders & payments', 'amk-platform' ), 'manage_woocommerce', true, admin_url( 'edit.php?post_type=shop_order' ) ),
 			'messages'      => array( __( 'Messages', 'amk-platform' ), 'manage_amk_inbox', true, admin_url( 'edit.php?post_type=amk_enquiry' ) ),
 			'announcements' => array( __( 'Announcements', 'amk-platform' ), 'manage_amk_students', true, '' ),
 			'website'       => array( __( 'Website content', 'amk-platform' ), 'manage_amk_content', false, admin_url( 'edit.php?post_type=amk_faq' ) ),
@@ -198,7 +198,7 @@ class AMK_Studio {
 		$base = AMK_URL . 'assets/studio/';
 		$ver  = AMK_VERSION;
 		$map  = array();
-		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'classes', 'messages', 'announcements', 'help' ) as $m ) {
+		foreach ( array( 'app', 'ui', 'api', 'home', 'courses', 'students', 'classes', 'messages', 'announcements', 'resources', 'orders', 'help' ) as $m ) {
 			$map[ $base . $m . '.js' ] = $base . $m . '.js?ver=' . $ver;
 		}
 		$map[ AMK_URL . 'assets/vendor/preact/standalone.module.js' ] = AMK_URL . 'assets/vendor/preact/standalone.module.js?ver=' . $ver;
@@ -267,6 +267,27 @@ class AMK_Studio {
 		if ( in_array( $pagenow, array( 'edit.php', 'post-new.php' ), true ) && 'amk_masterclass' === $pt ) {
 			return 'classes/masterclasses';
 		}
+		if ( class_exists( 'WooCommerce' ) ) {
+			if ( 'edit.php' === $pagenow && 'product' === $pt ) {
+				return 'resources';
+			}
+			if ( 'post-new.php' === $pagenow && 'product' === $pt ) {
+				return 'resources/new';
+			}
+			if ( in_array( $pagenow, array( 'edit.php', 'post-new.php' ), true ) && 'shop_coupon' === $pt ) {
+				return 'orders/coupons';
+			}
+			if ( 'edit.php' === $pagenow && 'shop_order' === $pt ) {
+				return 'orders';
+			}
+			if ( 'admin.php' === $pagenow && 'wc-orders' === $page ) {
+				$oid = isset( $get['id'] ) ? absint( $get['id'] ) : 0;
+				if ( isset( $get['action'] ) && 'edit' === $get['action'] && $oid ) {
+					return 'orders/' . $oid;
+				}
+				return isset( $get['action'] ) && 'new' === $get['action'] ? '' : 'orders';
+			}
+		}
 		if ( 'edit.php' === $pagenow && 'amk_enquiry' === $pt ) {
 			return 'messages';
 		}
@@ -294,6 +315,25 @@ class AMK_Studio {
 			}
 			if ( 'amk_masterclass' === $pt ) {
 				return 'classes/masterclasses/' . $id;
+			}
+			if ( 'shop_order' === $pt ) {
+				return 'orders/' . $id;
+			}
+			if ( 'shop_coupon' === $pt ) {
+				return 'orders/coupons';
+			}
+			if ( 'product' === $pt && function_exists( 'wc_get_product' ) ) {
+				$p  = wc_get_product( $id );
+				$mc = $p ? (int) $p->get_meta( '_amk_masterclass_id' ) : 0;
+				if ( $mc ) {
+					return 'classes/masterclasses/' . $mc;
+				}
+				if ( $p && ( 'yes' === $p->get_meta( '_wps_sfw_product' ) || 'yes' === $p->get_meta( '_amk_grants_access' ) ) ) {
+					return 'orders/plans';
+				}
+				if ( AMK_Studio_Shop::is_resource( $p ) ) {
+					return 'resources/' . $id;
+				}
 			}
 		}
 		return '';

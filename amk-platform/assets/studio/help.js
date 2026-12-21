@@ -128,6 +128,81 @@ export const GUIDES = {
 			'It shows on each person\'s dashboard for 60 days and goes out by email in batches. "History" shows how many emails were sent and any that failed. A scheduled announcement can be cancelled before it goes.',
 		],
 	},
+	resources: {
+		title: 'Resources',
+		steps: [
+			'Every card is a PDF on the website\'s Resources page, with its category, Free or Premium, price and how many times it has sold.',
+			'Use the switch on a card to put a resource on the website or hide it. A resource needs its PDF before it can go on the website.',
+			'Press "Upload a resource" to add a new one in six short steps.',
+			'Press "Edit" to change the title, description, category or price, to replace the PDF or the cover picture, or to set download limits (how many downloads each buyer gets, and for how many days the link works).',
+			'Replacing the PDF keeps everyone\'s download link: people who already bought it get the new file.',
+			'"Delete resource" takes it off the website; you can undo for 10 seconds. People who already bought it can still download it.',
+		],
+	},
+	resourcewizard: {
+		title: 'Upload a resource',
+		steps: [
+			'Step 1: type the title and, if you like, a short description of what is inside.',
+			'Step 2: choose the category: Language Paper 1 or 2, or Literature Paper 1 or 2.',
+			'Step 3: choose Free or Premium. For Premium, type the price in pounds, e.g. 4.99.',
+			'Step 4: choose the PDF (up to 50 MB). It is stored safely: only people who got it through the shop can download it.',
+			'Step 5: choose a cover picture (JPG or PNG), or skip this step.',
+			'Step 6: check the summary, choose "Publish now" or "Save as a draft", and press the button. Nothing is saved until this last step.',
+		],
+	},
+	orders: {
+		title: 'Orders',
+		steps: [
+			'Every sale is listed here: resources, masterclass places and membership payments. Use the buttons to show paid, refunded, failed or cancelled orders, or search by name, email or order number.',
+			'Click an order to see what was bought and who bought it, to refund it, to email the receipt again or to add a private note.',
+			'If a membership payment failed, a gold box at the top takes you to the members who need a payment reminder.',
+		],
+	},
+	refund: {
+		title: 'An order: refunds, receipts and notes',
+		steps: [
+			'"What was bought" lists the items, the total and anything already refunded.',
+			'To refund, choose "Full refund" or "Part refund" (type the amount), add a reason if you like, and press "Refund". Studio asks you to confirm, because a refund can\'t be undone.',
+			'Orders paid by Stripe or PayPal get their money back automatically. For other orders Studio says so: it records the refund and you send the money back yourself.',
+			'For a masterclass place, a full refund can give the place back so someone else can book it.',
+			'"Resend receipt" emails the order details to the customer again. Notes you add are private: only people who run the website see them.',
+		],
+	},
+	subscriptions: {
+		title: 'Subscriptions',
+		steps: [
+			'Each line is one membership: who pays, which plan, the price, when it started and when the next payment is due.',
+			'"Failed renewal" shows memberships whose payment didn\'t go through. They are on hold (no members\' content) until they pay.',
+			'"Send payment reminder" emails the member a secure link to pay. Their access comes back as soon as it is paid. Wait at least 10 minutes between reminders.',
+			'Failed payments are not retried by themselves in the free subscriptions plugin, so the reminder is how members get back on track.',
+		],
+	},
+	plans: {
+		title: 'Membership plans',
+		steps: [
+			'A plan is what people pay for the membership: its name, the price, how often they pay (every month, term or year) and what it includes.',
+			'The plan marked "Sold by the Join buttons" is the one the website sells. It stays on sale.',
+			'A new price is only for people who join after you save. People who already pay keep their current price; Studio tells you how many before you save.',
+			'"Add a plan" creates, for example, a termly or yearly plan. Switch it on when you are ready to sell it.',
+		],
+	},
+	coupons: {
+		title: 'Discount codes',
+		steps: [
+			'Press "New discount code", type the code people will enter at checkout (e.g. SPRING20) and choose a percentage or a fixed amount off.',
+			'Choose the last day it works and how many times it can be used, if you want limits.',
+			'Tick the products it works on, or leave them all unticked so it works on everything.',
+			'Delete a code to stop it working at once; you can undo for 10 seconds.',
+		],
+	},
+	payments: {
+		title: 'Payment connections',
+		steps: [
+			'Stripe takes card, Apple Pay, Google Pay and Klarna payments; PayPal takes PayPal payments. Each card shows whether it is connected.',
+			'Only the website administrator can connect or change the payment accounts. They use the "Connect" buttons, which open the official setup screens.',
+			'"Payments and fees" and "Payouts to your bank" open your Stripe or PayPal dashboard, where the money, fees and payouts are.',
+		],
+	},
 	help: {
 		title: 'Help centre',
 		steps: [ 'Pick a guide below. Every screen also has a "?" button in its top corner that opens its own guide.' ],
