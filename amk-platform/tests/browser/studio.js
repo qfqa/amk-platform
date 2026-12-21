@@ -94,10 +94,11 @@ const saved = ( page ) => page.waitForFunction( () => {
 }, null, { timeout: 10000 } ).then( () => true ).catch( () => false );
 
 // Click the newest Undo and wait for a new "Undone." message (an older one may still be showing).
+// Marks the "Undone." messages already shown, so an older one leaving at the same moment can't hide the new one.
 const undoLast = async ( page ) => {
-	const before = await page.locator( '.st-toast__text', { hasText: /^Undone\.$/ } ).count();
+	await page.evaluate( () => document.querySelectorAll( '.st-toast__text' ).forEach( ( t ) => t.setAttribute( 'data-seen', '1' ) ) );
 	await page.locator( '.st-toast__undo' ).last().click();
-	return page.waitForFunction( ( n ) => [ ...document.querySelectorAll( '.st-toast__text' ) ].filter( ( t ) => 'Undone.' === t.textContent.trim() ).length > n, before, { timeout: 10000 } ).then( () => true ).catch( () => false );
+	return page.waitForFunction( () => [ ...document.querySelectorAll( '.st-toast__text:not([data-seen])' ) ].some( ( t ) => 'Undone.' === t.textContent.trim() ), null, { timeout: 15000 } ).then( () => true ).catch( () => false );
 };
 // A Studio field by its label ("(optional)" may follow it).
 const lab = ( page, text ) => page.getByLabel( new RegExp( '^' + text.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' ) + '( \\(optional\\))?$' ) );
@@ -142,6 +143,9 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	ok( smId > 0 && 'yes' === wp( `echo AMK_Caps::is_site_manager( ${ smId } ) ? 'yes' : 'no';` ), 'Test user is an AMK Site Manager' );
 	const other = parseInt( wp( `$p = get_posts( array( 'post_type' => 'amk_course', 'post_status' => 'publish', 'numberposts' => 1, 'fields' => 'ids' ) ); echo $p ? (int) $p[0] : 0;` ), 10 );
 	resetRate();
+	// The first-login tour: shown to the Site Manager now; administrators have seen it.
+	const adminId = parseInt( wp( `echo (int) get_user_by( 'login', '${ ENV.AMK_ADMIN_USER }' )->ID;` ), 10 );
+	wp( `delete_user_meta( ${ smId }, 'amk_studio_tour' ); update_user_meta( ${ adminId }, 'amk_studio_tour', 'done' );` );
 	const browser = await chromium.launch();
 
 	/* ---------------- Desktop, Site Manager ---------------- */
@@ -150,6 +154,15 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	const page = await login( ctx, ENV.AMK_SM_USER, ENV.AMK_SM_PASS, true );
 	const errs = errorsOf( page );
 	ok( page.url().startsWith( STUDIO ), 'Site Manager logs in and lands in Studio (' + page.url().replace( BASE, '' ) + ')' );
+	await page.waitForSelector( '.st-tour', { timeout: 8000 } ).catch( () => {} );
+	ok( await page.locator( '.st-tour' ).isVisible() && /Welcome to AMK Studio/.test( await page.locator( '.st-tour' ).innerText() ), 'First login: the guided tour opens' );
+	await shot( page, 'desktop-1440-tour' );
+	await page.click( '.st-tour button:has-text("Next")' );
+	await page.waitForSelector( '.st-side .st-nav__a.is-tour', { timeout: 5000 } ).catch( () => {} );
+	ok( /Step 2 of/.test( await page.locator( '.st-tour' ).innerText() ) && await page.locator( '.st-side .is-tour' ).count() === 1 && await page.locator( '.st-side .st-nav__a.is-tour' ).count() === 1, 'Tour: "Next" moves on and points at the menu item' );
+	await page.click( '.st-tour button:has-text("Skip tour")' );
+	await page.waitForFunction( () => ! document.querySelector( '.st-tour' ), null, { timeout: 5000 } ).catch( () => {} );
+	ok( await page.locator( '.st-tour' ).count() === 0 && 'done' === wp( `echo get_user_meta( ${ smId }, 'amk_studio_tour', true );` ), 'Tour: "Skip tour" closes it for good' );
 	await page.goto( BASE + '/wp-admin/' );
 	await page.waitForSelector( '.st-app', { timeout: 15000 } ).catch( () => {} );
 	ok( page.url().startsWith( STUDIO ), 'Opening wp-admin sends the Site Manager to Studio' );
@@ -355,10 +368,11 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await undoLast( page );
 	ok( 'draft' === wp( `echo get_post_status( ${ courseId } );` ) && 'draft' === wp( `echo get_post_status( ${ lessonIds[ 2 ] } );` ), 'Undo: course and lessons are back' );
 
-	// A section that is not built yet.
+	// Every section is built (2.4.0): nothing shows "Coming to Studio soon".
+	ok( 'yes' === wp( `echo count( array_filter( AMK_Studio::sections(), function ( $s ) { return ! $s[2]; } ) ) ? 'no' : 'yes';` ), 'Every Studio section is built (none says "Coming to Studio soon")' );
 	await page.goto( STUDIO + '#/website' );
-	await page.waitForSelector( '.st-soon' );
-	ok( /Coming to Studio soon/.test( await page.locator( '.st-soon' ).innerText() ) && await page.locator( '.st-soon a[href*="wp-admin"]' ).count() === 1, 'Website content (not built yet): "Coming to Studio soon" with the classic screen' );
+	await page.waitForSelector( '.st-wsections, .st-soon' );
+	ok( await page.locator( '.st-soon' ).count() === 0, 'Website content opens its own screen, not "Coming to Studio soon"' );
 
 	/* ---------------- Students and Messages (2.1.0) ---------------- */
 	console.log( '\nStudents and Messages (2.1.0)' );
@@ -1024,6 +1038,197 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	}
 	const p4cleanup = `foreach ( array( ${ p4Order }, ${ p4Sub[ 2 ] } ) as $i ) { $o = $i ? wc_get_order( $i ) : null; if ( $o ) { foreach ( $o->get_refunds() as $r ) { $r->delete( true ); } $o->delete( true ); } } if ( ${ p4Sub[ 1 ] } ) { $s = wc_get_order( ${ p4Sub[ 1 ] } ); if ( $s ) { $s->delete( true ); } } if ( ${ p4Sub[ 0 ] } ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( ${ p4Sub[ 0 ] } ); } if ( ${ p4Coupon } ) { wp_delete_post( ${ p4Coupon }, true ); } if ( ${ r4Id } ) { $img = get_post_thumbnail_id( ${ r4Id } ); wp_delete_post( ${ r4Id }, true ); if ( $img ) { wp_delete_attachment( $img, true ); } } delete_option( 'amk_test_offline_payments' ); $b = unserialize( base64_decode( '${ p4Backup }' ), array( 'allowed_classes' => false ) ); if ( false === $b ) { delete_option( 'woocommerce_cheque_settings' ); } else { update_option( 'woocommerce_cheque_settings', $b ); }`;
 
+	/* ---------------- Website content and Settings (2.4.0) ---------------- */
+	console.log( '\nWebsite content and Settings (2.4.0)' );
+	resetRate();
+	const t5 = Date.now().toString( 36 );
+	const p5Backup = wp( `echo base64_encode( serialize( array( get_option( 'amk_site_content', null ), get_option( AMK_Settings::OPTION, null ), get_option( AMK_Features::OPTION, null ), get_option( AMK_Legal::OPTION, null ) ) ) );` );
+	const p5cleanup = `foreach ( get_posts( array( 'post_type' => 'amk_faq', 'post_status' => 'any', 'numberposts' => 20, 's' => 'Studio test question ${ t5 }', 'fields' => 'ids' ) ) as $f ) { wp_delete_post( $f, true ); } $b = unserialize( base64_decode( '${ p5Backup }' ), array( 'allowed_classes' => false ) ); foreach ( array( 'amk_site_content', AMK_Settings::OPTION, AMK_Features::OPTION, AMK_Legal::OPTION ) as $i => $o ) { if ( null === $b[ $i ] ) { delete_option( $o ); } else { update_option( $o, $b[ $i ] ); } }`;
+	const guest5 = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
+	const gv = await guest5.newPage();
+
+	// The classic FAQ and legal screens open Studio.
+	await page.goto( BASE + '/wp-admin/edit.php?post_type=amk_faq' );
+	await page.waitForSelector( '.st-faqs, .st-page .st-empty', { timeout: 15000 } ).catch( () => {} );
+	ok( /#\/website\/faqs$/.test( page.url() ), 'The classic FAQ list opens Studio Website content → FAQs' );
+	await page.goto( BASE + '/wp-admin/admin.php?page=amk-legal&doc=privacy' );
+	await page.waitForSelector( 'form[aria-label="Privacy Policy"]', { timeout: 15000 } ).catch( () => {} );
+	ok( /#\/website\/legal\/privacy$/.test( page.url() ), 'The classic Legal text screen opens Studio → Legal pages (Privacy Policy)' );
+
+	// Overview.
+	await page.goto( STUDIO + '#/website' );
+	await page.waitForSelector( '.st-wsections' );
+	ok( await page.locator( '.st-wsections > li' ).count() === 7, 'Website content: seven sections to edit' );
+	await shot( page, 'desktop-1440-website' );
+
+	// Home: live check, save, the website shows it.
+	const heading = 'Studio test heading ' + t5;
+	await page.goto( STUDIO + '#/website/home' );
+	await page.waitForSelector( 'form[aria-label="Home page"]' );
+	const oldHeading = await lab( page, 'Big heading' ).inputValue();
+	await lab( page, 'Big heading' ).fill( '' );
+	ok( /Write the big heading/.test( await page.locator( 'form[aria-label="Home page"] .st-field__error' ).first().innerText().catch( () => '' ) ), 'Home: an empty heading is flagged as you type' );
+	await lab( page, 'Big heading' ).fill( heading + ' *in gold*' );
+	await page.click( 'form[aria-label="Home page"] button[type=submit]' );
+	ok( await waitToast( page, /^Saved/ ), 'Home: "Saved" message' );
+	await shot( page, 'desktop-1440-website-home' );
+	await gv.goto( BASE + '/', { waitUntil: 'domcontentloaded' } );
+	const heroH1 = await gv.locator( 'h1' ).first().innerText().catch( () => '' );
+	ok( heroH1.includes( heading ) && heroH1.includes( 'in gold' ) && ! heroH1.includes( '*' ), 'Change the hero text in Studio → the Home page shows it (gold words without the stars)' );
+	ok( await page.locator( 'form[aria-label="Home page"] a:has-text("Preview")' ).getAttribute( 'href' ) === BASE + '/', 'Home: "Preview" opens the Home page' );
+	await lab( page, 'Big heading' ).fill( oldHeading );
+	await page.click( 'form[aria-label="Home page"] button[type=submit]' );
+	await waitToast( page, /^Saved/ );
+
+	// FAQs: add → on the website, reorder, delete with Undo.
+	const q5 = 'Studio test question ' + t5 + '?';
+	await page.goto( STUDIO + '#/website/faqs' );
+	await page.waitForSelector( '.st-faqs, .st-page .st-empty' );
+	await page.click( 'button:has-text("+ Add a question")' );
+	await page.click( 'button:has-text("Add question")' );
+	ok( /Write the question/.test( await page.locator( '.st-faqform' ).innerText() ), 'FAQs: an empty question is refused with a reason' );
+	await page.getByRole( 'textbox', { name: 'Question' } ).fill( q5 );
+	await page.getByRole( 'textbox', { name: 'Answer' } ).fill( 'A Studio test answer.' );
+	await page.click( 'button:has-text("Add question")' );
+	await page.waitForSelector( '.st-faq:has-text("' + q5 + '")' );
+	ok( await waitToast( page, /Question added/ ), 'FAQs: question added' );
+	const lastBefore = await page.locator( '.st-faq strong' ).last().innerText();
+	await page.click( 'button[aria-label="Move up: ' + q5 + '"]' );
+	await page.waitForFunction( ( q ) => { const s = [ ...document.querySelectorAll( '.st-faq strong' ) ].map( ( e ) => e.textContent ); return s.indexOf( q ) === s.length - 2; }, q5, { timeout: 8000 } ).catch( () => {} );
+	const order = await page.locator( '.st-faq strong' ).allInnerTexts();
+	ok( lastBefore === q5 && order[ order.length - 2 ] === q5, 'FAQs: "Move up" changes the order' );
+	let onSite = false;
+	for ( const u of [ wp( `echo amk_page_url( 'contact' );` ), BASE + '/' ] ) {
+		await gv.goto( u, { waitUntil: 'domcontentloaded' } );
+		onSite = onSite || ( await gv.locator( 'text=' + q5 ).count() ) > 0;
+	}
+	ok( onSite, 'Add an FAQ in Studio → the website shows it' );
+	await page.locator( '.st-faq', { hasText: q5 } ).locator( 'button', { hasText: 'Delete' } ).click();
+	await page.waitForFunction( ( q ) => ! [ ...document.querySelectorAll( '.st-faq strong' ) ].some( ( e ) => e.textContent === q ), q5, { timeout: 8000 } ).catch( () => {} );
+	ok( 'trash' === wp( `$p = get_posts( array( 'post_type' => 'amk_faq', 'post_status' => 'trash', 's' => '${ t5 }', 'numberposts' => 1 ) ); echo $p ? 'trash' : 'none';` ), 'FAQs: Delete moves it to the bin' );
+	await undoLast( page );
+	await page.waitForSelector( '.st-faq:has-text("' + q5 + '")', { timeout: 8000 } ).catch( () => {} );
+	ok( await page.locator( '.st-faq:has-text("' + q5 + '")' ).count() === 1, 'FAQs: Undo brings it back' );
+	await shot( page, 'desktop-1440-website-faqs' );
+
+	// Legal pages: date, then back to the starter text (with a confirm).
+	const yday = wp( `echo wp_date( 'Y-m-d', time() - DAY_IN_SECONDS );` );
+	await page.goto( STUDIO + '#/website/legal/cookies' );
+	await page.waitForSelector( 'form[aria-label="Cookie Policy"]' );
+	await lab( page, 'Last updated' ).fill( '2099-01-01' );
+	ok( /can't be in the future/.test( await page.locator( 'form[aria-label="Cookie Policy"]' ).innerText() ), 'Legal: a future date is flagged as you type' );
+	await lab( page, 'Last updated' ).fill( yday );
+	const sec1 = lab( page, 'Section 1 text' );
+	await sec1.fill( ( await sec1.inputValue() ) + '\n\nStudio test line ' + t5 + '.' );
+	await page.click( 'form[aria-label="Cookie Policy"] button[type=submit]' );
+	ok( await waitToast( page, /^Saved/ ), 'Legal: Cookie Policy saved with a "Last updated" date' );
+	await gv.goto( wp( `echo amk_page_url( 'cookies' );` ), { waitUntil: 'domcontentloaded' } );
+	const shown = wp( `echo wp_date( 'j F Y', strtotime( '${ yday }' ) );` );
+	const legalText = await gv.locator( 'body' ).innerText();
+	ok( legalText.includes( shown ) && legalText.includes( 'Studio test line ' + t5 ), 'The Cookie Policy page shows the new text and "Last updated ' + shown + '"' );
+	await shot( page, 'desktop-1440-website-legal' );
+	await page.waitForSelector( 'form[aria-label="Cookie Policy"] button:has-text("Go back to the starter text")' );
+	await page.click( 'button:has-text("Go back to the starter text")' );
+	await page.waitForSelector( '[role=alertdialog]' );
+	ok( /can't be undone/.test( await page.locator( '[role=alertdialog]' ).innerText() ), 'Legal: going back to the starter text asks first' );
+	await page.click( '[role=alertdialog] button:has-text("Use the starter text")' );
+	ok( await waitToast( page, /starter text is back/ ) && '' === wp( `$o = get_option( AMK_Legal::OPTION, array() ); echo isset( $o['cookies'] ) ? 'saved' : '';` ), 'Legal: the starter text is back (and the date is cleared)' );
+
+	// Photos and the other tabs render.
+	for ( const [ hash, sel, name ] of [ [ 'website/topbar', 'form[aria-label="Top bar"]', 'website-topbar' ], [ 'website/about', 'form[aria-label="About page"]', 'website-about' ], [ 'website/contact', 'form[aria-label="Contact details"]', 'website-contact' ], [ 'website/photos', '.st-photos', 'website-photos' ] ] ) {
+		await page.goto( STUDIO + '#/' + hash );
+		await page.waitForSelector( sel, { timeout: 15000 } ).catch( () => {} );
+		ok( await page.locator( sel ).count() === 1, 'Website content: ' + name.replace( 'website-', '' ) + ' opens' );
+		await shot( page, 'desktop-1440-' + name );
+	}
+	ok( await page.locator( '.st-photo' ).count() >= 5, 'Photos: every key photo has a card with "Replace photo"' );
+
+	// Settings: feature switch OFF → the website, then "Launch everything".
+	await page.goto( STUDIO + '#/settings' );
+	await page.waitForSelector( '.st-setcard' );
+	ok( await page.locator( '.st-setcard' ).count() >= 6 && await page.locator( '.st-setcard .st-pill' ).count() >= 6, 'Settings: guided cards, each with a status' );
+	ok( await page.locator( '.st-setcard:has-text("Site Manager users")' ).count() === 0, 'Settings: Site Manager users are for administrators only' );
+	await shot( page, 'desktop-1440-settings' );
+	await page.goto( STUDIO + '#/settings/features' );
+	await page.waitForSelector( '.st-switches' );
+	await page.locator( '.st-switch' ).filter( { hasText: /^Newsletter/ } ).locator( 'label.st-toggle' ).click();
+	ok( await waitToast( page, /Newsletter is off/ ), 'Feature switches: Newsletter OFF, with a message' );
+	ok( 'off' === wp( `echo AMK_Features::on( 'newsletter' ) ? 'on' : 'off';` ), '… saved' );
+	await gv.goto( BASE + '/', { waitUntil: 'networkidle' } );
+	const nl5 = gv.locator( 'form[data-amk-form="newsletter"]' ).first();
+	if ( await nl5.count() ) {
+		await nl5.locator( 'input[type="email"]' ).fill( 'amk-visitor5@example.test' );
+		const c5 = nl5.locator( 'input[type="checkbox"]' );
+		if ( await c5.count() ) {
+			await c5.first().check();
+		}
+		await nl5.locator( '[data-amk-submit], button[type="submit"]' ).first().click();
+		await gv.locator( '#amk-feature-modal' ).waitFor( { state: 'visible', timeout: 5000 } ).catch( () => {} );
+		ok( await gv.locator( '#amk-feature-modal' ).isVisible(), 'Feature switch OFF in Studio → a visitor signing up to the newsletter sees the "coming soon" message' );
+	} else {
+		ok( false, 'Home page has a newsletter form' );
+	}
+	ok( 'none' === wp( `echo AMK_Submissions::find_subscriber( 'amk-visitor5@example.test' ) ? 'found' : 'none';` ), '… and nobody was subscribed' );
+	await shot( page, 'desktop-1440-settings-features' );
+	await page.click( 'button:has-text("Launch everything")' );
+	await page.waitForSelector( '[role=alertdialog]' );
+	await page.click( '[role=alertdialog] button:has-text("Launch everything")' );
+	ok( await waitToast( page, /Everything is switched on/ ), '"Launch everything" (after a confirm) switches every part on' );
+	ok( 'on' === wp( `echo AMK_Features::on( 'newsletter' ) ? 'on' : 'off';` ), '… Newsletter is on again' );
+
+	// Learning rules: checked as you type.
+	await page.goto( STUDIO + '#/settings/learning' );
+	await page.waitForSelector( 'form[aria-label="Learning rules"]' );
+	const oldPct = await lab( page, 'Watched to complete a lesson (%)' ).inputValue();
+	await lab( page, 'Watched to complete a lesson (%)' ).fill( '150' );
+	ok( /from 1 to 100/.test( await page.locator( 'form[aria-label="Learning rules"]' ).innerText() ), 'Learning rules: 150% is flagged as you type' );
+	await lab( page, 'Watched to complete a lesson (%)' ).fill( oldPct );
+	await shot( page, 'desktop-1440-settings-learning' );
+
+	// Email: test email; Video: YouTube test.
+	await page.goto( STUDIO + '#/settings/email' );
+	await page.waitForSelector( 'form[aria-label="Email"]' );
+	await page.click( 'button:has-text("Send a test email")' );
+	ok( await waitToast( page, /Test email sent|could not send/ ), 'Email: "Send a test email" answers in plain words' );
+	await shot( page, 'desktop-1440-settings-email' );
+	await page.goto( STUDIO + '#/settings/video' );
+	await page.waitForSelector( '.st-vrows' );
+	ok( await page.locator( '.st-vrow' ).count() === 4 && /Mux/.test( await page.locator( '.st-page' ).innerText() ), 'Video services: Google Drive, YouTube, Vimeo and Bunny, each with Test (Mux explained)' );
+	await page.locator( '.st-vrow' ).filter( { hasText: 'YouTube' } ).locator( 'button:has-text("Test")' ).click();
+	await page.waitForSelector( '.st-vrow .st-result', { timeout: 10000 } ).catch( () => {} );
+	ok( await page.locator( '.st-vrow .st-result' ).count() >= 1, 'Video services: Test shows the result on the card' );
+	ok( await page.locator( 'form[aria-label="Video keys"]' ).count() === 0, 'Video services: keys can only be changed by an administrator' );
+	await shot( page, 'desktop-1440-settings-video' );
+	for ( const [ hash, name ] of [ [ 'settings/payments', 'settings-payments' ], [ 'settings/profile', 'settings-profile' ] ] ) {
+		await page.goto( STUDIO + '#/' + hash );
+		await page.waitForSelector( '.st-back--always' );
+		await shot( page, 'desktop-1440-' + name );
+	}
+
+	// The tour can be started again from the Help centre.
+	await page.goto( STUDIO + '#/help' );
+	await page.waitForSelector( 'button:has-text("Start the tour again")' );
+	await page.click( 'button:has-text("Start the tour again")' );
+	await page.waitForSelector( '.st-tour', { timeout: 8000 } ).catch( () => {} );
+	ok( await page.locator( '.st-tour' ).isVisible() && 'no' === wp( `echo get_user_meta( ${ smId }, 'amk_studio_tour', true ) ? 'yes' : 'no';` ), 'Help centre: "Start the tour again" opens the tour' );
+	await page.keyboard.press( 'Escape' );
+	await page.waitForFunction( () => ! document.querySelector( '.st-tour' ), null, { timeout: 5000 } ).catch( () => {} );
+	ok( await page.locator( '.st-tour' ).count() === 0 && 'yes' === wp( `echo get_user_meta( ${ smId }, 'amk_studio_tour', true ) ? 'yes' : 'no';` ), 'Escape closes the tour and remembers it' );
+
+	// "?" guides for the new screens.
+	for ( const [ hash, re ] of [ [ 'website', /Website content/ ], [ 'website/faqs', /FAQs/ ], [ 'website/legal', /Legal pages/ ], [ 'settings', /Settings/ ], [ 'settings/features', /Feature switches/ ], [ 'settings/video', /Video services/ ] ] ) {
+		await page.goto( STUDIO + '#/' + hash );
+		await page.waitForSelector( '.st-help-btn' );
+		await page.waitForTimeout( 300 );
+		await page.click( '.st-help-btn' );
+		await page.waitForSelector( '#st-help-t' );
+		const gt = await page.locator( '#st-help-t' ).innerText();
+		ok( re.test( gt ), 'The "?" on ' + hash + ' opens its guide (' + gt + ')' );
+		await closeHelp( page );
+	}
+	await guest5.close();
+	wp( p5cleanup );
+
 	await page.goto( STUDIO + '#/help' );
 	await page.waitForSelector( '.st-grid-cards' );
 	ok( await page.locator( '.st-grid-cards .st-card' ).count() >= 3, 'Help centre lists the guides' );
@@ -1154,6 +1359,21 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 			[ 'orders/plans', '.st-plans', 'plans' ],
 			[ 'orders/coupons', '.st-codes, .st-page .st-empty', 'coupons' ],
 			[ 'orders/payments', '.st-pays', 'payments' ],
+			[ 'website', '.st-wsections', 'website' ],
+			[ 'website/topbar', 'form[aria-label="Top bar"]', 'website-topbar' ],
+			[ 'website/home', 'form[aria-label="Home page"]', 'website-home' ],
+			[ 'website/about', 'form[aria-label="About page"]', 'website-about' ],
+			[ 'website/contact', 'form[aria-label="Contact details"]', 'website-contact' ],
+			[ 'website/faqs', '.st-faqs, .st-page .st-empty', 'website-faqs' ],
+			[ 'website/legal/privacy', 'form[aria-label="Privacy Policy"]', 'website-legal' ],
+			[ 'website/photos', '.st-photos', 'website-photos' ],
+			[ 'settings', '.st-setcard', 'settings' ],
+			[ 'settings/payments', 'section[aria-label="Payments"]', 'settings-payments' ],
+			[ 'settings/features', '.st-switches', 'settings-features' ],
+			[ 'settings/video', '.st-vrows', 'settings-video' ],
+			[ 'settings/learning', 'form[aria-label="Learning rules"]', 'settings-learning' ],
+			[ 'settings/email', 'form[aria-label="Email"]', 'settings-email' ],
+			[ 'settings/profile', 'form[aria-label="Your profile"]', 'settings-profile' ],
 		] ) {
 			await pp.goto( STUDIO + '#/' + hash );
 			await pp.waitForSelector( sel, { timeout: 15000 } ).catch( () => {} );
@@ -1161,7 +1381,7 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 			const side = await sideways( pp );
 			ok( side <= 0, label + ': ' + name + ' has no sideways scrolling' + ( side > 0 ? ' (' + side + ' px)' : '' ) );
 			await shot( pp, label + '-' + name );
-			if ( [ 'register', 'announcements', 'order', 'resource-editor', 'coupons' ].includes( name ) ) {
+			if ( [ 'register', 'announcements', 'order', 'resource-editor', 'coupons', 'website-faqs', 'website-photos', 'settings-features', 'settings-video' ].includes( name ) ) {
 				const s3 = await smallTargets( pp );
 				ok( 0 === s3.length, label + ': ' + name + ' buttons are at least 44 px' + ( s3.length ? ' (' + s3.slice( 0, 4 ).join( '; ' ) + ')' : '' ) );
 			}
@@ -1172,6 +1392,16 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 		await pp.waitForSelector( '.st-quizq' );
 		ok( await sideways( pp ) <= 0, label + ': quiz step has no sideways scrolling' );
 		await shot( pp, label + '-lesson-quiz' );
+		// The tour on a phone.
+		wp( `delete_user_meta( ${ smId }, 'amk_studio_tour' );` );
+		await pp.goto( STUDIO + '#/home' );
+		await pp.reload();
+		await pp.waitForSelector( '.st-tour', { timeout: 10000 } ).catch( () => {} );
+		const tourBox = await pp.locator( '.st-tour' ).boundingBox().catch( () => null );
+		ok( tourBox && tourBox.x >= 0 && tourBox.x + tourBox.width <= 390 + 1 && await sideways( pp ) <= 0, label + ': the tour fits the screen' );
+		await shot( pp, label + '-tour' );
+		await pp.click( '.st-tour button:has-text("Skip tour")' ).catch( () => {} );
+		wp( `update_user_meta( ${ smId }, 'amk_studio_tour', 'done' );` );
 		await pp.goto( STUDIO + '#/courses/new' );
 		await pp.waitForSelector( '.st-wizard' );
 		ok( await sideways( pp ) <= 0, label + ': new-course wizard has no sideways scrolling' );

@@ -87,6 +87,8 @@ $st_matrix = array(
 	'Site Manager'        => array( $st_sm, true, true ),
 	'administrator'       => array( $st_admin, true, true ),
 );
+// Administrator-only routes (2.4.0): video keys and Site Manager users. Site Managers are refused there.
+$st_admin_only = array( '/amk/v1/settings/video', '/amk/v1/settings/managers', '/amk/v1/settings/managers/(?P<id>\\d+)' );
 foreach ( $st_matrix as $who => $m ) {
 	$bad = array();
 	foreach ( $st_routes as $path => $handlers ) {
@@ -102,14 +104,15 @@ foreach ( $st_matrix as $who => $m ) {
 				} elseif ( is_string( $m[1] ) ) {
 					$req->set_header( 'X-WP-Nonce', $m[1] );
 				}
-				$ok = true === call_user_func( $h['permission_callback'], $req );
-				if ( $ok !== $m[2] ) {
+				$ok   = true === call_user_func( $h['permission_callback'], $req );
+				$want = $m[2] && ! ( 'Site Manager' === $who && in_array( $path, $st_admin_only, true ) );
+				if ( $ok !== $want ) {
 					$bad[] = $method . ' ' . $path;
 				}
 			}
 		}
 	}
-	AMK_Test::ok( ! $bad, 'Permission matrix: ' . $who . ' ' . ( $m[2] ? 'passes' : 'is refused on' ) . ' every route' . ( $bad ? ' (wrong: ' . implode( ', ', array_slice( $bad, 0, 4 ) ) . ')' : '' ) );
+	AMK_Test::ok( ! $bad, 'Permission matrix: ' . $who . ' ' . ( $m[2] ? 'passes' : 'is refused on' ) . ' every route' . ( 'Site Manager' === $who ? ' (except the ' . count( $st_admin_only ) . ' administrator-only ones, where it is refused)' : '' ) . ( $bad ? ' (wrong: ' . implode( ', ', array_slice( $bad, 0, 4 ) ) . ')' : '' ) );
 }
 // A staff member with only the inbox capability: Home yes, Courses no.
 amk_test_as( $st_inbox );
@@ -315,7 +318,7 @@ AMK_Test::eq( AMK_Studio::replaced_screen( 'edit.php', array( 'post_type' => 'am
 AMK_Test::eq( AMK_Studio::replaced_screen( 'admin.php', array( 'page' => 'amk-video-links' ) ), 'courses', 'Site Manager: Video links opens Studio Courses' );
 AMK_Test::eq( AMK_Studio::replaced_screen( 'post.php', array( 'post' => $st_lid, 'action' => 'edit' ) ), 'courses/' . $st_c . '/lesson/' . $st_lid, 'Site Manager: editing a lesson opens it in Studio' );
 AMK_Test::eq( AMK_Studio::replaced_screen( 'admin.php', array( 'page' => 'amk', 'amk_blocked' => '1' ) ), 'blocked', 'A blocked screen still tells the Site Manager why (in Studio)' );
-AMK_Test::eq( AMK_Studio::replaced_screen( 'edit.php', array( 'post_type' => 'amk_faq' ) ), '', 'Screens Studio does not have yet stay in wp-admin (FAQs)' );
+AMK_Test::eq( AMK_Studio::replaced_screen( 'admin.php', array( 'page' => 'amk-settings' ) ), '', 'Screens Studio does not fully cover stay in wp-admin (AMK Settings)' );
 amk_test_as( $st_sm );
 $GLOBALS['pagenow']           = 'index.php';
 $_SERVER['REQUEST_METHOD']    = 'GET';
@@ -354,7 +357,7 @@ AMK_Test::ok( 0 === strpos( $r, 'redirect:' ) && false !== strpos( $r, 'wp-login
 set_query_var( AMK_Studio::QV, '' );
 
 // Every Studio PHP file starts with the ABSPATH check; JS has no eval and no remote code.
-foreach ( array( 'includes/class-studio.php', 'includes/class-studio-api.php', 'includes/class-studio-shop.php' ) as $f ) {
+foreach ( array( 'includes/class-studio.php', 'includes/class-studio-api.php', 'includes/class-studio-shop.php', 'includes/class-studio-site.php', 'includes/class-studio-settings.php' ) as $f ) {
 	AMK_Test::ok( false !== strpos( substr( file_get_contents( AMK_DIR . $f ), 0, 600 ), "defined( 'ABSPATH' ) || exit;" ), $f . ': ABSPATH check at the top' );
 }
 $st_js = '';
@@ -369,5 +372,7 @@ amk_st_fresh_limits( $st_sm, $st_admin );
 require __DIR__ . '/studio-phase3.php';
 amk_st_fresh_limits( $st_sm, $st_admin );
 require __DIR__ . '/studio-shop.php';
+amk_st_fresh_limits( $st_sm, $st_admin );
+require __DIR__ . '/studio-site.php';
 
 amk_test_as( $admin_id );

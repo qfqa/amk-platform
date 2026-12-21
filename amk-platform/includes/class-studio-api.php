@@ -325,6 +325,19 @@ class AMK_Studio_API {
 				);
 			}
 		}
+		if ( current_user_can( AMK_Studio_Site::CAP ) ) {
+			$todo = count( AMK_Studio_Site::placeholders() );
+			if ( $todo ) {
+				$attention[] = array(
+					'tone'   => 'gold',
+					/* translators: %d: number of website parts */
+					'title'  => sprintf( _n( '%d part of the website still has example text', '%d parts of the website still have example text', $todo, 'amk-platform' ), $todo ),
+					'detail' => __( 'Text in [square brackets] is hidden from visitors until you replace it.', 'amk-platform' ),
+					'action' => __( 'Fill in', 'amk-platform' ),
+					'route'  => 'website',
+				);
+			}
+		}
 		if ( class_exists( 'WooCommerce' ) && current_user_can( 'manage_woocommerce' ) ) {
 			$failed = count( AMK_Studio_Shop::failed_renewals() );
 			if ( $failed ) {

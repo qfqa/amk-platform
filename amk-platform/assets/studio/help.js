@@ -203,6 +203,121 @@ export const GUIDES = {
 			'"Payments and fees" and "Payouts to your bank" open your Stripe or PayPal dashboard, where the money, fees and payouts are.',
 		],
 	},
+	website: {
+		title: 'Website content',
+		steps: [
+			'Change the words and photos on your website here, without opening Elementor. Pick a tab: Top bar, Home, About, Contact & social, FAQs, Legal pages or Photos.',
+			'"Still to fill in" lists parts of the website that still show example text in [square brackets]. Visitors never see that text, so the part stays hidden until you replace it.',
+			'Each form has its own Save button. After saving, press "Preview" to open the page in a new tab.',
+		],
+	},
+	topbar: {
+		title: 'The top bar',
+		steps: [
+			'Switch "Show the announcement bar" on or off. It sits at the very top of every page.',
+			'Type a short announcement and, if you like, a small gold label such as "New:".',
+			'Choose what opens when people click it: one of your pages, your booking link, or another web address.',
+		],
+	},
+	webhome: {
+		title: 'The Home page',
+		steps: [
+			'Change the big heading, the text under it and the two buttons. Put *stars* around words to show them in gold.',
+			'"Key numbers" are the small facts under the buttons, e.g. "8–10 · students per group". Use real facts only. Leave a number out rather than guess it.',
+			'The main photo is in the Photos tab; the AQA badge is in Contact & social.',
+		],
+	},
+	about: {
+		title: 'The About page',
+		steps: [
+			'Write your introduction and your story, one paragraph per box. Add or remove paragraphs with the buttons under them.',
+			'"Years teaching" shows as "12+ years" on the About and Home pages. Leave it empty to hide it.',
+			'Add up to three qualifications, e.g. "PGCE · Qualified teacher". A card only shows when it is filled in, so nothing made-up appears on the website.',
+			'{tutor} in a heading shows your first name.',
+		],
+	},
+	contact: {
+		title: 'Contact details, social links and the AQA badge',
+		steps: [
+			'Your phone, email and reply time show on the Contact page and in the footer. The email is also where enquiries are sent unless you choose otherwise in Settings.',
+			'Paste your Calendly or Microsoft Bookings link to make the "Book a discovery call" buttons open it. Leave it empty and they open the contact form.',
+			'Paste the full address of your Instagram, Facebook or LinkedIn page. An icon without a link is hidden.',
+			'Switch the AQA badge off to hide it from the Home page.',
+		],
+	},
+	faqs: {
+		title: 'FAQs',
+		steps: [
+			'"Add a question" opens a short form: the question, the answer and where it belongs (general, classes, payments or courses).',
+			'Use the arrows to change the order. The order here is the order on the website.',
+			'Switch "Show on the website" off to hide a question without deleting it. Delete removes it; you can undo for 10 seconds.',
+		],
+	},
+	legal: {
+		title: 'Legal pages',
+		steps: [
+			'Pick Terms & Conditions, Privacy Policy or Cookie Policy. Each page is a list of sections with a title and text.',
+			'Text in [square brackets] is a note for you. Visitors never see it. {business}, {tutor}, {email} and {phone} are filled in from your details.',
+			'Set "Last updated" to the day you last checked the page. It can\'t be in the future.',
+			'"Go back to the starter text" removes your changes after asking you to confirm. Please have the pages checked before the website opens.',
+		],
+	},
+	photos: {
+		title: 'Photos',
+		steps: [
+			'Press "Replace photo" and choose a JPG or PNG (up to 10 MB). WordPress makes the smaller sizes for phones by itself.',
+			'Type a short description of the photo for people who use screen readers, then press "Save description".',
+			'"Use the original photo" puts back the photo chosen when the page was built. Your upload stays in the media library.',
+		],
+	},
+	settings: {
+		title: 'Settings',
+		steps: [
+			'Each card shows "Done" or "Needs action". Open a card to see what it needs.',
+			'Payments shows whether Stripe and PayPal are connected and the membership price. Only the administrator can connect them.',
+			'"Learning rules" sets how much of a video counts as watched, the quiz pass mark and what stays locked until a lesson is complete.',
+			'"Your profile" changes your name and photo in AMK Studio.',
+		],
+	},
+	features: {
+		title: 'Feature switches',
+		steps: [
+			'Switch a part of the website off while you get it ready, e.g. "Paid courses" before the first course is finished. Visitors see a short "coming soon" message instead.',
+			'You and other Site Managers can still use everything, so you can check it before it opens.',
+			'When you are ready, press "Launch everything" to switch every part on at once. You can undo for 10 seconds.',
+		],
+	},
+	video: {
+		title: 'Video services',
+		steps: [
+			'Each service shows how many lessons use it. Press "Test" to check that the website can play its videos: the test uses one of your lessons.',
+			'YouTube needs no key. Google Drive works without a key too, but with one the videos play in the AMK player, which tracks how much each student watched.',
+			'Only the administrator can paste or replace keys. Saved keys are never shown again.',
+		],
+	},
+	learning: {
+		title: 'Learning rules',
+		steps: [
+			'"Watched to complete a lesson" is the share of the video a student must really play before the lesson counts as complete. Skipping ahead doesn\'t count.',
+			'"Quiz pass mark" is used by every lesson quiz unless the lesson sets its own.',
+			'The two locks stop students marking a lesson complete too early, or opening the next lesson before finishing this one.',
+		],
+	},
+	email: {
+		title: 'Email',
+		steps: [
+			'"Who gets the website\'s emails" is where enquiries and notifications go. Leave it empty to use your public email address.',
+			'Choose which emails you want: new enquiries, uploads, new members and failed payments. Enquiries are kept in Messages even if you don\'t want the email.',
+			'Press "Send a test email" after any change. If it doesn\'t arrive, look in the spam folder.',
+		],
+	},
+	users: {
+		title: 'Site Manager users',
+		steps: [
+			'Only the administrator sees this card. Type a name and an email and press "Add Site Manager": WordPress emails them a link to choose a password.',
+			'"Remove" takes away their access after asking you to confirm. Their account stays, without access.',
+		],
+	},
 	help: {
 		title: 'Help centre',
 		steps: [ 'Pick a guide below. Every screen also has a "?" button in its top corner that opens its own guide.' ],
@@ -237,8 +352,8 @@ export const HelpPanel = ( { screen, onClose } ) => {
 	</aside>`;
 };
 
-export const HelpCentre = ( { onHelp } ) => html`<div class="st-page">
-	<header class="st-pagehead"><div><h1 class="st-serif">Help centre</h1><p class="st-muted">Step-by-step guides for every part of Studio.</p></div></header>
+export const HelpCentre = ( { onHelp, onTour } ) => html`<div class="st-page">
+	<header class="st-pagehead"><div><h1 class="st-serif">Help centre</h1><p class="st-muted">Step-by-step guides for every part of Studio.</p></div><button type="button" class="st-btn st-btn--ghost" onClick=${ onTour }>Start the tour again</button></header>
 	<div class="st-grid-cards">
 		${ Object.entries( GUIDES ).filter( ( [ k ] ) => ! [ 'help', 'soon' ].includes( k ) ).map( ( [ k, g ] ) => html`<section class="st-card">
 			<h2 class="st-h2">${ g.title }</h2>

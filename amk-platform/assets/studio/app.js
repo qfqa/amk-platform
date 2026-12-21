@@ -12,6 +12,9 @@ import { Announcements } from './announcements.js';
 import { Messages } from './messages.js';
 import { Resources } from './resources.js';
 import { Orders } from './orders.js';
+import { Website } from './website.js';
+import { Settings } from './settings.js';
+import { Tour, restartTour } from './tour.js';
 import { HelpPanel, HelpCentre, GUIDES } from './help.js';
 
 const route = () => {
@@ -60,13 +63,29 @@ const App = () => {
 	const [ badges, setBadges ] = useState( {} );
 	const [ help, setHelp ] = useState( '' );
 	const [ menu, setMenu ] = useState( false );
+	const [ tour, setTour ] = useState( ! boot.user.tourDone );
+	const [ , setUserRev ] = useState( 0 );
+	useEffect( () => {
+		const again = () => {
+			setHelp( '' );
+			setMenu( false );
+			setTour( true );
+		};
+		const user = () => setUserRev( ( n ) => n + 1 );
+		window.addEventListener( 'amk-studio-tour', again );
+		window.addEventListener( 'amk-studio-user', user );
+		return () => {
+			window.removeEventListener( 'amk-studio-tour', again );
+			window.removeEventListener( 'amk-studio-user', user );
+		};
+	}, [] );
 	const mainRef = useRef();
 	useEffect( () => {
 		const on = () => {
 			const p = route();
 			setParts( p );
 			setMenu( false );
-			if ( mainRef.current && ! [ 'courses', 'students', 'classes', 'messages', 'orders' ].includes( p[ 0 ] ) ) {
+			if ( mainRef.current && ! [ 'courses', 'students', 'classes', 'messages', 'orders', 'website', 'settings' ].includes( p[ 0 ] ) ) {
 				mainRef.current.scrollTop = 0;
 			}
 		};
@@ -111,8 +130,14 @@ const App = () => {
 	} else if ( 'orders' === key && item ) {
 		screen = html`<${ Orders } parts=${ parts.slice( 1 ) } />`;
 		guide = { subscriptions: 'subscriptions', plans: 'plans', coupons: 'coupons', payments: 'payments' }[ parts[ 1 ] ] || ( /^\d+$/.test( parts[ 1 ] || '' ) ? 'refund' : 'orders' );
+	} else if ( 'website' === key && item ) {
+		screen = html`<${ Website } parts=${ parts.slice( 1 ) } />`;
+		guide = { topbar: 'topbar', home: 'webhome', about: 'about', contact: 'contact', faqs: 'faqs', legal: 'legal', photos: 'photos' }[ parts[ 1 ] ] || 'website';
+	} else if ( 'settings' === key && item ) {
+		screen = html`<${ Settings } parts=${ parts.slice( 1 ) } />`;
+		guide = { features: 'features', video: 'video', email: 'email', users: 'users', payments: 'settings', learning: 'learning', profile: 'settings' }[ parts[ 1 ] ] || 'settings';
 	} else if ( 'help' === key ) {
-		screen = html`<${ HelpCentre } onHelp=${ setHelp } />`;
+		screen = html`<${ HelpCentre } onHelp=${ setHelp } onTour=${ () => restartTour().catch( () => setTour( true ) ) } />`;
 	} else if ( item ) {
 		screen = html`<${ Soon } item=${ item } />`;
 		guide = 'soon';
@@ -135,11 +160,12 @@ const App = () => {
 				<span class="st-top__title st-serif">${ item ? item.label : 'help' === key ? 'Help' : 'AMK Studio' }</span>
 				<span class="st-top__spacer"></span>
 				<button type="button" class="st-help-btn" onClick=${ () => setHelp( guide ) } aria-label=${ 'How to: ' + ( GUIDES[ guide ] || GUIDES.help ).title }>?</button>
-				<span class="st-avatar" aria-hidden="true">${ boot.user.initials }</span>
+				<span class="st-avatar" aria-hidden="true">${ boot.user.photo ? html`<img src=${ boot.user.photo } alt="" />` : boot.user.initials }</span>
 			</header>
 			<main id="st-main" class="st-main" ref=${ mainRef } tabIndex="-1">${ screen }</main>
 		</div>
 		${ help && html`<${ HelpPanel } screen=${ help } onClose=${ () => setHelp( '' ) } />` }
+		${ tour && 'blocked' !== key && html`<${ Tour } onDone=${ () => setTour( false ) } />` }
 		<${ Overlays } />
 	</div>`;
 };

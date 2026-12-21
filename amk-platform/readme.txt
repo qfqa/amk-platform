@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 2.4.0 =
+AMK Studio is complete: Website content and Settings are now in Studio. Change the top bar, the Home page hero and key numbers, the About page, contact details, social links, the AQA badge, FAQs, the legal pages (with a "Last updated" date) and the main photos without opening Elementor. Settings shows guided cards that say what is done and what needs action: feature switches with "Launch everything", video services with a Test button, learning rules, emails (with a test email and which notifications you get), Site Manager users (administrators) and your profile. New Site Managers get a short guided tour on their first visit. Site Managers now open FAQs and Legal text in Studio. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 2.3.0 =
 New in AMK Studio: Resources and Orders & payments. Upload a resource in six short steps (title, category, free or premium and price, PDF, cover picture, publish): Studio makes the WooCommerce product and keeps the PDF in the protected shop folder. Edit any detail, replace the PDF (buyers keep access), set download limits and delete with Undo. See orders with Paid / Refunded / Failed / Cancelled filters, refund in full or in part (through Stripe or PayPal where they support it), resend a receipt and keep private notes. Subscriptions shows failed renewals with "Send payment reminder". Also: membership plans, discount codes and the Stripe / PayPal connection status. Site Managers now open Products, Coupons and Orders in Studio. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -121,6 +124,26 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 2.4.0 =
+* New in AMK Studio: Website content. An overview of the seven parts (top bar, Home page, About page, contact details and social links, FAQs, legal pages, photos) and a list of every place that still has example text in [square brackets]. Studio Home "Needs your attention" counts them too.
+* Top bar: on or off, its message and link. Home page: the hero (heading, with *stars* around the words to show in gold, text and both buttons) and the key numbers. About page: the introduction, the tutor's story, years of teaching (shown as "12+ years") and qualifications; About cards only appear once they are filled in. Contact details: phone, email, reply time, booking link and the button text (the same business settings every page uses); social links (https only) and the AQA badge can be switched on or off. Every form checks as you type, says exactly what to fix and has a Preview link.
+* FAQs: add, edit, hide, reorder (Move up / Move down) and delete with Undo, each in a group the website uses. Example answers still in [brackets] are hidden from visitors until they are filled in.
+* Legal pages (Terms & Conditions, Privacy Policy and Cookie Policy): edit each section, add or remove sections, set a "Last updated" date (not in the future) that shows at the top of the page, and go back to the starter text after a confirm. Sections that are exactly the starter text are not stored, so later improvements to the starter text still reach the website.
+* Photos: replace the five main photos of the Home and About pages (JPG or PNG; WordPress makes the smaller sizes for phones), add a description for screen readers where the photo has one, or go back to the original photo.
+* The AMK widgets these parts use have a new "Use the text from AMK Studio" switch (on by default) in Elementor: on the Home and About pages they show what Studio saved, and anything not changed in Studio still comes from the widget's own settings. Switch it off to use only the widget's settings.
+* New in AMK Studio: Settings. Guided cards, each marked done or needs action: Payments (Stripe, PayPal and the membership plan), Feature switches, Video services, Learning rules, Email, Site Manager users (administrators only) and Your profile.
+* Feature switches: switch each part of the website on or off with Undo; visitors see its "coming soon" message while it is off. "Launch everything" switches every part on after a confirm, also with Undo.
+* Video services: Google Drive, YouTube, Vimeo and Bunny Stream, each with whether a key is saved, how many lessons use it and a Test button that checks a real lesson and explains the result in plain words. Administrators can save or clear the keys here; keys are never sent back to the browser. Mux is not supported by the website's player, and the card says so.
+* Learning rules: minimum watched to complete a lesson, quiz pass mark, Lock Mark complete and Lock Next lesson for every course without its own rules (1–100, checked as you type).
+* Email: sender name, who gets the website's emails (up to five addresses), "Send a test email" (at most five every 10 minutes) and switches for the emails you get: each new enquiry, each file a student uploads, each new member, each failed membership payment and each newsletter sign-up, plus the automatic "we got your message" reply. New: "New member" and "Failed membership payment" emails (both on by default). With the new-enquiry email off, enquiries are still saved in Messages; if an enquiry could not be saved, the email is always sent.
+* Site Manager users (administrators only): add a Site Manager (WordPress emails them a link to set their password) or take away their access after a confirm. Administrators and your own account can't be removed here.
+* Your profile: your name and a photo for Studio's top bar.
+* Help: a short guided tour on the first visit to Studio (Skip tour, Back, Next; Escape closes it), which can be started again from the Help centre. Every Studio screen, including the new ones, has its own "?" guide.
+* Site Managers are now also sent to Studio from the FAQ list, Add FAQ, editing an FAQ and Legal text. The classic AMK Settings screen stays available.
+* Fix: FAQ questions with apostrophes no longer show as "What&#8217;s" in Studio.
+* REST API amk/v1: new routes for the website content (site, FAQs, legal pages, photos) and settings (features, video, learning, email, managers, profile, tour), with the content or settings capability, administrator-only routes for keys and users, the REST nonce, rate limits and field-level errors.
+* Tests: new server tests tests/server/studio-site.php (who may use every new route, including the Site Manager being refused the administrator-only ones; every field check; Studio text on the website and the widget switch; photo upload refuses a PHP file; FAQs add / order / edit / delete / restore; legal text, date and reset; feature switches seen by a guest and by staff; learning and email settings; test email; new member and failed payment emails; managers; video tests) and a Website content / Settings workflow in tests/browser/studio.js (change the hero text and an FAQ → the website shows them; legal date → the page shows it; Newsletter switched off → a visitor sees the "coming soon" message and is not subscribed; Launch everything; the tour; guides) with screenshots of every Studio screen at 1440 px, 390 px and iPhone 15.
 
 = 2.3.0 =
 * New in AMK Studio: Resources. A grid of every resource (WooCommerce products in the Resources category) with its category, Free / Premium, price, sales and an on/off switch for the website (with Undo). Search and filter by Language Paper 1, Language Paper 2, Literature Paper 1 and Literature Paper 2.
