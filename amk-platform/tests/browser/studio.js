@@ -230,14 +230,31 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await link.fill( 'https://stream.mux.com/abc123.m3u8' );
 	await page.waitForFunction( () => /Mux/.test( ( document.querySelector( '.st-editor .st-field__error' ) || {} ).textContent || '' ), null, { timeout: 8000 } ).catch( () => {} );
 	ok( /Mux videos are not connected/.test( await page.locator( '.st-editor .st-field__error' ).innerText().catch( () => '' ) ), 'Video: a Mux link says Mux is not connected yet' );
+	// A slow host: the link is still saving while the length is typed. The typed length must not be lost.
+	const lessonSave = ( u ) => /amk\/v1\/lessons\/\d+(\?|&|$)/.test( decodeURIComponent( u.toString() ) );
+	const slowSave = async ( route ) => {
+		if ( 'POST' === route.request().method() ) {
+			await new Promise( ( r ) => setTimeout( r, 2500 ) );
+		}
+		await route.continue();
+	};
+	await page.route( lessonSave, slowSave );
 	await link.fill( 'https://drive.google.com/file/d/1StudioTestDriveVideo0000000000001/view?usp=sharing' );
 	await page.waitForSelector( '.st-detect__ok', { timeout: 8000 } ).catch( () => {} );
 	ok( /Google Drive video recognised/.test( await page.locator( '.st-detect__ok' ).innerText().catch( () => '' ) ), 'Video: a Google Drive link is recognised live' );
 	ok( await page.locator( '.st-hms' ).isVisible(), 'Video: Drive asks for the length (hours, minutes, seconds)' );
+	const sawSaving = await page.waitForFunction( () => 'Saving…' === ( document.querySelector( '.st-savestate' ) || {} ).textContent, null, { timeout: 8000 } ).then( () => true ).catch( () => false );
+	await page.locator( '.st-hms input' ).nth( 1 ).fill( '12' );
+	await page.locator( '.st-hms input' ).nth( 2 ).fill( '30' );
+	const stillSaving = 'Saving…' === await page.locator( '.st-savestate' ).innerText().catch( () => '' );
+	await page.waitForFunction( () => 'Saving…' !== ( document.querySelector( '.st-savestate' ) || {} ).textContent, null, { timeout: 10000 } ).catch( () => {} );
+	const kept = [ await page.locator( '.st-hms input' ).nth( 1 ).inputValue(), await page.locator( '.st-hms input' ).nth( 2 ).inputValue() ].join( ':' );
+	ok( sawSaving && stillSaving && '12:30' === kept, 'Video: a length typed while the link is still saving is kept' + ( '12:30' === kept && sawSaving && stillSaving ? '' : ' (saw saving: ' + sawSaving + ', typed during it: ' + stillSaving + ', fields after: ' + kept + ')' ) );
+	await saved( page );
+	await page.unroute( lessonSave, slowSave );
 	await page.locator( '.st-hms input' ).nth( 1 ).fill( '75' );
 	ok( /up to 59/.test( await page.locator( '.st-length .st-field__error' ).innerText().catch( () => '' ) ), 'Video: 75 minutes is flagged as you type' );
 	await page.locator( '.st-hms input' ).nth( 1 ).fill( '12' );
-	await page.locator( '.st-hms input' ).nth( 2 ).fill( '30' );
 	ok( await saved( page ), 'Video: link and length save by themselves' );
 	ok( 'drive|750|manual' === wp( `echo AMK_Video::provider( ${ lessonIds[ 0 ] } ) . '|' . AMK_Watch::duration( ${ lessonIds[ 0 ] } ) . '|' . AMK_Watch::duration_source( ${ lessonIds[ 0 ] } );` ), '… server: Google Drive video, length 12:30 typed by hand' );
 	await shot( page, 'desktop-1440-lesson-video' );
@@ -854,10 +871,11 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	const bctx = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
 	const bp = await login( bctx, ENV.AMK_STUDENT_USER, ENV.AMK_STUDENT_PASS, false );
 	const resPage = wp( `echo amk_page_url( 'resources' );` );
+	const cartUrl = wp( 'echo wc_get_cart_url();' );
 	await bp.goto( resPage );
 	ok( ( await bp.content() ).includes( r4Title ), 'The new resource is on the website\'s Resources page' );
 	await bp.goto( BASE + '/?add-to-cart=' + r4Id );
-	await bp.goto( BASE + '/cart/' );
+	await bp.goto( cartUrl );
 	ok( /£2\.75/.test( await bp.locator( '.order-total' ).innerText().catch( () => '' ) ) && ( await bp.content() ).includes( r4Title ), 'Basket: the resource can be bought (£2.75)' );
 
 	// Discount code made in Studio.
@@ -880,13 +898,13 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await shot( page, 'desktop-1440-coupons' );
 
 	// It works at checkout (paid by cheque on the test site).
-	await bp.goto( BASE + '/cart/' );
+	await bp.goto( cartUrl );
 	await bp.fill( '#coupon_code', code.toLowerCase() );
 	await bp.click( 'button[name=apply_coupon]' );
 	await bp.waitForFunction( () => /£2\.20/.test( ( document.querySelector( '.order-total' ) || {} ).textContent || '' ), null, { timeout: 15000 } ).catch( () => {} );
 	ok( /£2\.20/.test( await bp.locator( '.order-total' ).innerText().catch( () => '' ) ), 'Basket: the code takes 20% off (£2.75 → £2.20)' );
 	wp( `$c = (array) get_option( 'woocommerce_cheque_settings', array() ); $c['enabled'] = 'yes'; update_option( 'woocommerce_cheque_settings', $c ); update_option( 'amk_test_offline_payments', 1 );` );
-	await bp.goto( BASE + '/checkout/' );
+	await bp.goto( wp( 'echo wc_get_checkout_url();' ) );
 	await bp.waitForSelector( '#billing_first_name' );
 	await bp.fill( '#billing_first_name', 'Sam' );
 	await bp.fill( '#billing_last_name', 'Checkout' + t4 );
