@@ -151,7 +151,7 @@ class AMK_Woo {
 	}
 
 	/**
-	 * Only-virtual baskets: name + email (free) or + country/postcode (paid). Guests welcome.
+	 * Only-virtual baskets: name and email only. Guests welcome.
 	 *
 	 * @param array $fields Fields.
 	 * @return array
@@ -160,8 +160,8 @@ class AMK_Woo {
 		if ( ! WC()->cart || WC()->cart->needs_shipping() ) {
 			return $fields;
 		}
-		$free = 0.0 === (float) WC()->cart->get_total( 'edit' );
-		$keep = $free ? array( 'billing_first_name', 'billing_last_name', 'billing_email' ) : array( 'billing_first_name', 'billing_last_name', 'billing_email', 'billing_country', 'billing_postcode' );
+		// Since 2.5.0 the card form collects country and postcode itself (Stripe's card element) when a gateway needs them.
+		$keep = (array) apply_filters( 'amk_checkout_virtual_fields', array( 'billing_first_name', 'billing_last_name', 'billing_email' ) );
 		foreach ( array_keys( $fields['billing'] ) as $key ) {
 			if ( ! in_array( $key, $keep, true ) ) {
 				unset( $fields['billing'][ $key ] );
@@ -451,6 +451,12 @@ class AMK_Woo {
 			wp_die( esc_html__( 'The file for this resource has not been uploaded yet.', 'amk-platform' ), '', 404 );
 		}
 		$file = reset( $downloads );
+		// Listed in Hub → My resources so it can be downloaded again.
+		$mine = array_map( 'intval', (array) get_user_meta( get_current_user_id(), 'amk_free_downloads', true ) );
+		if ( ! in_array( $id, $mine, true ) ) {
+			$mine[] = $id;
+			update_user_meta( get_current_user_id(), 'amk_free_downloads', array_slice( $mine, -200 ) );
+		}
 		WC_Download_Handler::download( $file->get_file(), $id );
 		exit;
 	}

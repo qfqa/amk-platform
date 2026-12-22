@@ -178,9 +178,9 @@ $p3_prog = amk_st_req( $st_sm, 'GET', '/students/' . $p3_s1 . '/progress' )->get
 AMK_Test::ok( isset( $p3_prog['attendance']['percent'] ) && 75 === $p3_prog['attendance']['percent'] && 4 === count( $p3_prog['attendance']['recent'] ), 'Studio Students → Progress shows attendance 75% with the recent classes' );
 $p3_dash = ( function () use ( $p3_pa ) {
 	amk_test_as( $p3_pa );
-	return amk_test_dashboard();
+	return amk_test_dashboard() . amk_test_dashboard( array( 'view' => 'attendance' ) );
 } )();
-AMK_Test::ok( false !== strpos( $p3_dash, 'Class attendance' ) && false !== strpos( $p3_dash, '75%' ) && false !== strpos( $p3_dash, 'Bus' ), 'Parent dashboard shows the child\'s attendance (75%) with notes' );
+AMK_Test::ok( false !== strpos( $p3_dash, 'Class attendance' ) && false !== strpos( $p3_dash, '75%' ) && false !== strpos( $p3_dash, 'Bus' ), 'Parent dashboard shows the child\'s attendance (75%); the Attendance section has the notes' );
 $p3_dash_o = ( function () use ( $p3_po ) {
 	amk_test_as( $p3_po );
 	return amk_test_dashboard();

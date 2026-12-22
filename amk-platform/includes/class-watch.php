@@ -933,6 +933,9 @@ class AMK_Watch {
 		$w['sessions'][ $sid ] = array( $seq, $now );
 		$w                     = self::recount( $w, $length );
 		self::put( $w );
+		if ( $added > 0 ) {
+			self::add_day( $uid, $lesson, $added, $est > 0, $now );
+		}
 		$state = self::state( $uid, $lesson, $w );
 		if ( $clipped ) {
 			$state['ignored'] = 'too-fast';
@@ -1160,6 +1163,7 @@ class AMK_Watch {
 	public static function reset( $uid, $lesson ) {
 		global $wpdb;
 		$wpdb->delete( $wpdb->prefix . self::TABLE, array( 'user_id' => (int) $uid, 'lesson_id' => (int) $lesson ), array( '%d', '%d' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( $wpdb->prefix . 'amk_watch_day', array( 'user_id' => (int) $uid, 'lesson_id' => (int) $lesson ), array( '%d', '%d' ) ); // phpcs:ignore WordPress.DB
 		AMK_LMS::set_complete( $uid, $lesson, false );
 		$all = get_user_meta( (int) $uid, AMK_Player::VIMEO_PROG, true );
 		if ( is_array( $all ) && isset( $all[ (int) $lesson ] ) ) {
@@ -1267,6 +1271,7 @@ class AMK_Watch {
 		global $wpdb;
 		if ( 'amk_lesson' === get_post_type( $post_id ) ) {
 			$wpdb->delete( $wpdb->prefix . self::TABLE, array( 'lesson_id' => (int) $post_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+			$wpdb->delete( $wpdb->prefix . 'amk_watch_day', array( 'lesson_id' => (int) $post_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB
 		}
 	}
 
@@ -1278,5 +1283,37 @@ class AMK_Watch {
 	public static function cleanup_user( $user_id ) {
 		global $wpdb;
 		$wpdb->delete( $wpdb->prefix . self::TABLE, array( 'user_id' => (int) $user_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+		$wpdb->delete( $wpdb->prefix . 'amk_watch_day', array( 'user_id' => (int) $user_id ), array( '%d' ) ); // phpcs:ignore WordPress.DB
+	}
+
+	/**
+	 * Add newly watched seconds to today's total (site time zone).
+	 *
+	 * @param int  $uid       User.
+	 * @param int  $lesson    Lesson.
+	 * @param int  $seconds   Seconds added.
+	 * @param bool $estimated Time from the Drive estimate.
+	 * @param int  $now       Timestamp.
+	 */
+	public static function add_day( $uid, $lesson, $seconds, $estimated = false, $now = null ) {
+		global $wpdb;
+		$day = wp_date( 'Y-m-d', null === $now ? time() : (int) $now );
+		$wpdb->query( $wpdb->prepare( "INSERT INTO {$wpdb->prefix}amk_watch_day (user_id, lesson_id, day, seconds, estimated) VALUES (%d, %d, %s, %d, %d) ON DUPLICATE KEY UPDATE seconds = seconds + VALUES(seconds), estimated = GREATEST(estimated, VALUES(estimated))", (int) $uid, (int) $lesson, $day, (int) $seconds, $estimated ? 1 : 0 ) ); // phpcs:ignore WordPress.DB
+	}
+
+	/**
+	 * Seconds watched in the last 7 days (today and the 6 days before).
+	 *
+	 * @param int $uid User.
+	 * @return array seconds, estimated (bool: some of it is a Drive estimate)
+	 */
+	public static function week( $uid ) {
+		global $wpdb;
+		$from = wp_date( 'Y-m-d', time() - 6 * DAY_IN_SECONDS );
+		$row  = $wpdb->get_row( $wpdb->prepare( "SELECT COALESCE(SUM(seconds),0) AS s, COALESCE(MAX(estimated),0) AS e FROM {$wpdb->prefix}amk_watch_day WHERE user_id = %d AND day >= %s", (int) $uid, $from ) ); // phpcs:ignore WordPress.DB
+		return array(
+			'seconds'   => $row ? (int) $row->s : 0,
+			'estimated' => $row ? (bool) $row->e : false,
+		);
 	}
 }

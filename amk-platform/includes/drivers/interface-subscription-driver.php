@@ -88,4 +88,33 @@ interface AMK_Subscription_Driver {
 	 * @param string $interval   month|year.
 	 */
 	public function setup_product( $product_id, $interval = 'month' );
+
+	/**
+	 * Everything the Hub's Membership section shows for one user.
+	 *
+	 * Keys: sub_id, status (active|on-hold|pending|cancelled|expired|none), plan,
+	 * price (float), interval (month|year|week|day), interval_n, next (timestamp),
+	 * since (timestamp), method (text such as "Visa •••• 4242"), last4, pay_url,
+	 * change_url, can_cancel (bool), can_reactivate (bool).
+	 *
+	 * @param int $user_id User id.
+	 * @return array
+	 */
+	public function account( $user_id );
+
+	/**
+	 * Cancel the user's membership so it does not renew again.
+	 *
+	 * @param int $user_id User id.
+	 * @return true|WP_Error
+	 */
+	public function cancel( $user_id );
+
+	/**
+	 * Undo a cancellation while the paid period is still running.
+	 *
+	 * @param int $user_id User id.
+	 * @return true|WP_Error
+	 */
+	public function reactivate( $user_id );
 }

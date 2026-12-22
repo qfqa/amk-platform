@@ -344,6 +344,217 @@ class AMK_Driver_WPS implements AMK_Subscription_Driver {
 	}
 
 	/**
+	 * The subscription that decides a user's membership: the best status, newest first.
+	 *
+	 * @param int $user_id User id.
+	 * @return int Subscription id or 0.
+	 */
+	public function primary_sub( $user_id ) {
+		if ( ! $user_id || ! $this->is_available() ) {
+			return 0;
+		}
+		$rank = array(
+			'active'    => 6,
+			'on-hold'   => 5,
+			'pending'   => 4,
+			'cancelled' => 3,
+			'expired'   => 2,
+		);
+		$best  = 0;
+		$score = -1;
+		$ids   = $this->subscription_ids( $user_id );
+		rsort( $ids );
+		foreach ( $ids as $sid ) {
+			if ( ! AMK_Subscriptions::product_grants_access( (int) $this->meta( $sid, 'product_id' ) ) ) {
+				continue;
+			}
+			$status = (string) $this->meta( $sid, 'wps_subscription_status' );
+			$r      = isset( $rank[ $status ] ) ? $rank[ $status ] : 0;
+			if ( $r > $score ) {
+				$score = $r;
+				$best  = (int) $sid;
+			}
+		}
+		return $best;
+	}
+
+	/**
+	 * The renewal order of a subscription still waiting for payment, or null.
+	 *
+	 * @param int $sid Subscription id.
+	 * @return WC_Order|null
+	 */
+	public function unpaid_renewal( $sid ) {
+		$oid = (int) $this->meta( $sid, 'wps_wsp_last_renewal_order_id' );
+		if ( ! $oid ) {
+			$oid = (int) $this->meta( $sid, 'wps_renewal_subscription_order' );
+		}
+		$o = $oid ? wc_get_order( $oid ) : null;
+		return $o && in_array( $o->get_status(), array( 'failed', 'pending' ), true ) ? $o : null;
+	}
+
+	/**
+	 * The saved card a subscription is charged to, if it can be found.
+	 *
+	 * @param WC_Order $sub     Subscription.
+	 * @param int      $user_id Customer.
+	 * @return WC_Payment_Token|null
+	 */
+	public function token_for( $sub, $user_id ) {
+		if ( ! class_exists( 'WC_Payment_Tokens' ) || ! $sub ) {
+			return null;
+		}
+		$orders = array( $sub );
+		foreach ( array( 'wps_wsp_last_renewal_order_id', 'wps_parent_order' ) as $key ) {
+			$o = (int) $this->meta( $sub->get_id(), $key );
+			$o = $o ? wc_get_order( $o ) : null;
+			if ( $o ) {
+				$orders[] = $o;
+			}
+		}
+		foreach ( $orders as $o ) {
+			foreach ( array_reverse( (array) $o->get_payment_tokens() ) as $tid ) {
+				$t = WC_Payment_Tokens::get( $tid );
+				if ( $t && (int) $t->get_user_id() === (int) $user_id ) {
+					return $t;
+				}
+			}
+		}
+		$saved = WC_Payment_Tokens::get_customer_tokens( $user_id );
+		foreach ( $orders as $o ) {
+			// Stripe keeps the PaymentMethod id on the order.
+			$pm = (string) $o->get_meta( '_stripe_source_id' );
+			if ( '' === $pm ) {
+				continue;
+			}
+			foreach ( $saved as $t ) {
+				if ( $t->get_token() === $pm ) {
+					return $t;
+				}
+			}
+		}
+		$default = WC_Payment_Tokens::get_customer_default_token( $user_id );
+		if ( $default && $default->get_gateway_id() === $sub->get_payment_method() ) {
+			return $default;
+		}
+		return null;
+	}
+
+	/**
+	 * Membership details for the Hub.
+	 *
+	 * @param int $user_id User id.
+	 * @return array
+	 */
+	public function account( $user_id ) {
+		$out = AMK_Subscriptions::empty_account();
+		$sid = $this->primary_sub( $user_id );
+		$sub = $sid ? wc_get_order( $sid ) : null;
+		if ( ! $sid ) {
+			return $out;
+		}
+		$status   = (string) $this->meta( $sid, 'wps_subscription_status' );
+		$product  = (int) $this->meta( $sid, 'product_id' );
+		$name     = (string) $this->meta( $sid, 'product_name' );
+		$interval = (string) $this->meta( $sid, 'wps_sfw_subscription_interval' );
+		$since    = (int) $this->meta( $sid, 'wps_schedule_start' );
+		if ( ! $since && $sub && $sub->get_date_created() ) {
+			$since = $sub->get_date_created()->getTimestamp();
+		}
+		$out['sub_id']     = $sid;
+		$out['status']     = $status ? $status : 'pending';
+		$out['plan']       = '' !== $name ? $name : ( $product ? get_the_title( $product ) : '' );
+		$out['price']      = (float) $this->meta( $sid, 'wps_recurring_total' );
+		$out['interval']   = $interval ? $interval : 'month';
+		$out['interval_n'] = max( 1, (int) $this->meta( $sid, 'wps_sfw_subscription_number' ) );
+		$out['next']       = in_array( $status, array( 'active', 'on-hold', 'cancelled' ), true ) ? (int) $this->meta( $sid, 'wps_next_payment_date' ) : 0;
+		$out['since']      = $since;
+		if ( $sub ) {
+			$token = $this->token_for( $sub, $user_id );
+			if ( $token && is_callable( array( $token, 'get_last4' ) ) ) {
+				$brand          = function_exists( 'wc_get_credit_card_type_label' ) ? wc_get_credit_card_type_label( $token->get_card_type() ) : $token->get_card_type();
+				$out['last4']   = (string) $token->get_last4();
+				$out['method']  = trim( $brand . ' •••• ' . $out['last4'] );
+			} else {
+				$out['method'] = (string) $sub->get_payment_method_title();
+			}
+			if ( in_array( $status, array( 'active', 'on-hold' ), true ) ) {
+				$out['change_url'] = wp_nonce_url( add_query_arg( array( 'wps_add_payment_method' => $sid ), $sub->get_checkout_payment_url() ) );
+			}
+		}
+		$unpaid = in_array( $status, array( 'on-hold', 'active' ), true ) ? $this->unpaid_renewal( $sid ) : null;
+		if ( $unpaid ) {
+			$out['pay_url'] = $unpaid->get_checkout_payment_url();
+		}
+		$out['can_cancel']     = in_array( $status, array( 'active', 'on-hold' ), true );
+		$method                = $sub ? (string) $sub->get_payment_method() : '';
+		$out['can_reactivate'] = 'cancelled' === $status
+			&& (int) $this->meta( $sid, 'amk_cancelled_in_hub' ) > 0
+			&& $out['next'] > time()
+			&& false === strpos( $method, 'paypal' )
+			&& 'ppcp-gateway' !== $method;
+		return $out;
+	}
+
+	/**
+	 * Cancel through WP Swings' own customer-cancel actions (without its redirect).
+	 *
+	 * @param int $user_id User id.
+	 * @return true|WP_Error
+	 */
+	public function cancel( $user_id ) {
+		$sid = $this->primary_sub( $user_id );
+		if ( ! $sid || (int) $this->meta( $sid, 'wps_customer_id' ) !== (int) $user_id ) {
+			return new WP_Error( 'no_sub', __( 'We could not find a membership to cancel.', 'amk-platform' ) );
+		}
+		$status = (string) $this->meta( $sid, 'wps_subscription_status' );
+		if ( ! in_array( $status, array( 'active', 'on-hold' ), true ) ) {
+			return new WP_Error( 'not_active', __( 'This membership is already cancelled.', 'amk-platform' ) );
+		}
+		if ( 'wps_wsp_manual_method' === $this->meta( $sid, 'wps_wsp_payment_type' ) && function_exists( 'wps_sfw_send_email_for_cancel_susbcription' ) ) {
+			wps_sfw_send_email_for_cancel_susbcription( $sid );
+		}
+		do_action( 'wps_sfw_subscription_cancel', $sid, 'Cancel' );
+		do_action( 'wps_sfw_cancel_susbcription', $sid, $user_id );
+		if ( 'cancelled' !== $this->meta( $sid, 'wps_subscription_status' ) ) {
+			wps_sfw_update_meta_data( $sid, 'wps_subscription_status', 'cancelled' );
+		}
+		wps_sfw_update_meta_data( $sid, 'wps_subscription_cancelled_by', 'by_user' );
+		wps_sfw_update_meta_data( $sid, 'wps_subscription_cancelled_date', time() );
+		wps_sfw_update_meta_data( $sid, 'amk_cancelled_in_hub', 'active' === $status ? time() : 0 );
+		$sub = wc_get_order( $sid );
+		if ( $sub ) {
+			$sub->add_order_note( __( 'Cancelled by the customer from AMK Hub. Access continues until the end of the paid period.', 'amk-platform' ) );
+		}
+		$this->queue_sub( $sid );
+		return true;
+	}
+
+	/**
+	 * Turn a Hub cancellation back on while the paid period is still running.
+	 *
+	 * @param int $user_id User id.
+	 * @return true|WP_Error
+	 */
+	public function reactivate( $user_id ) {
+		$acc = $this->account( $user_id );
+		if ( empty( $acc['can_reactivate'] ) ) {
+			return new WP_Error( 'cannot', __( 'This membership cannot be restarted here. Please join again.', 'amk-platform' ) );
+		}
+		$sid = (int) $acc['sub_id'];
+		wps_sfw_update_meta_data( $sid, 'wps_subscription_status', 'active' );
+		wps_sfw_update_meta_data( $sid, 'wps_subscription_cancelled_by', '' );
+		wps_sfw_update_meta_data( $sid, 'wps_subscription_cancelled_date', '' );
+		wps_sfw_update_meta_data( $sid, 'amk_cancelled_in_hub', 0 );
+		$sub = wc_get_order( $sid );
+		if ( $sub ) {
+			$sub->add_order_note( __( 'Restarted by the customer from AMK Hub before the paid period ended.', 'amk-platform' ) );
+		}
+		$this->queue_sub( $sid );
+		return true;
+	}
+
+	/**
 	 * Mark a product as a monthly WP Swings subscription.
 	 *
 	 * @param int    $product_id Product.

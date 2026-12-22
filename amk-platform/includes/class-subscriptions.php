@@ -29,6 +29,156 @@ class AMK_Subscriptions {
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_join' ) );
 		add_action( 'woocommerce_product_options_general_product_data', array( __CLASS__, 'product_field' ) );
 		add_action( 'woocommerce_process_product_meta', array( __CLASS__, 'save_product_field' ) );
+		add_action( 'amk_paid_until_check', array( 'AMK_Access', 'sync_user' ) );
+		add_action( 'woocommerce_order_fully_refunded', array( __CLASS__, 'on_full_refund' ), 20, 1 );
+	}
+
+	/**
+	 * Default shape of a driver's account() answer.
+	 *
+	 * @return array
+	 */
+	public static function empty_account() {
+		return array(
+			'sub_id'         => 0,
+			'status'         => 'none',
+			'plan'           => '',
+			'price'          => 0.0,
+			'interval'       => 'month',
+			'interval_n'     => 1,
+			'next'           => 0,
+			'since'          => 0,
+			'method'         => '',
+			'last4'          => '',
+			'pay_url'        => '',
+			'change_url'     => '',
+			'cancel_at_end'  => false,
+			'can_cancel'     => false,
+			'can_reactivate' => false,
+		);
+	}
+
+	/**
+	 * Membership details plus the state the Hub shows:
+	 * active | failed | ending (cancelled, still paid) | ended | manual | none.
+	 *
+	 * @param int $user_id User id.
+	 * @return array
+	 */
+	public static function account( $user_id ) {
+		$user_id = (int) $user_id;
+		$a       = wp_parse_args( $user_id ? self::driver()->account( $user_id ) : array(), self::empty_account() );
+		$until   = self::paid_until( $user_id );
+		$status  = $a['status'];
+
+		$a['paid_until'] = $until;
+		if ( 'on-hold' === $status && '' !== $a['pay_url'] ) {
+			$a['state'] = 'failed';
+		} elseif ( 'active' === $status && $a['cancel_at_end'] ) {
+			$a['state']      = 'ending';
+			$a['paid_until'] = $until ? $until : $a['next'];
+		} elseif ( 'active' === $status ) {
+			$a['state'] = 'active';
+		} elseif ( 'cancelled' === $status && $until > time() ) {
+			$a['state'] = 'ending';
+		} elseif ( 'none' !== $status && 'pending' !== $status ) {
+			$a['state'] = 'ended';
+		} elseif ( $user_id && AMK_Access::manual_active( $user_id ) ) {
+			$a['state'] = 'manual';
+		} else {
+			$a['state'] = 'none';
+		}
+		if ( 'ended' === $a['state'] && $user_id && AMK_Access::manual_active( $user_id ) ) {
+			$a['state'] = 'manual';
+		}
+		if ( ! $a['plan'] ) {
+			$pid       = self::membership_product_id();
+			$a['plan'] = $pid ? get_the_title( $pid ) : __( 'AMK Student Membership', 'amk-platform' );
+		}
+		return apply_filters( 'amk_membership_account', $a, $user_id );
+	}
+
+	/**
+	 * End of the paid period after a Hub cancellation (timestamp, 0 = none).
+	 *
+	 * @param int $user_id User id.
+	 * @return int
+	 */
+	public static function paid_until( $user_id ) {
+		return (int) get_user_meta( (int) $user_id, 'amk_paid_until', true );
+	}
+
+	/**
+	 * Cancel the membership: it stops renewing, access continues until the paid period ends.
+	 *
+	 * @param int $user_id User id.
+	 * @return true|WP_Error
+	 */
+	public static function cancel( $user_id ) {
+		$a = self::account( $user_id );
+		if ( empty( $a['can_cancel'] ) ) {
+			return new WP_Error( 'cannot', __( 'There is no active membership to cancel.', 'amk-platform' ) );
+		}
+		$old   = self::paid_until( $user_id );
+		$until = ( 'active' === $a['status'] && $a['next'] > time() ) ? (int) $a['next'] : 0;
+		// Store the paid-until date first so the role sync that the cancellation fires keeps access.
+		if ( $until ) {
+			update_user_meta( $user_id, 'amk_paid_until', $until );
+		}
+		$res = self::driver()->cancel( $user_id );
+		if ( is_wp_error( $res ) ) {
+			if ( $old ) {
+				update_user_meta( $user_id, 'amk_paid_until', $old );
+			} else {
+				delete_user_meta( $user_id, 'amk_paid_until' );
+			}
+			return $res;
+		}
+		update_user_meta( $user_id, 'amk_cancelled_on', time() );
+		if ( $until ) {
+			wp_clear_scheduled_hook( 'amk_paid_until_check', array( (int) $user_id ) );
+			wp_schedule_single_event( $until + 60, 'amk_paid_until_check', array( (int) $user_id ) );
+		}
+		AMK_Access::sync_user( $user_id );
+		do_action( 'amk_membership_cancelled', $user_id, $until );
+		return true;
+	}
+
+	/**
+	 * Restart a cancelled membership inside its paid period.
+	 *
+	 * @param int $user_id User id.
+	 * @return true|WP_Error
+	 */
+	public static function reactivate( $user_id ) {
+		$res = self::driver()->reactivate( $user_id );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		delete_user_meta( $user_id, 'amk_paid_until' );
+		delete_user_meta( $user_id, 'amk_cancelled_on' );
+		wp_clear_scheduled_hook( 'amk_paid_until_check', array( (int) $user_id ) );
+		AMK_Access::sync_user( $user_id );
+		return true;
+	}
+
+	/**
+	 * A fully refunded membership order ends the paid period at once.
+	 *
+	 * @param int $order_id Order id.
+	 */
+	public static function on_full_refund( $order_id ) {
+		$order = function_exists( 'wc_get_order' ) ? wc_get_order( $order_id ) : null;
+		if ( ! $order || ! $order->get_user_id() ) {
+			return;
+		}
+		foreach ( $order->get_items() as $item ) {
+			if ( is_callable( array( $item, 'get_product_id' ) ) && self::product_grants_access( $item->get_product_id() ) ) {
+				delete_user_meta( $order->get_user_id(), 'amk_paid_until' );
+				AMK_Access::sync_user( $order->get_user_id() );
+				return;
+			}
+		}
 	}
 
 	/**
@@ -137,7 +287,16 @@ class AMK_Subscriptions {
 			wp_safe_redirect( add_query_arg( array( 'tab' => 'signup', 'redirect_to' => rawurlencode( $back ), 'amk_msg' => 'join' ), amk_page_url( 'login' ) ) );
 			exit;
 		}
-		if ( amk_is_student( get_current_user_id() ) && ! AMK_Caps::is_staff() ) {
+		$state = self::account( get_current_user_id() );
+		if ( in_array( $state['state'], array( 'active', 'failed' ), true ) && ! AMK_Caps::is_staff() ) {
+			wp_safe_redirect( AMK_Account::url( 'membership' ) );
+			exit;
+		}
+		if ( 'ending' === $state['state'] && ! empty( $state['can_reactivate'] ) && ! AMK_Caps::is_staff() ) {
+			wp_safe_redirect( AMK_Account::url( 'membership' ) );
+			exit;
+		}
+		if ( amk_is_student( get_current_user_id() ) && 'manual' === $state['state'] && ! AMK_Caps::is_staff() ) {
 			wp_safe_redirect( amk_page_url( 'dashboard' ) );
 			exit;
 		}

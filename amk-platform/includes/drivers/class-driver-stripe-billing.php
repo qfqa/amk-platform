@@ -240,14 +240,20 @@ class AMK_Driver_Stripe_Billing implements AMK_Subscription_Driver {
 					update_user_meta( $uid, 'amk_stripe_customer', sanitize_text_field( $obj['customer'] ) );
 				}
 				update_user_meta( $uid, 'amk_stripe_status', self::map_status( 'customer.subscription.deleted' === $type ? 'canceled' : ( isset( $obj['status'] ) ? $obj['status'] : '' ) ) );
+				$this->store_sub( $uid, $obj );
 				break;
 			case 'invoice.payment_failed':
 				update_user_meta( $uid, 'amk_stripe_status', 'on-hold' );
+				if ( ! empty( $obj['hosted_invoice_url'] ) ) {
+					update_user_meta( $uid, 'amk_stripe_pay_url', esc_url_raw( $obj['hosted_invoice_url'] ) );
+				}
 				break;
 			case 'invoice.paid':
 				update_user_meta( $uid, 'amk_stripe_status', 'active' );
+				delete_user_meta( $uid, 'amk_stripe_pay_url' );
 				break;
 		}
+		delete_transient( 'amk_stripe_acc_' . $uid );
 		AMK_Access::sync_user( $uid );
 		return $uid;
 	}
@@ -349,7 +355,7 @@ class AMK_Driver_Stripe_Billing implements AMK_Subscription_Driver {
 			'billing_portal/sessions',
 			array(
 				'customer'   => $customer,
-				'return_url' => amk_page_url( 'dashboard' ),
+				'return_url' => AMK_Account::url( 'membership' ),
 			)
 		);
 		if ( is_wp_error( $res ) || empty( $res['url'] ) ) {
@@ -395,6 +401,131 @@ class AMK_Driver_Stripe_Billing implements AMK_Subscription_Driver {
 		}
 		wp_redirect( esc_url_raw( $res['url'] ) ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- Stripe-hosted checkout.
 		exit;
+	}
+
+	/**
+	 * Keep the bits of a Stripe subscription the Hub shows.
+	 *
+	 * @param int   $uid User.
+	 * @param array $obj Stripe subscription object.
+	 */
+	public function store_sub( $uid, $obj ) {
+		$item = isset( $obj['items']['data'][0] ) ? $obj['items']['data'][0] : array();
+		$end  = isset( $obj['current_period_end'] ) ? (int) $obj['current_period_end'] : ( isset( $item['current_period_end'] ) ? (int) $item['current_period_end'] : 0 );
+		$data = array(
+			'period_end'    => $end,
+			'cancel_at_end' => ! empty( $obj['cancel_at_period_end'] ),
+			'start'         => isset( $obj['start_date'] ) ? (int) $obj['start_date'] : 0,
+			'amount'        => isset( $item['price']['unit_amount'] ) ? (int) $item['price']['unit_amount'] / 100 : 0,
+			'interval'      => isset( $item['price']['recurring']['interval'] ) ? sanitize_key( $item['price']['recurring']['interval'] ) : 'month',
+			'interval_n'    => isset( $item['price']['recurring']['interval_count'] ) ? (int) $item['price']['recurring']['interval_count'] : 1,
+			'plan'          => isset( $item['price']['nickname'] ) ? sanitize_text_field( (string) $item['price']['nickname'] ) : '',
+		);
+		$pm = isset( $obj['default_payment_method'] ) && is_array( $obj['default_payment_method'] ) ? $obj['default_payment_method'] : array();
+		if ( isset( $pm['card']['last4'] ) ) {
+			$data['last4'] = sanitize_text_field( $pm['card']['last4'] );
+			$data['brand'] = sanitize_text_field( isset( $pm['card']['brand'] ) ? $pm['card']['brand'] : '' );
+		} else {
+			$old = (array) get_user_meta( $uid, 'amk_stripe_details', true );
+			if ( ! empty( $old['last4'] ) ) {
+				$data['last4'] = $old['last4'];
+				$data['brand'] = isset( $old['brand'] ) ? $old['brand'] : '';
+			}
+		}
+		update_user_meta( $uid, 'amk_stripe_details', $data );
+	}
+
+	/**
+	 * Membership details for the Hub (refreshed from Stripe at most every 10 minutes).
+	 *
+	 * @param int $user_id User id.
+	 * @return array
+	 */
+	public function account( $user_id ) {
+		$out = AMK_Subscriptions::empty_account();
+		$sub = (string) get_user_meta( $user_id, 'amk_stripe_sub', true );
+		if ( '' === $sub ) {
+			return $out;
+		}
+		if ( $this->is_available() && ! get_transient( 'amk_stripe_acc_' . $user_id ) ) {
+			$data = $this->api( 'GET', 'subscriptions/' . rawurlencode( $sub ) . '?expand[]=default_payment_method' );
+			if ( ! is_wp_error( $data ) && isset( $data['status'] ) ) {
+				update_user_meta( $user_id, 'amk_stripe_status', self::map_status( $data['status'] ) );
+				$this->store_sub( $user_id, $data );
+			}
+			set_transient( 'amk_stripe_acc_' . $user_id, 1, 10 * MINUTE_IN_SECONDS );
+		}
+		$d      = wp_parse_args( (array) get_user_meta( $user_id, 'amk_stripe_details', true ), array( 'period_end' => 0, 'cancel_at_end' => false, 'start' => 0, 'amount' => 0, 'interval' => 'month', 'interval_n' => 1, 'plan' => '', 'last4' => '', 'brand' => '' ) );
+		$status = $this->user_status( $user_id );
+		$pid    = AMK_Subscriptions::membership_product_id();
+
+		$out['sub_id']        = $sub;
+		$out['status']        = $status;
+		$out['plan']          = '' !== $d['plan'] ? $d['plan'] : ( $pid ? get_the_title( $pid ) : __( 'AMK Student Membership', 'amk-platform' ) );
+		$out['price']         = (float) $d['amount'];
+		$out['interval']      = $d['interval'];
+		$out['interval_n']    = max( 1, (int) $d['interval_n'] );
+		$out['next']          = (int) $d['period_end'];
+		$out['since']         = (int) $d['start'];
+		$out['last4']         = (string) $d['last4'];
+		$out['method']        = '' !== $out['last4'] ? trim( ucfirst( $d['brand'] ) . ' •••• ' . $out['last4'] ) : __( 'Card (managed by Stripe)', 'amk-platform' );
+		$out['cancel_at_end'] = (bool) $d['cancel_at_end'];
+		$portal               = $this->manage_url( $user_id );
+		if ( in_array( $status, array( 'active', 'on-hold' ), true ) ) {
+			$out['change_url'] = $portal;
+		}
+		if ( 'on-hold' === $status ) {
+			$pay            = (string) get_user_meta( $user_id, 'amk_stripe_pay_url', true );
+			$out['pay_url'] = '' !== $pay ? $pay : $portal;
+		}
+		$out['can_cancel']     = in_array( $status, array( 'active', 'on-hold' ), true ) && ! $out['cancel_at_end'];
+		$out['can_reactivate'] = 'active' === $status && $out['cancel_at_end'];
+		return $out;
+	}
+
+	/**
+	 * Cancel at the end of the paid period.
+	 *
+	 * @param int $user_id User id.
+	 * @return true|WP_Error
+	 */
+	public function cancel( $user_id ) {
+		return $this->set_cancel_at_end( $user_id, true );
+	}
+
+	/**
+	 * Undo "cancel at period end".
+	 *
+	 * @param int $user_id User id.
+	 * @return true|WP_Error
+	 */
+	public function reactivate( $user_id ) {
+		return $this->set_cancel_at_end( $user_id, false );
+	}
+
+	/**
+	 * Set cancel_at_period_end on the user's Stripe subscription.
+	 *
+	 * @param int  $user_id User.
+	 * @param bool $on      Cancel at end?
+	 * @return true|WP_Error
+	 */
+	private function set_cancel_at_end( $user_id, $on ) {
+		$sub = (string) get_user_meta( $user_id, 'amk_stripe_sub', true );
+		if ( '' === $sub || ! $this->is_available() ) {
+			return new WP_Error( 'no_sub', __( 'We could not find a membership to change.', 'amk-platform' ) );
+		}
+		$res = $this->api( 'POST', 'subscriptions/' . rawurlencode( $sub ), array( 'cancel_at_period_end' => $on ? 'true' : 'false' ) );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		$this->store_sub( $user_id, $res );
+		if ( isset( $res['status'] ) ) {
+			update_user_meta( $user_id, 'amk_stripe_status', self::map_status( $res['status'] ) );
+		}
+		delete_transient( 'amk_stripe_acc_' . $user_id );
+		AMK_Access::sync_user( $user_id );
+		return true;
 	}
 
 	/**

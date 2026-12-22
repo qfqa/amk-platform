@@ -725,10 +725,11 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await shot( page, 'desktop-1440-register' );
 	const pctx = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
 	const pp3 = await login( pctx, 'p3p' + t3, p3Pass, false );
-	await pp3.goto( BASE + '/dashboard/' );
-	await pp3.waitForSelector( '.amk-patt', { timeout: 15000 } ).catch( () => {} );
-	const patt = await pp3.locator( '.amk-patt' ).innerText().catch( () => '' );
-	ok( /Late/.test( patt ) && patt.includes( 'Bus was late ' + t3 ) && /100%/.test( patt ), 'The parent sees it on their dashboard: Late, the note, attendance 100%' );
+	// 2.5.0: the parent Hub shows the register in its Attendance section.
+	await pp3.goto( BASE + '/dashboard/?view=attendance' );
+	await pp3.waitForSelector( '.amk-patt2', { timeout: 15000 } ).catch( () => {} );
+	const patt = ( await pp3.locator( '[data-amk-stat="attendance"]' ).innerText().catch( () => '' ) ) + '\n' + ( await pp3.locator( '.amk-patt2' ).innerText().catch( () => '' ) );
+	ok( /Late/.test( patt ) && patt.includes( 'Bus was late ' + t3 ) && /100%/.test( patt ), 'The parent sees it on their dashboard (Attendance): Late, the note, attendance 100%' );
 	await pp3.locator( '.amk-patt' ).scrollIntoViewIfNeeded().catch( () => {} );
 	await shot( pp3, 'site-1440-parent-attendance' );
 	await pctx.close();
@@ -932,7 +933,9 @@ const sideways = ( page ) => page.evaluate( () => document.scrollingElement.scro
 	await bp.waitForSelector( '#billing_first_name' );
 	await bp.fill( '#billing_first_name', 'Sam' );
 	await bp.fill( '#billing_last_name', 'Checkout' + t4 );
-	await bp.fill( '#billing_postcode', 'SW1A 1AA' );
+	if ( await bp.locator( '#billing_postcode' ).count() ) {
+		await bp.fill( '#billing_postcode', 'SW1A 1AA' );
+	}
 	await bp.waitForFunction( () => /£2\.20/.test( ( document.querySelector( '.order-total' ) || {} ).textContent || '' ), null, { timeout: 15000 } ).catch( () => {} );
 	ok( /£2\.20/.test( await bp.locator( '.order-total' ).innerText().catch( () => '' ) ), 'Checkout: total £2.20 with the code' );
 	await bp.waitForSelector( '#payment_method_cheque', { state: 'attached', timeout: 15000 } ).catch( () => {} );

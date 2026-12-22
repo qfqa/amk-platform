@@ -896,6 +896,17 @@ class AMK_Admin {
 					__( 'Linked parents see the same summary (read only) on their dashboard.', 'amk-platform' ),
 				),
 			),
+			'hub'        => array(
+				__( 'Student and parent dashboards (AMK Hub)', 'amk-platform' ),
+				array(
+					__( 'Students and parents manage everything from the dashboard page (AMK Hub). The old WooCommerce "My account" page and its addresses now open the matching Hub section; WooCommerce still uses its own pages for lost passwords, adding a card and changing the membership card.', 'amk-platform' ),
+					__( 'Student menu: Dashboard, My courses, My progress, My folder, My resources, Membership, Orders & receipts, Account settings, Help. On phones the menu sits at the top.', 'amk-platform' ),
+					__( 'Membership: plan, status, price, next payment, card (last 4 digits) and member since. Students change their card through the subscription plugin, and cancel with a confirm box: access stays until the end of the paid month, then the account becomes a free account. Rejoin is offered after cancelling. A failed payment shows a red banner with "Pay now" on every Hub section.', 'amk-platform' ),
+					__( 'Orders & receipts: every order with its status, a detail page and a receipt to print or save as PDF. My resources: every bought or free download with the downloads left and the expiry date. A full refund removes the download (and, for the membership, the course access) at once.', 'amk-platform' ),
+					__( 'Account settings: name, email (changed only after the student clicks the link sent to the new address), country, postcode, password, saved cards, email choices and the linked parent. "Request account deletion" sends you a message in Studio → Messages and an email; nothing is deleted until you delete the user yourself.', 'amk-platform' ),
+					__( 'Parents: Overview (watched this week, lessons completed, attendance, next live class, course bars, latest feedback and announcement), the child\'s progress lesson by lesson, the child\'s folder (view and download only), Attendance, Announcements, Membership & payments, Resources, Account settings and Help. A parent with several children switches between them at the top; a parent can never open a child who is not linked to them. "Watched this week" counts from version 2.5.0.', 'amk-platform' ),
+				),
+			),
 			'folders'    => array(
 				__( 'Private folders and feedback', 'amk-platform' ),
 				array(
@@ -917,6 +928,8 @@ class AMK_Admin {
 				array(
 					__( 'Checkout shows two choices only: Stripe (card, Apple Pay, Google Pay and Klarna for one-off purchases) and PayPal. Connect both under WooCommerce → Settings → Payments.', 'amk-platform' ),
 					__( 'Klarna is never offered for the monthly membership, because it cannot take repeat payments.', 'amk-platform' ),
+					__( 'The checkout is in two steps ("Your details", then "Payment") with the order summary beside it (on top, folded, on phones). For the membership it shows "Billed monthly · cancel any time", what is paid today, then every month and the next payment date, and the button says the amount ("Pay £49.00 and join"). Buyers who are not logged in can create an account as they pay.', 'amk-platform' ),
+					__( 'If no payment method is switched on, visitors see "Payments are not available yet – please contact us" and administrators see a notice with a link to Studio → Settings → Payments.', 'amk-platform' ),
 					__( 'The step-by-step guide is in the plugin folder: docs/SETUP-PAYMENTS.md.', 'amk-platform' ),
 				),
 			),

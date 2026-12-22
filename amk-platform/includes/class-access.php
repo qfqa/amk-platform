@@ -413,6 +413,10 @@ class AMK_Access {
 			delete_user_meta( $user_id, 'amk_sub_inactive_since' );
 			return true;
 		}
+		// Cancelled from the Hub: access lasts until the end of the period already paid for.
+		if ( in_array( $status, array( 'cancelled', 'expired' ), true ) && AMK_Subscriptions::paid_until( $user_id ) > time() ) {
+			return true;
+		}
 		$grace = (int) amk_setting( 'grace_days', 0 );
 		if ( 'none' !== $status && $grace > 0 ) {
 			$since = (int) get_user_meta( $user_id, 'amk_sub_inactive_since', true );

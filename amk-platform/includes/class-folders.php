@@ -322,12 +322,16 @@ class AMK_Folders {
 		if ( ! $student ) {
 			return;
 		}
-		if ( amk_setting_on( 'notify_student_feedback' ) ) {
+		// Each person can turn feedback emails off in Hub → Account settings.
+		if ( amk_setting_on( 'notify_student_feedback' ) && ! get_user_meta( $student->ID, 'amk_no_feedback_email', true ) ) {
 			$to[] = $student->user_email;
 		}
 		if ( amk_setting_on( 'notify_parent_feedback' ) ) {
 			foreach ( AMK_Access::parents_of( $student->ID ) as $pid ) {
-				$to[] = get_userdata( $pid )->user_email;
+				$pu = get_userdata( $pid );
+				if ( $pu && ! get_user_meta( $pid, 'amk_no_feedback_email', true ) ) {
+					$to[] = $pu->user_email;
+				}
 			}
 		}
 		if ( ! $to ) {
