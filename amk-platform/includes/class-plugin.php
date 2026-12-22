@@ -92,6 +92,9 @@ final class AMK_Plugin {
 		AMK_Woo::init();
 		AMK_Layout::init();
 		AMK_Hub::init();
+		AMK_Account::init();
+		AMK_Parent_Hub::init();
+		AMK_Checkout::init();
 		AMK_Content_Updates::init();
 		AMK_Setup::init();
 		AMK_Admin::init();

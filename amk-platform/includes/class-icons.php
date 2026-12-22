@@ -52,6 +52,11 @@ class AMK_Icons {
 			'link'      => '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
 			'trash'     => '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
 			'info'      => '<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>',
+			'help'      => '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>',
+			'alert'     => '<path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/>',
+			'card'      => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+			'chart'     => '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+			'chevron-down' => '<path d="M6 9l6 6 6-6"/>',
 		);
 	}
 

@@ -165,6 +165,18 @@ class AMK_Install {
 				KEY group_date (group_id,class_date)
 			) $c;"
 		);
+		// 2.5.0: watched seconds per day, for "watched this week" on the dashboards.
+		dbDelta(
+			"CREATE TABLE {$wpdb->prefix}amk_watch_day (
+				user_id bigint(20) unsigned NOT NULL,
+				lesson_id bigint(20) unsigned NOT NULL,
+				day date NOT NULL,
+				seconds int(10) unsigned NOT NULL DEFAULT 0,
+				estimated tinyint(1) unsigned NOT NULL DEFAULT 0,
+				PRIMARY KEY  (user_id,lesson_id,day),
+				KEY user_day (user_id,day)
+			) $c;"
+		);
 	}
 
 	/**

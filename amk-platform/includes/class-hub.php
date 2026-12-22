@@ -587,40 +587,35 @@ class AMK_Hub {
 		$user    = wp_get_current_user();
 		$student = AMK_Access::is_student( $uid ) || AMK_Caps::is_staff( $uid );
 		$parent  = AMK_Access::is_parent( $uid );
+		$base    = get_permalink();
+		if ( $parent && ! $student ) {
+			return AMK_Parent_Hub::render( $uid, $base, $o );
+		}
+		$view = AMK_Account::current_view();
+		if ( in_array( $view, array( 'attendance', 'announcements' ), true ) ) {
+			$view = 'overview';
+		}
 		// phpcs:disable WordPress.Security.NonceVerification
-		$view    = isset( $_GET['view'] ) && 'folder' === $_GET['view'] ? 'folder' : 'overview';
-		$child   = isset( $_GET['student'] ) ? absint( $_GET['student'] ) : 0;
+		$child = isset( $_GET['student'] ) ? absint( $_GET['student'] ) : 0;
 		// phpcs:enable
 		$children = $parent ? AMK_Access::children_of( $uid ) : array();
 		if ( $parent && $child && ! in_array( $child, $children, true ) ) {
 			$child = 0;
 		}
-		$base  = get_permalink();
 		$tutor = amk_setting( 'tutor_name' );
 		$first = $user->first_name ? $user->first_name : $user->display_name;
 
 		// Sidebar.
 		$nav  = '<aside class="amk-dash__side"><a class="amk-dash__brand" href="' . esc_url( home_url( '/' ) ) . '"><span class="amk-brand__mark amk-brand__mark--gold" aria-hidden="true">A</span><span>' . esc_html( $o['hub_name'] ) . '</span></a><nav class="amk-dash__nav" aria-label="' . esc_attr__( 'Dashboard', 'amk-platform' ) . '">';
-		$nav .= '<a href="' . esc_url( remove_query_arg( array( 'view', 'student' ), $base ) ) . '"' . ( 'overview' === $view ? ' class="is-active" aria-current="page"' : '' ) . '>' . AMK_Icons::get( 'home', 18 ) . esc_html__( 'Dashboard', 'amk-platform' ) . '</a>';
-		if ( $student ) {
-			$nav .= '<a href="' . esc_url( add_query_arg( 'view', 'folder', $base ) ) . '#amk-folder"' . ( 'folder' === $view ? ' class="is-active" aria-current="page"' : '' ) . '>' . AMK_Icons::get( 'folder', 18 ) . esc_html__( 'My private folder', 'amk-platform' ) . '</a>';
-		}
-		foreach ( $children as $cid ) {
-			$cu = get_userdata( $cid );
-			if ( $cu ) {
-				/* translators: %s child name */
-				$nav .= '<a href="' . esc_url( add_query_arg( array( 'view' => 'folder', 'student' => $cid ), $base ) ) . '"' . ( 'folder' === $view && $child === $cid ? ' class="is-active" aria-current="page"' : '' ) . '>' . AMK_Icons::get( 'folder', 18 ) . esc_html( sprintf( __( '%s\'s folder', 'amk-platform' ), $cu->first_name ? $cu->first_name : $cu->display_name ) ) . '</a>';
-			}
-		}
-		$nav .= '<a href="' . esc_url( amk_page_url( 'courses' ) ) . '">' . AMK_Icons::get( 'video', 18 ) . esc_html__( 'Course library', 'amk-platform' ) . '</a>';
-		$nav .= '<a href="' . esc_url( amk_page_url( 'resources' ) ) . '">' . AMK_Icons::get( 'basket', 18 ) . esc_html__( 'Resources shop', 'amk-platform' ) . '</a>';
-		if ( function_exists( 'wc_get_page_permalink' ) ) {
-			$nav .= '<a href="' . esc_url( wc_get_page_permalink( 'myaccount' ) ) . '">' . AMK_Icons::get( 'user', 18 ) . esc_html__( 'Orders & membership', 'amk-platform' ) . '</a>';
-		}
-		$nav .= '<a class="amk-dash__logout" href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '">' . AMK_Icons::get( 'logout', 18 ) . esc_html__( 'Log out', 'amk-platform' ) . '</a></nav></aside>';
+		$nav .= AMK_Account::nav( $view, $base, $student, $children, $child ) . '</nav></aside>';
 
 		// Badge.
-		if ( $student ) {
+		$pill = AMK_Account::member_pill( $uid );
+		if ( $pill ) {
+			list( $badge, $bcls ) = $pill;
+			$groups = $student ? array_filter( array_map( 'get_the_title', AMK_Access::groups_of( $uid ) ) ) : array();
+			$badge .= $groups ? ' · ' . implode( ', ', $groups ) : '';
+		} elseif ( $student ) {
 			$groups = array_filter( array_map( 'get_the_title', AMK_Access::groups_of( $uid ) ) );
 			$badge  = __( 'Enrolled', 'amk-platform' ) . ( $groups ? ' · ' . implode( ', ', $groups ) : '' );
 			$bcls   = 'amk-pill--gold';
@@ -632,20 +627,49 @@ class AMK_Hub {
 			$bcls  = 'amk-pill--open';
 		}
 		$viewing = 'folder' === $view && $child ? get_userdata( $child ) : null;
-		$kicker  = 'folder' === $view ? ( $viewing ? __( 'Read only', 'amk-platform' ) : sprintf( /* translators: %s tutor */ __( 'Only you & %s', 'amk-platform' ), $tutor ) ) : __( 'Welcome back', 'amk-platform' );
-		/* translators: %s name */
-		$title = 'folder' === $view ? ( $viewing ? sprintf( __( '%s\'s folder', 'amk-platform' ), $viewing->display_name ) : __( 'My private folder', 'amk-platform' ) ) : sprintf( __( 'Hi, %s', 'amk-platform' ), $first );
+		if ( 'folder' === $view ) {
+			$kicker = $viewing ? __( 'Read only', 'amk-platform' ) : sprintf( /* translators: %s tutor */ __( 'Only you & %s', 'amk-platform' ), $tutor );
+			/* translators: %s name */
+			$title = $viewing ? sprintf( __( '%s\'s folder', 'amk-platform' ), $viewing->display_name ) : __( 'My private folder', 'amk-platform' );
+		} elseif ( 'overview' === $view ) {
+			$kicker = __( 'Welcome back', 'amk-platform' );
+			/* translators: %s name */
+			$title = sprintf( __( 'Hi, %s', 'amk-platform' ), $first );
+		} else {
+			list( $kicker, $title ) = AMK_Account::heading( $view );
+		}
 
-		$main  = '<div class="amk-dash__main"><div class="amk-dash__top"><div><span class="amk-muted">' . esc_html( $kicker ) . '</span><h1 class="amk-dash__title">' . esc_html( $title ) . '</h1></div>';
+		$main  = '<div class="amk-dash__main" data-amk-view="' . esc_attr( $view ) . '"><div class="amk-dash__top"><div><span class="amk-muted">' . esc_html( $kicker ) . '</span><h1 class="amk-dash__title">' . esc_html( $title ) . '</h1></div>';
 		$main .= '<div class="amk-dash__who"><span class="amk-pill ' . esc_attr( $bcls ) . '">' . esc_html( $badge ) . '</span><span class="amk-avatar" aria-hidden="true">' . esc_html( mb_strtoupper( mb_substr( $first, 0, 1 ) ) ) . '</span></div></div>';
+		$main .= AMK_Account::top_notices( $uid, $view );
 
 		if ( 'folder' === $view ) {
 			$main .= self::folder_view( $viewing ? $child : ( $student ? $uid : 0 ), (bool) $viewing );
-		} else {
+		} elseif ( 'overview' === $view ) {
 			$main .= self::overview( $uid, $student, $parent, $children, $o );
+		} else {
+			$main .= AMK_Account::section( $view, $uid );
 		}
 		$main .= '</div>';
 		return '<div class="amk amk-dash">' . $nav . $main . '</div>';
+	}
+
+	/**
+	 * A course card with progress (dashboard grids).
+	 *
+	 * @param int     $uid User.
+	 * @param WP_Post $c   Course.
+	 * @param int     $i   Position (picture fallback).
+	 * @return string
+	 */
+	public static function dash_course_card( $uid, $c, $i ) {
+		$pct  = AMK_LMS::percent( $uid, $c->ID );
+		$next = AMK_LMS::continue_lesson( $uid, $c->ID );
+		$lids = AMK_LMS::lesson_ids( $c->ID );
+		$n    = $next ? array_search( $next, $lids, true ) + 1 : 1;
+		/* translators: 1 percent 2 lesson number */
+		$sub = $pct ? sprintf( __( '%1$d%% · Continue lesson %2$d', 'amk-platform' ), $pct, $n ) : sprintf( __( 'Start lesson %d', 'amk-platform' ), $n );
+		return '<a class="amk-dash-course amk-lift" href="' . esc_url( $next ? get_permalink( $next ) : get_permalink( $c ) ) . '">' . self::course_img( $c->ID, $i, 'amk-dash-course__img' ) . '<span class="amk-dash-course__body"><strong>' . esc_html( get_the_title( $c ) ) . '</strong><span class="amk-progress"><span style="width:' . (int) $pct . '%"></span></span><span class="amk-muted">' . esc_html( $sub ) . '</span></span></a>';
 	}
 
 	/**
@@ -699,13 +723,7 @@ class AMK_Hub {
 		if ( $courses ) {
 			$html .= '<h2 class="amk-dash__h">' . esc_html( $ids ? __( 'Continue learning', 'amk-platform' ) : __( 'Start a course', 'amk-platform' ) ) . '</h2><div class="amk-grid amk-grid--dash">';
 			foreach ( array_slice( $courses, 0, 6 ) as $i => $c ) {
-				$pct   = AMK_LMS::percent( $uid, $c->ID );
-				$next  = AMK_LMS::continue_lesson( $uid, $c->ID );
-				$lids  = AMK_LMS::lesson_ids( $c->ID );
-				$n     = $next ? array_search( $next, $lids, true ) + 1 : 1;
-				/* translators: 1 percent 2 lesson number */
-				$sub   = $pct ? sprintf( __( '%1$d%% · Continue lesson %2$d', 'amk-platform' ), $pct, $n ) : sprintf( __( 'Start lesson %d', 'amk-platform' ), $n );
-				$html .= '<a class="amk-dash-course amk-lift" href="' . esc_url( $next ? get_permalink( $next ) : get_permalink( $c ) ) . '">' . self::course_img( $c->ID, $i, 'amk-dash-course__img' ) . '<span class="amk-dash-course__body"><strong>' . esc_html( get_the_title( $c ) ) . '</strong><span class="amk-progress"><span style="width:' . (int) $pct . '%"></span></span><span class="amk-muted">' . esc_html( $sub ) . '</span></span></a>';
+				$html .= self::dash_course_card( $uid, $c, $i );
 			}
 			$html .= '</div>';
 		}
@@ -748,7 +766,7 @@ class AMK_Hub {
 			foreach ( array_slice( $dl, 0, 8 ) as $d ) {
 				$rows .= '<li><span>' . esc_html( $d['product_name'] ) . '</span><a href="' . esc_url( $d['download_url'] ) . '">' . esc_html__( 'Download', 'amk-platform' ) . '</a></li>';
 			}
-			$cards .= '<div class="amk-box"><strong>' . esc_html__( 'My purchased resources', 'amk-platform' ) . '</strong>' . ( $rows ? '<ul class="amk-list">' . $rows . '</ul>' : '<p class="amk-muted">' . esc_html__( 'Resources you buy or download appear here.', 'amk-platform' ) . '</p>' . AMK_UI::btn( __( 'Browse resources →', 'amk-platform' ), 'amk:page:resources', 'link' ) ) . '</div>';
+			$cards .= '<div class="amk-box"><strong>' . esc_html__( 'My purchased resources', 'amk-platform' ) . '</strong>' . ( $rows ? '<ul class="amk-list">' . $rows . '</ul>' . AMK_UI::btn( __( 'All my resources →', 'amk-platform' ), AMK_Account::url( 'resources' ), 'link' ) : '<p class="amk-muted">' . esc_html__( 'Resources you buy or download appear here.', 'amk-platform' ) . '</p>' . AMK_UI::btn( __( 'Browse resources →', 'amk-platform' ), 'amk:page:resources', 'link' ) ) . '</div>';
 		}
 		if ( $cards ) {
 			$html .= '<div class="amk-dash__row">' . $cards . '</div>';
@@ -768,7 +786,7 @@ class AMK_Hub {
 	 * @param bool $read_only Read only (parent).
 	 * @return string
 	 */
-	private static function folder_view( $student, $read_only ) {
+	public static function folder_view( $student, $read_only ) {
 		$tutor = amk_setting( 'tutor_name' );
 		if ( ! $student ) {
 			return '<div class="amk-box"><strong>' . esc_html__( 'Your private folder opens when you join a class', 'amk-platform' ) . '</strong><p>' . esc_html( sprintf( /* translators: %s tutor */ __( 'Enrolled students get a private folder that only they and %s can see.', 'amk-platform' ), $tutor ) ) . '</p>' . AMK_UI::btn( __( 'See classes', 'amk-platform' ), 'amk:page:classes', 'navy' ) . '</div>';

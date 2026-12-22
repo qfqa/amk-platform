@@ -3,7 +3,7 @@
  * Plugin Name:       AMK English Tutoring Platform
  * Plugin URI:        https://amkenglishtutoring.co.uk
  * Description:       Complete website platform for AMK English Tutoring: Elementor widgets for every page of the approved design, live-class timetable, masterclasses, a lightweight LMS (courses, lessons, Google Drive / Vimeo / Bunny video, progress), WooCommerce resources shop, student subscriptions, private student folders, enquiries, newsletter and one-click website setup.
- * Version:           2.4.0
+ * Version:           2.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            OROGO ADVERTISING
@@ -18,11 +18,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AMK_VERSION', '2.4.0' );
+define( 'AMK_VERSION', '2.5.0' );
 define( 'AMK_FILE', __FILE__ );
 define( 'AMK_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AMK_URL', plugin_dir_url( __FILE__ ) );
-define( 'AMK_DB_VERSION', '4' );
+define( 'AMK_DB_VERSION', '5' );
 define( 'AMK_MIN_ELEMENTOR', '3.18.0' );
 
 require_once AMK_DIR . 'includes/helpers.php';
@@ -54,6 +54,9 @@ require_once AMK_DIR . 'includes/class-woo.php';
 require_once AMK_DIR . 'includes/class-legal.php';
 require_once AMK_DIR . 'includes/class-ui.php';
 require_once AMK_DIR . 'includes/class-hub.php';
+require_once AMK_DIR . 'includes/class-account.php';
+require_once AMK_DIR . 'includes/class-parent-hub.php';
+require_once AMK_DIR . 'includes/class-checkout.php';
 require_once AMK_DIR . 'includes/class-layout.php';
 require_once AMK_DIR . 'includes/class-content-updates.php';
 require_once AMK_DIR . 'includes/class-setup.php';

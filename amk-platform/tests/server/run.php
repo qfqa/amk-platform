@@ -586,11 +586,11 @@ $ofid  = AMK_Folders::add_file( $other, $other, $otmp, 'other-private.pdf', file
 amk_test_as( $pa );
 $dash = amk_test_dashboard();
 AMK_Test::ok( false !== strpos( $dash, 'Parent account' ), 'Parent dashboard says "Parent account"' );
-AMK_Test::ok( false !== strpos( $dash, esc_html( get_the_title( $c_stu ) ) ) && false !== strpos( $dash, '% complete' ), 'Parent sees the child\'s course progress' );
-AMK_Test::ok( false !== strpos( $dash, 'Open folder (read only)' ), 'Parent gets a read-only folder link' );
+AMK_Test::ok( false !== strpos( $dash, esc_html( get_the_title( $c_stu ) ) ) && 1 === preg_match( '/\\d+ of \\d+ lessons/', $dash ), 'Parent sees the child\'s course progress ("x of y lessons")' );
+AMK_Test::ok( false !== strpos( $dash, 'view=folder' ), 'Parent gets a link to the child\'s folder' );
 $fold = amk_test_dashboard( array( 'view' => 'folder', 'student' => (string) $st ) );
 AMK_Test::ok( false !== strpos( $fold, 'sam-essay.pdf' ), 'Parent sees the child\'s files' );
-AMK_Test::ok( false !== strpos( $fold, 'Read only' ) && false === strpos( $fold, 'amk_folder_upload' ), 'Child\'s folder has no upload form for the parent' );
+AMK_Test::ok( false !== strpos( $fold, 'You are viewing your child' ) && false === strpos( $fold, 'amk_folder_upload' ) && false === stripos( $fold, 'type="file"' ), 'Child\'s folder is read only for the parent: no upload form' );
 $fold2 = amk_test_dashboard( array( 'view' => 'folder', 'student' => (string) $other ) );
 AMK_Test::ok( false === strpos( $fold2, 'other-private.pdf' ), 'Parent cannot open a folder of a student who is not theirs' );
 $_POST = $_REQUEST = array( 'nonce' => wp_create_nonce( 'amk_folder' ) );
@@ -2460,6 +2460,9 @@ foreach ( array( $wt_s, $wt_s2 ) as $u ) {
 	}
 }
 delete_user_meta( $wt_s2, AMK_Player::VIMEO_PROG );
+
+/* ------------------------------------------------------------------ */
+require __DIR__ . '/account.php';
 
 /* ------------------------------------------------------------------ */
 require __DIR__ . '/studio.php';

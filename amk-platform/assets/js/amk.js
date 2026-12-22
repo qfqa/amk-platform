@@ -27,6 +27,9 @@
 	function qsa( root, sel ) {
 		return Array.prototype.slice.call( ( root || doc ).querySelectorAll( sel ) );
 	}
+	function qs( root, sel ) {
+		return ( root || doc ).querySelector( sel );
+	}
 	function once( el, key ) {
 		var k = 'amkInit' + key;
 		if ( el.dataset[ k ] ) {
@@ -3063,12 +3066,182 @@
 	/* ------------------------------------------------------------------
 	 * Start
 	 * ---------------------------------------------------------------- */
+	/* Checkout: fold the summary on phones, keep its total current, express divider, discount code. */
+	function initCheckout( root ) {
+		var box = qs( root, '[data-amk-checkout]' );
+		if ( ! box || ! once( box, 'Checkout' ) ) {
+			return;
+		}
+		var sum = qs( box, '[data-amk-summary]' );
+		var mq = window.matchMedia ? window.matchMedia( '(min-width: 900px)' ) : null;
+		function fold() {
+			if ( sum ) {
+				sum.open = ! mq || mq.matches;
+			}
+		}
+		fold();
+		if ( mq ) {
+			if ( mq.addEventListener ) {
+				mq.addEventListener( 'change', fold );
+			} else if ( mq.addListener ) {
+				mq.addListener( fold );
+			}
+		}
+		if ( sum ) {
+			qs( sum, 'summary' ).addEventListener( 'click', function ( e ) {
+				if ( mq && mq.matches ) {
+					e.preventDefault();
+				}
+			} );
+		}
+		function refresh() {
+			var table = qs( box, '[data-amk-total]' );
+			var out = qs( box, '[data-amk-sum-total]' );
+			if ( table && out ) {
+				out.textContent = table.getAttribute( 'data-amk-total' );
+			}
+			var ex = qs( box, '[data-amk-express]' );
+			var or = qs( box, '[data-amk-express-or]' );
+			if ( ex && or ) {
+				var shown = false;
+				Array.prototype.forEach.call( ex.children, function ( c ) {
+					if ( c.offsetHeight > 0 ) {
+						shown = true;
+					}
+				} );
+				or.hidden = ! shown;
+			}
+		}
+		refresh();
+		setTimeout( refresh, 1500 );
+		setTimeout( refresh, 4000 );
+		var $ = window.jQuery;
+		if ( $ ) {
+			$( document.body ).on( 'updated_checkout', refresh );
+		}
+		var cp = qs( box, '[data-amk-coupon]' );
+		if ( ! cp || ! $ || ! window.wc_checkout_params ) {
+			return;
+		}
+		var input = qs( cp, 'input' );
+		var btn = qs( cp, '[data-amk-coupon-apply]' );
+		var msg = qs( cp, '[data-amk-coupon-msg]' );
+		function say( text, ok ) {
+			msg.textContent = text;
+			msg.className = 'amk-co__couponmsg ' + ( ok ? 'is-ok' : 'is-error' );
+			if ( ok ) {
+				input.removeAttribute( 'aria-invalid' );
+			} else {
+				input.setAttribute( 'aria-invalid', 'true' );
+				input.setAttribute( 'aria-describedby', msg.id || ( msg.id = 'amk-coupon-msg' ) );
+			}
+		}
+		function apply() {
+			var code = input.value.trim();
+			if ( ! code ) {
+				say( cp.getAttribute( 'data-empty' ) || 'Please enter a discount code.', false );
+				input.focus();
+				return;
+			}
+			btn.disabled = true;
+			var p = window.wc_checkout_params;
+			$.ajax( {
+				type: 'POST',
+				url: p.wc_ajax_url.toString().replace( '%%endpoint%%', 'apply_coupon' ),
+				data: { security: p.apply_coupon_nonce, coupon_code: code, billing_email: $( 'form.checkout' ).find( 'input[name="billing_email"]' ).val() },
+				dataType: 'html',
+				success: function ( html ) {
+					var text = $( $.parseHTML( html ) ).text().trim();
+					var ok = html.indexOf( 'woocommerce-error' ) === -1 && html.indexOf( 'is-error' ) === -1;
+					say( text, ok );
+					if ( ok ) {
+						input.value = '';
+						$( document.body ).trigger( 'applied_coupon_in_checkout', [ code ] );
+						$( document.body ).trigger( 'update_checkout', { update_shipping_method: false } );
+					}
+				},
+				complete: function () {
+					btn.disabled = false;
+				}
+			} );
+		}
+		btn.addEventListener( 'click', apply );
+		input.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'Enter' ) {
+				e.preventDefault();
+				apply();
+			}
+		} );
+	}
+
+	/* Hub account: cancel confirm box, confirm before removing a card, focus the message. */
+	function initAccount( root ) {
+		qsa( root, '[data-amk-cancel-open]' ).forEach( function ( btn ) {
+			if ( ! once( btn, 'Cancel' ) ) {
+				return;
+			}
+			var box = doc.getElementById( btn.getAttribute( 'aria-controls' ) );
+			if ( ! box ) {
+				return;
+			}
+			btn.addEventListener( 'click', function ( e ) {
+				e.preventDefault();
+				box.hidden = false;
+				btn.setAttribute( 'aria-expanded', 'true' );
+				var keep = box.querySelector( '[data-amk-cancel-close]' );
+				if ( keep ) {
+					keep.focus();
+				}
+			} );
+			qsa( box, '[data-amk-cancel-close]' ).forEach( function ( close ) {
+				close.addEventListener( 'click', function ( e ) {
+					e.preventDefault();
+					box.hidden = true;
+					btn.setAttribute( 'aria-expanded', 'false' );
+					btn.focus();
+				} );
+			} );
+			box.addEventListener( 'keydown', function ( e ) {
+				if ( 'Escape' === e.key ) {
+					box.hidden = true;
+					btn.setAttribute( 'aria-expanded', 'false' );
+					btn.focus();
+				}
+			} );
+		} );
+		qsa( root, '[data-amk-card-action][data-amk-confirm]' ).forEach( function ( a ) {
+			if ( once( a, 'Confirm' ) ) {
+				a.addEventListener( 'click', function ( e ) {
+					if ( ! window.confirm( a.getAttribute( 'data-amk-confirm' ) ) ) {
+						e.preventDefault();
+					}
+				} );
+			}
+		} );
+		qsa( root, '[data-amk-acc-form]' ).forEach( function ( form ) {
+			if ( once( form, 'AccForm' ) ) {
+				form.addEventListener( 'submit', function () {
+					var b = form.querySelector( 'button[type="submit"]' );
+					if ( b ) {
+						setTimeout( function () {
+							b.disabled = true;
+						}, 0 );
+					}
+				} );
+			}
+		} );
+		var flash = root.querySelector ? root.querySelector( '[data-amk-flash]' ) : null;
+		if ( flash && ! location.hash && once( flash, 'Flash' ) ) {
+			flash.focus( { preventScroll: false } );
+		}
+	}
+
 	function init( root ) {
 		root = root || doc;
 		if ( root === doc ) {
 			initFeatures();
 		}
-		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initVimeo, initTheatre, initPlayer, initWatch, initLesson, initQuiz, initUpload, initReveal, initJoinTimer ].forEach( function ( fn ) {
+		[ initHeader, initAccordion, initTabs, initCourseFilter, initResources, initForms, initAuth, initMobile, initCustomPlayer, initVimeo, initTheatre, initPlayer, initWatch, initLesson, initQuiz, initUpload, initReveal, initJoinTimer, initAccount, initCheckout ].forEach( function ( fn ) {
 			try {
 				fn( root );
 			} catch ( err ) {

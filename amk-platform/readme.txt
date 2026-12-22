@@ -4,7 +4,7 @@ Tags: tutoring, elementor, woocommerce, courses, gcse
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -66,6 +66,9 @@ No. Text you changed in Elementor is never replaced. Only untouched default text
 
 == Upgrade Notice ==
 
+= 2.5.0 =
+The student account and the parent dashboard now live in AMK Hub, and the checkout is redesigned. /my-account/ opens the Hub. Students manage their membership (change card, cancel with access to the end of the paid month, rejoin), orders and receipts, downloads and account settings there. Parents get a new dashboard with a child switcher, weekly watch time, progress, the child's folder (read only), attendance, announcements and payments. The checkout has two steps, clear monthly billing lines and the amount on the button, and a new thank-you page. Test a real payment with Stripe and PayPal in test mode after updating. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
+
 = 2.4.0 =
 AMK Studio is complete: Website content and Settings are now in Studio. Change the top bar, the Home page hero and key numbers, the About page, contact details, social links, the AQA badge, FAQs, the legal pages (with a "Last updated" date) and the main photos without opening Elementor. Settings shows guided cards that say what is done and what needs action: feature switches with "Launch everything", video services with a Test button, learning rules, emails (with a test email and which notifications you get), Site Manager users (administrators) and your profile. New Site Managers get a short guided tour on their first visit. Site Managers now open FAQs and Legal text in Studio. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
@@ -124,6 +127,23 @@ The AMK menu is now six menus (Learning, Classes, Students, Content, Inbox, Sett
 Masterclass booking now closes when a masterclass starts, failed logins on wp-login.php also count towards the lock, and students are emailed when you add a file to their folder. Update by uploading the new ZIP (Plugins → Add New → Upload Plugin → Replace current with uploaded). Your content and settings are kept.
 
 == Changelog ==
+
+= 2.5.0 =
+* AMK Hub is now the student and parent account. The student menu is Dashboard, My courses, My progress, My folder, My resources, Membership, Orders & receipts, Account settings, Help and Log out (a top menu on phones). The header's "My dashboard" opens the Hub.
+* /my-account/ and every one of its addresses (orders, view order, downloads, account details, addresses, payment methods, the subscription pages) now open the matching Hub section. WooCommerce still uses its own pages underneath for lost passwords, adding or removing a card, order payment and the subscription plugin's "change card" page, so emails and payment flows keep working.
+* Membership: plan, status, price, next payment date, card (last 4 digits) and member since. "Change payment method" uses the subscription plugin's own flow (now in AMK style; a declined card shows its error on the page). "Cancel membership" asks to confirm, cancels through the subscription driver and keeps access until the end of the paid period; after that the account becomes a free account. "Rejoin" before the end date, "Renew / Become a member" after it. A failed renewal shows a red banner with "Pay now" on every Hub section. Free accounts see a "Become a member" card with the benefits.
+* Orders & receipts: every order with its status, the order detail and a receipt to print or save as PDF (only for the customer, with a signed link). My resources: every bought and free download with Download buttons, downloads left and expiry, through WooCommerce's secure links. A full refund removes the download, and for the membership the course access, at once.
+* Account settings: name, email (changed only after the link sent to the new address is clicked), country and postcode; change password (current + new); saved cards (remove / set default); email choices (newsletter, feedback emails, announcements); the linked parent; "Request account deletion", which sends a message to Studio → Messages and an email, and deletes nothing.
+* Parent dashboard redesigned: child switcher for parents with more than one linked child; Overview (watched this week, lessons completed x of y, class attendance %, next live class, course bars with "x of y lessons · minutes watched", latest feedback, latest announcement, friendly empty states), the child's progress table per course (watched vs length, %, quiz score, Completed / In progress / Not started / ⚠ Skipped, last watched; Drive time marked "estimated"), the child's folder (view and download only), Attendance (Present / Late / Absent with notes and the overall %), Announcements, Membership & payments, Resources, Account settings and Help. A parent can only open children linked to them: any other child id answers 403 and shows nothing.
+* Students get "My progress", the same table for themselves.
+* New: watched time per day (for "watched this week"); it counts from this version on.
+* Checkout redesigned (classic checkout): step 1 "Your details" (email, first name, last name; virtual baskets have no address fields, the card form asks for what it needs), step 2 "Payment" with the express buttons (Apple Pay / Google Pay when Stripe shows them), card and PayPal; order summary on the right, on top and folding on phones, with a discount code box. Membership baskets show "Billed monthly · cancel any time", Today, Then every month and Next payment instead of "Renewal for…"; the terms tick box explains the monthly renewal; the button shows the amount ("Pay £49.00 and join"). Errors show next to each field and at the top, in plain words ("Please enter your first name."). Buyers who are not logged in can create an account. Klarna stays one-off purchases only.
+* Block checkout (if used): the same address rules, terms text, summary lines and AMK styling.
+* No payment method switched on: visitors see "Payments are not available yet – please contact us" and no pay button; administrators see a notice with a link to Studio → Settings → Payments.
+* New thank-you page: "Thank you, {name}!", what was bought, the downloads, the order details and receipt, "Go to your dashboard" and "Start your first lesson" (or "Open My resources").
+* Fix: the membership's short description could show "{session}" instead of the session length.
+* Fix: buttons inside WooCommerce areas no longer show underlined or with invisible text.
+* Tests: new tests/server/account.php (every /my-account/ address; membership join → change card → cancel → access to the end date → expire → free; refund; failed renewal banner; one customer can never see another's orders, receipts or downloads; account settings with nonces; parent with one and two children, blocked unlinked child, read-only folder with upload refused by the server, numbers matching Studio; checkout text and payment-method rules). Payments were tested with a stand-in card gateway (tests/fixtures/amk-test-gateway.php, test sites only): no Stripe or PayPal keys were available.
 
 = 2.4.0 =
 * New in AMK Studio: Website content. An overview of the seven parts (top bar, Home page, About page, contact details and social links, FAQs, legal pages, photos) and a list of every place that still has example text in [square brackets]. Studio Home "Needs your attention" counts them too.
